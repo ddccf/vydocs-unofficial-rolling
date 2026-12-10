@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запуск VyOS в контейнере &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/installation/virtual/docker.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Облачные среды" href="../cloud/index.html" />
+    <link rel="prev" title="EVE-NG" href="eve-ng.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Установка и управление образами</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../install.html">Установка</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Виртуальные среды</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="libvirt.html">Запуск VyOS в Libvirt QEMU/KVM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxmox.html">Работа в Proxmox</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vmware.html">Работа в VMware ESXi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gns3.html">Запуск VyOS в GNS3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eve-ng.html">EVE-NG</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Запуск VyOS в контейнере</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-support-for-docker">Поддержка IPv6 в Docker</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#deploy-container-from-iso">Развёртывание контейнера из ISO</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../cloud/index.html">Облачные среды</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../bare-metal.html">Установка на физическое оборудование</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update.html">Обновление VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../image.html">Управление образами</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../secure-boot.html">Безопасная загрузка</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Установка и управление образами</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Виртуальные среды</a></li>
+      <li class="breadcrumb-item active">Запуск VyOS в контейнере</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/installation/virtual/docker.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="run-vyos-as-a-container">
+<span id="docker"></span><h1>Запуск VyOS в контейнере<a class="headerlink" href="#run-vyos-as-a-container" title="Link to this heading"></a></h1>
+<p>Docker — это проект с открытым исходным кодом для развёртывания приложений в стандартизированных единицах, называемых контейнерами. Развёртывание VyOS в контейнере обеспечивает простой и лёгкий механизм как для тестирования, так и для маршрутизации пакетов рабочих нагрузок контейнеров.</p>
+<section id="ipv6-support-for-docker">
+<h2>Поддержка IPv6 в Docker<a class="headerlink" href="#ipv6-support-for-docker" title="Link to this heading"></a></h2>
+<p>VyOS требует сети Docker с поддержкой IPv6. В настоящее время Linux-дистрибутивы не включают поддержку IPv6 в Docker по умолчанию.</p>
+<p>Поддержку IPv6 можно включить двумя способами.</p>
+<section id="method-1-create-a-docker-network-with-ipv6-support">
+<h3>Способ 1: создать сеть Docker с поддержкой IPv6<a class="headerlink" href="#method-1-create-a-docker-network-with-ipv6-support" title="Link to this heading"></a></h3>
+<p>Вот пример с использованием драйвера <code class="docutils literal notranslate"><span class="pre">macvlan</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>docker network create --ipv6 -d macvlan -o parent=eth0 --subnet 2001:db8::/64 --subnet 192.0.2.0/24 mynet
+</pre></div>
+</div>
+</section>
+<section id="method-2-add-ipv6-support-to-the-docker-daemon">
+<h3>Способ 2: добавить поддержку IPv6 в демон Docker<a class="headerlink" href="#method-2-add-ipv6-support-to-the-docker-daemon" title="Link to this heading"></a></h3>
+<p>Отредактируйте /etc/docker/daemon.json, установив для ключа <code class="docutils literal notranslate"><span class="pre">ipv6</span></code> значение <code class="docutils literal notranslate"><span class="pre">true</span></code> и указав в <code class="docutils literal notranslate"><span class="pre">fixed-cidr-v6</span></code> нужную подсеть IPv6.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>{
+  "ipv6": true,
+  "fixed-cidr-v6": "2001:db8::/64"
+}
+</pre></div>
+</div>
+<p>Перезагрузите конфигурацию Docker.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ sudo systemctl reload docker
+</pre></div>
+</div>
+</section>
+</section>
+<section id="deploy-container-from-iso">
+<h2>Развёртывание контейнера из ISO<a class="headerlink" href="#deploy-container-from-iso" title="Link to this heading"></a></h2>
+<p>ISO-образ VyOS можно преобразовать в образ OCI (Open Container Initiative) с помощью вспомогательного скрипта <code class="docutils literal notranslate"><span class="pre">iso-to-oci</span></code> из репозитория <a class="reference external" href="https://github.com/vyos/vyos-build">vyos-build</a>. Скрипт извлекает корневую файловую систему из ISO, удаляет компоненты, непригодные внутри контейнера (ядро, прошивки и соответствующие узлы CLI), и создаёт архив tar, который можно импортировать в Docker.</p>
+<p>Для скрипта требуются установленные <code class="docutils literal notranslate"><span class="pre">xorriso</span></code>, <code class="docutils literal notranslate"><span class="pre">squashfs-tools</span></code> и <code class="docutils literal notranslate"><span class="pre">jq</span></code>. Все они уже присутствуют в контейнере vyos-build.</p>
+<section id="build-a-container-image-from-a-locally-built-iso">
+<h3>Сборка образа контейнера из локально собранного ISO<a class="headerlink" href="#build-a-container-image-from-a-locally-built-iso" title="Link to this heading"></a></h3>
+<p>Если вы собираете собственный ISO из исходного кода (см. <a class="reference internal" href="../../contributing/build-vyos.html#build"><span class="std std-ref">Сборка VyOS</span></a>), цель <code class="docutils literal notranslate"><span class="pre">oci</span></code> в make за один шаг преобразует ISO, созданный в <code class="docutils literal notranslate"><span class="pre">build/</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ make oci
+I: extracting ISO metadata
+I: extracting squashfs image
+I: extracting squashfs content
+I: generate OCI container image vyos-1.5.1-oci-amd64.tar
+I: to import the previously generated OCI image to your local images run:
+
+   docker import vyos-1.5.1-oci-amd64.tar vyos:1.5.1 --change 'CMD ["/sbin/init"]'
+</pre></div>
+</div>
+</section>
+<section id="build-a-container-image-from-a-downloaded-iso">
+<h3>Сборка образа контейнера из загруженного ISO<a class="headerlink" href="#build-a-container-image-from-a-downloaded-iso" title="Link to this heading"></a></h3>
+<p>Чтобы использовать выпущенный или nightly ISO, вызовите скрипт напрямую и передайте путь к ISO-образу:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ git clone https://github.com/vyos/vyos-build.git
+$ ./vyos-build/scripts/iso-to-oci vyos-1.5.1-generic-amd64.iso
+</pre></div>
+</div>
+</section>
+<section id="import-and-run-the-container">
+<h3>Импорт и запуск контейнера<a class="headerlink" href="#import-and-run-the-container" title="Link to this heading"></a></h3>
+<p>Импортируйте созданный архив tar как локальный образ и запустите контейнер. Если вы создали пользовательскую сеть с поддержкой IPv6, укажите её параметром <code class="docutils literal notranslate"><span class="pre">--net</span></code> для <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ docker import vyos-1.5.1-oci-amd64.tar vyos:1.5.1 \
+&gt; --change 'CMD ["/sbin/init"]'
+$ docker run -d --rm --name vyos --privileged -v /lib/modules:/lib/modules \
+&gt; vyos:1.5.1
+$ docker exec -ti vyos su - vyos
+</pre></div>
+</div>
+<p>Чтобы остановить контейнер, выполните <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">stop</span> <span class="pre">vyos</span></code>.</p>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Тот же образ можно использовать с <a class="reference external" href="https://containerlab.dev">Containerlab</a> для построения виртуальных сетевых лабораторий. Необходимые настройки узла см. в документации <a class="reference external" href="https://containerlab.dev/manual/kinds/vyosnetworks_vyos/">типа VyOS</a>.</p>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="eve-ng.html" class="btn btn-neutral float-left" title="EVE-NG" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../cloud/index.html" class="btn btn-neutral float-right" title="Облачные среды" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

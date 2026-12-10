@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Static routing allows network administrators to manually configure fixed paths for traffic to reach specific destinations. " name="description" />
+<meta content="static route, ipv4, ipv6, next-hop, blackhole, reject, bfd" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Статические маршруты &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/static.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Служба" href="../service/index.html" />
+    <link rel="prev" title="RPKI" href="rpki.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Статические маршруты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ipv4-unicast-routes">Одноадресные маршруты IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-unicast-routes">Одноадресные маршруты IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#alternate-routing-tables">Альтернативные таблицы маршрутизации</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">Статические маршруты</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/static.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="static">
+<span id="routing-static"></span><h1>Статические маршруты<a class="headerlink" href="#static" title="Link to this heading"></a></h1>
+<p>Статические маршруты — это вручную настроенные записи в <abbr title="Routing Information Base">RIB</abbr> маршрутизатора, определяющие, как трафик должен достигать конкретных назначений. В отличие от протоколов динамической маршрутизации, статические маршруты не обновляются автоматически при изменении топологии сети.</p>
+<p>Статические маршруты лучше всего подходят для простых топологий сети или для переопределения поведения протоколов динамической маршрутизации для ограниченного числа маршрутов.</p>
+<p><abbr title="Routing Information Base">RIB</abbr> хранит всю информацию о маршрутизации, включая вручную настроенные статические маршруты и любые динамически изученные маршруты. На основе <abbr title="Routing Information Base">RIB</abbr> маршрутизатор выводит одноадресные маршруты для построения <abbr title="Forwarding Information Base">FIB</abbr>.</p>
+<section id="ipv4-unicast-routes">
+<h2>Одноадресные маршруты IPv4<a class="headerlink" href="#ipv4-unicast-routes" title="Link to this heading"></a></h2>
+<p>Одноадресные маршруты IPv4 направляют трафик, предназначенный для отдельного узла или подсети IPv4, к конкретному следующему узлу. Используйте следующие команды для настройки одноадресных маршрутов IPv4 для конкретной удалённой подсети.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IP-адрес следующего узла для указанной подсети.</strong></p>
+<p>Для одной и той же подсети назначения можно настроить несколько IP-адресов следующего узла.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-disable">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите маршрут через указанный IP-адрес следующего узла.</strong></p>
+<p>Эта команда временно деактивирует маршрут, сохраняя настроенные параметры подсети, следующего узла и расстояния.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-distance-distance">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для маршрута через указанный IP-адрес следующего узла.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255. Расстояние по умолчанию — 1.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Маршруты с расстоянием 255 отключены и не используются для пересылки пакетов.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254 distance 10
+</pre></div>
+</div>
+<section id="ipv4-interface-routes">
+<h3>Маршруты IPv4 через интерфейс<a class="headerlink" href="#ipv4-interface-routes" title="Link to this heading"></a></h3>
+<p>Маршруты IPv4 через интерфейс направляют трафик, предназначенный для отдельного узла или подсети IPv4, через конкретный локальный интерфейс. Используйте следующие команды для настройки маршрутов IPv4 через интерфейс для конкретной удалённой подсети.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-interface-interface">
+set protocols static route &lt;subnet&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс следующего узла для указанной подсети.</strong></p>
+<p>Для одной и той же подсети назначения можно настроить несколько интерфейсов следующего узла.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-interface-interface-disable">
+set protocols static route &lt;subnet&gt; interface &lt;interface&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-interface-interface-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите маршрут через указанный интерфейс следующего узла.</strong></p>
+<p>Эта команда временно деактивирует маршрут, сохраняя настроенные параметры подсети, интерфейса и расстояния.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 interface eth0 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-interface-interface-distance-distance">
+set protocols static route &lt;subnet&gt; interface &lt;interface&gt; distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-interface-interface-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для маршрута через указанный интерфейс следующего узла.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255. Расстояние по умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 interface eth0 distance 10
+</pre></div>
+</div>
+</section>
+<section id="ipv4-bfd">
+<h3>BFD для IPv4<a class="headerlink" href="#ipv4-bfd" title="Link to this heading"></a></h3>
+<p><abbr title="Bidirectional Forwarding Detection">BFD</abbr> отслеживает доступность IP-адреса следующего узла статического маршрута. Используйте следующие команды для настройки параметров <abbr title="Bidirectional Forwarding Detection">BFD</abbr> для ваших статических маршрутов IPv4.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите мониторинг BFD для маршрута через указанный IP-адрес следующего узла.</strong></p>
+<p>Система использует IP-адрес следующего узла как адрес назначения BFD-соседа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254 bfd
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-profile-profile">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; bfd profile &lt;profile&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-profile-profile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Примените настройки из указанного профиля BFD к сеансу BFD, который отслеживает указанный IP-адрес следующего узла.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254 bfd profile custom-profile
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-multi-hop-source-address-source-address">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; bfd multi-hop source-address &lt;source-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-multi-hop-source-address-source-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите многоскачковый сеанс BFD для отслеживания доступности указанного IP-адреса следующего узла.</strong></p>
+<p>Система инициирует сеанс BFD с указанного локального IPv4-адреса источника.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 next-hop 10.0.0.254 bfd multi-hop source-address 172.16.1.1
+</pre></div>
+</div>
+</section>
+<section id="dhcp-interface-routes">
+<h3>Маршруты DHCP через интерфейс<a class="headerlink" href="#dhcp-interface-routes" title="Link to this heading"></a></h3>
+<p>Маршруты DHCP через интерфейс направляют трафик, предназначенный для отдельного узла или подсети IPv4, к шлюзу следующего узла, полученному от интерфейса с включённым DHCP. Используйте следующую команду для настройки маршрутов DHCP через интерфейс.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-dhcp-interface-interface">
+set protocols static route &lt;subnet&gt; dhcp-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-dhcp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте статический маршрут, который получает IP-адрес следующего узла от указанного интерфейса с включённым DHCP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 dhcp-interface eth0
+</pre></div>
+</div>
+</section>
+<section id="ipv4-reject-routes">
+<h3>Маршруты reject IPv4<a class="headerlink" href="#ipv4-reject-routes" title="Link to this heading"></a></h3>
+<p>Маршруты reject IPv4 явно отбрасывают трафик, предназначенный для отдельного узла или подсети IPv4, и возвращают отправляющему устройству сообщение ICMP unreachable. Используйте следующие команды для настройки маршрутов reject IPv4.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-reject">
+set protocols static route &lt;subnet&gt; reject</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-reject" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте reject-маршрут для указанной подсети.</strong></p>
+<p>Система отбрасывает трафик, предназначенный для этой подсети, и возвращает отправляющему устройству сообщение ICMP destination unreachable.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 reject
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-reject-distance-distance">
+set protocols static route &lt;subnet&gt; reject distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-reject-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для reject-маршрута.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 reject distance 200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-reject-tag-tag">
+set protocols static route &lt;subnet&gt; reject tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-reject-tag-tag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте числовой тег для reject-маршрута.</strong></p>
+<p>Допустимый диапазон — от 1 до 4294967295.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 192.0.2.0/24 reject tag 100
+</pre></div>
+</div>
+</section>
+<section id="ipv4-blackhole-routes">
+<h3>Маршруты blackhole IPv4<a class="headerlink" href="#ipv4-blackhole-routes" title="Link to this heading"></a></h3>
+<p>Маршруты blackhole молча отбрасывают трафик, предназначенный для конкретной подсети. В отличие от reject-маршрута, который уведомляет отправителя сообщением ICMP destination unreachable, маршрут blackhole отбрасывает пакеты, не генерируя никакого ответа.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-blackhole">
+set protocols static route &lt;subnet&gt; blackhole</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-blackhole" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте blackhole-маршрут для указанной подсети.</strong></p>
+<p>Система молча отбрасывает подходящие пакеты, не отправляя ICMP-ответ источнику.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 10.0.0.0/8 blackhole
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-blackhole-distance-distance">
+set protocols static route &lt;subnet&gt; blackhole distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-blackhole-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для blackhole-маршрута.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 10.0.0.0/8 blackhole distance 200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-blackhole-tag-tag">
+set protocols static route &lt;subnet&gt; blackhole tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-blackhole-tag-tag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте числовой тег для blackhole-маршрута.</strong></p>
+<p>Допустимый диапазон — от 1 до 4294967295.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 10.0.0.0/8 blackhole tag 100
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ipv6-unicast-routes">
+<h2>Одноадресные маршруты IPv6<a class="headerlink" href="#ipv6-unicast-routes" title="Link to this heading"></a></h2>
+<p>Одноадресные маршруты IPv6 направляют трафик, предназначенный для отдельного узла или подсети IPv6, к конкретному следующему узлу. Используйте следующие команды для настройки одноадресных маршрутов IPv6 для конкретной удалённой подсети.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-адрес следующего узла для указанной подсети.</strong></p>
+<p>Для одной и той же подсети назначения можно настроить несколько IPv6-адресов следующего узла.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-disable">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите маршрут через указанный IPv6-адрес следующего узла.</strong></p>
+<p>Эта команда временно деактивирует маршрут, сохраняя настроенные параметры подсети, следующего узла и расстояния.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-distance-distance">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для маршрута через указанный IPv6-адрес следующего узла.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255. Расстояние по умолчанию — 1.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Маршруты с расстоянием 255 отключены и не используются для пересылки пакетов.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1 distance 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-segments-segments">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; segments &lt;segments&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-segments-segments" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте одноадресный маршрут IPv6, использующий Segment Routing over IPv6 (SRv6) для достижения подсети назначения.</strong></p>
+<p>Используйте косую черту (<code class="docutils literal notranslate"><span class="pre">/</span></code>) для разделения нескольких идентификаторов сегментов IPv6 (SID) в вашей последовательности.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1000::/36 next-hop 2001:db8:201::ffff segments '2001:db8:aaaa::7/2002::4/2002::3/2002::2'
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show ipv6 route
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+ C&gt;* 2001:db8:201::/64 is directly connected, eth0.201, 00:00:46
+ S&gt;* 2001:db8:1000::/36 [1/0] via 2001:db8:201::ffff, eth0.201, seg6 2001:db8:aaaa::7,2002::4,2002::3,2002::2, weight 1, 00:00:08
+</pre></div>
+</div>
+<section id="ipv6-interface-routes">
+<h3>Маршруты IPv6 через интерфейс<a class="headerlink" href="#ipv6-interface-routes" title="Link to this heading"></a></h3>
+<p>Маршруты IPv6 через интерфейс направляют трафик, предназначенный для отдельного узла или подсети IPv6, через конкретный локальный интерфейс. Используйте следующие команды для настройки маршрутов IPv6 через интерфейс для конкретной удалённой подсети.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-interface-interface">
+set protocols static route6 &lt;subnet&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс следующего узла для указанной подсети.</strong></p>
+<p>Для одной и той же подсети назначения можно настроить несколько интерфейсов следующего узла.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-interface-interface-disable">
+set protocols static route6 &lt;subnet&gt; interface &lt;interface&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-interface-interface-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите маршрут через указанный интерфейс следующего узла.</strong></p>
+<p>Эта команда временно деактивирует маршрут, сохраняя настроенные параметры подсети, интерфейса и расстояния.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 interface eth0 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-interface-interface-distance-distance">
+set protocols static route6 &lt;subnet&gt; interface &lt;interface&gt; distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-interface-interface-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для маршрута через указанный интерфейс следующего узла.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255. Расстояние по умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 interface eth0 distance 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-interface-interface-segments-segments">
+set protocols static route6 &lt;subnet&gt; interface &lt;interface&gt; segments &lt;segments&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-interface-interface-segments-segments" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте маршрут IPv6 через интерфейс, использующий Segment Routing over IPv6 (SRv6) для достижения подсети назначения.</strong></p>
+<p>Используйте косую черту (<code class="docutils literal notranslate"><span class="pre">/</span></code>) для разделения нескольких идентификаторов сегментов IPv6 (SID) в вашей последовательности.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1000::/36 interface eth0 segments '2001:db8:aaaa::7/2002::4/2002::3/2002::2'
+</pre></div>
+</div>
+</section>
+<section id="ipv6-bfd">
+<h3>BFD для IPv6<a class="headerlink" href="#ipv6-bfd" title="Link to this heading"></a></h3>
+<p><abbr title="Bidirectional Forwarding Detection">BFD</abbr> отслеживает доступность IPv6-адреса следующего узла статического маршрута. Используйте следующие команды для настройки параметров <abbr title="Bidirectional Forwarding Detection">BFD</abbr> для ваших статических маршрутов IPv6.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите мониторинг BFD для маршрута через указанный IPv6-адрес следующего узла.</strong></p>
+<p>Система использует IPv6-адрес следующего узла как адрес назначения BFD-соседа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1 bfd
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-profile-profile">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; bfd profile &lt;profile&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-profile-profile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Примените настройки из указанного профиля BFD к сеансу BFD, который отслеживает указанный IPv6-адрес следующего узла.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1 bfd profile custom-profile
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-multi-hop-source-address-source-address">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; bfd multi-hop source-address &lt;source-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-multi-hop-source-address-source-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите многоскачковый сеанс BFD для отслеживания доступности указанного IPv6-адреса следующего узла.</strong></p>
+<p>Система инициирует сеанс BFD с указанного локального IPv6-адреса источника.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::1 bfd multi-hop source-address 2001:db8:200::1
+</pre></div>
+</div>
+</section>
+<section id="ipv6-reject-routes">
+<h3>Маршруты reject IPv6<a class="headerlink" href="#ipv6-reject-routes" title="Link to this heading"></a></h3>
+<p>Маршруты reject IPv6 явно отбрасывают трафик, предназначенный для отдельного узла или подсети IPv6, и возвращают отправляющему устройству сообщение ICMPv6 unreachable. Используйте следующие команды для настройки маршрутов reject IPv6.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-reject">
+set protocols static route6 &lt;subnet&gt; reject</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-reject" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте reject-маршрут для указанной подсети.</strong></p>
+<p>Система отбрасывает трафик, предназначенный для этой подсети, и возвращает отправляющему устройству сообщение ICMPv6 destination unreachable.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 reject
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-reject-distance-distance">
+set protocols static route6 &lt;subnet&gt; reject distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-reject-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для reject-маршрута.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 reject distance 200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-reject-tag-tag">
+set protocols static route6 &lt;subnet&gt; reject tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-reject-tag-tag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте числовой тег для reject-маршрута.</strong></p>
+<p>Допустимый диапазон — от 1 до 4294967295.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 reject tag 100
+</pre></div>
+</div>
+</section>
+<section id="ipv6-blackhole-routes">
+<h3>Маршруты blackhole IPv6<a class="headerlink" href="#ipv6-blackhole-routes" title="Link to this heading"></a></h3>
+<p>Маршруты blackhole молча отбрасывают трафик, предназначенный для конкретной подсети. В отличие от reject-маршрута, который уведомляет отправителя сообщением ICMPv6 destination unreachable, маршрут blackhole отбрасывает пакеты, не генерируя никакого ответа.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-blackhole">
+set protocols static route6 &lt;subnet&gt; blackhole</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-blackhole" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте blackhole-маршрут для указанной подсети.</strong></p>
+<p>Система молча отбрасывает подходящие пакеты, не отправляя ICMPv6-ответ источнику.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 blackhole
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-blackhole-distance-distance">
+set protocols static route6 &lt;subnet&gt; blackhole distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-blackhole-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административное расстояние для blackhole-маршрута.</strong></p>
+<p>Маршруты с меньшим административным расстоянием имеют приоритет над маршрутами с большим расстоянием.</p>
+<p>Допустимый диапазон — от 1 до 255.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 blackhole distance 200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-blackhole-tag-tag">
+set protocols static route6 &lt;subnet&gt; blackhole tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-blackhole-tag-tag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте числовой тег для blackhole-маршрута.</strong></p>
+<p>Допустимый диапазон — от 1 до 4294967295.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 blackhole tag 100
+</pre></div>
+</div>
+</section>
+</section>
+<section id="alternate-routing-tables">
+<h2>Альтернативные таблицы маршрутизации<a class="headerlink" href="#alternate-routing-tables" title="Link to this heading"></a></h2>
+<p>Альтернативные таблицы маршрутизации используются для реализации как маршрутизации на основе политик (PBR), так и виртуальной маршрутизации и пересылки (<a class="reference internal" href="../vrf/index.html#vrf"><span class="std std-ref">VRF</span></a>).</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="rpki.html" class="btn btn-neutral float-left" title="RPKI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../service/index.html" class="btn btn-neutral float-right" title="Служба" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

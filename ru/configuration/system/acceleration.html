@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Hardware acceleration reduces the CPU workload of the router by offloading it to a supported cryptographic accelerator. It is configured under system acceleration, is disabled by default, and applies system-wide once enabled. Intel QAT is currently the only supported accelerator. " name="description" />
+<meta content="cryptographic acceleration, intel qat, pci passthrough" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ускорение &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/acceleration.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Conntrack" href="conntrack.html" />
+    <link rel="prev" title="Система" href="index.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Система</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Ускорение</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack.html">Conntrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Последовательная консоль</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Учёт потоков</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Информация об узле</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ip.html">IP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipv6.html">IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">Системный дисплей (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Управление входом и пользователями</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">Системный DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Параметр</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">Системный прокси</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">sFlow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Планировщик задач</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Часовой пояс</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Обновления</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Сторожевой таймер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Шлюз/маршрут по умолчанию</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Система</a></li>
+      <li class="breadcrumb-item active">Ускорение</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/acceleration.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="acceleration">
+<span id="id1"></span><h1>Ускорение<a class="headerlink" href="#acceleration" title="Link to this heading"></a></h1>
+<p>Аппаратное ускорение ускоряет собственную нагрузку маршрутизатора. Оно настраивается в <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">acceleration</span></code> и по умолчанию отключено. После включения применяется ко всей системе без управления на уровне отдельных интерфейсов или туннелей. Ускорение требует наличия криптографического ускорителя, поддерживаемого маршрутизатором, на его шине <abbr title="Peripheral Component Interconnect">PCI</abbr>.</p>
+<p>Когда маршрутизатор работает на виртуальной машине, он обнаруживает поддерживаемый ускоритель, только если гипервизор назначает ускоритель машине напрямую, — такая конфигурация называется PCI passthrough.</p>
+<p>В настоящее время поддерживается только Intel® <abbr title="QuickAssist Technology">QAT</abbr> для криптографического ускорения.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="intel-qat">
+<h3>Intel® QAT<a class="headerlink" href="#intel-qat" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-acceleration-qat">
+set system acceleration qat</span>
+<a class="cmdlink" href="#cfgcmd-set-system-acceleration-qat" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите ускорение Intel® QAT.</strong></p>
+<p>Если настроен IPsec, при фиксации служба IPsec останавливается и снова запускается после применения изменений.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>В системе должно быть поддерживаемое устройство Intel® QAT: C3xx (<code class="docutils literal notranslate"><span class="pre">8086:19e2</span></code>), C62x (<code class="docutils literal notranslate"><span class="pre">8086:37c8</span></code>), C62xvf (<code class="docutils literal notranslate"><span class="pre">8086:37c9</span></code>), DH895 (<code class="docutils literal notranslate"><span class="pre">8086:0435</span></code>), D15xx (<code class="docutils literal notranslate"><span class="pre">8086:6f54</span></code>) или 200xx (<code class="docutils literal notranslate"><span class="pre">8086:18ee</span></code>). В противном случае фиксация завершается ошибкой.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system acceleration qat
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="id2">
+<h3>Intel® QAT<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-system-acceleration-qat">
+show system acceleration qat</span>
+<a class="cmdlink" href="#opcmd-show-system-acceleration-qat" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Выведите список устройств Intel® QAT, обнаруженных в системе.</strong></p>
+<p>Если в системе нет такого устройства, команда выводит <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">QAT</span> <span class="pre">device</span> <span class="pre">found</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show system acceleration qat
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Следующие команды работают только после фиксации <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">system</span> <span class="pre">acceleration</span> <span class="pre">qat</span></code>. В противном случае они выводят <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">acceleration</span> <span class="pre">qat</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">configured</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-system-acceleration-qat-status">
+show system acceleration qat status</span>
+<a class="cmdlink" href="#opcmd-show-system-acceleration-qat-status" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите состояние всех устройств Intel® QAT.</strong></p>
+<p>Поле <code class="docutils literal notranslate"><span class="pre">state</span></code> показывает, активно ли устройство.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show system acceleration qat status
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-system-acceleration-qat-device-device-config">
+show system acceleration qat device &lt;device&gt; config</span>
+<a class="cmdlink" href="#opcmd-show-system-acceleration-qat-device-device-config" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите конфигурацию указанного устройства Intel® QAT.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show system acceleration qat device &lt;device&gt; config
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-system-acceleration-qat-device-device-flows">
+show system acceleration qat device &lt;device&gt; flows</span>
+<a class="cmdlink" href="#opcmd-show-system-acceleration-qat-device-device-flows" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите счётчики прошивки указанного устройства Intel® QAT.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show system acceleration qat device &lt;device&gt; flows
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-system-acceleration-qat-interrupts">
+show system acceleration qat interrupts</span>
+<a class="cmdlink" href="#opcmd-show-system-acceleration-qat-interrupts" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите прерывания устройства Intel® QAT.</strong></p>
+<p>В выводе перечислены каждое прерывание со счётчиком для каждого ядра ЦП.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show system acceleration qat interrupts
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<section id="id3">
+<h3>Intel® QAT<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<p>В следующем примере настраивается VPN IPsec между двумя маршрутизаторами с устройствами Intel® QAT и сравнивается пропускная способность с ускорением и без него.</p>
+<p>Сторона A:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '192.0.2.2/30'
+set interfaces vti vti1 address '203.0.113.2/24'
+set vpn ipsec authentication psk right id '192.0.2.2'
+set vpn ipsec authentication psk right id '192.0.2.1'
+set vpn ipsec authentication psk right secret 'REPLACE_WITH_RANDOM_SECRET'
+set vpn ipsec esp-group MyESPGroup proposal 1 encryption 'aes256'
+set vpn ipsec esp-group MyESPGroup proposal 1 hash 'sha256'
+set vpn ipsec ike-group MyIKEGroup dead-peer-detection action 'restart'
+set vpn ipsec ike-group MyIKEGroup proposal 1 dh-group '14'
+set vpn ipsec ike-group MyIKEGroup proposal 1 encryption 'aes256'
+set vpn ipsec ike-group MyIKEGroup proposal 1 hash 'sha256'
+set vpn ipsec interface 'eth0'
+set vpn ipsec options disable-route-autoinstall
+set vpn ipsec site-to-site peer right authentication local-id '192.0.2.2'
+set vpn ipsec site-to-site peer right authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer right authentication remote-id '192.0.2.1'
+set vpn ipsec site-to-site peer right connection-type 'initiate'
+set vpn ipsec site-to-site peer right default-esp-group 'MyESPGroup'
+set vpn ipsec site-to-site peer right ike-group 'MyIKEGroup'
+set vpn ipsec site-to-site peer right local-address '192.0.2.2'
+set vpn ipsec site-to-site peer right remote-address '192.0.2.1'
+set vpn ipsec site-to-site peer right vti bind 'vti1'
+</pre></div>
+</div>
+<p>Сторона B:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '192.0.2.1/30'
+set interfaces vti vti1 address '203.0.113.1/24'
+set vpn ipsec authentication psk left id '192.0.2.2'
+set vpn ipsec authentication psk left id '192.0.2.1'
+set vpn ipsec authentication psk left secret 'REPLACE_WITH_RANDOM_SECRET'
+set vpn ipsec esp-group MyESPGroup proposal 1 encryption 'aes256'
+set vpn ipsec esp-group MyESPGroup proposal 1 hash 'sha256'
+set vpn ipsec ike-group MyIKEGroupPassive proposal 1 dh-group '14'
+set vpn ipsec ike-group MyIKEGroupPassive proposal 1 encryption 'aes256'
+set vpn ipsec ike-group MyIKEGroupPassive proposal 1 hash 'sha256'
+set vpn ipsec interface 'eth0'
+set vpn ipsec options disable-route-autoinstall
+set vpn ipsec site-to-site peer left authentication local-id '192.0.2.1'
+set vpn ipsec site-to-site peer left authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer left authentication remote-id '192.0.2.2'
+set vpn ipsec site-to-site peer left connection-type 'trap'
+set vpn ipsec site-to-site peer left default-esp-group 'MyESPGroup'
+set vpn ipsec site-to-site peer left ike-group 'MyIKEGroupPassive'
+set vpn ipsec site-to-site peer left local-address '192.0.2.1'
+set vpn ipsec site-to-site peer left remote-address '192.0.2.2'
+set vpn ipsec site-to-site peer left vti bind 'vti1'
+</pre></div>
+</div>
+<p>Маршрутизатор A инициирует туннель и восстанавливает его после того, как фиксация ускорения перезапускает службу IPsec. Маршрутизатор B использует <code class="docutils literal notranslate"><span class="pre">trap</span></code>, поднимая туннель при совпадающем трафике. Обнаружение недоступности соседа (dead peer detection) на маршрутизаторе A пытается выполнить повторные переговоры, если маршрутизатор B перестаёт отвечать. Оба маршрутизатора отключают автоматическую установку маршрутов, поскольку маршрутизация управляется через интерфейс <code class="docutils literal notranslate"><span class="pre">vti1</span></code>.</p>
+<p>Без ускорения тест пропускной способности между адресами туннеля (от <code class="docutils literal notranslate"><span class="pre">203.0.113.1</span></code> до <code class="docutils literal notranslate"><span class="pre">203.0.113.2</span></code>) показывает следующие результаты:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Connecting to host 203.0.113.2, port 5201
+[  9] local 203.0.113.1 port 51344 connected to 203.0.113.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  9]   0.00-1.01   sec  32.3 MBytes   268 Mbits/sec    0    196 KBytes
+[  9]   1.01-2.03   sec  32.5 MBytes   268 Mbits/sec    0    208 KBytes
+[  9]   2.03-3.03   sec  32.5 MBytes   271 Mbits/sec    0    208 KBytes
+[  9]   3.03-4.04   sec  32.5 MBytes   272 Mbits/sec    0    208 KBytes
+[  9]   4.04-5.00   sec  31.2 MBytes   272 Mbits/sec    0    208 KBytes
+[  9]   5.00-6.01   sec  32.5 MBytes   272 Mbits/sec    0    234 KBytes
+[  9]   6.01-7.04   sec  32.5 MBytes   265 Mbits/sec    0    234 KBytes
+[  9]   7.04-8.04   sec  32.5 MBytes   272 Mbits/sec    0    234 KBytes
+[  9]   8.04-9.04   sec  32.5 MBytes   273 Mbits/sec    0    336 KBytes
+[  9]   9.04-10.00  sec  31.2 MBytes   272 Mbits/sec    0    336 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  9]   0.00-10.00  sec   322 MBytes   270 Mbits/sec    0           sender
+[  9]   0.00-10.00  sec   322 MBytes   270 Mbits/sec                receiver
+</pre></div>
+</div>
+<p>После фиксации <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">system</span> <span class="pre">acceleration</span> <span class="pre">qat</span></code> на обоих маршрутизаторах тот же тест показывает более высокую пропускную способность:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Connecting to host 203.0.113.2, port 5201
+[  9] local 203.0.113.1 port 51340 connected to 203.0.113.2 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  9]   0.00-1.00   sec  97.3 MBytes   817 Mbits/sec    0   1000 KBytes
+[  9]   1.00-2.00   sec  92.5 MBytes   776 Mbits/sec    0   1.07 MBytes
+[  9]   2.00-3.00   sec  92.5 MBytes   776 Mbits/sec    0    820 KBytes
+[  9]   3.00-4.00   sec  92.5 MBytes   776 Mbits/sec    0    899 KBytes
+[  9]   4.00-5.00   sec  91.2 MBytes   765 Mbits/sec    0    972 KBytes
+[  9]   5.00-6.00   sec  92.5 MBytes   776 Mbits/sec    0   1.02 MBytes
+[  9]   6.00-7.00   sec  92.5 MBytes   776 Mbits/sec    0   1.08 MBytes
+[  9]   7.00-8.00   sec  92.5 MBytes   776 Mbits/sec    0   1.14 MBytes
+[  9]   8.00-9.00   sec  91.2 MBytes   765 Mbits/sec    0    915 KBytes
+[  9]   9.00-10.00  sec  92.5 MBytes   776 Mbits/sec    0   1000 KBytes
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  9]   0.00-10.00  sec   927 MBytes   778 Mbits/sec    0             sender
+[  9]   0.00-10.01  sec   925 MBytes   775 Mbits/sec                  receiver
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="Система" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="conntrack.html" class="btn btn-neutral float-right" title="Conntrack" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

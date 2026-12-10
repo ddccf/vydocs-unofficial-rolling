@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHCP Server &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/dhcp-server.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="DNS forwarding" href="dns.html" />
+    <link rel="prev" title="DHCP relay" href="dhcp-relay.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Protocols</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Service</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Console server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">DHCP relay</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">DHCP Server</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ipv4-server">IPv4 server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-server">IPv6 server</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Dynamic DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Event handler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">IPoE server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">mDNS repeater</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">PPPoE server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Router Advertisements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">TFTP server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Webproxy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Service</a></li>
+      <li class="breadcrumb-item active">DHCP Server</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/dhcp-server.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dhcp-server">
+<span id="id1"></span><h1>DHCP Server<a class="headerlink" href="#dhcp-server" title="Link to this heading"></a></h1>
+<p>VyOS uses Kea DHCP server for both IPv4 and IPv6 address assignment.</p>
+<section id="ipv4-server">
+<h2>IPv4 server<a class="headerlink" href="#ipv4-server" title="Link to this heading"></a></h2>
+<p>The network topology is declared by shared-network-name and the subnet
+declarations. The DHCP service can serve multiple shared networks, with each
+shared network having 1 or more subnets. Each subnet must be present on an
+interface. A range can be declared inside a subnet to define a pool of dynamic
+addresses. Multiple ranges can be defined and can contain holes. Static
+mappings can be set to assign “static” addresses to clients based on their MAC
+address.</p>
+<section id="configuration">
+<h3>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-hostfile-update">
+set service dhcp-server hostfile-update</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-hostfile-update" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create DNS record per client lease, by adding clients to /etc/hosts file.
+Entry will have format: <code class="docutils literal notranslate"><span class="pre">&lt;shared-network-name&gt;_&lt;hostname&gt;.&lt;domain-name&gt;</span></code></p>
+</div>
+</div>
+<section id="shared-network-options">
+<h4>Shared network options<a class="headerlink" href="#shared-network-options" title="Link to this heading"></a></h4>
+<p>The following DHCP options apply to an entire shared network. All subnets
+inherit these values unless the same option is set locally.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-name-filename">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-name &lt;filename&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-name-filename" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Bootstrap file name (DHCP Option 67).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Server from which the initial boot file is to be loaded (DHCP siaddr
+field).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-size-size">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-size &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-size-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Bootstrap file size in 512-octet blocks (DHCP Option 13).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-captive-portal-url">
+set service dhcp-server shared-network-name &lt;name&gt; option captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Captive portal API endpoint (DHCP Option 114).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-capwap-controller-address">
+set service dhcp-server shared-network-name &lt;name&gt; option capwap-controller &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-capwap-controller-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of CAPWAP access controller (DHCP Option 138).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-client-prefix-length-prefix-length">
+set service dhcp-server shared-network-name &lt;name&gt; option client-prefix-length &lt;prefix-length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-client-prefix-length-prefix-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Specifies the client subnet mask as per RFC 950. If unset, the subnet
+declaration is used (DHCP Option 1).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-default-router-address">
+set service dhcp-server shared-network-name &lt;name&gt; option default-router &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-default-router-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of default router (DHCP Option 3).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-name-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; option domain-name &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-name-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The domain-name parameter should be the domain name that will be appended to
+the client’s hostname to form a fully-qualified domain-name (FQDN) (DHCP
+Option 15).</p>
+<p>This is the configuration parameter for the entire shared network definition.
+All subnets will inherit this configuration item if not specified locally.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-search-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The domain-name parameter should be the domain name used when completing DNS
+request where no full FQDN is passed. This option can be given multiple times
+if you need multiple search domains (DHCP Option 119).</p>
+<p>This is the configuration parameter for the entire shared network definition.
+All subnets will inherit this configuration item if not specified locally.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-interface-mtu-mtu">
+set service dhcp-server shared-network-name &lt;name&gt; option interface-mtu &lt;mtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-interface-mtu-mtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Client interface MTU (DHCP Option 26).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ip-forwarding">
+set service dhcp-server shared-network-name &lt;name&gt; option ip-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ip-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Enable IP forwarding on the client (DHCP Option 19).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ipv6-only-preferred-seconds">
+set service dhcp-server shared-network-name &lt;name&gt; option ipv6-only-preferred &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ipv6-only-preferred-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Disable IPv4 on IPv6-only hosts for the specified number of seconds
+(RFC 8925, DHCP Option 108).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-name-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Inform client that the DNS server can be found at <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (DHCP Option 6).</p>
+<p>This is the configuration parameter for the entire shared network definition.
+All subnets will inherit this configuration item if not specified locally.
+Multiple DNS servers can be defined.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ntp-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option ntp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ntp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of NTP server (DHCP Option 42). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-pop-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option pop-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-pop-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of POP3 server (DHCP Option 70). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-server-identifier-address">
+set service dhcp-server shared-network-name &lt;name&gt; option server-identifier &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-server-identifier-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Address for DHCP server identifier (DHCP Option 54).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-smtp-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option smtp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-smtp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of SMTP server (DHCP Option 69). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-static-route-subnet-next-hop-address">
+set service dhcp-server shared-network-name &lt;name&gt; option static-route &lt;subnet&gt; next-hop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-static-route-subnet-next-hop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Classless static route destination subnet (DHCP Options 121 and 249). This
+option can be specified multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-tftp-server-name-server-name">
+set service dhcp-server shared-network-name &lt;name&gt; option tftp-server-name &lt;server-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-tftp-server-name-server-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>TFTP server name (DHCP Option 66).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-offset-seconds">
+set service dhcp-server shared-network-name &lt;name&gt; option time-offset &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-offset-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Client subnet offset in seconds from Coordinated Universal Time (UTC)
+(DHCP Option 2).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option time-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of time server (DHCP Option 4). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-zone-timezone">
+set service dhcp-server shared-network-name &lt;name&gt; option time-zone &lt;timezone&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-zone-timezone" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Time zone to send to clients (DHCP Options 100 and 101, <code class="docutils literal notranslate"><span class="pre">pcode</span></code> and
+<code class="docutils literal notranslate"><span class="pre">tcode</span></code>, RFC 4833).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-vendor-option-vendor-option-name-value">
+set service dhcp-server shared-network-name &lt;name&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This configuration parameter lets you specify a vendor-option for the
+entire shared network definition. All subnets will inherit this
+configuration item if not specified locally (DHCP Option 43). An example
+for Ubiquiti is shown below:</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<p>Pass address of Unifi controller at <code class="docutils literal notranslate"><span class="pre">172.16.100.1</span></code> to all clients of <code class="docutils literal notranslate"><span class="pre">NET1</span></code></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' option vendor-option
+ubiquiti unifi-controller '172.16.100.1'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wins-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option wins-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wins-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address for Windows Internet Name Service (WINS) server (DHCP Option 44).
+This option can be specified multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wpad-url-url">
+set service dhcp-server shared-network-name &lt;name&gt; option wpad-url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wpad-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Web Proxy Autodiscovery (WPAD) URL (DHCP Option 252).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-listen-address-address">
+set service dhcp-server listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This configuration parameter lets the DHCP server to listen for DHCP
+requests sent to the specified address, it is only realistically useful for
+a server whose only clients are reached via unicasts, such as via DHCP relay
+agents.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-log-level-fatal-error-warn-info-debug">
+set service dhcp-server log-level &lt;fatal | error | warn | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-log-level-fatal-error-warn-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set the logging verbosity of the Kea DHCP server. The default level is
+<code class="docutils literal notranslate"><span class="pre">info</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="individual-client-subnet">
+<h4>Individual Client Subnet<a class="headerlink" href="#individual-client-subnet" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-authoritative">
+set service dhcp-server shared-network-name &lt;name&gt; authoritative</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-authoritative" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This says that this device is the only DHCP server for this network. If other
+devices are trying to offer DHCP leases, this machine will send ‘DHCPNAK’ to
+any device trying to request an IP address that is not valid for this
+network.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-subnet-id-id">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; subnet-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-subnet-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This configuration parameter is required and must be unique to each subnet.
+It is required to map subnets to lease file entries.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-default-router-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option default-router &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-default-router-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This is a configuration parameter for the <code class="docutils literal notranslate"><span class="pre">&lt;subnet&gt;</span></code>, saying that as part of
+the response, tell the client that the default gateway can be reached at
+<code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (DHCP Option 3).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-name-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This is a configuration parameter for the subnet, saying that as part of the
+response, tell the client that the DNS server can be found at <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>
+(DHCP Option 6).</p>
+<p>Multiple DNS servers can be defined.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-lease-time">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; lease &lt;time&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-lease-time" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Assign the IP address to this machine for <code class="docutils literal notranslate"><span class="pre">&lt;time&gt;</span></code> seconds.</p>
+<p>The default value is 86400 seconds which corresponds to one day.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-start-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; range &lt;n&gt; start &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-start-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create DHCP address range with a range id of <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. DHCP leases are taken
+from this pool. The pool starts at address <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-stop-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; range &lt;n&gt; stop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-stop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create DHCP address range with a range id of <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. DHCP leases are taken
+from this pool. The pool stops with address <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-exclude-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; exclude &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-exclude-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Always exclude this address from any defined range. This address will never
+be assigned by the DHCP server.</p>
+<p>This option can be specified multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-name-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option domain-name &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-name-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The domain-name parameter should be the domain name that will be appended to
+the client’s hostname to form a fully-qualified domain-name (FQDN) (DHCP
+Option 15).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-search-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The domain-name parameter should be the domain name used when completing DNS
+request where no full FQDN is passed. This option can be given multiple times
+if you need multiple search domains (DHCP Option 119).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-vendor-option-vendor-option-name-value">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This configuration parameter lets you specify a vendor-option for the
+subnet specified within the shared network definition (DHCP Option 43).
+An example for Ubiquiti is shown below:</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<p>Create <code class="docutils literal notranslate"><span class="pre">172.18.201.0/24</span></code> as a subnet within <code class="docutils literal notranslate"><span class="pre">NET1</span></code> and pass address of
+Unifi controller at <code class="docutils literal notranslate"><span class="pre">172.16.100.1</span></code> to clients of that subnet.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet
+'172.18.201.0/24' option vendor-option ubiquiti unifi-controller '172.16.100.1'
+</pre></div>
+</div>
+</section>
+<section id="dynamic-dns-update-rfc-2136">
+<h4>Dynamic DNS Update (RFC 2136)<a class="headerlink" href="#dynamic-dns-update-rfc-2136" title="Link to this heading"></a></h4>
+<p>VyOS DHCP service supports RFC-2136 DDNS protocol. Based on DHCP lease change
+events, DHCP server generates DDNS update requests (defines as NameChangeRequests
+or NCRs) and posts them to a compliant DNS server, that will update its name
+database accordingly.</p>
+<p>VyOS built-in DNS Forwarder does not support DDNS, you will need an external DNS
+server with RFC-2136 DDNS support.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update">
+set service dhcp-server dynamic-dns-update</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Enables DDNS globally.</p>
+</div>
+</div>
+<p><strong>Behavioral settings</strong></p>
+<p>These settings can be configured on the global level and overridden on the scope
+level, i.e. for individual shared networks or subnets. See examples below.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-send-updates-enable-disable">
+set service dhcp-server dynamic-dns-update send-updates &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-send-updates-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>If set to <code class="docutils literal notranslate"><span class="pre">enable</span></code> on global level, updates for all scopes will be enabled,
+except if explicitly set to <code class="docutils literal notranslate"><span class="pre">disable</span></code> on the scope level. If set to <code class="docutils literal notranslate"><span class="pre">disable</span></code>,
+updates will only be sent for scopes, where <code class="docutils literal notranslate"><span class="pre">send-updates</span></code> is explicitly
+set to <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+<p>This model is followed for a few behavioral settings below: if the option is
+not set, the setting is inherited from the parent scope. You can override the
+parent scope setting by setting the option explicitly.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-no-update-enable-disable">
+set service dhcp-server dynamic-dns-update override-no-update &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-no-update-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>VyOS will ignore client request not to update DNS records and send DDNS
+update requests regardless.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-client-update-enable-disable">
+set service dhcp-server dynamic-dns-update override-client-update &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-client-update-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>VyOS will override client DDNS request settings and always update both
+forward and reverse DNS records.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-update-on-renew-enable-disable">
+set service dhcp-server dynamic-dns-update update-on-renew &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-update-on-renew-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Issue DDNS update requests on DHCP lease renew. In busy networks this may
+generate a lot of traffic.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-conflict-resolution-enable-disable">
+set service dhcp-server dynamic-dns-update conflict-resolution &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-conflict-resolution-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Use RFC-4703 conflict resolution. This algorithm helps in situation when
+multiple clients reserve same IP addresses or advertise identical hostnames.
+Should be used in most situations.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-replace-client-name-never-always-when-present-when-not-present">
+set service dhcp-server dynamic-dns-update replace-client-name [ never | always | when-present | when-not-present ]</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-replace-client-name-never-always-when-present-when-not-present" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<ul class="simple">
+<li><p><strong>never</strong>: use the name sent by the client. If the client didn’t provide any,
+do not generate one. This is the default behavior</p></li>
+<li><p><strong>always</strong>: always generate a name for the client</p></li>
+<li><p><strong>when-present</strong>: replace the name the client sent with a generated one, if
+the client didn’t send any, do not generate one</p></li>
+<li><p><strong>when-not-present</strong>: use the name sent by the client. If the client didn’t
+send any, generate one for the client</p></li>
+</ul>
+<p>The names are generated using <code class="docutils literal notranslate"><span class="pre">generated-prefix</span></code>, <code class="docutils literal notranslate"><span class="pre">qualifying-suffix</span></code> and the
+client’s IP address string.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-generated-prefix-prefix">
+set service dhcp-server dynamic-dns-update generated-prefix &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-generated-prefix-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Prefix used in client name generation.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-qualifying-suffix-suffix">
+set service dhcp-server dynamic-dns-update qualifying-suffix &lt;suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-qualifying-suffix-suffix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>DNS suffix used in client name generation.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-ttl-percent-1-100">
+set service dhcp-server dynamic-dns-update ttl-percent &lt;1-100&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-ttl-percent-1-100" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>TTL of the DNS record as a percentage of the DHCP lease time.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-set-character-string">
+set service dhcp-server dynamic-dns-update hostname-char-set &lt;character string&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-set-character-string" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Characters, that are considered invalid in the client name. They will be replaced
+with <code class="docutils literal notranslate"><span class="pre">hostname-char-replacement</span></code> string.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-replacement-character-string">
+set service dhcp-server dynamic-dns-update hostname-char-replacement &lt;character string&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-replacement-character-string" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Replacement string for the invalid characters defined by <code class="docutils literal notranslate"><span class="pre">hostname-char-set</span></code>.</p>
+</div>
+</div>
+<p><strong>TSIG keys definition</strong></p>
+<p>This is the global list of TSIG keys for DDNS updates. They need to be specified by
+the name in the DNS domain definitions.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-algorithm-algorithm">
+set service dhcp-server dynamic-dns-update tsig-key &lt;key-name&gt; algorithm &lt;algorithm&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-algorithm-algorithm" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Sets the algorithm for the TSIG key. Supported algorithms are <code class="docutils literal notranslate"><span class="pre">hmac-md5</span></code>,
+<code class="docutils literal notranslate"><span class="pre">hmac-sha1</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha224</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha384</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha512</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-secret-key-secret">
+set service dhcp-server dynamic-dns-update tsig-key &lt;key-name&gt; secret &lt;key-secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-secret-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>base64-encoded TSIG key secret value</p>
+</div>
+</div>
+<p><strong>DNS domains definition</strong></p>
+<p>This is global configuration of DNS servers for the updatable forward and reverse
+DNS domains. For every domain multiple DNS servers can be specified.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-key-name-tsig-key-name">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; key-name &lt;tsig-key-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-key-name-tsig-key-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>TSIG key used for the domain.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-address-ip-address">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; dns-server &lt;number&gt; address &lt;ip-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-address-ip-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of the DNS server.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-port-port">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; dns-server &lt;number&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>UDP port of the DNS server. <code class="docutils literal notranslate"><span class="pre">53</span></code> is the default.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<p>Global configuration you will most likely want:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update send-updates enable
+set service dhcp-server dynamic-dns-update conflict-resolution enable
+</pre></div>
+</div>
+<p>Override the above configuration for a shared network NET1:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' dynamic-dns-update replace-client-name when-not-present
+set service dhcp-server shared-network-name 'NET1' dynamic-dns-update generated-prefix ip
+set service dhcp-server shared-network-name 'NET1' dynamic-dns-update qualifying-suffix mybigdomain.net
+</pre></div>
+</div>
+<p>And in a subnet within the same shared network:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet '172.18.201.0/24' dynamic-dns-update qualifying-suffix mydomain.net
+</pre></div>
+</div>
+<p>Configure TSIG keys:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update tsig-key mydomain-net algorithm hmac-sha256
+set service dhcp-server dynamic-dns-update tsig-key mydomain-net secret eWF5YW15bGl0dGxla2V5IQ==
+set service dhcp-server dynamic-dns-update tsig-key reverse-172-18-201 algorithm hmac-sha256
+set service dhcp-server dynamic-dns-update tsig-key reverse-172-18-201 secret eWF5YW15YW5vdGhlcmxpdHRsZWtleSE=
+</pre></div>
+</div>
+<p>Configure DDNS domains:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update forward-domain mydomain.net key-name mydomain-net
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 1 address '172.18.0.254'
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 1 port 1053
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 2 address '192.168.124.254'
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 2 port 53
+set service dhcp-server dynamic-dns-update forward-domain 201.18.172.in-addr.arpa key-name reverse-172-18-201
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 1 address '172.18.0.254'
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 1 port 1053
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 2 address '192.168.124.254'
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 2 port 53
+</pre></div>
+</div>
+</section>
+<section id="high-availability">
+<h4>High Availability<a class="headerlink" href="#high-availability" title="Link to this heading"></a></h4>
+<p>VyOS provides High Availability support for DHCP server. DHCP High
+Availability can act in two different modes:</p>
+<ul class="simple">
+<li><p><strong>Active-active</strong>: both DHCP servers will respond to DHCP requests. If
+<code class="docutils literal notranslate"><span class="pre">mode</span></code> is not defined, this is the default behavior.</p></li>
+<li><p><strong>Active-passive</strong>: only <code class="docutils literal notranslate"><span class="pre">primary</span></code> server will respond to DHCP requests.
+If this server goes offline, then <code class="docutils literal notranslate"><span class="pre">secondary</span></code> server will take place.</p></li>
+</ul>
+<p>DHCP High Availability must be configured explicitly by the following
+statements on both servers:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-mode-active-active-active-passive">
+set service dhcp-server high-availability mode [active-active | active-passive]</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-mode-active-active-active-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Define operation mode of High Availability feature. Default value if command
+is not specified is <code class="docutils literal notranslate"><span class="pre">active-active</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-source-address-address">
+set service dhcp-server high-availability source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Local IP <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> used when communicating to the HA peer.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-remote-address">
+set service dhcp-server high-availability remote &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-remote-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Remote peer IP <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> of the second DHCP server in this HA
+cluster.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-name-name">
+set service dhcp-server high-availability name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Define the name of the peer server to establish and identify the HA (High Availability) connection.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Make sure the specified value does not conflict with the system host-name.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-status-primary-secondary">
+set service dhcp-server high-availability status &lt;primary | secondary&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-status-primary-secondary" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The primary and secondary statements determines whether the server is primary
+or secondary.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>In order for the primary and the secondary DHCP server to keep
+their lease tables in sync, they must be able to reach each other on TCP
+port 647. If you have firewall rules in effect, adjust them accordingly.</p>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>The dialogue between HA partners is neither encrypted nor
+authenticated. Since most DHCP servers exist within an organisation’s own
+secure Intranet, this would be an unnecessary overhead. However, if you
+have DHCP HA peers whose communications traverse insecure networks,
+then we recommend that you consider the use of VPN tunneling between them
+to ensure that the HA partnership is immune to disruption
+(accidental or otherwise) via third parties.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="static-mappings">
+<span id="dhcp-server-v4-static-mapping"></span><h4>Static mappings<a class="headerlink" href="#static-mappings" title="Link to this heading"></a></h4>
+<p>You can specify a static DHCP assignment on a per-host basis (DHCP Reservations).
+You will need the MAC address of the station and your desired IP address. The
+address must be inside the subnet definition but can be outside the range statement.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-mac-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; mac &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-mac-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a new DHCP static mapping named <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code> which is valid for
+the host identified by its MAC <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-duid-identifier">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; duid &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-duid-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a new DHCP static mapping named <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code> which is valid for
+the host identified by its DHCP unique identifier (DUID) <code class="docutils literal notranslate"><span class="pre">&lt;identifier&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-ip-address-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; ip-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-ip-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Static DHCP IP address assigned to the host identified by <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>.
+IP address must be inside the <code class="docutils literal notranslate"><span class="pre">&lt;subnet&gt;</span></code> which is defined but can be outside
+the dynamic range created with <code class="docutils literal notranslate"><span class="pre">{cfgcmd}</span> <span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">subnet</span> <span class="pre">&lt;subnet&gt;</span> <span class="pre">range</span> <span class="pre">&lt;n&gt;</span></code>. If no ip-address is
+specified, an IP address from the dynamic pool is used.</p>
+<p>This is useful, for example, in combination with hostfile update.</p>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>This is the equivalent of the host block in dhcpd.conf of
+isc-dhcpd.</p>
+</div>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>IP address <code class="docutils literal notranslate"><span class="pre">192.168.1.100</span></code> shall be statically mapped to client named <code class="docutils literal notranslate"><span class="pre">client1</span></code></p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 subnet-id 1
+set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 static-mapping client1 ip-address 192.168.1.100
+set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 static-mapping client1 mac aa:bb:11:22:33:00
+</pre></div>
+</div>
+<p>The configuration will look as follows:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcp-server shared-network-name NET1
+ subnet 192.168.1.0/24 {
+     static-mapping client1 {
+         ip-address 192.168.1.100
+         mac aa:bb:11:22:33:00
+     }
+     subnet-id 1
+ }
+</pre></div>
+</div>
+</section>
+<section id="relay-agent-information-option-82">
+<h4>Relay agent information (Option 82)<a class="headerlink" href="#relay-agent-information-option-82" title="Link to this heading"></a></h4>
+<p>Some DHCP relays support the injection of information into a DHCP request, depending on
+where the request originated from. This is commonly used to determine the
+behaviour of the DHCP server, based on the port/switch combination where the
+request was first detected. I.e. the device plugged into a particular port (or
+set of ports) always gets the same IP address (or range of IP addresses). This
+information is usually included in the request using Option 82, hence this
+is what we call this part of the configuration.</p>
+<p>This behaviour is controlled in two parts. First, “client classes” are defined
+which determine which inputs match. Once a positive match has been found the
+request is “tagged” with this client class. Second, when the DHCP server
+processes the request it checks to see if the configuration has a client class
+defined. If it does then that part of the configuration will override the others</p>
+<p>Client classes can be applied at either the subnet or range level, depending on
+how you want the server to behave.</p>
+<p><strong>Client Class definition</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-circuit-id-value">
+set service dhcp-server client-class &lt;name&gt; relay-agent-information circuit-id &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-circuit-id-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a new client class (if not already defined) and set it to match on
+the “Circuit ID” part of the Option 82 field in the DHCP request. This is
+sub option “1” as specified by RFC 3046. The value specified here is either
+interpreted as a raw hex value, if it starts with the prefix 0x, or ASCII text
+otherwise. e.g. <code class="docutils literal notranslate"><span class="pre">e1-5</span></code> and <code class="docutils literal notranslate"><span class="pre">0x65312d35</span></code> are the same</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-remote-id-value">
+set service dhcp-server client-class &lt;name&gt; relay-agent-information remote-id &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-remote-id-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a new client class (if not already defined) and set it to match on
+the “Remote ID” part of the Option 82 field in the DHCP request. This is
+sub option “2” as specified by RFC 3046. The value specified here is either
+interpreted as a raw hex value, if it starts with the prefix 0x, or ASCII text
+otherwise. e.g. <code class="docutils literal notranslate"><span class="pre">10.100.0.41</span></code> and <code class="docutils literal notranslate"><span class="pre">0x31302e3130302e302e3431</span></code> are the
+same</p>
+</div>
+</div>
+<p><strong>Client Class application</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-client-class-class-name">
+set service dhcp-server shared-network-name &lt;subnet-name&gt; subnet &lt;CIDR&gt; client-class &lt;class-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-client-class-class-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Applies the Client Class with the name <code class="docutils literal notranslate"><span class="pre">&lt;class-name&gt;</span></code> to the subnet <code class="docutils literal notranslate"><span class="pre">&lt;subnet-name&gt;</span></code>.
+This means that whenever the client class matches a request it is always
+routed to this subnet definition first.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-range-range-name-client-class-class-name">
+set service dhcp-server shared-network-name &lt;subnet-name&gt; subnet &lt;CIDR&gt; range &lt;range-name&gt; client-class &lt;class-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-range-range-name-client-class-class-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Applies the Client Class with the name <code class="docutils literal notranslate"><span class="pre">&lt;class-name&gt;</span></code> to the range
+<code class="docutils literal notranslate"><span class="pre">&lt;range-name&gt;</span></code> which belongs to subnet <code class="docutils literal notranslate"><span class="pre">&lt;subnet-name&gt;</span></code>. This means that whenever the
+client class matches a request it is always routed to this range definition
+first.</p>
+</div>
+</div>
+<p>NB: Kea (the DHCP server used by VyOS) is programmed to offer as many
+alternatives as it can to repeated DHCP Discover requests. Some operating
+systems (Notably Microsoft Windows) make multiple DHCP Discover requests before
+settling on an address. This particularly seems to happen when the DHCP server
+isn’t set to authoritative. This may explain why the address you expect isn’t
+being chosen. Wireshark is helpful in these situations.</p>
+<p><strong>Example:</strong></p>
+<p>The following configuration example will classify requests coming in on port
+<code class="docutils literal notranslate"><span class="pre">e1-5</span></code> from DHCP Relay <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code> and make sure that they are allocated the
+address <code class="docutils literal notranslate"><span class="pre">192.0.2.4</span></code>. Any requests which do not match the circuit and remote ID
+will, instead, be allocated from the range otherRange in the usual manner.</p>
+<p>NB: Both the Circuit ID and Remote ID fields are arbitrary free text. <em>Most</em>
+switches set the Remote ID to the IP address of the management interface but
+that should not be relied upon. Check the documentation of your DHCP Relay for
+more detail or, as a measure of last resort, inspect the DHCP requests in
+Wireshark.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>service {
+    dhcp-server {
+        client-class className {
+            relay-agent-information {
+                circuit-id e1-5
+                remote-id 192.0.2.1
+            }
+        }
+        shared-network-name test {
+            subnet 192.0.2.0/24 {
+                range classNameRange {
+                    client-class className
+                    start 192.0.2.4
+                    stop 192.0.2.4
+                }
+                range otherRange {
+                    start 192.0.2.5
+                    stop 192.0.2.100
+                }
+                subnet-id 1
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+</section>
+<section id="matching-on-hostname-or-vendor-class-id-option-12-option-60">
+<h4>Matching on hostname or vendor class ID (Option 12 / Option 60)<a class="headerlink" href="#matching-on-hostname-or-vendor-class-id-option-12-option-60" title="Link to this heading"></a></h4>
+<p>In addition to relay agent information, a client class can match on the
+contents of the hostname (Option 12) or vendor class identifier (Option 60)
+sent by the client itself. This is commonly used to tell different device
+models apart within the same subnet, e.g. to hand out a model-specific
+boot file.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-hostname-value-value">
+set service dhcp-server client-class &lt;name&gt; hostname value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-hostname-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Match the exact hostname sent by the client. As with Option 82 above, a value
+starting with 0x is interpreted as raw hex, any other value as ASCII text.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-hostname-substring-value-value">
+set service dhcp-server client-class &lt;name&gt; hostname substring value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-hostname-substring-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Match if <code class="docutils literal notranslate"><span class="pre">value</span></code> appears anywhere in the hostname, case-insensitively. Unlike
+the exact <code class="docutils literal notranslate"><span class="pre">value</span></code> match above, <code class="docutils literal notranslate"><span class="pre">value</span></code> here must be plain ASCII text (not
+raw hex) and must not contain a single quote (<code class="docutils literal notranslate"><span class="pre">'</span></code>).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-value-value">
+set service dhcp-server client-class &lt;name&gt; vendor-class-id value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Same as <code class="docutils literal notranslate"><span class="pre">hostname</span></code> above, but matches on the vendor class identifier
+(Option 60) instead.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-substring-value-value">
+set service dhcp-server client-class &lt;name&gt; vendor-class-id substring value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-substring-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Match if <code class="docutils literal notranslate"><span class="pre">value</span></code> appears anywhere in the vendor class identifier, the same way
+as for <code class="docutils literal notranslate"><span class="pre">hostname</span> <span class="pre">substring</span> <span class="pre">value</span></code>.</p>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">value</span></code> and <code class="docutils literal notranslate"><span class="pre">substring</span></code> are mutually exclusive for a given match type.</p>
+</section>
+<section id="client-class-options">
+<h4>Client class options<a class="headerlink" href="#client-class-options" title="Link to this heading"></a></h4>
+<p>A client class can hand out its own DHCP options to every client it matches,
+independent of which subnet or pool the client’s lease is drawn from, using
+the same option syntax as the <a class="reference internal" href="#dhcp-server-v4-options"><span class="std std-ref">Options</span></a> described below.
+This does not hold for a subnet or a range that is restricted to a class with
+<code class="docutils literal notranslate"><span class="pre">client-class</span></code> (see above), it serves only the clients of that class.</p>
+<p>A DHCP option such as <code class="docutils literal notranslate"><span class="pre">domain-name</span></code> or <code class="docutils literal notranslate"><span class="pre">tftp-server-name</span></code> that is also set on
+the static mapping, the range, the subnet or the shared network takes
+precedence over the same option of a client class.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> and <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code> are special. Besides Option 67,
+<code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> sets the <code class="docutils literal notranslate"><span class="pre">file</span></code> field of the BOOTP header, and <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code>
+sets its <code class="docutils literal notranslate"><span class="pre">siaddr</span></code> field (the next server). For these header fields a matching
+client class takes precedence over the subnet and the shared network, and a
+static mapping takes precedence over the class. So with <code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> set on
+both the subnet and the client class, a client that reads Option 67 gets the
+value of the subnet and a client that reads the <code class="docutils literal notranslate"><span class="pre">file</span></code> field gets the value of
+the class.</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> and <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code> on the shared network, the subnet, the
+client class or the static mapping, not on a range. With the option on a range
+the DHCP server rejects its configuration and the commit fails (tested with
+Kea 3.0.3).</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-option-option-value">
+set service dhcp-server client-class &lt;name&gt; option &lt;option&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-option-option-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Deliver <code class="docutils literal notranslate"><span class="pre">&lt;option&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">&lt;value&gt;</span></code> to every client matching this client class.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-disable">
+set service dhcp-server client-class &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Disable the client class without removing it. A disabled client class is not
+written to the Kea configuration, its options are not handed out. A subnet that
+is restricted to the class with <code class="docutils literal notranslate"><span class="pre">client-class</span></code> serves no clients while the class
+is disabled.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<p>The following configuration hands out a model-specific boot file (Option 67)
+to two device models sharing the same subnet, identified by a substring of
+their DHCP hostname, without splitting the subnet into per-model pools:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>service {
+    dhcp-server {
+        client-class MODEL-A {
+            hostname {
+                substring {
+                    value model-a
+                }
+            }
+            option {
+                bootfile-name model-a.cfg
+            }
+        }
+        client-class MODEL-B {
+            hostname {
+                substring {
+                    value model-b
+                }
+            }
+            option {
+                bootfile-name model-b.cfg
+            }
+        }
+        shared-network-name phones {
+            subnet 192.0.2.0/24 {
+                range 0 {
+                    start 192.0.2.10
+                    stop 192.0.2.200
+                }
+                subnet-id 1
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+<p>Neither client class needs to be applied to the subnet or a range - Kea
+evaluates every defined client class against each request and merges in the
+options of every class that matches, regardless of which pool the lease
+comes from.</p>
+<p>Client classes are written to the DHCP server in the order of their names,
+numbers by value (<code class="docutils literal notranslate"><span class="pre">9</span></code> before <code class="docutils literal notranslate"><span class="pre">10</span></code>), otherwise alphabetical. If a client matches
+more than one class and those classes hand out the same option with different
+values, the value from the first matching class wins.</p>
+</section>
+</section>
+<section id="options">
+<span id="dhcp-server-v4-options"></span><h3>Options<a class="headerlink" href="#options" title="Link to this heading"></a></h3>
+<p>The following DHCP options can be set under
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> or
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">subnet</span> <span class="pre">&lt;subnet&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 11.8%" />
+<col style="width: 6.9%" />
+<col style="width: 22.5%" />
+<col style="width: 39.2%" />
+<col style="width: 19.6%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting name</p></th>
+<th class="head"><p>Option number</p></th>
+<th class="head"><p>DHCP option name</p></th>
+<th class="head"><p>Option description</p></th>
+<th class="head"><p>Multi</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bootfile-name</p></td>
+<td><p>67</p></td>
+<td><p>boot-file-name</p></td>
+<td><p>Bootstrap file name</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>bootfile-server</p></td>
+<td><p>siaddr</p></td>
+<td><p>next-server</p></td>
+<td><p>Server from which the initial boot file is to be loaded</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>bootfile-size</p></td>
+<td><p>13</p></td>
+<td><p>boot-size</p></td>
+<td><p>Bootstrap file size</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>captive-portal</p></td>
+<td><p>114</p></td>
+<td><p>v4-captive-portal</p></td>
+<td><p>Captive portal API endpoint</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>capwap-controller</p></td>
+<td><p>138</p></td>
+<td><p>capwap-ac-v4</p></td>
+<td><p>IPv4 address of CAPWAP access controller</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>client-prefix-length</p></td>
+<td><p>1</p></td>
+<td><p>subnet-mask</p></td>
+<td><p>Specifies the clients subnet mask as per RFC 950. If unset,
+subnet declaration is used.</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>default-router</p></td>
+<td><p>3</p></td>
+<td><p>routers</p></td>
+<td><p>IPv4 address of router on the client’s subnet</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>domain-name</p></td>
+<td><p>15</p></td>
+<td><p>domain-name</p></td>
+<td><p>Client domain name</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>domain-search</p></td>
+<td><p>119</p></td>
+<td><p>domain-search</p></td>
+<td><p>Client domain name search list</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>interface-mtu</p></td>
+<td><p>26</p></td>
+<td><p>interface-mtu</p></td>
+<td><p>Client interface MTU</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>ip-forwarding</p></td>
+<td><p>19</p></td>
+<td><p>ip-forwarding</p></td>
+<td><p>Enable IP forwarding on client</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>ipv6-only-preferred</p></td>
+<td><p>108</p></td>
+<td><p>v6-only-preferred</p></td>
+<td><p>Disable IPv4 on IPv6-only hosts (RFC 8925)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>name-server</p></td>
+<td><p>6</p></td>
+<td><p>domain-name-servers</p></td>
+<td><p>Domain Name Servers (DNS) addresses</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>ntp-server</p></td>
+<td><p>42</p></td>
+<td><p>ntp-servers</p></td>
+<td><p>IPv4 address of NTP server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>pop-server</p></td>
+<td><p>70</p></td>
+<td><p>pop-server</p></td>
+<td><p>IPv4 address of POP3 server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>server-identifier</p></td>
+<td><p>54</p></td>
+<td><p>dhcp-server-identifier</p></td>
+<td><p>IPv4 address for DHCP server identifier</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>smtp-server</p></td>
+<td><p>69</p></td>
+<td><p>smtp-server</p></td>
+<td><p>IPv4 address of SMTP server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>static-route</p></td>
+<td><p>121, 249</p></td>
+<td><p>classless-static-route, ms-classless-static-route</p></td>
+<td><p>Classless static route destination subnet</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>tftp-server-name</p></td>
+<td><p>66</p></td>
+<td><p>tftp-server-name</p></td>
+<td><p>TFTP server name</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-offset</p></td>
+<td><p>2</p></td>
+<td><p>time-offset</p></td>
+<td><p>Client subnet offset in seconds from Coordinated Universal Time
+(UTC)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>time-server</p></td>
+<td><p>4</p></td>
+<td><p>time-servers</p></td>
+<td><p>IPv4 address of time server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-zone</p></td>
+<td><p>100, 101</p></td>
+<td><p>pcode, tcode</p></td>
+<td><p>Time zone to send to clients (RFC 4833)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>vendor-option</p></td>
+<td><p>43</p></td>
+<td><p>vendor-encapsulated-options</p></td>
+<td><p>Vendor-specific options</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>wins-server</p></td>
+<td><p>44</p></td>
+<td><p>netbios-name-servers</p></td>
+<td><p>IPv4 address for Windows Internet Name Service (WINS) server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>wpad-url</p></td>
+<td><p>252</p></td>
+<td><p>wpad-url</p></td>
+<td><p>Web Proxy Autodiscovery (WPAD) URL</p></td>
+<td><p>N</p></td>
+</tr>
+</tbody>
+</table>
+<p>Multi: can be specified multiple times.</p>
+</section>
+<section id="example">
+<h3>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>Please see the <a class="reference internal" href="../../quick-start.html#dhcp-dns-quick-start"><span class="std std-ref">DHCP/DNS quick-start</span></a> configuration.</p>
+<section id="dhcp-server-v4-example-failover">
+<span id="id2"></span><h4>High Availability<a class="headerlink" href="#dhcp-server-v4-example-failover" title="Link to this heading"></a></h4>
+<p>Configuration of a DHCP HA pair:</p>
+<ul class="simple">
+<li><p>Setup DHCP HA for network 192.0.2.0/24</p></li>
+<li><p>Use active-active HA mode.</p></li>
+<li><p>Default gateway and DNS server is at <code class="docutils literal notranslate"><span class="pre">192.0.2.254</span></code></p></li>
+<li><p>The primary DHCP server named dhcp-primary uses address <code class="docutils literal notranslate"><span class="pre">192.168.189.252</span></code></p></li>
+<li><p>The secondary DHCP server with named dhcp-secondary uses address <code class="docutils literal notranslate"><span class="pre">192.168.189.253</span></code></p></li>
+<li><p>DHCP range spans from <code class="docutils literal notranslate"><span class="pre">192.168.189.10</span></code> - <code class="docutils literal notranslate"><span class="pre">192.168.189.250</span></code></p></li>
+</ul>
+<p>Common configuration, valid for both primary and secondary node.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option default-router '192.0.2.254'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option name-server '192.0.2.254'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option domain-name 'vyos.net'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 range 0 start '192.0.2.10'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 range 0 stop '192.0.2.250'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 subnet-id '1'
+</pre></div>
+</div>
+<p><strong>Primary</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server high-availability mode 'active-active'
+set service dhcp-server high-availability source-address '192.168.189.252'
+set service dhcp-server high-availability name 'dhcp-secondary'
+set service dhcp-server high-availability remote '192.168.189.253'
+set service dhcp-server high-availability status 'primary'
+</pre></div>
+</div>
+<p><strong>Secondary</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server high-availability mode 'active-active'
+set service dhcp-server high-availability source-address '192.168.189.253'
+set service dhcp-server high-availability name 'dhcp-primary'
+set service dhcp-server high-availability remote '192.168.189.252'
+set service dhcp-server high-availability status 'secondary'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation-mode">
+<span id="dhcp-server-v4-example-raw"></span><h3>Operation Mode<a class="headerlink" href="#operation-mode" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-server">
+show log dhcp server</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show DHCP server daemon log file</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-client">
+show log dhcp client</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-client" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show logs from all DHCP client processes.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-client-interface-interface">
+show log dhcp client interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-client-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show logs from specific <code class="docutils literal notranslate"><span class="pre">interface</span></code> DHCP client process.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcp-server">
+restart dhcp server</span>
+<a class="cmdlink" href="#opcmd-restart-dhcp-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Restart the DHCP server</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-statistics">
+show dhcp server statistics</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show the DHCP server statistics:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server statistics
+Pool           Size    Leases    Available  Usage
+-----------  ------  --------  -----------  -------
+dhcpexample      99         2           97  2%
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-statistics-pool-pool">
+show dhcp server statistics pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-statistics-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show the DHCP server statistics for the specified pool.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases">
+show dhcp server leases</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show statuses of all active leases:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool      Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  --------  ----------  --------
+192.168.11.134  00:50:79:66:68:09  active   2023/11/29 09:51:05  2023/11/29 10:21:05  0:24:10      LAN       VPCS1       local
+192.168.11.133  50:00:00:06:00:00  active   2023/11/29 09:51:38  2023/11/29 10:21:38  0:24:43      LAN       VYOS-6      local
+10.11.11.108    50:00:00:05:00:00  active   2023/11/29 09:51:43  2023/11/29 10:21:43  0:24:48      VIF-1001  VYOS5       local
+192.168.11.135  00:50:79:66:68:07  active   2023/11/29 09:55:16  2023/11/29 09:59:16  0:02:21                            remote
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>Static mappings aren’t shown. To show all states, use
+<code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">dhcp</span> <span class="pre">server</span> <span class="pre">leases</span> <span class="pre">state</span> <span class="pre">all</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-origin-local-remote">
+show dhcp server leases origin [local | remote]</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-origin-local-remote" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show statuses of all active leases granted by local (this server) or
+remote (failover server):</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases origin remote
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool      Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  --------  ----------  --------
+192.168.11.135  00:50:79:66:68:07  active   2023/11/29 09:55:16  2023/11/29 09:59:16  0:02:21                            remote
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-pool-pool">
+show dhcp server leases pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show only leases in the specified pool.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases pool LAN
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool    Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  ------  ----------  --------
+192.168.11.134  00:50:79:66:68:09  active   2023/11/29 09:51:05  2023/11/29 10:21:05  0:23:55      LAN     VPCS1       local
+192.168.11.133  50:00:00:06:00:00  active   2023/11/29 09:51:38  2023/11/29 10:21:38  0:24:28      LAN     VYOS-6      local
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-sort-key">
+show dhcp server leases sort &lt;key&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-sort-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Sort the output by the specified key. Possible keys: ip, hardware_address,
+state, start, end, remaining, pool, hostname (default = ip)</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-state-state">
+show dhcp server leases state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show only leases with the specified state. Possible states: all, active,
+free, expired, released, abandoned, reset, backup (default = active)</p>
+</div>
+</div>
+</section>
+</section>
+<section id="ipv6-server">
+<h2>IPv6 server<a class="headerlink" href="#ipv6-server" title="Link to this heading"></a></h2>
+<p>The network topology is declared by shared-network-name and subnet
+declarations. The DHCPv6 service can serve multiple shared networks, with each
+shared network having one or more subnets. Each subnet must be present on an
+interface. A range can be declared inside a subnet to define a pool of dynamic
+addresses. Prefix delegation and static mappings can assign prefixes or fixed
+addresses to clients based on their DUID.</p>
+<section id="dhcp-server-v6-config">
+<span id="id3"></span><h3>Configuration<a class="headerlink" href="#dhcp-server-v6-config" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-preference-preference-value">
+set service dhcpv6-server preference &lt;preference value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-preference-preference-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Clients receiving advertise messages from multiple servers choose the server
+with the highest preference value. The range for this value is <code class="docutils literal notranslate"><span class="pre">0...255</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-log-level-fatal-error-warn-info-debug">
+set service dhcpv6-server log-level &lt;fatal | error | warn | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-log-level-fatal-error-warn-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set the logging verbosity of the Kea DHCPv6 server. The default level is
+<code class="docutils literal notranslate"><span class="pre">info</span></code>.</p>
+</div>
+</div>
+<section id="id4">
+<h4>Shared network options<a class="headerlink" href="#id4" title="Link to this heading"></a></h4>
+<p>The following DHCPv6 options apply to an entire shared network. All subnets
+inherit these values unless the same option is set locally.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-captive-portal-url">
+set service dhcpv6-server shared-network-name &lt;name&gt; option captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Captive portal API endpoint (DHCPv6 Option 103).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-capwap-controller-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option capwap-controller &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-capwap-controller-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP address of CAPWAP access controller (DHCPv6 Option 52).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-domain-search-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Domain name used when completing DNS requests where no full FQDN is passed.
+This option can be given multiple times if you need multiple search domains
+(DHCPv6 Option 24).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-info-refresh-time-seconds">
+set service dhcpv6-server shared-network-name &lt;name&gt; option info-refresh-time &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-info-refresh-time-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Time in seconds that stateless clients should wait between refreshing the
+information they were given (DHCPv6 Option 32).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-name-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Inform the client that the DNS server can be found at <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (DHCPv6
+Option 23). Multiple DNS servers can be defined.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-domain-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nis-domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-domain-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>A <abbr title="Network Information Service">NIS</abbr> domain name for clients to use
+(DHCPv6 Option 29).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nis-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6 address of a NIS server (DHCPv6 Option 27). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-domain-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nisplus-domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-domain-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>A <abbr title="Network Information Service Plus">NIS+</abbr> domain name for clients to
+use (DHCPv6 Option 30).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nisplus-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6 address of a NIS+ server (DHCPv6 Option 28). This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sip-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option sip-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sip-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6 address of <abbr title="Session Initiation Protocol">SIP</abbr> server (DHCPv6
+Option 21 and 22, <code class="docutils literal notranslate"><span class="pre">sip-server-dns</span></code> and <code class="docutils literal notranslate"><span class="pre">sip-server-addr</span></code>). This option can be
+specified multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sntp-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option sntp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sntp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6 address of an SNTP server for clients to use (DHCPv6 Option 31). This
+option can be specified multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-time-zone-timezone">
+set service dhcpv6-server shared-network-name &lt;name&gt; option time-zone &lt;timezone&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-time-zone-timezone" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Time zone to send to clients (DHCPv6 Options 41 and 42,
+<code class="docutils literal notranslate"><span class="pre">new-posix-timezone</span></code> and <code class="docutils literal notranslate"><span class="pre">new-tzdb-timezone</span></code>, RFC 4833).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-vendor-option-vendor-option-name-value">
+set service dhcpv6-server shared-network-name &lt;name&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Specify a vendor-specific DHCPv6 option for the shared network (DHCPv6
+Option 17). This option can be specified multiple times.</p>
+</div>
+</div>
+</section>
+<section id="id5">
+<h4>Individual Client Subnet<a class="headerlink" href="#id5" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-interface-interface">
+set service dhcpv6-server shared-network-name &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Bind shared network <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> to <code class="docutils literal notranslate"><span class="pre">&lt;interface&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-subnet-id-id">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; subnet-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-subnet-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>This configuration parameter is required and must be unique to each subnet.
+It is required to map subnets to lease file entries.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-lease-time-default-maximum-minimum-seconds">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; lease-time {default | maximum | minimum} &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-lease-time-default-maximum-minimum-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>The default lease time for DHCPv6 leases is 24 hours. This can be changed by
+supplying a <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">maximum</span></code> and <code class="docutils literal notranslate"><span class="pre">minimum</span></code>. All
+values need to be supplied in seconds.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-start-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; range &lt;n&gt; start &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-start-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create DHCPv6 address range with a range id of <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. DHCPv6 leases are taken
+from this pool. The pool starts at address <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-stop-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; range &lt;n&gt; stop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-stop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create DHCPv6 address range with a range id of <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. DHCPv6 leases are taken
+from this pool. The pool stops at address <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="prefix-delegation">
+<h4>Prefix Delegation<a class="headerlink" href="#prefix-delegation" title="Link to this heading"></a></h4>
+<p>To hand out individual prefixes to your clients the following configuration is
+used:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-prefix-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; prefix-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-prefix-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Delegate prefixes from <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code> to clients in subnet <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code>. Range
+is defined by <code class="docutils literal notranslate"><span class="pre">&lt;length&gt;</span></code> in bits, 32 to 64.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-delegated-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; delegated-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-delegated-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Hand out prefixes of size <code class="docutils literal notranslate"><span class="pre">&lt;length&gt;</span></code> in bits from <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code> to clients
+in subnet <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code> when the request for prefix delegation.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-exclude-prefix">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; excluded-prefix &lt;exclude-prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-exclude-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Exclude <code class="docutils literal notranslate"><span class="pre">&lt;exclude-prefix&gt;</span></code> from <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; excluded-prefix-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Define length of exclude prefix in <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code>.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>A shared network named <code class="docutils literal notranslate"><span class="pre">PD-NET</span></code> serves subnet <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code>.</p></li>
+<li><p>It is connected to <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p></li>
+<li><p>Address pool shall be <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> through <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>It hands out prefixes <code class="docutils literal notranslate"><span class="pre">2001:db8:0:10::/64</span></code> through <code class="docutils literal notranslate"><span class="pre">2001:db8:0:1f::/64</span></code>.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'PD-NET' interface 'eth1'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 prefix-delegation prefix 2001:db8:0:10:: delegated-length '64'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 prefix-delegation prefix 2001:db8:0:10:: prefix-length '60'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+</section>
+<section id="address-pools">
+<h4>Address pools<a class="headerlink" href="#address-pools" title="Link to this heading"></a></h4>
+<p>DHCPv6 address pools must be configured for the system to act as a DHCPv6
+server. The following example describes a common scenario.</p>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>A shared network named <code class="docutils literal notranslate"><span class="pre">NET1</span></code> serves subnet <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code></p></li>
+<li><p>It is connected to <code class="docutils literal notranslate"><span class="pre">eth1</span></code></p></li>
+<li><p>DNS server is located at <code class="docutils literal notranslate"><span class="pre">2001:db8::ffff</span></code></p></li>
+<li><p>Address pool shall be <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> through <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>Lease time will be left at the default value which is 24 hours</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET' interface 'eth1'
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 option name-server 2001:db8::ffff
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+<p>The configuration will look as follows:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server
+    shared-network-name NET1 {
+        subnet 2001:db8::/64 {
+           range 1 {
+              start 2001:db8::100
+              stop 2001:db8::199
+           }
+           option {
+              name-server 2001:db8::ffff
+           }
+           subnet-id 1
+        }
+    }
+</pre></div>
+</div>
+</section>
+<section id="dhcp-server-v6-static-mapping">
+<span id="id6"></span><h4>Static mappings<a class="headerlink" href="#dhcp-server-v6-static-mapping" title="Link to this heading"></a></h4>
+<p>In order to map specific IPv6 addresses to specific hosts static mappings can
+be created (DHCPv6 Reservations). The following example explains the process.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-duid-identifier">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; duid &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-duid-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a new DHCPv6 static mapping named <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code> which is valid for
+the host identified by its DHCP unique identifier (DUID) <code class="docutils literal notranslate"><span class="pre">&lt;identifier&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-address-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; ipv6-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Static IPv6 address assigned to the host identified by <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>. This option can be specified
+multiple times.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-prefix-delegated-prefix">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; ipv6-prefix &lt;delegated-prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-prefix-delegated-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Static IPv6 prefix assigned to the host identified by <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<ul class="simple">
+<li><p>IPv6 address <code class="docutils literal notranslate"><span class="pre">2001:db8::101</span></code> shall be statically mapped</p></li>
+<li><p>IPv6 prefix <code class="docutils literal notranslate"><span class="pre">2001:db8:0:101::/64</span></code> shall be statically mapped</p></li>
+<li><p>Host specific mapping shall be named <code class="docutils literal notranslate"><span class="pre">client1</span></code></p></li>
+</ul>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>The identifier is the device’s DUID: colon-separated hex list (as
+used by isc-dhcp option dhcpv6.client-id). If the device already has a
+dynamic lease from the DHCPv6 server, its DUID can be found with <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">service</span> <span class="pre">dhcpv6</span> <span class="pre">server</span> <span class="pre">leases</span></code>. The DUID begins at the 5th octet (after the
+4th colon) of IAID_DUID.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 ipv6-address 2001:db8::101
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 ipv6-prefix 2001:db8:0:101::/64
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 duid 00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+</pre></div>
+</div>
+<p>The configuration will look as follows:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server shared-network-name NET1
+ subnet 2001:db8::/64 {
+     static-mapping client1 {
+         duid 00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+         ipv6-address 2001:db8::101
+         ipv6-prefix 2001:db8:0:101::/64
+     }
+ }
+</pre></div>
+</div>
+</section>
+</section>
+<section id="dhcp-server-v6-options">
+<span id="id7"></span><h3>Options<a class="headerlink" href="#dhcp-server-v6-options" title="Link to this heading"></a></h3>
+<p>The following DHCPv6 options can be set under
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcpv6-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> or under
+<code class="docutils literal notranslate"><span class="pre">subnet</span> <span class="pre">&lt;prefix&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> within the same shared network.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 11.8%" />
+<col style="width: 6.9%" />
+<col style="width: 22.5%" />
+<col style="width: 39.2%" />
+<col style="width: 19.6%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting name</p></th>
+<th class="head"><p>Option number</p></th>
+<th class="head"><p>DHCP option name</p></th>
+<th class="head"><p>Option description</p></th>
+<th class="head"><p>Multi</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>captive-portal</p></td>
+<td><p>103</p></td>
+<td><p>v6-captive-portal</p></td>
+<td><p>Captive portal API endpoint</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>capwap-controller</p></td>
+<td><p>52</p></td>
+<td><p>capwap-ac-v6</p></td>
+<td><p>IPv6 address of CAPWAP access controller</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>domain-search</p></td>
+<td><p>24</p></td>
+<td><p>domain-search</p></td>
+<td><p>Client domain name search list</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>info-refresh-time</p></td>
+<td><p>32</p></td>
+<td><p>information-refresh-time</p></td>
+<td><p>Time in seconds that stateless clients should wait between
+refreshing information</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>name-server</p></td>
+<td><p>23</p></td>
+<td><p>dns-servers</p></td>
+<td><p>Domain Name Servers (DNS) addresses</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>nis-domain</p></td>
+<td><p>29</p></td>
+<td><p>nis-domain-name</p></td>
+<td><p>NIS domain name for client to use</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>nis-server</p></td>
+<td><p>27</p></td>
+<td><p>nis-servers</p></td>
+<td><p>IPv6 address of a NIS server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>nisplus-domain</p></td>
+<td><p>30</p></td>
+<td><p>nisp-domain-name</p></td>
+<td><p>NIS+ domain name for client to use</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>nisplus-server</p></td>
+<td><p>28</p></td>
+<td><p>nisp-servers</p></td>
+<td><p>IPv6 address of a NIS+ server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>sip-server</p></td>
+<td><p>21, 22</p></td>
+<td><p>sip-server-dns, sip-server-addr</p></td>
+<td><p>IPv6 address of SIP server</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>sntp-server</p></td>
+<td><p>31</p></td>
+<td><p>sntp-servers</p></td>
+<td><p>IPv6 address of an SNTP server for client to use</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-zone</p></td>
+<td><p>41, 42</p></td>
+<td><p>new-posix-timezone, new-tzdb-timezone</p></td>
+<td><p>Time zone to send to clients (RFC 4833)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>vendor-option</p></td>
+<td><p>17</p></td>
+<td><p>vendor-opts</p></td>
+<td><p>Vendor-specific options</p></td>
+<td><p>Y</p></td>
+</tr>
+</tbody>
+</table>
+<p>Multi: can be specified multiple times.</p>
+</section>
+<section id="id8">
+<h3>Example<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<p>DHCPv6 address pools must be configured for the system to act as a DHCPv6
+server. The following example describes a common scenario.</p>
+<ul class="simple">
+<li><p>A shared network named <code class="docutils literal notranslate"><span class="pre">NET1</span></code> serves subnet <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code></p></li>
+<li><p>It is connected to <code class="docutils literal notranslate"><span class="pre">eth1</span></code></p></li>
+<li><p>DNS server is located at <code class="docutils literal notranslate"><span class="pre">2001:db8::ffff</span></code></p></li>
+<li><p>Address pool shall be <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> through <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>Lease time will be left at the default value which is 24 hours</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET1' interface 'eth1'
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 option name-server 2001:db8::ffff
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+<p>The configuration will look as follows:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server
+    shared-network-name NET1 {
+        subnet 2001:db8::/64 {
+           range 1 {
+              start 2001:db8::100
+              stop 2001:db8::199
+           }
+           option {
+              name-server 2001:db8::ffff
+           }
+           subnet-id 1
+        }
+    }
+</pre></div>
+</div>
+</section>
+<section id="dhcp-server-v6-op-cmd">
+<span id="id9"></span><h3>Operation Mode<a class="headerlink" href="#dhcp-server-v6-op-cmd" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-server">
+show log dhcpv6 server</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show DHCPv6 server daemon log file</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-client">
+show log dhcpv6 client</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-client" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show logs from all DHCPv6 client processes.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-client-interface-interface">
+show log dhcpv6 client interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-client-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show logs from specific <code class="docutils literal notranslate"><span class="pre">interface</span></code> DHCPv6 client process.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcpv6-server">
+restart dhcpv6 server</span>
+<a class="cmdlink" href="#opcmd-restart-dhcpv6-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>To restart the DHCPv6 server</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases">
+show dhcpv6 server leases</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Shows status of all assigned leases:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcpv6 server leases
+IPv6 address      State    Last communication    Lease expiration     Remaining    Type   Pool      DUID
+----------------  -------  --------------------  -------------------  -----------  -----  --------  --------------------------------------------
+2001:db8::101     active   2019/12/05 19:40:10   2019/12/06 07:40:10  11:45:21     IA_NA  NET1      98:76:54:32:00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+2001:db8::102     active   2019/12/05 14:01:23   2019/12/06 02:01:23  6:06:34      IA_NA  NET1      87:65:43:21:00:01:00:01:11:22:33:44:fa:fb:fc:fd:fe:ff
+2001:db8:10::/64  active   2019/12/05 23:20:10   2019/12/06 11:40:10  11:45:21     IA_PD  PD-NET1   98:76:54:32:00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+</pre></div>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>Static mappings aren’t shown. To show all states, use <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">dhcp</span> <span class="pre">server</span> <span class="pre">leases</span> <span class="pre">state</span> <span class="pre">all</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-pool-pool">
+show dhcpv6 server leases pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show only leases in the specified pool.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-sort-key">
+show dhcpv6 server leases sort &lt;key&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-sort-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Sort the output by the specified key. Possible keys: expires, iaid_duid, ip,
+last_comm, pool, remaining, state, type (default = ip)</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-state-state">
+show dhcpv6 server leases state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Show only leases with the specified state. Possible states: abandoned,
+active, all, backup, expired, free, released, reset (default = active)</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="dhcp-relay.html" class="btn btn-neutral float-left" title="DHCP relay" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="dns.html" class="btn btn-neutral float-right" title="DNS forwarding" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

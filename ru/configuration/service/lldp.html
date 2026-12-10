@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="LLDP is a vendor-neutral Layer 2 protocol that lets devices advertise their identity, capabilities, and management addresses to directly connected neighbors and learn the same from them. " name="description" />
+<meta content="lldp, lldp-med, cdp, edp, fdp, sonmp, neighbor-discovery" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLDP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/lldp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Повторитель mDNS" href="mdns.html" />
+    <link rel="prev" title="Сервер IPoE" href="ipoe-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">LLDP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">LLDP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/lldp.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="lldp">
+<span id="id1"></span><h1>LLDP<a class="headerlink" href="#lldp" title="Link to this heading"></a></h1>
+<p><abbr title="Link Layer Discovery Protocol">LLDP</abbr> — это независимый от производителя протокол канального уровня (Layer 2), который позволяет устройствам объявлять свою идентичность, возможности и адреса управления непосредственно подключённым соседям и узнавать ту же информацию от них. LLDP определён в стандарте IEEE 802.1AB, Station and Media Access Control Connectivity Discovery.</p>
+<p>Каждое устройство периодически отправляет кадры LLDP на каждом интерфейсе, где включена передача LLDP, и записывает полученную информацию в локальную базу данных соседей. Эту базу данных также можно опрашивать через <abbr title="Simple Network Management Protocol">SNMP</abbr> (см. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">lldp</span> <span class="pre">snmp</span></code>), поэтому топологию всей сети с поддержкой LLDP можно построить, опрашивая каждое устройство по очереди. Объявляемая информация может включать:</p>
+<ul class="simple">
+<li><p>Имя и описание системы</p></li>
+<li><p>Имя и описание порта</p></li>
+<li><p>Имя VLAN</p></li>
+<li><p>IP-адрес управления</p></li>
+<li><p>Возможности системы (роль устройства: маршрутизатор, мост (bridge), телефон и т. д.)</p></li>
+<li><p>Параметры физического канала, такие как скорость, дуплекс и автосогласование (MAC/PHY)</p></li>
+<li><p>Питание по Ethernet (MDI power)</p></li>
+<li><p>Агрегация каналов (bonding)</p></li>
+</ul>
+<p>LLDP предоставляет функциональность, аналогичную проприетарным протоколам, таким как <abbr title="Cisco Discovery Protocol">CDP</abbr>, <abbr title="Extreme Discovery Protocol">EDP</abbr>, <abbr title="Foundry Discovery Protocol">FDP</abbr> и <abbr title="SynOptics Network Management Protocol">SONMP</abbr>. Вы можете настроить VyOS для взаимодействия с устройствами, работающими по этим протоколам, с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">lldp</span> <span class="pre">legacy-protocols</span></code>.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp">
+set service lldp</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите службу LLDP.</strong></p>
+<p>Без дополнительной настройки служба отправляет и обрабатывает кадры LLDP на каждом доступном локальном интерфейсе.</p>
+<p>Настройте <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">lldp</span> <span class="pre">interface</span></code>, чтобы ограничить её выбранными интерфейсами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface">
+set service lldp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите LLDP на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы включить LLDP на нескольких интерфейсах. Специальное значение <code class="docutils literal notranslate"><span class="pre">all</span></code> включает LLDP на каждом доступном локальном интерфейсе.</p>
+<p>После включения LLDP с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">lldp</span></code> он по умолчанию работает на всех доступных локальных интерфейсах. Настройка одного или нескольких интерфейсов здесь строго ограничивает LLDP только настроенными, отключая LLDP на всех остальных интерфейсах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1
+set service lldp interface eth2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-mode-disable-rx-tx-tx-rx">
+set service lldp interface &lt;interface&gt; mode &lt;disable | rx-tx | tx | rx&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-mode-disable-rx-tx-tx-rx" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте административный статус LLDP на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">rx-tx</span></code>: Отправляет кадры LLDP и обрабатывает полученные.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx</span></code>: Обрабатывает только полученные кадры, поэтому маршрутизатор узнаёт о своих соседях, не объявляя о себе.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tx</span></code>: Отправляет только кадры.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Не отправляет и не обрабатывает кадры на интерфейсе.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">rx-tx</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 mode rx
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-latitude-latitude">
+set service lldp interface &lt;interface&gt; location coordinate-based latitude &lt;latitude&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-latitude-latitude" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте широту координатно-зависимого местоположения LLDP-MED, объявляемого на указанном интерфейсе.</strong></p>
+<p>Значение — десятичное число, за которым следует N или S. Необходимо настроить и широту, и долготу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 location coordinate-based latitude 37.524449N
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-longitude-longitude">
+set service lldp interface &lt;interface&gt; location coordinate-based longitude &lt;longitude&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-longitude-longitude" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте долготу координатно-зависимого местоположения LLDP-MED, объявляемого на указанном интерфейсе.</strong></p>
+<p>Значение — десятичное число, за которым следует E или W. Необходимо настроить и широту, и долготу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 location coordinate-based longitude 122.267255W
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-altitude-altitude">
+set service lldp interface &lt;interface&gt; location coordinate-based altitude &lt;altitude&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-altitude-altitude" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте высоту в метрах координатно-зависимого местоположения LLDP-MED, объявляемого на указанном интерфейсе.</strong></p>
+<p>Значение — положительное или отрицательное число метров, где 0 означает отсутствие высоты. Высота является частью координатно-зависимого местоположения, поэтому для её объявления также необходимо настроить широту и долготу.</p>
+<p>По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 location coordinate-based altitude 12
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-datum-wgs84-nad83-mllw">
+set service lldp interface &lt;interface&gt; location coordinate-based datum &lt;WGS84 | NAD83 | MLLW&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-location-coordinate-based-datum-wgs84-nad83-mllw" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте геодезическую систему отсчёта координатно-зависимого местоположения LLDP-MED, объявляемого на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">WGS84</span></code> и <code class="docutils literal notranslate"><span class="pre">NAD83</span></code> выбирают соответствующую геодезическую систему отсчёта.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MLLW</span></code> выбирает NAD83 в сочетании с приливной системой отсчёта <abbr title="Mean Lower Low Water">MLLW</abbr>, используемой там, где высота отсчитывается от приливного уровня воды.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">WGS84</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 location coordinate-based datum NAD83
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-interface-interface-location-elin-number">
+set service lldp interface &lt;interface&gt; location elin &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-interface-interface-location-elin-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Объявляйте номер идентификации местоположения для экстренных вызовов <abbr title="Emergency Location Identification Number">ELIN</abbr> на указанном интерфейсе.</strong></p>
+<p>Значение — от 10 до 25 цифр.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp interface eth1 location elin 1234567890
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-management-address-address">
+set service lldp management-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-management-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Объявляйте указанный IPv4- или IPv6-адрес соседям LLDP как адрес управления.</strong></p>
+<p>Повторите команду, чтобы объявить несколько адресов. VyOS генерирует предупреждение при commit, если адрес является loopback-адресом или не назначен ни одному интерфейсу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp management-address 192.0.2.1
+set service lldp management-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-snmp">
+set service lldp snmp</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-snmp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Разрешите опрос базы данных LLDP через SNMP.</strong></p>
+<p>Требуется настроенная служба SNMP (см. <a class="reference internal" href="snmp.html#snmp"><span class="std std-ref">SNMP</span></a>). В противном случае commit завершается неудачей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp snmp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-lldp-legacy-protocols-cdp-edp-fdp-sonmp">
+set service lldp legacy-protocols &lt;cdp | edp | fdp | sonmp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-lldp-legacy-protocols-cdp-edp-fdp-sonmp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите обработку указанного проприетарного протокола обнаружения в службе LLDP:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cdp</span></code>: Маршрутизаторы и коммутаторы Cisco.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edp</span></code>: Маршрутизаторы и коммутаторы Extreme.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fdp</span></code>: Маршрутизаторы и коммутаторы Foundry.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sonmp</span></code>: Маршрутизаторы и коммутаторы Nortel.</p></li>
+</ul>
+<p>После получения кадра включённого протокола на интерфейсе VyOS также передаёт этот протокол на интерфейсе.</p>
+<p>Повторите команду, чтобы включить обработку нескольких протоколов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service lldp legacy-protocols cdp
+</pre></div>
+</div>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-lldp-neighbors">
+show lldp neighbors</span>
+<a class="cmdlink" href="#opcmd-show-lldp-neighbors" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать всех соседей, обнаруженных через LLDP или включённые устаревшие протоколы.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-lldp-neighbors-detail">
+show lldp neighbors detail</span>
+<a class="cmdlink" href="#opcmd-show-lldp-neighbors-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать подробную информацию об обнаруженных соседях.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-lldp-neighbors-interface-interface">
+show lldp neighbors interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-lldp-neighbors-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать соседей, обнаруженных на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-lldp-neighbors-interface-interface-detail">
+show lldp neighbors interface &lt;interface&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-lldp-neighbors-interface-interface-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать подробную информацию о соседях, обнаруженных на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-lldp">
+show log lldp</span>
+<a class="cmdlink" href="#opcmd-show-log-lldp" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать журнал службы LLDP с момента последней загрузки.</strong></p>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipoe-server.html" class="btn btn-neutral float-left" title="Сервер IPoE" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="mdns.html" class="btn btn-neutral float-right" title="Повторитель mDNS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

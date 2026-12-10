@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenVPN &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/interfaces/openvpn.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Между площадками" href="openvpn-examples.html" />
+    <link rel="prev" title="MACsec" href="macsec.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Интерфейсы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bonding.html">Агрегация (bond)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bridge.html">Мост</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dummy.html">Dummy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ethernet.html">Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="geneve.html">Geneve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="l2tpv3.html">L2TPv3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="loopback.html">Loopback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="macsec.html">MACsec</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">OpenVPN</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation-mode">Режим эксплуатации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="wireguard.html">WireGuard</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe.html">PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pseudo-ethernet.html">MACVLAN (псевдо-Ethernet)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sstp-client.html">Клиент SSTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tunnel.html">Туннель</a></li>
+<li class="toctree-l3"><a class="reference internal" href="virtual-ethernet.html">Виртуальный Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vti.html">VTI (виртуальный туннельный интерфейс)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vxlan.html">VXLAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wireless.html">Беспроводная сеть LAN / Wi-Fi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wwan.html">WWAN</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Интерфейсы</a></li>
+      <li class="breadcrumb-item active">OpenVPN</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/interfaces/openvpn.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="openvpn">
+<span id="id1"></span><h1>OpenVPN<a class="headerlink" href="#openvpn" title="Link to this heading"></a></h1>
+<p>Традиционно аппаратные маршрутизаторы используют исключительно IPsec, поскольку его легко реализовать в аппаратном обеспечении, а их процессоры недостаточно мощны для программного шифрования. Для VyOS это ограничение менее актуально, так как это программный маршрутизатор.</p>
+<p>OpenVPN давно и широко используется на платформах UNIX и является популярным выбором для VPN удалённого доступа. Он также поддерживает соединения между площадками.</p>
+<p>OpenVPN имеет следующие преимущества:</p>
+<ul class="simple">
+<li><p>Он использует одно соединение TCP или UDP и не зависит от адресов источника пакетов, поэтому работает даже через двойной NAT. Это делает его хорошо подходящим для публичных точек доступа.</p></li>
+<li><p>Он прост в настройке и обеспечивает очень гибкое раздельное туннелирование (split tunneling).</p></li>
+<li><p>Для любой платформы доступно множество клиентских графических интерфейсов.</p></li>
+</ul>
+<p>К недостаткам относятся:</p>
+<ul class="simple">
+<li><p>Он медленнее IPsec из-за больших накладных расходов протокола и потому, что работает в пространстве пользователя, тогда как IPsec в Linux работает в режиме ядра.</p></li>
+<li><p>Ни одна операционная система не включает клиентское программное обеспечение OpenVPN по умолчанию.</p></li>
+</ul>
+<p>В CLI VyOS OpenVPN настраивается как сетевой интерфейс командой <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">openvpn</span></code>, а не <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vpn</span></code>, что часто упускают из виду.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-authentication-password-text">
+set interfaces openvpn &lt;interface&gt; authentication password &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-authentication-password-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает пароль для метода аутентификации</strong> <code class="docutils literal notranslate"><span class="pre">auth-user-pass</span></code><strong>.</strong></p>
+<p>Этот параметр применяется только к клиентам OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-authentication-username-text">
+set interfaces openvpn &lt;interface&gt; authentication username &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-authentication-username-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает имя пользователя для метода аутентификации</strong> <code class="docutils literal notranslate"><span class="pre">auth-user-pass</span></code><strong>.</strong></p>
+<p>Этот параметр применяется только к клиентам OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-description-description">
+set interfaces openvpn &lt;interface&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает описание для интерфейса OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-device-type-tap-tun">
+set interfaces openvpn &lt;interface&gt; device-type &lt;tap | tun&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-device-type-tap-tun" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тип виртуального сетевого устройства для интерфейса OpenVPN:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tun</span></code> <strong>(по умолчанию)</strong>: Работает на уровне 3, инкапсулируя пакеты IPv4 или IPv6.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tap</span></code>: Работает на уровне 2, инкапсулируя кадры Ethernet 802.3.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-disable">
+set interfaces openvpn &lt;interface&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает конкретный интерфейс OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-encryption-cipher-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-none">
+set interfaces openvpn &lt;interface&gt; encryption cipher &lt; 3des | aes128 | aes128gcm | aes192 | aes192gcm | aes256 | aes256gcm | none &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-encryption-cipher-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает статический шифр для туннеля OpenVPN.</strong></p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">cipher</span></code> соответствует директиве OpenVPN <code class="docutils literal notranslate"><span class="pre">--cipher</span></code> и задаёт алгоритм симметричного шифрования как для канала управления, так и для канала данных.</p>
+<p>Раньше это был метод шифрования по умолчанию во всех режимах OpenVPN. В новых версиях OpenVPN директива <code class="docutils literal notranslate"><span class="pre">--cipher</span></code> считается <strong>устаревшей</strong> и должна использоваться только в сценариях совместимости.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-encryption-data-ciphers-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-chacha20poly1305-none">
+set interfaces openvpn &lt;interface&gt; encryption data-ciphers &lt; 3des | aes128 | aes128gcm | aes192 | aes192gcm | aes256 | aes256gcm | chacha20poly1305 | none &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-encryption-data-ciphers-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-chacha20poly1305-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает упорядоченный по приоритету список согласуемых шифров для OpenVPN в режиме</strong> <code class="docutils literal notranslate"><span class="pre">client</span></code> <strong>или</strong> <code class="docutils literal notranslate"><span class="pre">server</span></code><strong>.</strong></p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">data-ciphers</span></code> представляет список поддерживаемых алгоритмов шифрования. Он соответствует директиве OpenVPN <code class="docutils literal notranslate"><span class="pre">--data-ciphers</span></code> и включает согласование шифров, при котором оба соседа автоматически договариваются о взаимно поддерживаемом шифре при установке сессии.</p>
+<p><code class="docutils literal notranslate"><span class="pre">chacha20poly1305</span></code> выбирает ChaCha20-Poly1305, который DCO разгружает так же, как и шифры AES-GCM.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Этот параметр несовместим с режимом <code class="docutils literal notranslate"><span class="pre">site-to-site</span></code>.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-encryption-data-ciphers-fallback-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-chacha20poly1305-none">
+set interfaces openvpn &lt;interface&gt; encryption data-ciphers-fallback &lt; 3des | aes128 | aes128gcm | aes192 | aes192gcm | aes256 | aes256gcm | chacha20poly1305 | none &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-encryption-data-ciphers-fallback-3des-aes128-aes128gcm-aes192-aes192gcm-aes256-aes256gcm-chacha20poly1305-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает резервный шифр для режима</strong> <code class="docutils literal notranslate"><span class="pre">site-to-site</span></code><strong>.</strong></p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">data-ciphers-fallback</span></code> соответствует директиве OpenVPN <code class="docutils literal notranslate"><span class="pre">--data-ciphers-</span> <span class="pre">fallback</span></code>. Он определяет шифр, который используется, если согласование <strong>не поддерживается</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Этот параметр обеспечивает согласованное шифрование между двумя статическими соседями без возможности согласования шифров.</p>
+</div>
+<p>При использовании <code class="docutils literal notranslate"><span class="pre">shared-secret-key</span></code> шифры AEAD (<code class="docutils literal notranslate"><span class="pre">aes128gcm</span></code>, <code class="docutils literal notranslate"><span class="pre">aes192gcm</span></code>, <code class="docutils literal notranslate"><span class="pre">aes256gcm</span></code>, <code class="docutils literal notranslate"><span class="pre">chacha20poly1305</span></code>) отклоняются: можно использовать только шифры CBC и <code class="docutils literal notranslate"><span class="pre">none</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-hash-md5-sha1-sha256-sha384-sha512">
+set interfaces openvpn &lt;interface&gt; hash &lt;md5 | sha1 | sha256 | sha384 | sha512&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-hash-md5-sha1-sha256-sha384-sha512" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает алгоритм хеширования для интерфейса OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-adjust-mss-mss-clamp-mss-to-pmtu">
+set interfaces openvpn &lt;interface&gt; ip adjust-mss &lt;mss | clamp-mss-to-pmtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-adjust-mss-mss-clamp-mss-to-pmtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">MSS</span> <span class="pre">(Maximum</span> <span class="pre">Segment</span> <span class="pre">Size)</span></code><strong>, объявляемый в исходящих пакетах TCP SYN на указанном интерфейсе.</strong></p>
+<p>Ограничивая значение MSS в пакетах TCP SYN, вы явно сообщаете удалённой стороне не отправлять пакеты больше этого размера. Это предотвращает проблемы с соединением, возникающие при сбое обнаружения MTU пути (PMTUD).</p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><strong>mss:</strong> Задаёт MSS конкретным значением в байтах. Используйте этот параметр, если нужно принудительно задать определённый MSS, например для диагностики проблем с подключением или с учётом особых требований сети.</p></li>
+<li><p><strong>clamp-mss-to-pmtu:</strong> Маршрутизатор автоматически вычисляет MSS как MTU интерфейса минус 40 байт для трафика IPv4 (20 байт на заголовок IPv4 и 20 байт на заголовок TCP). Этот параметр рекомендуется, чтобы автоматически задавать правильное значение.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-arp-cache-timeout">
+set interfaces openvpn &lt;interface&gt; ip arp-cache-timeout</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-arp-cache-timeout" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, как долго запись ARP остаётся действительной после изучения сопоставления IP-адреса и MAC-адреса на этом интерфейсе.</strong></p>
+<p>По умолчанию длительность составляет 30 секунд.</p>
+<p>Запись ARP остаётся действительной, если получает положительный отклик от протоколов более высокого уровня.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip arp-cache-timeout 180
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-disable-arp-filter">
+set interfaces openvpn &lt;interface&gt; ip disable-arp-filter</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-disable-arp-filter" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает фильтрацию ARP на этом интерфейсе.</strong></p>
+<p><strong>Поведение по умолчанию:</strong> ядро отвечает на запросы ARP на этом интерфейсе, только если трафик был бы направлен обратно отправителю ARP через именно этот интерфейс.</p>
+<p><strong>Если настроено:</strong> ядро отвечает на запросы ARP на этом интерфейсе для любого IP-адреса, настроенного на локальном хосте, независимо от того, какому конкретному интерфейсу назначен этот IP-адрес, и независимо от таблицы маршрутизации. Это отражает концепцию Linux, согласно которой IP-адреса принадлежат хосту, а не отдельным интерфейсам.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip disable-arp-filter
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-disable-forwarding">
+set interfaces openvpn &lt;interface&gt; ip disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает поведение интерфейса как хоста или маршрутизатора.</strong></p>
+<p>Если настроено, интерфейс переключается в режим хоста, и пересылка IPv4 на нём отключается.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip disable-forwarding
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-enable-directed-broadcast">
+set interfaces openvpn &lt;interface&gt; ip enable-directed-broadcast</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-enable-directed-broadcast" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, пересылать ли широковещательные пакеты, направленные на IP-адрес, полученные на этом интерфейсе.</strong></p>
+<p><strong>Поведение по умолчанию:</strong> широковещательные пакеты, направленные на IP-адрес, отбрасываются.</p>
+<p><strong>Если настроено:</strong> широковещательные пакеты, направленные на IP-адрес, пересылаются всем хостам в подсети назначения, как определено в :rfc:<code class="docutils literal notranslate"><span class="pre">1812</span></code> и :rfc:<code class="docutils literal notranslate"><span class="pre">2644</span></code>.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip enable-directed-broadcast
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-accept">
+set interfaces openvpn &lt;interface&gt; ip enable-arp-accept</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-accept" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает обработку безусловных ARP (gratuitous ARP) на этом интерфейсе.</strong></p>
+<p>Если настроено, в таблицу ARP добавляется сопоставление IP-адреса и MAC-адреса на основании безусловных ARP-запросов или ответов.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если таблица ARP уже содержит IP-адрес из безусловного ARP, его запись обновляется независимо от того, настроен ли этот параметр.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip enable-arp-accept
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-announce">
+set interfaces openvpn &lt;interface&gt; ip enable-arp-announce</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-announce" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает выбор IP-адреса источника для запросов ARP на этом интерфейсе.</strong></p>
+<p><strong>Поведение по умолчанию:</strong> ядро может использовать любой IP-адрес, принадлежащий хосту, в качестве IP-адреса источника в запросах ARP на этом интерфейсе.</p>
+<p><strong>Если настроено:</strong> ядро сначала пытается выбрать IP-адрес источника, настроенный на интерфейсе, который находится в общей подсети с целевым IP-адресом. Если такой подсети нет, ядро выбирает IP-адрес, который использовало бы обычно (на основании таблицы маршрутизации для достижения пункта назначения).</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip enable-arp-announce
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-ignore">
+set interfaces openvpn &lt;interface&gt; ip enable-arp-ignore</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-enable-arp-ignore" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, какие запросы ARP будут игнорироваться на этом интерфейсе.</strong></p>
+<p><strong>Поведение по умолчанию:</strong> ядро отвечает на запросы ARP для любых локальных IP-адресов независимо от того, какому интерфейсу они назначены.</p>
+<p><strong>Если настроено:</strong> ядро отвечает на запросы ARP только в том случае, если целевой IP-адрес назначен именно этому интерфейсу.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip enable-arp-ignore
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-enable-proxy-arp">
+set interfaces openvpn &lt;interface&gt; ip enable-proxy-arp</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-enable-proxy-arp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает прокси-ARP на этом интерфейсе.</strong></p>
+<p>Если настроено, маршрутизатор (ядро) перехватывает запросы ARP для нелокальных IP-адресов и отвечает :abbr:<code class="docutils literal notranslate"><span class="pre">MAC</span> <span class="pre">(Media</span> <span class="pre">Access</span> <span class="pre">Control)</span></code>-адресом интерфейса, получившего запрос. Последующие пакеты, направленные на эти IP-адреса, пересылаются к их фактическим получателям в удалённых подсетях.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ip enable-proxy-arp
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-proxy-arp-pvlan">
+set interfaces openvpn &lt;interface&gt; ip proxy-arp-pvlan</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-proxy-arp-pvlan" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает локальный прокси-ARP на интерфейсе.</strong></p>
+<p>Если настроено, маршрутизатор (ядро) отвечает на запросы ARP на этом интерфейсе VLAN, даже если целевой IP-адрес находится в той же подсети и на том же интерфейсе.</p>
+<p>Это используется для поддержки требований сетевой изоляции (:rfc:<code class="docutils literal notranslate"><span class="pre">3069</span></code>) для частных VLAN (PVLAN). В конфигурациях PVLAN хосты на изолированных портах НЕ могут напрямую взаимодействовать друг с другом на уровне 2, но могут взаимодействовать с вышестоящим маршрутизатором.</p>
+<p>Отвечая на запросы ARP между хостами своим собственным :abbr:<code class="docutils literal notranslate"><span class="pre">MAC</span> <span class="pre">(Media</span> <span class="pre">Access</span> <span class="pre">Control)</span></code>-адресом, маршрутизатор (ядро) направляет трафик между хостами через себя, а не напрямую между хостами.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда работает независимо и не требует включения стандартного прокси-ARP на интерфейсе.</p>
+</div>
+<p>Локальный прокси-ARP также известен как:</p>
+<ul class="simple">
+<li><p>Агрегация VLAN (:rfc:<code class="docutils literal notranslate"><span class="pre">3069</span></code>).</p></li>
+<li><p>Частная VLAN (Cisco, Allied Telesyn).</p></li>
+<li><p>Фильтрация по порту источника или изоляция портов (Hewlett-Packard).</p></li>
+<li><p>Пересылка с принудительным MAC (MAC-Forced Forwarding, Ericsson).</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ip-source-validation-strict-loose-disable">
+set interfaces openvpn &lt;interface&gt; ip source-validation &lt;strict | loose | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ip-source-validation-strict-loose-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает проверку IP-адреса источника с помощью</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">RPF</span> <span class="pre">(Reverse</span> <span class="pre">Path</span> <span class="pre">Forwarding)</span></code> <strong>на этом интерфейсе, как указано в</strong> :rfc:<code class="docutils literal notranslate"><span class="pre">3704</span></code>.</p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><strong>strict:</strong> IP-адрес источника каждого входящего пакета проверяется по базе пересылки (FIB). Если интерфейс не является лучшим маршрутом обратно к этому источнику, проверка не проходит, и пакет отбрасывается.</p></li>
+<li><p><strong>loose:</strong> IP-адрес источника каждого входящего пакета проверяется по FIB. Если IP-адрес источника недостижим ни через один интерфейс, проверка не проходит.</p></li>
+<li><p><strong>disable:</strong> Проверка IP-адреса источника не выполняется. Принимаются все входящие пакеты.</p></li>
+</ul>
+<p>RFC 3704 рекомендует включать строгий режим для предотвращения подмены IP-адресов, например при атаках DDoS. Для асимметричной или иной сложной маршрутизации используйте нестрогий режим.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-address-autoconf">
+set interfaces openvpn &lt;interface&gt; ipv6 address autoconf</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-address-autoconf" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает интерфейс на автоматическое получение адреса IPv6 с помощью</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">SLAAC</span> <span class="pre">(Stateless</span> <span class="pre">Address</span> <span class="pre">Autoconfiguration)</span></code>, <strong>как указано в</strong> :rfc:<code class="docutils literal notranslate"><span class="pre">4862</span></code>.</p>
+<p>Хосты IPv6 могут автоматически настраиваться при подключении к сети IPv6 с помощью протокола обнаружения соседей (Neighbor Discovery Protocol) посредством сообщений обнаружения маршрутизаторов ICMPv6. При первом подключении к сети хост отправляет широковещательный запрос запроса маршрутизатора (router solicitation) с локальным по каналу адресом для получения своих параметров конфигурации. Маршрутизатор отвечает пакетом объявления маршрутизатора (router advertisement), содержащим параметры конфигурации сетевого уровня.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Этот метод автоматически отключает пересылку трафика IPv6 на интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 address autoconf
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-address-eui64-prefix">
+set interfaces openvpn &lt;interface&gt; ipv6 address eui64 &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-address-eui64-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает интерфейс на назначение себе адреса IPv6 методом</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">EUI-64</span> <span class="pre">(64-Bit</span> <span class="pre">Extended</span> <span class="pre">Unique</span> <span class="pre">Identifier)</span></code><strong>, как указано в</strong> :rfc:<code class="docutils literal notranslate"><span class="pre">4291</span></code>.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 address eui64 2001:db8:beef::/64
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-address-no-default-link-local">
+set interfaces openvpn &lt;interface&gt; ipv6 address no-default-link-local</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-address-no-default-link-local" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает автоматическое назначение локального по каналу адреса IPv6 этому интерфейсу.</strong></p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 address no-default-link-local
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-disable-forwarding">
+set interfaces openvpn &lt;interface&gt; ipv6 disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает поведение интерфейса как хоста или маршрутизатора.</strong></p>
+<p>Если настроено, интерфейс переключается в режим хоста, и пересылка IPv6 на нём отключается.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 disable-forwarding
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-adjust-mss-mss-clamp-mss-to-pmtu">
+set interfaces openvpn &lt;interface&gt; ipv6 adjust-mss &lt;mss | clamp-mss-to-pmtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-adjust-mss-mss-clamp-mss-to-pmtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">MSS</span> <span class="pre">(Maximum</span> <span class="pre">Segment</span> <span class="pre">Size)</span></code><strong>, объявляемый в исходящих пакетах TCP SYN на указанном интерфейсе.</strong></p>
+<p>Ограничивая значение MSS в пакетах TCP SYN, вы явно сообщаете удалённой стороне не отправлять пакеты больше этого размера. Это предотвращает проблемы с соединением при сбое обнаружения MTU пути (PMTUD).</p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><strong>mss:</strong> Задаёт MSS конкретным значением в байтах. Используйте этот параметр, чтобы принудительно задать определённый MSS, например для диагностики проблем с подключением или с учётом особых требований сети.</p></li>
+<li><p><strong>clamp-mss-to-pmtu:</strong> Маршрутизатор вычисляет MSS как MTU интерфейса минус 60 байт для трафика IPv6 (40 байт на заголовок IPv6 и 20 байт на заголовок TCP). Этот параметр рекомендуется, чтобы автоматически задавать правильное значение.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-accept-dad-0-1-2">
+set interfaces openvpn &lt;interface&gt; ipv6 accept-dad &lt;0 | 1 | 2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-accept-dad-0-1-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">DAD</span> <span class="pre">(Duplicate</span> <span class="pre">Address</span> <span class="pre">Detection)</span></code> <strong>IPv6 на интерфейсе.</strong></p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><strong>0:</strong> Отключает DAD. Обнаружение дублирующихся адресов не выполняется.</p></li>
+<li><p><strong>1:</strong> Включает DAD (по умолчанию). Дублирующиеся адреса обнаруживаются. Работа IPv6 на интерфейсе продолжается для действительных адресов IPv6.</p></li>
+<li><p><strong>2:</strong> Включает DAD и, если обнаружен дублирующийся локальный по каналу адрес на основе MAC, отключает работу IPv6 на этом интерфейсе.</p></li>
+</ul>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 accept-dad 2
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-ipv6-dup-addr-detect-transmits-n">
+set interfaces openvpn &lt;interface&gt; ipv6 dup-addr-detect-transmits &lt;n&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-ipv6-dup-addr-detect-transmits-n" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает количество сообщений</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">DAD</span> <span class="pre">(Duplicate</span> <span class="pre">Address</span> <span class="pre">Detection)</span></code><strong>, которые маршрутизатор (ядро) отправляет при назначении адреса IPv6 на этом интерфейсе.</strong></p>
+<p>Значение по умолчанию — 1.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 ipv6 dup-addr-detect-transmits 5
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-keep-alive-failure-count-value">
+set interfaces openvpn &lt;interface&gt; keep-alive failure-count &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-keep-alive-failure-count-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает допустимое число пропущенных пакетов keepalive.</strong></p>
+<p>Туннель перезапускается после <code class="docutils literal notranslate"><span class="pre">interval</span></code> × <code class="docutils literal notranslate"><span class="pre">failure-count</span></code> секунд без трафика от соседа.</p>
+<p>По умолчанию: 60 последовательных сбоев. В режиме <code class="docutils literal notranslate"><span class="pre">site-to-site</span></code> по умолчанию используется столько интервалов, сколько составляет 60 секунд, но не менее двух (6 при интервале по умолчанию).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-keep-alive-interval-value">
+set interfaces openvpn &lt;interface&gt; keep-alive interval &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-keep-alive-interval-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает частоту отправки пакетов keepalive в секундах.</strong></p>
+<p>По умолчанию: 10 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-local-address-address">
+set interfaces openvpn &lt;interface&gt; local-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-local-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает локальный IP-адрес туннеля для режима <code class="docutils literal notranslate"><span class="pre">site-to-site</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-local-host-address">
+set interfaces openvpn &lt;interface&gt; local-host &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-local-host-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает локальный IP-адрес для приёма подключений.</strong></p>
+<p>Если настроено, OpenVPN привязывается только к этому IP-адресу.</p>
+<p>По умолчанию OpenVPN привязывается ко всем интерфейсам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-local-port-port">
+set interfaces openvpn &lt;interface&gt; local-port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-local-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает локальный порт для приёма подключений.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-mirror-egress-monitor-interface">
+set interfaces openvpn &lt;interface&gt; mirror egress &lt;monitor-interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-mirror-egress-monitor-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает зеркалирование исходящего трафика с этого интерфейса OpenVPN на указанный интерфейс мониторинга.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-mirror-ingress-monitor-interface">
+set interfaces openvpn &lt;interface&gt; mirror ingress &lt;monitor-interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-mirror-ingress-monitor-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает зеркалирование входящего трафика с этого интерфейса OpenVPN на указанный интерфейс мониторинга.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-mode-site-to-site-server-client">
+set interfaces openvpn &lt;interface&gt; mode &lt;site-to-site | server | client&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-mode-site-to-site-server-client" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает режим работы OpenVPN:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">site-to-site</span></code>: Устанавливает VPN-соединение между площадками.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">client</span></code>: Работает как клиент в режиме клиент-сервер.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">server</span></code>: Работает как сервер в режиме клиент-сервер.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-mtu-mtu">
+set interfaces openvpn &lt;interface&gt; mtu &lt;mtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-mtu-mtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает MTU туннельного интерфейса.</strong></p>
+<p>Если значение не задано, OpenVPN использует собственное значение по умолчанию — 1500 байт. При включённом <abbr title="Data Channel Offload">DCO</abbr> значение по умолчанию — 1420 байт, поскольку путь данных в ядре не корректирует TCP MSS, и пакеты полного размера иначе фрагментировались бы на нижележащем канале.</p>
+<p>Значение должно быть не менее 100, а при использовании IPv6 внутри туннеля — не менее 1280. Его нельзя сочетать с <code class="docutils literal notranslate"><span class="pre">openvpn-option</span></code>, задающим <code class="docutils literal notranslate"><span class="pre">tun-mtu</span></code>, <code class="docutils literal notranslate"><span class="pre">link-mtu</span></code> или <code class="docutils literal notranslate"><span class="pre">udp-mtu</span></code>. При наличии такого параметра значение по умолчанию 1420 байт также не применяется. <code class="docutils literal notranslate"><span class="pre">tun-mtu</span></code>, переданный сервером, имеет приоритет на клиенте.</p>
+<p>Изменение MTU перезапускает процесс OpenVPN.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 mtu 1400
+</pre></div>
+</div>
+</div>
+</div>
+<section id="openvpn-data-channel-offload-dco">
+<h3>Разгрузка канала данных OpenVPN (DCO)<a class="headerlink" href="#openvpn-data-channel-offload-dco" title="Link to this heading"></a></h3>
+<p><abbr title="Data Channel Offload">DCO</abbr> OpenVPN повышает производительность обработки зашифрованных данных OpenVPN, оставляя большую часть обработки данных в ядре и избегая частых переключений контекста между ядром и пространством пользователя.</p>
+<p>В результате обработка пакетов становится эффективнее и может использовать поддержку аппаратной разгрузки шифрования, доступную в ядре.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<ul>
+<li><p><abbr title="Data Channel Offload">DCO</abbr> — <strong>экспериментальная</strong>, не полностью поддерживаемая функция OpenVPN. Некоторые функции OpenVPN и сценарии развёртывания <strong>несовместимы</strong> с <abbr title="Data Channel Offload">DCO</abbr>.</p>
+<p>Полный список поддерживаемых функций см. на: <a class="reference external" href="https://community.openvpn.net/openvpn/wiki/DataChannelOffload/Features">https://community.openvpn.net/openvpn/wiki/DataChannelOffload/Features</a></p>
+</li>
+<li><p><abbr title="Data Channel Offload">DCO</abbr> настраивается для каждого туннеля и по умолчанию отключён. Существующие туннели работают без <abbr title="Data Channel Offload">DCO</abbr>, если только он не включён явно.</p></li>
+<li><p>Включение <abbr title="Data Channel Offload">DCO</abbr> сбрасывает интерфейс.</p></li>
+</ul>
+</div>
+<p><strong>Рекомендация:</strong> создайте новый туннель с включённым <abbr title="Data Channel Offload">DCO</abbr>, чтобы избежать проблем совместимости с существующими клиентами.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-offload-dco">
+set interfaces openvpn &lt;interface&gt; offload dco</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-offload-dco" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает</strong> <abbr title="Data Channel Offload">DCO</abbr> <strong>для указанного интерфейса OpenVPN.</strong></p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 offload dco
+</pre></div>
+</div>
+<p>Эта команда включает <abbr title="Data Channel Offload">DCO</abbr> и загружает необходимый модуль ядра. Если не настроено иное, она также снижает MTU интерфейса до 1420 байт (см. <code class="docutils literal notranslate"><span class="pre">mtu</span></code> выше).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-openvpn-option-text">
+set interfaces openvpn &lt;interface&gt; openvpn-option &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-openvpn-option-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет необработанные параметры конфигурации OpenVPN в файл openvpn.conf.</strong></p>
+<p>OpenVPN предоставляет множество параметров конфигурации, но не все они доступны в CLI VyOS.</p>
+<p>Если нужный параметр отсутствует, вы можете отправить запрос на новую функцию в Phabricator, чтобы им могли воспользоваться все пользователи (см. раздел Contributing/Issues and Features).</p>
+<p>Либо используйте <code class="docutils literal notranslate"><span class="pre">openvpn-option</span></code>, чтобы передать необработанные параметры конфигурации OpenVPN в файл openvpn.conf.</p>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Используйте этот параметр только в крайнем случае. Неверные параметры или синтаксис могут помешать запуску OpenVPN. После применения изменений проверьте системные журналы на наличие ошибок.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 openvpn-option 'persist-key'
+</pre></div>
+</div>
+<p>Эта команда добавляет <code class="docutils literal notranslate"><span class="pre">persist-key</span></code> в файл конфигурации. Это решает проблему, сохраняя ключи между сбросами, поэтому их не нужно перечитывать.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces openvpn vtun0 openvpn-option 'route-up &amp;quot;/config/auth/tun_up.sh arg1&amp;quot;'
+</pre></div>
+</div>
+<p>Эта команда добавляет <code class="docutils literal notranslate"><span class="pre">route-up</span> <span class="pre">&quot;/config/auth/tun_up.sh</span> <span class="pre">arg1&quot;</span></code> в файл конфигурации. Этот параметр выполняется после аутентификации соединения — сразу или с небольшой задержкой, в зависимости от настройки.</p>
+<p>Убедитесь, что путь и аргументы заключены в одинарные или двойные кавычки.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Некоторые необработанные параметры конфигурации требуют кавычек. Чтобы включить их, используйте оператор «.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-persistent-tunnel">
+set interfaces openvpn &lt;interface&gt; persistent-tunnel</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-persistent-tunnel" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает режим постоянной активности для устройства TUN/TAP.</strong></p>
+<p>Если эта функция включена, устройство TUN/TAP остаётся активным при сбросах соединения или перезагрузке демона.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-protocol-udp-tcp-passive-tcp-active">
+set interfaces openvpn &lt;interface&gt; protocol &lt;udp | tcp-passive | tcp-active &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-protocol-udp-tcp-passive-tcp-active" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает протокол взаимодействия OpenVPN с удалённым хостом:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">udp</span></code> <strong>(по умолчанию)</strong>: Использует протокол UDP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tcp-passive</span></code>: Использует протокол TCP и пассивно принимает соединения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tcp-active</span></code>: Использует протокол TCP и активно инициирует соединения.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-redirect-interface">
+set interfaces openvpn &lt;interface&gt; redirect &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-redirect-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включает перенаправление входящих пакетов на указанный интерфейс.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-remote-address-address">
+set interfaces openvpn &lt;interface&gt; remote-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-remote-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает IP-адрес удалённого конца туннеля для режима site-to-site.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-remote-host-address-host">
+set interfaces openvpn &lt;interface&gt; remote-host &lt;address | host&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-remote-host-address-host" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает адрес IPv4/IPv6 или имя хоста серверного устройства, если OpenVPN работает в режиме клиента.</strong></p>
+<p>В режиме сервера этот параметр не используется.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-remote-port-port">
+set interfaces openvpn &lt;interface&gt; remote-port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-remote-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает удалённый порт для подключения к серверу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-replace-default-route">
+set interfaces openvpn &lt;interface&gt; replace-default-route</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-replace-default-route" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает туннель OpenVPN как маршрут по умолчанию.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-bridge-disable">
+set interfaces openvpn &lt;interface&gt; server bridge disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-bridge-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает указанный экземпляр.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-bridge-gateway-ipv4-address">
+set interfaces openvpn &lt;interface&gt; server bridge gateway &lt;ipv4 address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-bridge-gateway-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает IP-адрес шлюза.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-bridge-start-ipv4-address">
+set interfaces openvpn &lt;interface&gt; server bridge start &lt;ipv4 address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-bridge-start-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает первый IP-адрес в пуле для назначения подключающимся клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-bridge-stop-ipv4-address">
+set interfaces openvpn &lt;interface&gt; server bridge stop &lt;ipv4 address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-bridge-stop-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает последний IP-адрес в пуле для назначения подключающимся клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-bridge-subnet-mask-ipv4-subnet-mask">
+set interfaces openvpn &lt;interface&gt; server bridge subnet-mask &lt;ipv4 subnet mask&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-bridge-subnet-mask-ipv4-subnet-mask" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает маску подсети, передаваемую динамическим клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-name">
+set interfaces openvpn &lt;interface&gt; server client &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает общее имя (CN), указанное в клиентском сертификате.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-name-disable">
+set interfaces openvpn &lt;interface&gt; server client &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает подключение клиента.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-name-ip-address">
+set interfaces openvpn &lt;interface&gt; server client &lt;name&gt; ip &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-name-ip-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает адрес IPv4/IPv6 для клиента.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-name-push-route-subnet">
+set interfaces openvpn &lt;interface&gt; server client &lt;name&gt; push-route &lt;subnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-name-push-route-subnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает маршрут, передаваемый конкретному клиенту.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-name-subnet-subnet">
+set interfaces openvpn &lt;interface&gt; server client &lt;name&gt; subnet &lt;subnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-name-subnet-subnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает фиксированную подсеть, маршрутизируемую от сервера к указанному клиенту.</strong></p>
+<p>Используется как директива OpenVPN <code class="docutils literal notranslate"><span class="pre">iroute</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-start-address">
+set interfaces openvpn &lt;interface&gt; server client-ip-pool start &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-start-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает первый IP-адрес в пуле IPv4 подсети для динамического назначения подключающимся клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-stop-address">
+set interfaces openvpn &lt;interface&gt; server client-ip-pool stop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-stop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает последний IP-адрес в пуле IPv4 подсети для динамического назначения подключающимся клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-subnet-mask-netmask">
+set interfaces openvpn &lt;interface&gt; server client-ip-pool subnet-mask &lt;netmask&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-ip-pool-subnet-mask-netmask" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маску подсети, передаваемую динамическим клиентам.</strong></p>
+<p>Используйте эту команду только для типа устройства TAP. Не применяйте её для интерфейсов, объединённых в мост.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-client-ipv6-pool-base-ipv6addr-bits">
+set interfaces openvpn &lt;interface&gt; server client-ipv6-pool base &lt;ipv6addr/bits&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-client-ipv6-pool-base-ipv6addr-bits" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает пул адресов IPv6 для динамического назначения клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-domain-name-name">
+set interfaces openvpn &lt;interface&gt; server domain-name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-domain-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает DNS-суффикс, передаваемый всем клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-max-connections-1-4096">
+set interfaces openvpn &lt;interface&gt; server max-connections &lt;1-4096&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-max-connections-1-4096" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает максимальное число клиентских подключений.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-challenge-enable-disable">
+set interfaces openvpn &lt;interface&gt; server mfa totp challenge &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-challenge-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Если эта функция включена, openvpn-otp ожидает пароль как результат протокола запроса-ответа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-digits-1-65535">
+set interfaces openvpn &lt;interface&gt; server mfa totp digits &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-digits-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает число цифр для хеша</strong> <abbr title="Time-based One-Time Password">TOTP</abbr><strong>.</strong></p>
+<p>По умолчанию: 6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-drift-1-65535">
+set interfaces openvpn &lt;interface&gt; server mfa totp drift &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-drift-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает временной дрейф в секундах.</strong></p>
+<p>По умолчанию: 0.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-slop-1-65535">
+set interfaces openvpn &lt;interface&gt; server mfa totp slop &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-slop-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает допустимое расхождение часов в секундах.</strong></p>
+<p>По умолчанию: 180.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-step-1-65535">
+set interfaces openvpn &lt;interface&gt; server mfa totp step &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-mfa-totp-step-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает значение шага для</strong> <abbr title="Time-based One-Time Password">TOTP</abbr> <strong>в секундах.</strong></p>
+<p>По умолчанию: 30.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-name-server-address">
+set interfaces openvpn &lt;interface&gt; server name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Определяет конфигурацию DNS клиента, используемую с этим подключением.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-push-route-subnet">
+set interfaces openvpn &lt;interface&gt; server push-route &lt;subnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-push-route-subnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает маршрут, передаваемый всем клиентам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-reject-unconfigured-client">
+set interfaces openvpn &lt;interface&gt; server reject-unconfigured-client</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-reject-unconfigured-client" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отклоняет подключения клиентов, которые не настроены явно.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-subnet-subnet">
+set interfaces openvpn &lt;interface&gt; server subnet &lt;subnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-subnet-subnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает сеть IPv4 или IPv6.</strong></p>
+<p>Этот параметр обязателен при работе в режиме сервера.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-server-topology-net30-point-to-point-subnet">
+set interfaces openvpn &lt;interface&gt; server topology &lt; net30 | point-to-point | subnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-server-topology-net30-point-to-point-subnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает топологию виртуальной адресации для режима</strong> <code class="docutils literal notranslate"><span class="pre">tun</span></code><strong>.</strong></p>
+<p>Эта команда не влияет на режим <code class="docutils literal notranslate"><span class="pre">tap</span></code>, который всегда использует топологию <code class="docutils literal notranslate"><span class="pre">subnet</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">subnet</span></code> <strong>(по умолчанию)</strong>: Назначает каждому подключающемуся клиенту один IP-адрес. Это рекомендуемая топология.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net30</span></code>: Назначает каждому подключающемуся клиенту подсеть /30. Это устаревшая топология, использовавшаяся для поддержки клиентов Windows. Сейчас она фактически устарела.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">point-to-point</span></code>: Создаёт топологию «точка-точка», в которой удалённая конечная точка интерфейса <code class="docutils literal notranslate"><span class="pre">tun</span></code> клиента всегда указывает на локальную конечную точку интерфейса <code class="docutils literal notranslate"><span class="pre">tun</span></code> сервера.</p></li>
+</ul>
+<p>Как и <code class="docutils literal notranslate"><span class="pre">subnet</span></code>, эта топология назначает по одному IP-адресу на клиента. Используйте её, только если ни один клиент не работает под управлением Windows.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-shared-secret-key-key">
+set interfaces openvpn &lt;interface&gt; shared-secret-key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-shared-secret-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает статический секретный ключ для соединения OpenVPN между площадками.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-auth-key-key">
+set interfaces openvpn &lt;interface&gt; tls auth-key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-auth-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает секретный ключ TLS для tls-auth.</strong></p>
+<p>Это добавляет подпись HMAC ко всем пакетам рукопожатия SSL/TLS для проверки целостности.</p>
+<p>Используйте <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">generate</span> <span class="pre">pki</span> <span class="pre">openvpn</span> <span class="pre">shared-secret</span> <span class="pre">install</span> <span class="pre">&lt;name&gt;</span></code> для генерации ключа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-ca-certificate-name">
+set interfaces openvpn &lt;interface&gt; tls ca-certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-ca-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает цепочку центра сертификации (CA) в конфигурации PKI.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-certificate-name">
+set interfaces openvpn &lt;interface&gt; tls certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает имя сертификата в конфигурации PKI.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-crypt-key">
+set interfaces openvpn &lt;interface&gt; tls crypt-key</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-crypt-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает общий секретный ключ для дополнительного уровня безопасности — вариант, аналогичный tls-auth.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-dh-params">
+set interfaces openvpn &lt;interface&gt; tls dh-params</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-dh-params" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает параметры Диффи — Хеллмана для режима сервера.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-peer-fingerprint-text">
+set interfaces openvpn &lt;interface&gt; tls peer-fingerprint &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-peer-fingerprint-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает отпечаток SHA256 сертификата соседа для режима site-to-site.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-role-active-passive">
+set interfaces openvpn &lt;interface&gt; tls role &lt;active | passive&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-role-active-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает роль при согласовании TLS, предпочтительно в режиме site-to-site:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">active</span></code>: Активно инициирует согласование TLS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">passive</span></code>: Ожидает входящие соединения TLS.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-tls-tls-version-min-1-0-1-1-1-2-1-3">
+set interfaces openvpn &lt;interface&gt; tls tls-version-min &lt;1.0 | 1.1 | 1.2 | 1.3 &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-tls-tls-version-min-1-0-1-1-1-2-1-3" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает минимальную версию TLS, принимаемую от соседа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-use-lzo-compression">
+set interfaces openvpn &lt;interface&gt; use-lzo-compression</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-use-lzo-compression" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает быструю компрессию LZO на этом интерфейсе TUN/TAP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-openvpn-interface-vrf-name">
+set interfaces openvpn &lt;interface&gt; vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-openvpn-interface-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Назначает интерфейс конкретному экземпляру VRF.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="operation-mode">
+<h2>Режим эксплуатации<a class="headerlink" href="#operation-mode" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-openvpn-site-to-site">
+show openvpn site-to-site</span>
+<a class="cmdlink" href="#opcmd-show-openvpn-site-to-site" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает состояние туннеля для интерфейсов OpenVPN site-to-site.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-openvpn-server">
+show openvpn server</span>
+<a class="cmdlink" href="#opcmd-show-openvpn-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает состояние туннеля для серверных интерфейсов OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-openvpn-client">
+show openvpn client</span>
+<a class="cmdlink" href="#opcmd-show-openvpn-client" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает состояние туннеля для клиентских интерфейсов OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-openvpn">
+show log openvpn</span>
+<a class="cmdlink" href="#opcmd-show-log-openvpn" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает журналы для всех интерфейсов OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-openvpn-interface-interface">
+show log openvpn interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-openvpn-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает журналы для указанного интерфейса OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-openvpn-client-text">
+reset openvpn client &lt;text&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-openvpn-client-text" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Сбрасывает указанный клиент OpenVPN.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-openvpn-interface-interface">
+reset openvpn interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-openvpn-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Сбрасывает процесс OpenVPN на указанном интерфейсе.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-openvpn-client-config-interface-interface-ca-name-certificate-name">
+generate openvpn client-config interface &lt;interface&gt; ca &lt;name&gt; certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-generate-openvpn-client-config-interface-interface-ca-name-certificate-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Создаёт файл конфигурации клиента OpenVPN в формате .ovpn для клиентских машин.</p>
+</div>
+</div>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>В этом разделе приведены примеры конфигураций OpenVPN для различных сценариев развёртывания.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="openvpn-examples.html">Между площадками</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="macsec.html" class="btn btn-neutral float-left" title="MACsec" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="openvpn-examples.html" class="btn btn-neutral float-right" title="Между площадками" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мониторинг &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/troubleshooting/monitoring.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Терминал/консоль" href="terminal.html" />
+    <link rel="prev" title="Имена интерфейсов" href="interfaces.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Диагностика</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="connectivity.html">Проверка доступности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="interfaces.html">Имена интерфейсов</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Мониторинг</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#traffic-dumps">Дампы трафика</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interface-bandwidth-usage">Использование полосы пропускания интерфейса</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interface-performance">Производительность интерфейса</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#monitor-command">Команда monitor</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="terminal.html">Терминал/консоль</a></li>
+<li class="toctree-l2"><a class="reference internal" href="system.html">Сведения о системе</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Диагностика</a></li>
+      <li class="breadcrumb-item active">Мониторинг</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/troubleshooting/monitoring.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="monitoring">
+<h1>Мониторинг<a class="headerlink" href="#monitoring" title="Link to this heading"></a></h1>
+<p>VyOS предлагает несколько инструментов мониторинга.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor
+Possible completions:
+  bandwidth     Monitor interface bandwidth in real time
+  bandwidth-test
+                Initiate or wait for bandwidth test
+  cluster       Monitor clustering service
+  command       Monitor an operational mode command (refreshes every 2 seconds)
+  conntrack-sync
+                Monitor conntrack-sync
+  content-inspection
+                Monitor Content-Inspection
+  dhcp          Monitor Dynamic Host Control Protocol (DHCP)
+  dns           Monitor a Domain Name Service (DNS) daemon
+  firewall      Monitor Firewall
+  https         Monitor the Secure Hypertext Transfer Protocol (HTTPS) service
+  lldp          Monitor Link Layer Discovery Protocol (LLDP) daemon
+  log           Monitor last lines of messages file
+  nat           Monitor network address translation (NAT)
+  ndp           Monitor the NDP information received by the router through the device
+  openvpn       Monitor OpenVPN
+  protocol      Monitor routing protocols
+  snmp          Monitor Simple Network Management Protocol (SNMP) daemon
+  stop-all      Stop all current background monitoring processes
+  traceroute    Monitor the path to a destination in realtime
+  traffic       Monitor traffic dumps
+  vpn           Monitor VPN
+  vrrp          Monitor Virtual Router Redundancy Protocol (VRRP)
+  webproxy      Monitor Webproxy service
+</pre></div>
+</div>
+<section id="traffic-dumps">
+<h2>Дампы трафика<a class="headerlink" href="#traffic-dumps" title="Link to this heading"></a></h2>
+<p>Чтобы отслеживать трафик интерфейса, выполните команду <code class="code docutils literal notranslate"><span class="pre">monitor</span> <span class="pre">traffic</span> <span class="pre">interface</span> <span class="pre">&lt;name&gt;</span></code>, заменив <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> на нужный интерфейс.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor traffic interface eth0
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
+15:54:28.581601 IP 192.168.0.1 &gt; vyos: ICMP echo request, id 1870, seq 3848, length 64
+15:54:28.581660 IP vyos &gt; 192.168.0.1: ICMP echo reply, id 1870, seq 3848, length 64
+15:54:29.583399 IP 192.168.0.1 &gt; vyos: ICMP echo request, id 1870, seq 3849, length 64
+15:54:29.583454 IP vyos &gt; 192.168.0.1: ICMP echo reply, id 1870, seq 3849, length 64
+^C
+4 packets captured
+4 packets received by filter
+0 packets dropped by kernel
+vyos@vyos:~$
+</pre></div>
+</div>
+<p>Чтобы прекратить мониторинг, нажмите <kbd class="kbd compound docutils literal notranslate"><kbd class="kbd docutils literal notranslate">Ctrl</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd></kbd> — вы вернётесь в приглашение командной строки VyOS.</p>
+<p>Трафик можно фильтровать и сохранять.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor traffic interface eth0
+Possible completions:
+  &lt;Enter&gt;       Execute the current command
+  filter        Monitor traffic matching filter conditions
+  save          Save traffic dump from an interface to a file
+</pre></div>
+</div>
+</section>
+<section id="interface-bandwidth-usage">
+<h2>Использование полосы пропускания интерфейса<a class="headerlink" href="#interface-bandwidth-usage" title="Link to this heading"></a></h2>
+<p>Чтобы быстро посмотреть использование полосы пропускания интерфейса, используйте команду <code class="docutils literal notranslate"><span class="pre">monitor</span> <span class="pre">bandwidth</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor bandwidth interface eth0
+</pre></div>
+</div>
+<p>Отображается следующее:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>     B                      (RX Bytes/second)
+198.00 .|....|.....................................................
+165.00 .|....|.....................................................
+132.00 ||..|.|.....................................................
+ 99.00 ||..|.|.....................................................
+ 66.00 |||||||.....................................................
+ 33.00 |||||||.....................................................
+       1   5   10   15   20   25   30   35   40   45   50   55   60
+
+   KiB                      (TX Bytes/second)
+  3.67 ......|.....................................................
+  3.06 ......|.....................................................
+  2.45 ......|.....................................................
+  1.84 ......|.....................................................
+  1.22 ......|.....................................................
+  0.61 :::::||.....................................................
+       1   5   10   15   20   25   30   35   40   45   50   55   60
+</pre></div>
+</div>
+</section>
+<section id="interface-performance">
+<h2>Производительность интерфейса<a class="headerlink" href="#interface-performance" title="Link to this heading"></a></h2>
+<p>Чтобы оценить пропускную способность сети между двумя узлами, команда <code class="docutils literal notranslate"><span class="pre">monitor</span> <span class="pre">bandwidth-test</span></code> запускает iperf.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor bandwidth-test
+Possible completions:
+  accept        Wait for bandwidth test connections (port TCP/5001)
+  initiate      Initiate a bandwidth test
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Команда <code class="docutils literal notranslate"><span class="pre">accept</span></code> открывает прослушивающий сервер iperf на TCP-порту 5001</p></li>
+<li><p>Команда <code class="docutils literal notranslate"><span class="pre">initiate</span></code> подключается к этому серверу для выполнения проверки.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ monitor bandwidth-test initiate
+Possible completions:
+  &lt;hostname&gt;    Initiate a bandwidth test to specified host (port TCP/5001)
+  &lt;x.x.x.x&gt;
+  &lt;h:h:h:h:h:h:h:h&gt;
+</pre></div>
+</div>
+</section>
+<section id="monitor-command">
+<h2>Команда monitor<a class="headerlink" href="#monitor-command" title="Link to this heading"></a></h2>
+<p>Команда <code class="docutils literal notranslate"><span class="pre">monitor</span> <span class="pre">command</span></code> позволяет многократно запускать команду и видеть постоянно обновляемый вывод. Команда выполняется, а вывод обновляется каждые 2 секунды, что позволяет наблюдать за выводом непрерывно, не запуская команду заново. Это полезно для отслеживания установления маршрутизирующих смежностей.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@router:~$ monitor command "show interfaces"
+</pre></div>
+</div>
+<p>Очищает экран и показывает вывод <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">interfaces</span></code> каждые 2 секунды.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Every 2.0s: /opt/vyatta/bin/vyatta-op-cmd-wrapper    Sun Mar 26 02:49:46 2019
+
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+eth0             192.168.1.1/24                    u/u
+eth0.5           198.51.100.4/24                   u/u  WAN
+lo               127.0.0.1/8                       u/u
+                 ::1/128
+vti0             172.25.254.2/30                   u/u
+vti1             172.25.254.9/30                   u/u
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="interfaces.html" class="btn btn-neutral float-left" title="Имена интерфейсов" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="terminal.html" class="btn btn-neutral float-right" title="Терминал/консоль" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Практическое руководство по высокой доступности &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/ha.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Примеры балансировщика нагрузки WAN" href="wan-load-balancing.html" />
+    <link rel="prev" title="Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN" href="gcp-ha-vpn-bgp.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="firewall.html">Примеры фильтрации</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Практическое руководство по высокой доступности</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#design">Дизайн</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#walkthrough-suggestion">Рекомендация по прохождению</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example-network">Пример сети</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vlans">VLAN</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware">Оборудование</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#network-cabling">Кабельная сеть</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#basic-setup-via-console">Базовая настройка (через консоль)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bonding-on-hardware-router">Агрегация на аппаратном маршрутизаторе</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#assign-external-ip-addresses">Назначьте внешние IP-адреса</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#add-temporary-default-route">Добавьте (временный) маршрут по умолчанию</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enable-ssh">Включите SSH</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#vrrp-configuration">Конфигурация VRRP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#internal-network">Внутренняя сеть</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#public-network">Публичная сеть</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-vrrp-sync-group">Создайте группу синхронизации VRRP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#testing">Тестирование</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#nat-and-conntrack-sync">NAT и conntrack-sync</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configure-conntrack-sync-and-enable-helpers">Настройте conntrack-sync и включите помощники</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ha-contracktesting">Тестирование</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#ospf-over-wireguard">OSPF поверх WireGuard</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configure-wireguard">Настройте WireGuard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#test-wireguard">Проверьте WireGuard</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-export-filter">Создайте фильтр экспорта</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-import-filter">Создайте фильтр импорта</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enable-ospf">Включите OSPF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#test-ospf">Проверьте OSPF</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#advertise-connected-routes">Анонсируйте подключённые маршруты</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#duplicate-configuration">Дублирование конфигурации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#priorities">Приоритеты</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#bgp">BGP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="wan-load-balancing.html">Примеры балансировщика нагрузки WAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pppoe-ipv6-basic.html">Базовая настройка PPPoE IPv6 для домашней сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inter-vrf-routing-vrf-lite.html">Маршрутизация между VRF через VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Шаблоны конфигураций</a></li>
+      <li class="breadcrumb-item active">Практическое руководство по высокой доступности</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/ha.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="high-availability-walkthrough">
+<span id="example-high-availability"></span><h1>Практическое руководство по высокой доступности<a class="headerlink" href="#high-availability-walkthrough" title="Link to this heading"></a></h1>
+<p>Этот документ проведёт вас через полную настройку высокой доступности двух машин VyOS. В основе дизайна — виртуальная машина в роли основного маршрутизатора и физическая машина в роли резервной, с использованием VRRP, BGP, OSPF и совместного использования conntrack.</p>
+<p>Цель документа — провести вас через всю настройку до состояния, когда можно перезагрузить любую машину и потерять не более нескольких секунд связи.</p>
+<section id="design">
+<h2>Дизайн<a class="headerlink" href="#design" title="Link to this heading"></a></h2>
+<p>Это основано на реальном производственном дизайне. Одна из сложных задач — обеспечить резервирование входящих в сеть данных. Мы делаем это с помощью пары коммутаторов Cisco Nexus и Virtual PortChannel, распределённых между ними. Как бонус, это позволяет полностью вывести из строя коммутатор без простоя. Как добиться этого самостоятельно — оставляем в качестве упражнения для читателя. Но наша конфигурация описана здесь.</p>
+<section id="walkthrough-suggestion">
+<h3>Рекомендация по прохождению<a class="headerlink" href="#walkthrough-suggestion" title="Link to this heading"></a></h3>
+<p>Команда <code class="docutils literal notranslate"><span class="pre">commit</span></code> подразумевается после каждого раздела. Если вы допустите ошибку, <code class="docutils literal notranslate"><span class="pre">commit</span></code> предупредит вас, и вы сможете её исправить, прежде чем зайдёте слишком далеко. Пожалуйста, коммитьте рано и часто.</p>
+<p>Если вы проходите этот документ, настоятельно рекомендуется пройти его целиком, выполняя ТОЛЬКО шаги для виртуального router1, а затем вернуться и пройти его СНОВА на резервном аппаратном маршрутизаторе.</p>
+<p>Это гарантирует, что вы не забежите вперёд и не пропустите шаг. Однако настроить фиксированный IP-адрес и маршрут по умолчанию на аппаратном маршрутизаторе прямо сейчас будет проще.</p>
+</section>
+<section id="example-network">
+<h3>Пример сети<a class="headerlink" href="#example-network" title="Link to this heading"></a></h3>
+<p>В этом документе наш вышестоящий провайдер выделил нам 203.0.113.0/24, которую мы публикуем на VLAN100.</p>
+<p>Они хотят, чтобы мы установили сессию BGP с их маршрутизаторами на 192.0.2.11 и 192.0.2.12 с наших маршрутизаторов 192.0.2.21 и 192.0.2.22. Они — AS 65550, мы — AS 65551.</p>
+<p>Наши маршрутизаторы будут иметь плавающий IP-адрес 203.0.113.1, а в качестве фиксированных использовать .2 и .3.</p>
+<p>Для «внутренней» сети на VLAN201 мы будем использовать 10.200.201.0/24.</p>
+<p>Когда трафик исходит из сети 10.200.201.0/24, он будет маскарадиться в 203.0.113.1</p>
+<p>Для связи между площадками мы используем канал WireGuard к двум УДАЛЁННЫМ маршрутизаторам и OSPF поверх этих каналов для распространения маршрутов. Ожидается, что удалённая площадка будет отправлять трафик с любых адресов из 10.201.0.0/16</p>
+</section>
+<section id="vlans">
+<h3>VLAN<a class="headerlink" href="#vlans" title="Link to this heading"></a></h3>
+<p>Вот VLAN, которые мы будем использовать:</p>
+<ul class="simple">
+<li><p>50: вышестоящая сеть, используем выделенную ими сеть 192.0.2.0/24.</p></li>
+<li><p>100: «публичная» сеть, используем нашу сеть 203.0.113.0/24.</p></li>
+<li><p>201: «внутренняя» сеть, используем 10.200.201.0/24</p></li>
+</ul>
+</section>
+<section id="hardware">
+<h3>Оборудование<a class="headerlink" href="#hardware" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>switch1 (коммутатор Nexus 10 Гбит/с)</p></li>
+<li><p>switch2 (коммутатор Nexus 10 Гбит/с)</p></li>
+<li><p>compute1 (VMware ESXi 6.5)</p></li>
+<li><p>compute2 (VMware ESXi 6.5)</p></li>
+<li><p>compute3 (VMware ESXi 6.5)</p></li>
+<li><p>router2 (произвольная машина 1RU с 4 сетевыми картами)</p></li>
+</ul>
+<p>Обратите внимание, что router1 — это виртуальная машина, работающая на одном из вычислительных узлов.</p>
+</section>
+<section id="network-cabling">
+<h3>Кабельная сеть<a class="headerlink" href="#network-cabling" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>От дата-центра — подключается к порту 1 на обоих коммутаторах и помечен как VLAN 50</p></li>
+<li><p>Кросс-соединение Cisco VPC — порты 39 и 40 объединены между коммутаторами</p></li>
+<li><p>Аппаратный маршрутизатор — порт 8 каждого коммутатора</p></li>
+<li><p>compute1 — порт 9 каждого коммутатора</p></li>
+<li><p>compute2 — порт 10 каждого коммутатора</p></li>
+<li><p>compute3 — порт 11 каждого коммутатора</p></li>
+</ul>
+<p>Здесь не рассматривается дополнительная сеть внеполосного управления, которая должна быть на совершенно других коммутаторах и с отдельным вводом в стойку — это выходит за рамки данного документа.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Наша реализация использует Distributed Port Groups VMware, что позволяет VMware применять LACP. Это часть лицензии ENTERPRISE и недоступно в бесплатной лицензии. Если вы реализуете это и не имеете доступа к DPG, не используйте VMware — возьмите другую платформу виртуализации.</p>
+</div>
+</section>
+</section>
+<section id="basic-setup-via-console">
+<h2>Базовая настройка (через консоль)<a class="headerlink" href="#basic-setup-via-console" title="Link to this heading"></a></h2>
+<p>Создайте ВМ router1 так, чтобы она переживала отказ хоста ВМ или отказ сетевого канала. В VMware это достигается включением vSphere DRS, vSphere Availability и созданием Distributed Port Group с LACP.</p>
+<p>Многие другие гипервизоры умеют это делать, и я надеюсь, что этот документ будет дополнен описанием того, как сделать это для других.</p>
+<p>Создайте сетевую группу «All VLANs», пропускающую весь транковый трафик в ВМ. Подключите эту группу к router1 как eth0.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>VMware: на этой группе портов необходимо ОТКЛЮЧИТЬ БЕЗОПАСНОСТЬ. Убедитесь, что включены <code class="docutils literal notranslate"><span class="pre">Promiscuous</span> <span class="pre">Mode</span></code>, <code class="docutils literal notranslate"><span class="pre">MAC</span> <span class="pre">address</span> <span class="pre">changes</span></code> и <code class="docutils literal notranslate"><span class="pre">Forged</span> <span class="pre">transmits</span></code>. Всё это выполняется как часть переключения при отказе.</p>
+</div>
+<section id="bonding-on-hardware-router">
+<h3>Агрегация на аппаратном маршрутизаторе<a class="headerlink" href="#bonding-on-hardware-router" title="Link to this heading"></a></h3>
+<p>Создайте агрегацию LACP на аппаратном маршрутизаторе. Предполагается, что eth0 и eth1 подключены к порту 8 на обоих коммутаторах и эти порты настроены как Port-Channel.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces bonding bond0 description 'Switch Port-Channel'
+set interfaces bonding bond0 hash-policy 'layer2'
+set interfaces bonding bond0 member interface 'eth0'
+set interfaces bonding bond0 member interface 'eth1'
+set interfaces bonding bond0 mode '802.3ad'
+</pre></div>
+</div>
+</section>
+<section id="assign-external-ip-addresses">
+<h3>Назначьте внешние IP-адреса<a class="headerlink" href="#assign-external-ip-addresses" title="Link to this heading"></a></h3>
+<p>VLAN 100 и 201 получат плавающие IP-адреса, а VLAN50 — нет, так как он общается напрямую с вышестоящей сетью. Создайте наш IP-адрес на vlan50.</p>
+<p>Для аппаратного маршрутизатора замените <code class="docutils literal notranslate"><span class="pre">eth0</span></code> на <code class="docutils literal notranslate"><span class="pre">bond0</span></code>. Поскольку (почти) все команды идентичны, это не будет указываться, если на разных хостах не нужно выполнять разные действия.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 vif 50 address '192.0.2.21/24'
+</pre></div>
+</div>
+<p>В этом случае у аппаратного маршрутизатора другой IP-адрес, поэтому это будет</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet bond0 vif 50 address '192.0.2.22/24'
+</pre></div>
+</div>
+</section>
+<section id="add-temporary-default-route">
+<h3>Добавьте (временный) маршрут по умолчанию<a class="headerlink" href="#add-temporary-default-route" title="Link to this heading"></a></h3>
+<p>Предполагается, что маршрутизаторы вышестоящего провайдера могут работать как маршрутизатор по умолчанию; добавьте его как статический маршрут.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 0.0.0.0/0 next-hop 192.0.2.11
+commit
+save
+</pre></div>
+</div>
+</section>
+<section id="enable-ssh">
+<h3>Включите SSH<a class="headerlink" href="#enable-ssh" title="Link to this heading"></a></h3>
+<p>Включите SSH, чтобы подключаться к маршрутизаторам по SSH, а не через консоль.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ssh
+commit
+save
+</pre></div>
+</div>
+<p>На этом этапе вы должны иметь возможность подключиться к обоим по SSH, и доступ к консоли больше не понадобится (если только вы что-нибудь не сломаете!)</p>
+</section>
+</section>
+<section id="vrrp-configuration">
+<h2>Конфигурация VRRP<a class="headerlink" href="#vrrp-configuration" title="Link to this heading"></a></h2>
+<p>Мы настраиваем VRRP так, чтобы он НЕ выполнял возврат при возвращении машины в строй и отдавал приоритет router1 над router2.</p>
+<section id="internal-network">
+<h3>Внутренняя сеть<a class="headerlink" href="#internal-network" title="Link to this heading"></a></h3>
+<p>Он имеет плавающий IP-адрес 10.200.201.1/24 и использует ID виртуального маршрутизатора 201. Различие между ними — имя интерфейса, hello-source-address и peer-address.</p>
+<p><strong>router1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 vif 201 address 10.200.201.2/24
+set high-availability vrrp group int hello-source-address '10.200.201.2'
+set high-availability vrrp group int interface 'eth0.201'
+set high-availability vrrp group int peer-address '10.200.201.3'
+set high-availability vrrp group int no-preempt
+set high-availability vrrp group int priority '200'
+set high-availability vrrp group int address '10.200.201.1/24'
+set high-availability vrrp group int vrid '201'
+</pre></div>
+</div>
+<p><strong>router2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet bond0 vif 201 address 10.200.201.3/24
+set high-availability vrrp group int hello-source-address '10.200.201.3'
+set high-availability vrrp group int interface 'bond0.201'
+set high-availability vrrp group int peer-address '10.200.201.2'
+set high-availability vrrp group int no-preempt
+set high-availability vrrp group int priority '100'
+set high-availability vrrp group int address '10.200.201.1/24'
+set high-availability vrrp group int vrid '201'
+</pre></div>
+</div>
+</section>
+<section id="public-network">
+<h3>Публичная сеть<a class="headerlink" href="#public-network" title="Link to this heading"></a></h3>
+<p>Он имеет плавающий IP-адрес 203.0.113.1/24 и использует ID виртуального маршрутизатора 113. ID виртуального маршрутизатора — просто случайное число от 1 до 254, его можно задать любым. Лучшие практики рекомендуют по возможности делать их уникальными в масштабе предприятия.</p>
+<p><strong>router1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 vif 100 address 203.0.113.2/24
+set high-availability vrrp group public hello-source-address '203.0.113.2'
+set high-availability vrrp group public interface 'eth0.100'
+set high-availability vrrp group public peer-address '203.0.113.3'
+set high-availability vrrp group public no-preempt
+set high-availability vrrp group public priority '200'
+set high-availability vrrp group public address '203.0.113.1/24'
+set high-availability vrrp group public vrid '113'
+</pre></div>
+</div>
+<p><strong>router2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet bond0 vif 100 address 203.0.113.3/24
+set high-availability vrrp group public hello-source-address '203.0.113.3'
+set high-availability vrrp group public interface 'bond0.100'
+set high-availability vrrp group public peer-address '203.0.113.2'
+set high-availability vrrp group public no-preempt
+set high-availability vrrp group public priority '100'
+set high-availability vrrp group public address '203.0.113.1/24'
+set high-availability vrrp group public vrid '113'
+</pre></div>
+</div>
+</section>
+<section id="create-vrrp-sync-group">
+<h3>Создайте группу синхронизации VRRP<a class="headerlink" href="#create-vrrp-sync-group" title="Link to this heading"></a></h3>
+<p>Группа синхронизации используется для репликации отслеживания соединений. Её нужно назначить произвольной группе VRRP; мы создаём группу синхронизации <code class="docutils literal notranslate"><span class="pre">sync</span></code>, используя группу VRRP <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp sync-group sync member 'int'
+</pre></div>
+</div>
+</section>
+<section id="testing">
+<h3>Тестирование<a class="headerlink" href="#testing" title="Link to this heading"></a></h3>
+<p>На этом этапе при выполнении <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">interfaces</span></code> должны отображаться оба IP-адреса, а <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">vrrp</span></code> должен показывать оба интерфейса в состоянии MASTER (и в состоянии SLAVE на router2).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@router1:~$ show vrrp
+Name      Interface      VRID  State    Last Transition
+--------  -----------  ------  -------  -----------------
+int       eth0.201        201  MASTER   100s
+public    eth0.100        113  MASTER   200s
+vyos@router1:~$
+</pre></div>
+</div>
+<p>Вы должны иметь возможность пинговать все выделенные IP-адреса и получать ответ с них.</p>
+</section>
+</section>
+<section id="nat-and-conntrack-sync">
+<h2>NAT и conntrack-sync<a class="headerlink" href="#nat-and-conntrack-sync" title="Link to this heading"></a></h2>
+<p>Маскарадьте трафик, исходящий из 10.200.201.0/24 и направляющийся через публичный интерфейс.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Мы явно исключаем основную вышестоящую сеть, чтобы трафик BGP или OSPF случайно не подвергся NAT.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 10 destination address '!192.0.2.0/24'
+set nat source rule 10 outbound-interface name 'eth0.50'
+set nat source rule 10 source address '10.200.201.0/24'
+set nat source rule 10 translation address '203.0.113.1'
+</pre></div>
+</div>
+<section id="configure-conntrack-sync-and-enable-helpers">
+<h3>Настройте conntrack-sync и включите помощники<a class="headerlink" href="#configure-conntrack-sync-and-enable-helpers" title="Link to this heading"></a></h3>
+<p>Модули-помощники conntrack включены по умолчанию, но в сложных сетях они, как правило, создают больше проблем, чем приносят пользы. Их можно отключить все сразу.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>delete system conntrack modules
+</pre></div>
+</div>
+<p>Теперь включите репликацию между узлами. На аппаратном маршрутизаторе замените eth0.201 на bond0.201.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync accept-protocol 'tcp,udp,icmp'
+set service conntrack-sync event-listen-queue-size '8'
+set service conntrack-sync failover-mechanism vrrp sync-group 'sync'
+set service conntrack-sync interface eth0.201
+set service conntrack-sync mcast-group '224.0.0.50'
+set service conntrack-sync sync-queue-size '8'
+</pre></div>
+</div>
+</section>
+<section id="ha-contracktesting">
+<span id="id1"></span><h3>Тестирование<a class="headerlink" href="#ha-contracktesting" title="Link to this heading"></a></h3>
+<p>Самый простой способ проверки — посмотреть статистику отслеживания соединений на резервном аппаратном маршрутизаторе командой <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">conntrack-sync</span> <span class="pre">statistics</span></code>. Числа должны быть очень близки к числам на основном маршрутизаторе.</p>
+<p>Когда оба маршрутизатора работают, вы должны иметь возможность установить соединение с машины за NAT в интернет, перезагрузить активную машину — и это соединение должно сохраниться и не оборваться.</p>
+</section>
+</section>
+<section id="ospf-over-wireguard">
+<h2>OSPF поверх WireGuard<a class="headerlink" href="#ospf-over-wireguard" title="Link to this heading"></a></h2>
+<p>В WireGuard из-за его дизайна нет понятия поднятого или опущенного канала. Это и усложняет, и упрощает использование его для передачи сетевого трафика: для надёжного определения состояния нужен КАКОЙ-ТО механизм обнаружения того, что канал опущен.</p>
+<p>Если использовать сам протокол маршрутизации, решаются сразу две задачи. Это лишь базовый пример, предоставленный в качестве отправной точки.</p>
+<section id="configure-wireguard">
+<h3>Настройте WireGuard<a class="headerlink" href="#configure-wireguard" title="Link to this heading"></a></h3>
+<p>Существует немало инструкций и документации по настройке WireGuard. Единственное важное, что нужно помнить, — использовать только один интерфейс WireGuard на каждое соединение OSPF.</p>
+<p>Для соединений «точка-точка» мы используем небольшие /30 из 10.254.60/24.</p>
+<p><strong>router1</strong></p>
+<p>Замените 203.0.113.3 на IP-адрес другого маршрутизатора.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 address '10.254.60.1/30'
+set interfaces wireguard wg01 description 'router1-to-offsite1'
+set interfaces wireguard wg01 peer OFFSITE1 allowed-ips '0.0.0.0/0'
+set interfaces wireguard wg01 peer OFFSITE1 endpoint '203.0.113.3:50001'
+set interfaces wireguard wg01 peer OFFSITE1 persistent-keepalive '15'
+set interfaces wireguard wg01 peer OFFSITE1 pubkey 'GEFMOWzAyau42/HwdwfXnrfHdIISQF8YHj35rOgSZ0o='
+set interfaces wireguard wg01 port '50001'
+set protocols ospf interface wg01 authentication md5 key-id 1 md5-key 'i360KoCwUGZvPq7e'
+set protocols ospf interface wg01 cost '11'
+set protocols ospf interface wg01 dead-interval '5'
+set protocols ospf interface wg01 hello-interval '1'
+set protocols ospf interface wg01 network 'point-to-point'
+set protocols ospf interface wg01 priority '1'
+set protocols ospf interface wg01 retransmit-interval '5'
+set protocols ospf interface wg01 transmit-delay '1'
+</pre></div>
+</div>
+<p><strong>offsite1</strong></p>
+<p>Здесь подключение идёт к СТАТИЧЕСКОМУ IP-адресу router1, а не к плавающему.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 address '10.254.60.2/30'
+set interfaces wireguard wg01 description 'offsite1-to-router1'
+set interfaces wireguard wg01 peer ROUTER1 allowed-ips '0.0.0.0/0'
+set interfaces wireguard wg01 peer ROUTER1 endpoint '192.0.2.21:50001'
+set interfaces wireguard wg01 peer ROUTER1 persistent-keepalive '15'
+set interfaces wireguard wg01 peer ROUTER1 pubkey 'CKwMV3ZaLntMule2Kd3G7UyVBR7zE8/qoZgLb82EE2Q='
+set interfaces wireguard wg01 port '50001'
+set protocols ospf interface wg01 authentication md5 key-id 1 md5-key 'i360KoCwUGZvPq7e'
+set protocols ospf interface wg01 cost '11'
+set protocols ospf interface wg01 dead-interval '5'
+set protocols ospf interface wg01 hello-interval '1'
+set protocols ospf interface wg01 network 'point-to-point'
+set protocols ospf interface wg01 priority '1'
+set protocols ospf interface wg01 retransmit-interval '5'
+set protocols ospf interface wg01 transmit-delay '1'
+</pre></div>
+</div>
+</section>
+<section id="test-wireguard">
+<h3>Проверьте WireGuard<a class="headerlink" href="#test-wireguard" title="Link to this heading"></a></h3>
+<p>Убедитесь, что с обоих маршрутизаторов можно пинговать 10.254.60.1 и .2.</p>
+</section>
+<section id="create-export-filter">
+<h3>Создайте фильтр экспорта<a class="headerlink" href="#create-export-filter" title="Link to this heading"></a></h3>
+<p>Мы хотим экспортировать только известные нам сети. Всегда делайте белый список в фильтрах маршрутов — и при импорте, и при экспорте. Хорошее практическое правило: <strong>«Если вы не являетесь маршрутизатором по умолчанию для сети, не анонсируйте её»</strong>. Это значит, что мы явно не хотим анонсировать сеть 192.0.2.0/24 (но хотим анонсировать 10.200.201.0 и 203.0.113.0, для которых МЫ являемся маршрутом по умолчанию). Этот фильтр применяется к <code class="docutils literal notranslate"><span class="pre">redistribute</span> <span class="pre">connected</span></code>. ЕСЛИ бы мы её анонсировали, удалённые машины увидели бы 192.0.2.21, доступный через их маршрут по умолчанию, установили бы соединение, а затем OSPF сказал бы «192.0.2.0/24 доступна через этот туннель», после чего туннель бы разорвался, OSPF отбросил бы маршруты, и 192.0.2.0/24 снова стала бы доступна по маршруту по умолчанию. Это называется «flapping».</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set policy access-list 150 description 'Outbound OSPF Redistribution'
+set policy access-list 150 rule 10 action 'permit'
+set policy access-list 150 rule 10 destination any
+set policy access-list 150 rule 10 source inverse-mask '0.0.0.255'
+set policy access-list 150 rule 10 source network '10.200.201.0'
+set policy access-list 150 rule 20 action 'permit'
+set policy access-list 150 rule 20 destination any
+set policy access-list 150 rule 20 source inverse-mask '0.0.0.255'
+set policy access-list 150 rule 20 source network '203.0.113.0'
+set policy access-list 150 rule 100 action 'deny'
+set policy access-list 150 rule 100 destination any
+set policy access-list 150 rule 100 source any
+</pre></div>
+</div>
+</section>
+<section id="create-import-filter">
+<h3>Создайте фильтр импорта<a class="headerlink" href="#create-import-filter" title="Link to this heading"></a></h3>
+<p>Мы хотим импортировать только известные нам сети. Наш OSPF-сосед должен анонсировать только сети из диапазона 10.201.0.0/16. Обратите внимание: это ОБРАТНОЕ СОВПАДЕНИЕ. Вы запрещаете в access-list 100, чтобы принять маршрут.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set policy access-list 100 description 'Inbound OSPF Routes from Peers'
+set policy access-list 100 rule 10 action 'deny'
+set policy access-list 100 rule 10 destination any
+set policy access-list 100 rule 10 source inverse-mask '0.0.255.255'
+set policy access-list 100 rule 10 source network '10.201.0.0'
+set policy access-list 100 rule 100 action 'permit'
+set policy access-list 100 rule 100 destination any
+set policy access-list 100 rule 100 source any
+set policy route-map PUBOSPF rule 100 action 'deny'
+set policy route-map PUBOSPF rule 100 match ip address access-list '100'
+set policy route-map PUBOSPF rule 500 action 'permit'
+</pre></div>
+</div>
+</section>
+<section id="enable-ospf">
+<h3>Включите OSPF<a class="headerlink" href="#enable-ospf" title="Link to this heading"></a></h3>
+<p>Каждый маршрутизатор <strong>обязан</strong> иметь уникальный router-id. „reference-bandwidth“ используется потому, что когда OSPF только проектировался, идея канала быстрее 1 Гбит/с была неслыханной, и он не масштабируется корректно.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospf area 0.0.0.0 authentication 'md5'
+set protocols ospf area 0.0.0.0 network '10.254.60.0/24'
+set protocols ospf auto-cost reference-bandwidth '10000'
+set protocols ospf log-adjacency-changes
+set protocols ospf parameters abr-type 'cisco'
+set protocols ospf parameters router-id '10.254.60.2'
+set system ip protocol ospf route-map PUBOSPF
+</pre></div>
+</div>
+</section>
+<section id="test-ospf">
+<h3>Проверьте OSPF<a class="headerlink" href="#test-ospf" title="Link to this heading"></a></h3>
+<p>Когда вы включили OSPF на обоих маршрутизаторах, они должны видеть друг друга — проверьте командой <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">ip</span> <span class="pre">ospf</span> <span class="pre">neighbour</span></code>. Состояние должно быть „Full“ или „2-Way“. Если это не так, между хостами есть проблема сетевой связности — обычно из-за NAT или MTU. В выводе <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">ip</span> <span class="pre">route</span></code> вы не должны увидеть новых маршрутов (если это не второй проход).</p>
+</section>
+</section>
+<section id="advertise-connected-routes">
+<h2>Анонсируйте подключённые маршруты<a class="headerlink" href="#advertise-connected-routes" title="Link to this heading"></a></h2>
+<p>Напоминание: анонсируйте только те маршруты, для которых вы являетесь маршрутизатором по умолчанию. Именно поэтому мы НЕ анонсируем сеть 192.0.2.0/24: если бы она была анонсирована в OSPF, другие маршрутизаторы попытались бы подключиться к этой сети через туннель, который ведёт в эту же сеть!</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospf access-list 150 export 'connected'
+set protocols ospf redistribute connected
+</pre></div>
+</div>
+<p>Теперь вы должны видеть анонсированную сеть на другом хосте.</p>
+<section id="duplicate-configuration">
+<h3>Дублирование конфигурации<a class="headerlink" href="#duplicate-configuration" title="Link to this heading"></a></h3>
+<p>На этом этапе нужно создать перекрёстные связи между всеми четырьмя маршрутизаторами. Используйте разные /30 для каждой связи.</p>
+</section>
+<section id="priorities">
+<h3>Приоритеты<a class="headerlink" href="#priorities" title="Link to this heading"></a></h3>
+<p>Установите стоимость вторичных каналов равной 200. Это значит, что они не будут использоваться, пока основные каналы работают.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospf interface wg01 cost '10'
+set protocols ospf interface wg01 cost '200'
+</pre></div>
+</div>
+<p>Это будет видно в „show ip route“.</p>
+</section>
+</section>
+<section id="bgp">
+<h2>BGP<a class="headerlink" href="#bgp" title="Link to this heading"></a></h2>
+<p>BGP — чрезвычайно сложный сетевой протокол. Здесь приведён пример.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Идентификаторы маршрутизаторов должны быть уникальными.</p>
+</div>
+<p><strong>router1</strong></p>
+<p>Команда <code class="docutils literal notranslate"><span class="pre">redistribute</span> <span class="pre">ospf</span></code> приведена исключительно как пример возможного расширения. В этом руководстве она будет отфильтрована правилом BGPOUT 10000, так как это не 203.0.113.0/24.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set policy prefix-list BGPOUT description 'BGP Export List'
+set policy prefix-list BGPOUT rule 10 action 'deny'
+set policy prefix-list BGPOUT rule 10 description 'Do not advertise short masks'
+set policy prefix-list BGPOUT rule 10 ge '25'
+set policy prefix-list BGPOUT rule 10 prefix '0.0.0.0/0'
+set policy prefix-list BGPOUT rule 100 action 'permit'
+set policy prefix-list BGPOUT rule 100 description 'Our network'
+set policy prefix-list BGPOUT rule 100 prefix '203.0.113.0/24'
+set policy prefix-list BGPOUT rule 10000 action 'deny'
+set policy prefix-list BGPOUT rule 10000 prefix '0.0.0.0/0'
+
+set policy route-map BGPOUT description 'BGP Export Filter'
+set policy route-map BGPOUT rule 10 action 'permit'
+set policy route-map BGPOUT rule 10 match ip address prefix-list 'BGPOUT'
+set policy route-map BGPOUT rule 10000 action 'deny'
+set policy route-map BGPPREPENDOUT description 'BGP Export Filter'
+set policy route-map BGPPREPENDOUT rule 10 action 'permit'
+set policy route-map BGPPREPENDOUT rule 10 set as-path prepend '65551 65551 65551'
+set policy route-map BGPPREPENDOUT rule 10 match ip address prefix-list 'BGPOUT'
+set policy route-map BGPPREPENDOUT rule 10000 action 'deny'
+
+set protocols bgp system-as 65551
+set protocols bgp address-family ipv4-unicast network 192.0.2.0/24
+set protocols bgp address-family ipv4-unicast redistribute connected metric '50'
+set protocols bgp address-family ipv4-unicast redistribute ospf metric '50'
+set protocols bgp neighbor 192.0.2.11 address-family ipv4-unicast route-map export 'BGPOUT'
+set protocols bgp neighbor 192.0.2.11 address-family ipv4-unicast soft-reconfiguration inbound
+set protocols bgp neighbor 192.0.2.11 remote-as '65550'
+set protocols bgp neighbor 192.0.2.11 update-source '192.0.2.21'
+set protocols bgp parameters router-id '192.0.2.21'
+</pre></div>
+</div>
+<p><strong>router2</strong></p>
+<p>Всё идентично, но используется route-map BGPPREPENDOUT, чтобы анонсировать маршрут с более длинным путём.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="gcp-ha-vpn-bgp.html" class="btn btn-neutral float-left" title="Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="wan-load-balancing.html" class="btn btn-neutral float-right" title="Примеры балансировщика нагрузки WAN" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Базовая настройка PPPoE IPv6 для домашней сети &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/pppoe-ipv6-basic.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="L3VPN для подключения hub-and-spoke в VyOS" href="l3vpn-hub-and-spoke.html" />
+    <link rel="prev" title="Примеры балансировщика нагрузки WAN" href="wan-load-balancing.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="firewall.html">Примеры фильтрации</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ha.html">Практическое руководство по высокой доступности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wan-load-balancing.html">Примеры балансировщика нагрузки WAN</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Базовая настройка PPPoE IPv6 для домашней сети</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#network-topology">Топология сети</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configurations">Конфигурации</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pppoe-setup">Настройка PPPoE</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dhcpv6-pd-setup">Настройка DHCPv6-PD</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#router-advertisement">Объявление маршрутизатора</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#basic-firewall">Базовый межсетевой экран</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inter-vrf-routing-vrf-lite.html">Маршрутизация между VRF через VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Шаблоны конфигураций</a></li>
+      <li class="breadcrumb-item active">Базовая настройка PPPoE IPv6 для домашней сети</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/pppoe-ipv6-basic.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pppoe-ipv6-basic-setup-for-home-network">
+<span id="examples-pppoe-ipv6-basic"></span><h1>Базовая настройка PPPoE IPv6 для домашней сети<a class="headerlink" href="#pppoe-ipv6-basic-setup-for-home-network" title="Link to this heading"></a></h1>
+<p>Этот документ описывает базовую настройку с использованием PPPoE с DHCPv6-PD + SLAAC для построения типичной домашней сети. Пользователь может выполнить описанные здесь шаги, чтобы быстро настроить работающую сеть и использовать её как отправную точку для дальнейшей настройки или тонкой подстройки других параметров.</p>
+<p>Для этого ваш провайдер должен поддерживать DHCPv6-PD. Если вы не уверены, обратитесь к своему провайдеру за дополнительной информацией.</p>
+<section id="network-topology">
+<h2>Топология сети<a class="headerlink" href="#network-topology" title="Link to this heading"></a></h2>
+<a class="reference internal image-reference" href="../images/pppoe-ipv6-pd-diagram.webp"><img alt="Схема топологии сети" class="align-center" src="../images/pppoe-ipv6-pd-diagram.webp" style="width: 60%;" /></a>
+</section>
+<section id="configurations">
+<h2>Конфигурации<a class="headerlink" href="#configurations" title="Link to this heading"></a></h2>
+<section id="pppoe-setup">
+<h3>Настройка PPPoE<a class="headerlink" href="#pppoe-setup" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces pppoe pppoe0 authentication password &lt;YOUR PASSWORD&gt;
+set interfaces pppoe pppoe0 authentication username &lt;YOUR USERNAME&gt;
+set interfaces pppoe pppoe0 service-name &lt;YOUR SERVICENAME&gt;
+set interfaces pppoe pppoe0 source-interface 'eth0'
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Заполните <code class="docutils literal notranslate"><span class="pre">password</span></code> и <code class="docutils literal notranslate"><span class="pre">user</span></code> учётными данными, предоставленными вашим провайдером.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">service-name</span></code> может быть произвольной строкой.</p></li>
+</ul>
+</section>
+<section id="dhcpv6-pd-setup">
+<h3>Настройка DHCPv6-PD<a class="headerlink" href="#dhcpv6-pd-setup" title="Link to this heading"></a></h3>
+<p>При настройке адресов, помимо назначения адреса интерфейсу WAN, провайдер также предоставляет префикс, позволяющий маршрутизатору настраивать адреса интерфейса LAN и других узлов, подключающихся к LAN; это называется делегированием префикса (PD).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces pppoe pppoe0 ipv6 address autoconf
+set interfaces pppoe pppoe0 dhcpv6-options pd 0 interface eth1 address '100'
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Здесь мы используем префикс для настройки адреса eth1 (LAN) так, чтобы получить <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;::64</span></code>, где <code class="docutils literal notranslate"><span class="pre">64</span></code> — шестнадцатеричное представление числа 100.</p></li>
+</ul>
+<!-- list break -->
+<ul class="simple">
+<li><p>Для пользователей домашних сетей провайдер чаще всего предоставляет только префикс /64, поэтому нет необходимости задавать SLA ID и длину префикса. Дополнительную информацию см. в <a class="reference internal" href="../configuration/interfaces/pppoe.html#pppoe-interface"><span class="std std-ref">PPPoE</span></a>.</p></li>
+</ul>
+</section>
+<section id="router-advertisement">
+<h3>Объявление маршрутизатора<a class="headerlink" href="#router-advertisement" title="Link to this heading"></a></h3>
+<p>Нам нужно включить объявление маршрутизатора для сети LAN, чтобы ПК мог получать префикс и использовать SLAAC для автоматической настройки адреса.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth1 link-mtu '1492'
+set service router-advert interface eth1 name-server &lt;NAME SERVER&gt;
+set service router-advert interface eth1 prefix ::/64 valid-lifetime '172800'
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Установите MTU в объявлении равным 1492 из-за накладных расходов заголовка PPPoE.</p></li>
+<li><p>Установите адрес DNS-сервера в объявлении, чтобы клиенты могли получить его с помощью опции RDNSS. Большинство операционных систем (Windows, Linux, Mac) уже должны поддерживать это.</p></li>
+<li><p>Здесь мы задаём префикс <code class="docutils literal notranslate"><span class="pre">::/64</span></code>, чтобы указать объявление любого префикса /64, назначенного интерфейсу LAN.</p></li>
+<li><p>Поскольку некоторые провайдеры разрывают постоянное соединение каждые 2~3 дня, мы задаём <code class="docutils literal notranslate"><span class="pre">valid-lifetime</span></code> равным 2 дням, чтобы ПК мог постепенно отказаться от старого адреса.</p></li>
+</ul>
+</section>
+<section id="basic-firewall">
+<h3>Базовый межсетевой экран<a class="headerlink" href="#basic-firewall" title="Link to this heading"></a></h3>
+<p>Чтобы обеспечить базовую защиту при сохранении работоспособности сети IPv6, нам нужно:</p>
+<ul class="simple">
+<li><p>Разрешить весь установленный и связанный трафик для маршрутизатора и LAN</p></li>
+<li><p>Разрешить все пакеты ICMPv6 для маршрутизатора и LAN</p></li>
+<li><p>Разрешить пакеты DHCPv6 для маршрутизатора</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv6 name WAN_IN default-action 'drop'
+set firewall ipv6 name WAN_IN rule 10 action 'accept'
+set firewall ipv6 name WAN_IN rule 10 state established 'enable'
+set firewall ipv6 name WAN_IN rule 10 state related 'enable'
+set firewall ipv6 name WAN_IN rule 20 action 'accept'
+set firewall ipv6 name WAN_IN rule 20 protocol 'icmpv6'
+set firewall ipv6 name WAN_LOCAL default-action 'drop'
+set firewall ipv6 name WAN_LOCAL rule 10 action 'accept'
+set firewall ipv6 name WAN_LOCAL rule 10 state established 'enable'
+set firewall ipv6 name WAN_LOCAL rule 10 state related 'enable'
+set firewall ipv6 name WAN_LOCAL rule 20 action 'accept'
+set firewall ipv6 name WAN_LOCAL rule 20 protocol 'icmpv6'
+set firewall ipv6 name WAN_LOCAL rule 30 action 'accept'
+set firewall ipv6 name WAN_LOCAL rule 30 destination port '546'
+set firewall ipv6 name WAN_LOCAL rule 30 protocol 'udp'
+set firewall ipv6 name WAN_LOCAL rule 30 source port '547'
+set firewall ipv6 forward filter rule 10 action jump
+set firewall ipv6 forward filter rule 10 jump-target 'WAN_IN'
+set firewall ipv6 forward filter rule 10 inbound-interface name 'pppoe0'
+set firewall ipv6 input filter rule 10 action jump
+set firewall ipv6 input filter rule 10 jump-target 'WAN_LOCAL'
+set firewall ipv6 input filter rule 10 inbound-interface name 'pppoe0'
+</pre></div>
+</div>
+<p>Примечание: чтобы маршрутизатор мог получать ответ DHCPv6 от провайдера, нужно разрешить пакеты с портом источника 547 (сервер) и портом назначения 546 (клиент).</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="wan-load-balancing.html" class="btn btn-neutral float-left" title="Примеры балансировщика нагрузки WAN" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="l3vpn-hub-and-spoke.html" class="btn btn-neutral float-right" title="L3VPN для подключения hub-and-spoke в VyOS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

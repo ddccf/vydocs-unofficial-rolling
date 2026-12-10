@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="NTP is a protocol that synchronizes a computer's clock to Coordinated Universal Time by obtaining the time from time sources over a network. A VyOS router can function as both an NTP client and an NTP server. " name="description" />
+<meta content="ntp, utc, time synchronization, leap second, hardware timestamping" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NTP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/ntp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Сервер PPPoE" href="pppoe-server.html" />
+    <link rel="prev" title="Мониторинг" href="monitoring.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">NTP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-timestamping-of-ntp-packets">Аппаратная отметка времени пакетов NTP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ntp-over-ptp">NTP поверх PTP</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">NTP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/ntp.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ntp">
+<span id="id1"></span><h1>NTP<a class="headerlink" href="#ntp" title="Link to this heading"></a></h1>
+<p><abbr title="Network Time Protocol">NTP</abbr> синхронизирует часы компьютера со всемирным координированным временем (UTC), получая время от источников времени по сети.</p>
+<p>NTP выстраивает источники времени в иерархию. Серверы верхнего уровня получают время непосредственно от высокоточных аппаратных опорных часов, таких как приёмники GPS. Серверы нижних уровней синхронизируются с вышестоящими, а клиенты находятся в самом низу иерархии.</p>
+<p>Клиент обычно синхронизируется с несколькими серверами, регулярно обмениваясь сообщениями времени по <abbr title="User Datagram Protocol">UDP</abbr> на порту 123. Обе стороны ставят отметки времени при каждом обмене, что позволяет клиенту отличать сетевую задержку от фактической разницы часов. Обычная точность составляет несколько миллисекунд в Интернете и десятки микросекунд в локальной сети.</p>
+<p>Маршрутизатор VyOS может работать как клиент NTP, синхронизируя свои часы с вышестоящими серверами, и как сервер NTP, обеспечивая синхронизацию времени для клиентов.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Начиная с VyOS 1.4 маршрутизатор отвечает на запросы клиентов NTP только с адресов, явно разрешённых директивой <code class="docutils literal notranslate"><span class="pre">allow-client</span></code>. Конфигурации, обновлённые с более ранних версий, продолжают принимать запросы от любого клиента и работают как прежде. В новых установках, если клиенты используют установку VyOS как сервер NTP, настройте <code class="docutils literal notranslate"><span class="pre">allow-client</span></code>.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-server-address">
+set service ntp server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить сервер NTP для использования в качестве источника времени.</strong></p>
+<p>Адрес можно указать как IPv4- или IPv6-адрес, либо как <abbr title="Fully Qualified Domain Name">FQDN</abbr>.</p>
+<p>Повторите команду, чтобы настроить несколько серверов.</p>
+<p>По умолчанию система предварительно настроена с тремя вышестоящими серверами NTP: <code class="docutils literal notranslate"><span class="pre">time1.vyos.net</span></code>, <code class="docutils literal notranslate"><span class="pre">time2.vyos.net</span></code> и <code class="docutils literal notranslate"><span class="pre">time3.vyos.net</span></code>, которые можно удалить и заменить своими.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp server time1.vyos.net
+set service ntp server 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-server-address-noselect-nts-pool-prefer-ptp-interleave-minpoll-n-maxpoll-n-presend-n-extfield-f323">
+set service ntp server &lt;address&gt; &lt;noselect | nts | pool | prefer | ptp | interleave | minpoll N | maxpoll N | presend N | extfield-f323 &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-server-address-noselect-nts-pool-prefer-ptp-interleave-minpoll-n-maxpoll-n-presend-n-extfield-f323" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить параметры для указанного сервера NTP:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">noselect</span></code>: помечает сервер как неиспользуемый. Он никогда не выбирается для синхронизации.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nts</span></code>: аутентифицирует сообщения времени от сервера с помощью <abbr title="Network Time Security">NTS</abbr> (<span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc8915.html"><strong>RFC 8915</strong></a>), чтобы маршрутизатор мог обнаруживать ответы, подделанные или изменённые при передаче. Ключи устанавливаются автоматически через TLS, поэтому общий файл ключей не нужен, а сервер должен поддерживать NTS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pool</span></code>: рассматривает настроенное имя как пул серверов NTP, а не как отдельный сервер, используя четыре из них в качестве источников времени или меньше, если отвечает меньше.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: предпочитает этот сервер другим выбираемым серверам, настроенным без параметра <code class="docutils literal notranslate"><span class="pre">prefer</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ptp</span></code>: обменивается с этим сервером пакетами NTP, инкапсулированными в пакеты <abbr title="Precision Time Protocol">PTP</abbr> (см. <a class="reference internal" href="#ptp-transport"><span class="std std-ref">NTP поверх PTP</span></a>). Для службы NTP на маршрутизаторе также должен быть включён NTP поверх PTP. В противном случае commit завершится ошибкой.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interleave</span></code>: включает режим чередования NTP (<span class="target" id="index-5"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc9769.html"><strong>RFC 9769</strong></a>) для сервера, что позволяет серверу отвечать с более точными отметками времени передачи и может повысить точность и стабильность синхронизации, если это поддерживается обеими сторонами.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minpoll</span> <span class="pre">N</span></code> задаёт минимальную задержку между опросами NTP этого сервера. Настроенная задержка составляет 2^N секунд; значение по умолчанию 6 — это 2^6, или 64 секунды.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxpoll</span> <span class="pre">N</span></code> задаёт максимальную задержку между опросами NTP этого сервера. Настроенная задержка составляет 2^N секунд; значение по умолчанию 10 — это 2^10, или 1024 секунды.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">presend</span> <span class="pre">N</span></code> включает предварительную отправку дополнительных пакетов NTP, если с момента отправки последнего запроса NTP этому серверу прошло более 2^N секунд. Это может помочь прогреть кэши ARP и снизить вариативность.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">extfield-f323</span></code> включает расширяющее поле F323 NTP, которое может немного повысить точность при работе с серверами Chrony.</p></li>
+</ul>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Используйте FQDN с параметром <code class="docutils literal notranslate"><span class="pre">pool</span></code>. Разрешение имени возвращает адреса нескольких серверов, и набор за этим именем может отличаться при каждом разрешении, поскольку операторы добавляют и удаляют машины. IP-адрес также принимается, но он даёт один сервер, что делает этот параметр бессмысленным.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp server ntp.example.com nts
+set service ntp server pool.example.com pool
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-listen-address-address">
+set service ntp listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный IPv4- или IPv6-адрес, на котором маршрутизатор прослушивает входящие запросы NTP.</strong></p>
+<p>Можно настроить не более одного IPv4-адреса и одного IPv6-адреса, используя отдельную команду для каждого. Настройка более одного адреса на семейство адресов приводит к ошибке commit.</p>
+<p>Если не задано, маршрутизатор принимает входящие запросы NTP на любом локальном IP-адресе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp listen-address 192.0.2.1
+set service ntp listen-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-interface-interface">
+set service ntp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить интерфейс, на котором маршрутизатор прослушивает входящие запросы NTP.</strong></p>
+<p>Можно настроить только один интерфейс. После этого маршрутизатор принимает запросы NTP только на этом интерфейсе независимо от того, на какой локальный адрес они отправлены, и это можно комбинировать с <code class="docutils literal notranslate"><span class="pre">listen-address</span></code>.</p>
+<p>Интерфейс должен быть либо настроен в VyOS, либо обнаружен ядром. Если настроен VRF, интерфейс должен принадлежать этому VRF. В противном случае commit завершится ошибкой.</p>
+<p>Если не задано, маршрутизатор принимает входящие запросы NTP на любом интерфейсе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-allow-client-address-address">
+set service ntp allow-client address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-allow-client-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Разрешить указанному IPv4- или IPv6-адресу либо префиксу использовать этот маршрутизатор как сервер NTP.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько адресов или префиксов.</p>
+<p>Запросы NTP с любого неразрешённого адреса остаются без ответа. Если не разрешён ни один адрес, маршрутизатор никому не предоставляет время и действует исключительно как клиент NTP.</p>
+<p>Конфигурация по умолчанию разрешает клиентов из диапазонов loopback, link-local и частных (RFC 1918 и IPv6 unique-local), поэтому устройства в напрямую подключённых частных сетях могут использовать маршрутизатор как сервер NTP без дополнительной настройки. Чтобы обслуживать клиентов вне этих диапазонов, разрешите их явно.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp allow-client address 192.0.2.0/24
+set service ntp allow-client address 2001:db8::/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-source-address-address">
+set service ntp source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный IPv4- или IPv6-адрес, используемый как источник для исходящих запросов NTP.</strong></p>
+<p>Можно настроить не более одного IPv4-адреса и одного IPv6-адреса, используя отдельную команду для каждого. Настройка более одного адреса на семейство адресов приводит к ошибке commit.</p>
+<p>Адрес должен быть уже назначен интерфейсу, иначе commit завершится ошибкой. Если настроен VRF, адрес должен быть назначен в пределах этого VRF.</p>
+<p>Если не задано, адрес источника выбирается таблицей маршрутизации для каждого запроса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp source-address 192.0.2.1
+set service ntp source-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-source-interface-interface">
+set service ntp source-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-source-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить интерфейс, используемый для отправки исходящих запросов NTP.</strong></p>
+<p>Можно настроить только один интерфейс. Это привязывает исходящие запросы к самому интерфейсу, а не к адресу.</p>
+<p>Интерфейс должен быть либо настроен в VyOS, либо обнаружен ядром. Если настроен VRF, интерфейс должен принадлежать этому VRF. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp source-interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-vrf-name">
+set service ntp vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привязать службу NTP к указанному экземпляру <abbr title="Virtual Routing and Forwarding">VRF</abbr>.</strong></p>
+<p>Весь трафик NTP (как синхронизация с вышестоящими серверами, так и ответы клиентам) затем отправляется и принимается в пределах этого VRF, поэтому вышестоящие серверы должны быть доступны внутри него.</p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp vrf mgmt
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-leap-second-ignore-smear-system-timezone">
+set service ntp leap-second &lt;ignore | smear | system | timezone&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-leap-second-ignore-smear-system-timezone" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как маршрутизатор обрабатывает секунды координации.</strong></p>
+<p>Секунда координации — это корректировка на одну секунду, периодически применяемая к UTC, чтобы поддерживать его близким к среднему солнечному времени. Поскольку компьютерные часы отсчитывают секунды без слота для дополнительной 23:59:60, они пропускают секунду координации и оказываются на одну секунду впереди UTC. Этот параметр определяет, как маршрутизатор корректирует эту разницу в одну секунду:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ignore</span></code>: при возникновении секунды координации коррекция не применяется. Часы остаются на одну секунду впереди и корректируются впоследствии обычными измерениями.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smear</span></code>: предоставляемое время намеренно отклоняется от UTC, пока изменение в одну секунду распределяется примерно на 17 часов. В любой момент отклонение уменьшается слишком медленно, чтобы клиенты заметили скачок, а когда корректировка завершается, предоставляемое время снова совпадает с UTC. Собственные часы маршрутизатора также корректируются постепенно. Если клиенты используют несколько серверов, все они должны сглаживать секунду координации одинаково, иначе их время будет расходиться.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code>: коррекция применяется сразу, переводя часы на одну секунду назад в 00:00:00 UTC при добавлении секунды координации или на одну секунду вперёд в 23:59:59 UTC при её удалении.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timezone</span></code>: маршрутизатор получает информацию о секундах координации из системной базы данных часовых поясов, а не полагается исключительно на вышестоящие серверы. Это обеспечивает правильную информацию о секундах координации, даже если серверы объявляют их с опозданием или не объявляют вовсе. Часы корректируются так же, как в режиме <code class="docutils literal notranslate"><span class="pre">system</span></code>. Не используйте этот режим с вышестоящими серверами, которые сглаживают секунды координации.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">timezone</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp leap-second smear
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-local-stratum-1-15">
+set service ntp local-stratum &lt;1-15&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-local-stratum-1-15" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить режим локального эталона.</strong></p>
+<p>В этом режиме маршрутизатор выглядит синхронизированным для своих клиентов, даже если он никогда не синхронизировался с вышестоящим сервером или потерял связь со всеми вышестоящими серверами.</p>
+<p>Значение — это стратум, который маршрутизатор сообщает, пока режим активен. Стратум — это число шагов вниз по иерархии от опорных часов, поэтому большее значение означает большую удалённость от реального времени. Задайте его выше наивысшего стратума, ожидаемого в сети, чтобы клиенты предпочитали реальный источник времени, когда он доступен.</p>
+<p>Если не задано, маршрутизатор сообщает о себе как о несинхронизированном, пока не синхронизируется с вышестоящим сервером.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp local-stratum 12
+</pre></div>
+</div>
+</section>
+<section id="hardware-timestamping-of-ntp-packets">
+<h2>Аппаратная отметка времени пакетов NTP<a class="headerlink" href="#hardware-timestamping-of-ntp-packets" title="Link to this heading"></a></h2>
+<p>Маршрутизатор может использовать возможности <abbr title="Network Interface Card">NIC</abbr> для проставления отметок времени пакетам при их отправке и приёме. Это позволяет избежать задержек обработки и постановки в очередь пакетов, которые влияют на программные отметки времени, особенно при высокой нагрузке.</p>
+<p>Когда на интерфейсе включена отметка времени, маршрутизатор по умолчанию пробует следующие варианты в указанном порядке и использует первый, который поддерживается NIC:</p>
+<ul class="simple">
+<li><p>Отмечает время только принятых пакетов NTP: поддерживается NIC, которые могут отмечать время именно пакетов NTP.</p></li>
+<li><p>Отмечает время всех принятых пакетов: поддерживается NIC, которые могут отмечать время всех пакетов, но не могут отфильтровывать именно пакеты NTP.</p></li>
+<li><p>Отмечает время только переданных пакетов: поддерживается NIC, которые не могут отмечать время принятых пакетов NTP или всех принятых пакетов, включая NIC, которые могут отмечать время только пакетов PTP.</p></li>
+</ul>
+<p>Это поведение по умолчанию можно переопределить с помощью описанного ниже параметра <code class="docutils literal notranslate"><span class="pre">receive-filter</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-timestamp-interface-interface">
+set service ntp timestamp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-timestamp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить аппаратную отметку времени пакетов NTP на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы включить отметку времени на нескольких интерфейсах.</p>
+<p>Специальное значение <code class="docutils literal notranslate"><span class="pre">all</span></code> включает отметку времени на всех интерфейсах, которые её поддерживают.</p>
+<p>NIC должна поддерживать аппаратную отметку времени. Выполните <code class="docutils literal notranslate"><span class="pre">ethtool</span> <span class="pre">-T</span> <span class="pre">&lt;interface&gt;</span></code> для проверки: в сообщаемых возможностях должны быть <code class="docutils literal notranslate"><span class="pre">hardware-raw-clock</span></code>, <code class="docutils literal notranslate"><span class="pre">hardware-transmit</span></code> и <code class="docutils literal notranslate"><span class="pre">hardware-receive</span></code>. Если NIC не может отмечать время принятых пакетов, маршрутизатор использует для них отметки времени ядра.</p>
+<p>Интерфейс должен быть либо настроен в VyOS, либо обнаружен ядром. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp timestamp interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-timestamp-interface-interface-receive-filter-all-ntp-ptp-none">
+set service ntp timestamp interface &lt;interface&gt; receive-filter &lt;all | ntp | ptp | none&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-timestamp-interface-interface-receive-filter-all-ntp-ptp-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, для каких входящих пакетов NIC ставит отметку времени на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: отметка времени ставится всем принятым пакетам.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ntp</span></code>: отметка времени ставится только принятым пакетам NTP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ptp</span></code>: отметка времени ставится только принятым пакетам PTP и пакетам NTP, инкапсулированным в пакеты PTP. Это позволяет NIC, поддерживающим только фильтр <code class="docutils literal notranslate"><span class="pre">ptp</span></code>, ставить отметки времени трафику NTP при использовании NTP поверх PTP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">none</span></code>: отметка времени не ставится ни одному принятому пакету. Переданным пакетам отметка времени всё равно ставится, если NIC это поддерживает.</p></li>
+</ul>
+<p>За исключением <code class="docutils literal notranslate"><span class="pre">none</span></code>, выбранный фильтр должен поддерживаться NIC. В противном случае commit завершится ошибкой.</p>
+<p>При интерфейсе <code class="docutils literal notranslate"><span class="pre">all</span></code> хотя бы один интерфейс должен поддерживать выбранный фильтр.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp timestamp interface eth0 receive-filter all
+</pre></div>
+</div>
+</section>
+<section id="ntp-over-ptp">
+<span id="ptp-transport"></span><h2>NTP поверх PTP<a class="headerlink" href="#ntp-over-ptp" title="Link to this heading"></a></h2>
+<p>Протокол точного времени (PTP, IEEE 1588) обеспечивает высокоточную синхронизацию времени в локальных сетях с использованием аппаратных часов в NIC и других сетевых элементах.</p>
+<p>В настоящее время VyOS не поддерживает PTP. Чтобы проставлять отметки времени трафику NTP на NIC, которые ставят отметки времени только пакетам PTP, пакеты NTP можно инкапсулировать в пакеты PTP — эта техника известна как NTP поверх PTP. Она сочетает точность аппаратной отметки времени таких NIC с гибкостью конфигурации и отказоустойчивостью NTP.</p>
+<p>Чтобы NTP поверх PTP работал, обе стороны обмена NTP должны быть настроены для него.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-ptp">
+set service ntp ptp</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-ptp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить отправку и приём пакетов NTP, инкапсулированных в пакеты PTP (NTP поверх PTP).</strong></p>
+<p>Маршрутизатор отправляет и принимает инкапсулированные пакеты NTP на настроенном UDP-порту. Включение параметра <code class="docutils literal notranslate"><span class="pre">ptp</span></code> для вышестоящего сервера требует, чтобы этот параметр был задан первым. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp ptp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ntp-ptp-port-1-65535">
+set service ntp ptp port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ntp-ptp-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить UDP-порт, используемый для отправки и приёма инкапсулированных пакетов NTP.</strong></p>
+<p>По умолчанию — 319, порт, который NIC используют для распознавания трафика PTP.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ntp ptp port 10319
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="monitoring.html" class="btn btn-neutral float-left" title="Мониторинг" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="pppoe-server.html" class="btn btn-neutral float-right" title="Сервер PPPoE" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

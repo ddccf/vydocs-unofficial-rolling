@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Установка на физическое оборудование &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/installation/bare-metal.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Обновление VyOS" href="update.html" />
+    <link rel="prev" title="Oracle" href="cloud/oracle.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Установка и управление образами</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="install.html">Установка</a></li>
+<li class="toctree-l2"><a class="reference internal" href="virtual/index.html">Виртуальные среды</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cloud/index.html">Облачные среды</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Установка на физическое оборудование</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#supermicro-a2sdi-atom-c3000">Supermicro A2SDi (Atom C3000)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#supermicro-shopping-cart">Список покупок Supermicro</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#optional-10ge">Необязательно (10GE)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pictures">Фотографии</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#pc-engines-apu4">PC Engines APU4</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#apu4-shopping-cart">Список покупок APU4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vyos-1-4-sagitta">VyOS 1.4 (sagitta)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vyos-on-baremetal-apu4-pictures">Фотографии</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#qotom-q355g4">Qotom Q355G4</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#hardware">Оборудование</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#partaker-i5">Partaker i5</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#installation">Установка</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#acrosser-and-j190n1">Acrosser AND-J190N1</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#bios-settings">Настройки BIOS:</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#gowin-gw-fn-1ur1-10g">Gowin GW-FN-1UR1-10G</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#gowin-shopping-cart">Список покупок Gowin</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#optional-wifi-wwan">Необязательно (WiFi + WWAN)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id4">Фотографии</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cooling">Охлаждение</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id5">Настройки BIOS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id6">Установка</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#first-boot">Первая загрузка</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id8">Оборудование</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="update.html">Обновление VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="image.html">Управление образами</a></li>
+<li class="toctree-l2"><a class="reference internal" href="secure-boot.html">Безопасная загрузка</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Установка и управление образами</a></li>
+      <li class="breadcrumb-item active">Установка на физическое оборудование</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/installation/bare-metal.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bare-metal-deployment">
+<span id="vyosonbaremetal"></span><h1>Установка на физическое оборудование<a class="headerlink" href="#bare-metal-deployment" title="Link to this heading"></a></h1>
+<section id="supermicro-a2sdi-atom-c3000">
+<h2>Supermicro A2SDi (Atom C3000)<a class="headerlink" href="#supermicro-a2sdi-atom-c3000" title="Link to this heading"></a></h2>
+<p>Я выбрал один из новых процессоров Intel Atom C3000, чтобы запустить на нём VyOS. Работа VyOS на устройстве только с UEFI поддерживается начиная с выпуска VyOS 1.2.</p>
+<section id="supermicro-shopping-cart">
+<h3>Список покупок Supermicro<a class="headerlink" href="#supermicro-shopping-cart" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>1x Supermicro CSE-505-203B (корпус 19» 1U, включая блок питания 200 Вт)</p></li>
+<li><p>1x Supermicro MCP-260-00085-0B (заглушка портов ввода-вывода для A2SDi-2C-HLN4F)</p></li>
+<li><p>1x Supermicro A2SDi-2C-HLN4F (Intel Atom C3338, 2 ядра/2 потока, кэш 4 МБ, четыре порта LAN на SoC Intel C3000 1GbE)</p></li>
+<li><p>1x Crucial CT4G4DFS824A (ОЗУ DDR4 4 ГБ, 2400 MT/s, PC4-19200)</p></li>
+<li><p>1x SanDisk Ultra Fit 32 ГБ (накопитель USB-A 3.0 SDCZ43-032G-G46 для ОС)</p></li>
+<li><p>1x Supermicro MCP-320-81302-0B (необязательная корзина вентиляторов)</p></li>
+</ul>
+</section>
+<section id="optional-10ge">
+<h3>Необязательно (10GE)<a class="headerlink" href="#optional-10ge" title="Link to this heading"></a></h3>
+<p>Если нужны дополнительные Ethernet-порты или даже подключение 10GE, потребуются следующие необязательные компоненты:</p>
+<ul class="simple">
+<li><p>1x Supermicro RSC-RR1U-E8 (райзер-карта)</p></li>
+<li><p>1x Supermicro MCP-120-00063-0N (кронштейн райзер-карты)</p></li>
+</ul>
+<p>Последние rolling-выпуски VyOS загружаются на этой плате без проблем. Вы также получаете удобный интерфейс IPMI, реализованный на BMC ASPEED AST2400 (информации о <a class="reference external" href="https://www.openbmc.org/">OpenBMC</a> для этой материнской платы пока нет).</p>
+</section>
+<section id="pictures">
+<h3>Фотографии<a class="headerlink" href="#pictures" title="Link to this heading"></a></h3>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_back.webp"><img alt="CSE-505-203B, вид сзади" src="../images/1u_vyos_back.webp" style="width: 966.25px; height: 396.0px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front.webp"><img alt="CSE-505-203B, вид спереди" src="../images/1u_vyos_front.webp" style="width: 959.75px; height: 226.5px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_open_1.webp"><img alt="CSE-505-203B, открыт 1" src="../images/1u_vyos_front_open_1.webp" style="width: 993.75px; height: 368.25px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_open_2.webp"><img alt="CSE-505-203B, открыт 2" src="../images/1u_vyos_front_open_2.webp" style="width: 871.0px; height: 532.75px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_open_3.webp"><img alt="CSE-505-203B, открыт 3" src="../images/1u_vyos_front_open_3.webp" style="width: 876.75px; height: 607.75px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_10ge_open_1.webp"><img alt="CSE-505-203B с 10GE, открыт 1" src="../images/1u_vyos_front_10ge_open_1.webp" style="width: 1004.5px; height: 595.75px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_10ge_open_2.webp"><img alt="CSE-505-203B с 10GE, открыт 2" src="../images/1u_vyos_front_10ge_open_2.webp" style="width: 1008.0px; height: 756.0px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_10ge_open_3.webp"><img alt="CSE-505-203B с 10GE, открыт 3" src="../images/1u_vyos_front_10ge_open_3.webp" style="width: 1008.0px; height: 756.0px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/1u_vyos_front_10ge_open_4.webp"><img alt="CSE-505-203B с 10GE, открыт" src="../images/1u_vyos_front_10ge_open_4.webp" style="width: 1008.0px; height: 756.0px;" /></a>
+</figure>
+</section>
+</section>
+<section id="pc-engines-apu4">
+<span id="id1"></span><h2>PC Engines APU4<a class="headerlink" href="#pc-engines-apu4" title="Link to this heading"></a></h2>
+<p>Поскольку эта платформа довольно широко распространена с учётом шума, стоимости, энергопотребления и производительности, имеет смысл написать небольшое руководство по установке.</p>
+<p>Это руководство создано на основе платы APU4C4 со следующими характеристиками:</p>
+<ul class="simple">
+<li><p>AMD Embedded G серии GX-412TC: четыре ядра Jaguar с частотой 1 ГГц, поддержка 64 бит и AES-NI, кэш данных 32 КБ + кэш инструкций 32 КБ на ядро, общий кэш L2 2 МБ.</p></li>
+<li><p>ОЗУ DDR3-1333 4 ГБ с необязательной поддержкой ECC</p></li>
+<li><p>Потребление около 6–10 Вт от источника 12 В постоянного тока в зависимости от нагрузки на CPU</p></li>
+<li><p>2 слота miniPCI express (один с разъёмом SIM для модема 3G).</p></li>
+<li><p>4 канала Gigabit Ethernet на сетевых картах Intel i211AT</p></li>
+</ul>
+<p>Плату можно запитать от 12 В спереди или через встроенный разъём 5 В.</p>
+<section id="apu4-shopping-cart">
+<span id="vyos-on-baremetal-apu4-shopping"></span><h3>Список покупок APU4<a class="headerlink" href="#apu4-shopping-cart" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>1x apu4c4 = 4 порта LAN i211AT / CPU AMD GX-412TC / ОЗУ 4 ГБ / два разъёма SIM</p></li>
+<li><p>1x Kingston SUV500MS/120G</p></li>
+<li><p>1x VARIA Group Item 326745, сдвоенная стойка 19» для APU4</p></li>
+</ul>
+<p>Корпус 19» вмещает до двух плат APU4 — выпускаются передние крышки на одну и на две платы.</p>
+<section id="extension-modules">
+<h4>Модули расширения<a class="headerlink" href="#extension-modules" title="Link to this heading"></a></h4>
+<section id="wifi">
+<h5>WiFi<a class="headerlink" href="#wifi" title="Link to this heading"></a></h5>
+<p>Дополнительную информацию см. в <a class="reference internal" href="../configuration/interfaces/wireless.html#wireless-interface"><span class="std std-ref">Беспроводная сеть LAN / Wi-Fi</span></a>; перечисленные ниже модули успешно протестированы на этой аппаратной платформе:</p>
+<ul class="simple">
+<li><p>Модуль WiFi Compex WLE900VX mini-PCIe, поддерживается только в слоте mPCIe 1.</p></li>
+<li><p>Модуль WiFi Intel Corporation AX200 mini-PCIe, поддерживается только в слоте mPCIe 1 (см. <a class="reference internal" href="../configuration/interfaces/wireless.html#wireless-interface-intel-ax200"><span class="std std-ref">Intel AX200</span></a>).</p></li>
+</ul>
+</section>
+<section id="wwan">
+<h5>WWAN<a class="headerlink" href="#wwan" title="Link to this heading"></a></h5>
+<p>Дополнительную информацию см. в <a class="reference internal" href="../configuration/interfaces/wwan.html#wwan-interface"><span class="std std-ref">WWAN</span></a>; перечисленные ниже модули успешно протестированы на этой аппаратной платформе с VyOS 1.3 (equuleus):</p>
+<ul class="simple">
+<li><p>Плата Sierra Wireless AirPrime MC7304 miniPCIe (LTE)</p></li>
+<li><p>Плата Sierra Wireless AirPrime MC7430 miniPCIe (LTE)</p></li>
+<li><p>Плата Sierra Wireless AirPrime MC7455 miniPCIe (LTE)</p></li>
+<li><p>Плата Sierra Wireless AirPrime MC7710 miniPCIe (LTE)</p></li>
+<li><p>Плата Huawei ME909u-521 miniPCIe (LTE)</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="vyos-1-4-sagitta">
+<h3>VyOS 1.4 (sagitta)<a class="headerlink" href="#vyos-1-4-sagitta" title="Link to this heading"></a></h3>
+<p>В зависимости от устанавливаемой версии VyOS настройки последовательного порта различаются (<a class="reference external" href="https://vyos.dev/T1327">T1327</a>).</p>
+<p>Создайте загрузочную флешку USB, например с помощью [Rufus] на машине с Windows.</p>
+<p>Подключите последовательный порт к ПК нуль-модемным кабелем (перекрёстные RXD / TXD). Установите в эмуляторе терминала 115200 8N1.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>PC Engines apu4
+coreboot build 20171130
+BIOS version v4.6.4
+4080 MB ECC DRAM
+SeaBIOS (version rel-1.11.0.1-0-g90da88d)
+
+Press F10 key now for boot menu:
+
+Select boot device:
+
+1. ata0-0: KINGSTON SUV500MS120G ATA-11 Hard-Disk (111 GiBytes)
+2. USB MSC Drive Generic Flash Disk 8.07
+3. Payload [memtest]
+4. Payload [setup]
+</pre></div>
+</div>
+<p>Теперь загрузитесь с носителя <code class="docutils literal notranslate"><span class="pre">USB</span> <span class="pre">MSC</span> <span class="pre">Drive</span> <span class="pre">Generic</span> <span class="pre">Flash</span> <span class="pre">Disk</span> <span class="pre">8.07</span></code>, нажав <code class="docutils literal notranslate"><span class="pre">2</span></code>; появится меню загрузки VyOS — подождите 10 секунд или нажмите <code class="docutils literal notranslate"><span class="pre">Enter</span></code>, чтобы продолжить.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>lqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk
+x                      VyOS - Boot Menu                      x
+tqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu
+x Live system (amd64-vyos)                                   x
+x Live system (amd64-vyos fail-safe mode)                    x
+x Live system (amd64-vyos) - Serial console                  x
+x                                                            x
+mqqqqqqPress ENAutomatic boot in 10 seconds...nu entryqqqqqqqj
+</pre></div>
+</div>
+<p>Образ будет загружен, и последние строки будут такими:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Loading /live/vmlinuz... ok
+Loading /live/initrd.img...
+...
+Welcome to VyOS - vyos ttyS0
+
+vyos login:
+</pre></div>
+</div>
+<p>Теперь можно перейти к обычной установке образа, как описано в <a class="reference internal" href="install.html#installation"><span class="std std-ref">Установка</span></a>.</p>
+</section>
+<section id="vyos-on-baremetal-apu4-pictures">
+<span id="id2"></span><h3>Фотографии<a class="headerlink" href="#vyos-on-baremetal-apu4-pictures" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Оба типа устройств работают без движущихся частей и не издают шума.</p>
+</div>
+<section id="rack-mount">
+<h4>Монтаж в стойку<a class="headerlink" href="#rack-mount" title="Link to this heading"></a></h4>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_1.webp"><img alt="APU4 в стойке, закрыт" src="../images/apu4_rack_1.webp" style="width: 975.75px; height: 176.75px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_2.webp"><img alt="APU4 в стойке, вид спереди" src="../images/apu4_rack_2.webp" style="width: 1001.75px; height: 298.0px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_3.webp"><img alt="Модуль APU4 в стойке №1" src="../images/apu4_rack_3.webp" style="width: 881.25px; height: 624.5px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_4.webp"><img alt="Модуль APU4 в стойке №2" src="../images/apu4_rack_4.webp" style="width: 864.5px; height: 710.0px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_5.webp"><img alt="Модуль APU4 в стойке №3 с блоком питания" src="../images/apu4_rack_5.webp" style="width: 756.0px; height: 1008.0px;" /></a>
+</figure>
+<section id="vyos-custom-print">
+<h5>Нанесение логотипа VyOS на заказ<a class="headerlink" href="#vyos-custom-print" title="Link to this heading"></a></h5>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_rack_vyos_print.webp"><img alt="Порошковое покрытие APU4 с логотипом VyOS" src="../images/apu4_rack_vyos_print.webp" style="width: 982.25px; height: 291.0px;" /></a>
+</figure>
+</section>
+</section>
+<section id="desktop-bench-top">
+<h4>Настольное исполнение<a class="headerlink" href="#desktop-bench-top" title="Link to this heading"></a></h4>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_desk_1.webp"><img alt="APU4 настольный, закрыт" src="../images/apu4_desk_1.webp" style="width: 916.75px; height: 465.25px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_desk_2.webp"><img alt="APU4 настольный, закрыт" src="../images/apu4_desk_2.webp" style="width: 792.75px; height: 441.5px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_desk_3.webp"><img alt="APU4 настольный, вид сзади" src="../images/apu4_desk_3.webp" style="width: 957.25px; height: 523.75px;" /></a>
+</figure>
+<figure class="align-default">
+<a class="reference internal image-reference" href="../images/apu4_desk_4.webp"><img alt="APU4 настольный, вид сзади" src="../images/apu4_desk_4.webp" style="width: 821.75px; height: 556.25px;" /></a>
+</figure>
+</section>
+</section>
+</section>
+<section id="qotom-q355g4">
+<h2>Qotom Q355G4<a class="headerlink" href="#qotom-q355g4" title="Link to this heading"></a></h2>
+<p>Установка на этот Q355G4 практически не требует настройки. Нумерация портов в ОС может отличаться от обозначений снаружи, но в прошивке UEFI есть встроенный тест мигания портов с MAC-адресами, так что можно очень быстро определить, какой порт какой. Обозначения MAC есть и внутри, а этот тест можно выполнить и из VyOS, и из обычного Linux. Настройки UEFI по умолчанию позволяют загрузиться, но в зависимости от ваших пожеланий к установке (тип накопителя, тип загрузки, тип консоли) их, возможно, стоит скорректировать. Компания Qotom, похоже, является настоящим OEM/ODM для многих компаний, продающих оборудование под своей маркой, например Protectli.</p>
+<section id="hardware">
+<h3>Оборудование<a class="headerlink" href="#hardware" title="Link to this heading"></a></h3>
+<p>Есть ряд других вариантов, но все они, похоже, близки к референсным дизайнам Intel с дополнительными возможностями вроде большего числа последовательных портов, сетевых интерфейсов и т. п. Поскольку они не слишком отклоняются от стандартных дизайнов, всё оборудование хорошо поддерживается мейнлайн-ядром. Плата принимает один модуль SO-DIMM LPDDR3, но если нужно больше, скорее всего, вам потребуется что-то мощнее i5. Есть варианты с отверстиями под антенны и слотами SIM, так что теоретически можно добавить модем LTE/Cell (пока не тестировалось).</p>
+<p>Корпус представляет собой U-образный алюминиевый профиль со съёмными планками ввода-вывода и съёмным дном. Охлаждение полностью пассивное: радиатор на SoC с внутренними и внешними рёбрами, плоская контактная поверхность, поверх неё термопрокладка, которая напрямую соединяется с корпусом, также имеющим рёбра. В комплект входят крепёж и резиновые ножки, поэтому устройство можно поставить как настольное, закрепить на кронштейне VESA или даже повесить на стену с помощью прилагаемой монтажной пластины. Закрывающая пластина одновременно служит внутренним местом крепления HDD или SSD типоразмера 2.5», а в комплект входят небольшой кабель SATA и кабель питания SATA.</p>
+<p>Питание подаётся через цилиндрический разъём 12 В постоянного тока и прилагаемый импульсный блок питания, поэтому стабилизация питания SATA выполнена на плате. Внутри также есть встроенный разъём питания 12 В в стиле плат NUC с фиксацией Molex.</p>
+<p>Есть параметры WDT и автоматическая загрузка при подаче питания, что отлично подходит для удалённых конфигураций. Прошивка достаточно безопасна (бэкдоров не найдено, BootGuard включён в режиме принудительного применения — это хорошо, но означает отсутствие варианта с coreboot) и при этом предоставляет большинство настроек для конфигурирования (то есть не заблокирована, как большинство прошивок).</p>
+<p>Имеется внешний последовательный порт RS232, а внутри — также разъём GPIO. По какой-то причине на плате есть звук на базе Realtek, но его можно отключить. Загрузка работает как через порты USB2, так и USB3. Переключение между режимом BIOS через последовательный порт и режимом BIOS через HDMI зависит от того, что подключено при запуске: он переходит в последовательный режим, если отключить HDMI и подключить последовательный порт, во всех остальных случаях используется режим HDMI.</p>
+</section>
+</section>
+<section id="partaker-i5">
+<h2>Partaker i5<a class="headerlink" href="#partaker-i5" title="Link to this heading"></a></h2>
+<figure class="align-default">
+<img alt="../images/600px-Partaker-i5.webp" src="../images/600px-Partaker-i5.webp" />
+</figure>
+<p>Полагаю, это на самом деле то же оборудование, что и Protectli. Я купил его в июне 2018 года. Оно было предустановлено с pfSense.</p>
+<p><a class="reference external" href="http://www.inctel.com.cn/product/detail/338.html">Страница продукта производителя</a>.</p>
+<section id="installation">
+<h3>Установка<a class="headerlink" href="#installation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Запишите ISO-образ VyOS на какой-либо USB-накопитель</p></li>
+<li><p>Подключите VGA, питание, клавиатуру USB и USB-накопитель</p></li>
+<li><p>Нажмите кнопку «SW» на передней панели (это кнопка питания; не знаю, что должно означать «SW»).</p></li>
+<li><p>Начните быстро нажимать delete на клавиатуре. Приглашение загрузки появляется очень ненадолго, но после нескольких попыток вы сможете войти в BIOS.</p></li>
+<li><p>Chipset &gt; South Bridge &gt; USB Configuration: установите XHCI в Disabled, а USB 2.0 (EHCI) в Enabled. Без этого USB-накопитель не загрузится.</p></li>
+<li><p>Загрузитесь в установщик VyOS и установите систему обычным образом.</p></li>
+</ul>
+<p>Внимание: обозначения интерфейсов на моём устройстве перевёрнуты — крайний левый порт «LAN4» является eth0, а крайний правый «LAN1» — eth3.</p>
+</section>
+</section>
+<section id="acrosser-and-j190n1">
+<h2>Acrosser AND-J190N1<a class="headerlink" href="#acrosser-and-j190n1" title="Link to this heading"></a></h2>
+<figure class="align-default">
+<img alt="../images/480px-Acrosser_ANDJ190N1_Front.webp" src="../images/480px-Acrosser_ANDJ190N1_Front.webp" />
+</figure>
+<figure class="align-default">
+<img alt="../images/480px-Acrosser_ANDJ190N1_Back.webp" src="../images/480px-Acrosser_ANDJ190N1_Back.webp" />
+</figure>
+<p>Этот сетевой мини-компьютер создавался для организации мостов OpenVPN. Он способен насытить канал 100 Мбит/с. Это небольшой ПК (только с последовательной консолью) с шестью портами LAN 1 Гбит/с</p>
+<p>Возможно, придётся добавить собственную ОЗУ и HDD/SSD. Разъёма VGA нет. Однако Acrosser поставляет переходник DB25 для разъёма VGA на материнской плате (не используется).</p>
+<section id="bios-settings">
+<h3>Настройки BIOS:<a class="headerlink" href="#bios-settings" title="Link to this heading"></a></h3>
+<p>Первое, что стоит сделать, — получить более удобную консоль для настройки BIOS. Стандартный VT100 создаёт много проблем. Настройте вместо него VT100+.</p>
+<p>Из практических соображений измените скорость с 115200 на 9600. 9600 — стандартная скорость, на которую и ядро Linux, и VyOS перенастраивают последовательный порт при загрузке.</p>
+<p>Подключитесь к последовательному порту (115200 бит/с). Включите устройство и нажмите Del в консоли, когда будет предложено войти в настройки BIOS.</p>
+<p>Advanced &gt; Serial Port Console Redirection &gt; Console Redirection Settings:</p>
+<ul class="simple">
+<li><p>Terminal Type : VT100+</p></li>
+<li><p>Bits per second : 9600</p></li>
+</ul>
+<p>Сохраните, перезагрузитесь и установите скорость последовательного порта 9600 на клиенте.</p>
+<p>Некоторые параметры нужно изменить, чтобы VyOS загружалась корректно. При включённом XHCI установщик не может получить доступ к USB-накопителю. Включите вместо него EHCI.</p>
+<p>Перезагрузитесь в BIOS, Chipset &gt; South Bridge &gt; USB Configuration:</p>
+<ul class="simple">
+<li><p>Отключите XHCI</p></li>
+<li><p>Включите поддержку USB 2.0 (EHCI)</p></li>
+</ul>
+<p>Выполните установку образа командой CLI <code class="docutils literal notranslate"><span class="pre">install</span> <span class="pre">image</span></code>.</p>
+</section>
+</section>
+<section id="gowin-gw-fn-1ur1-10g">
+<span id="id3"></span><h2>Gowin GW-FN-1UR1-10G<a class="headerlink" href="#gowin-gw-fn-1ur1-10g" title="Link to this heading"></a></h2>
+<p>Платформа на базе процессора Intel Alder Lake-N100 с кэшем 6 МБ и TDP 6 Вт. Встроенная ОЗУ LPDDR5 16 ГБ и eMMC 128 ГБ (может использоваться для установки образа).</p>
+<p>Устройство оснащено двумя портами 2.5GbE на Intel I226-V и тремя портами 1GbE на Intel I210, один из которых поддерживает IEEE802.3at PoE+ (обычно 30 Вт).</p>
+<p>Кроме того, доступна сетевая карта Mellanox ConnectX-3 с 2* портами 10GbE SFP+.</p>
+<p><strong>ПРИМЕЧАНИЕ:</strong> это платформа начального уровня. Существуют другие варианты с процессором i3-N305 и двумя портами 25GbE!</p>
+<section id="gowin-shopping-cart">
+<h3>Список покупок Gowin<a class="headerlink" href="#gowin-shopping-cart" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>1x Gowin GW-FN-1UR1-10G</p></li>
+<li><p>2x SSD M.2 NVMe 128 ГБ</p></li>
+</ul>
+</section>
+<section id="optional-wifi-wwan">
+<h3>Необязательно (WiFi + WWAN)<a class="headerlink" href="#optional-wifi-wwan" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>1x модуль WiFi MediaTek 7921E M.2 NGFF (не тестировался, так как сейчас приводит к падению ядра)</p></li>
+<li><p>1x модуль WWAN HP LT4120 Snapdragon X5 LTE</p></li>
+</ul>
+</section>
+<section id="id4">
+<h3>Фотографии<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<figure class="align-default">
+<img alt="../images/gowin-01.webp" src="../images/gowin-01.webp" />
+</figure>
+<figure class="align-default">
+<img alt="../images/gowin-02.webp" src="../images/gowin-02.webp" />
+</figure>
+<figure class="align-default">
+<img alt="../images/gowin-03.webp" src="../images/gowin-03.webp" />
+</figure>
+<figure class="align-default">
+<img alt="../images/gowin-04.webp" src="../images/gowin-04.webp" />
+</figure>
+</section>
+<section id="cooling">
+<h3>Охлаждение<a class="headerlink" href="#cooling" title="Link to this heading"></a></h3>
+<p>Само устройство охлаждается пассивно, а блок питания имеет активный вентилятор. Даже при выключенном основном процессоре вентилятор блока питания работает, и весь корпус потребляет 7,5 Вт. Во время работы корпус потреблял около 38 Вт.</p>
+</section>
+<section id="id5">
+<h3>Настройки BIOS<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<p>Никаких настроек менять не потребовалось, всё работало сразу!</p>
+</section>
+<section id="id6">
+<h3>Установка<a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>Система предоставляет обычный консольный порт RS232 с настройками 115200,8n1, что достаточно для установки VyOS с USB-флешки.</p>
+</section>
+<section id="first-boot">
+<h3>Первая загрузка<a class="headerlink" href="#first-boot" title="Link to this heading"></a></h3>
+<p>Обратите внимание на странность в сопоставлении сетевых интерфейсов. Соответствие интерфейс &lt;-&gt; MAC идёт по возрастанию, но сетевые карты размещены на материнской плате в перепутанном порядке, а MAC-адреса запрограммированы в перепутанном порядке.</p>
+<p>Более подробное сопоставление см. в описании интерфейсов.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show interfaces
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface    IP Address      MAC                VRF        MTU  S/L    Description
+-----------  --------------  -----------------  -------  -----  -----  -------------
+eth0         -               00:f0:cb:00:00:99  default   1500  u/D    Intel I226-V - Front eth2
+eth1         -               00:f0:cb:00:00:9a  default   1500  u/D    Intel I226-V - Front eth1
+eth2         -               00:f0:cb:00:00:9b  default   1500  u/D    Intel I210 - Front eth4
+eth3         -               00:f0:cb:00:00:9c  default   1500  u/D    Intel I210 - Front eth3
+eth4         -               00:f0:cb:00:00:9d  default   1500  u/D    Intel I210 - Front POE
+eth5         -               00:02:c9:00:00:30  default   1500  u/D    Mellanox ConnectX-3 - SFP2
+eth6         -               00:02:c9:00:00:31  default   1500  u/D    Mellanox ConnectX-3 - SFP1
+lo           127.0.0.1/8     00:00:00:00:00:00  default  65536  u/u
+             ::1/128
+wwan0        -               d2:39:76:8e:05:12  default   1500  A/D
+</pre></div>
+</div>
+<section id="id7">
+<h4>VyOS 1.4 (sagitta)<a class="headerlink" href="#id7" title="Link to this heading"></a></h4>
+<p>Подключите последовательный порт к ПК консольным кабелем USB &lt;-&gt; RJ45. Установите в эмуляторе терминала 115200 8N1. Установку также можно выполнить через порты VGA или HDMI.</p>
+<p>В этом примере я устанавливаю VyOS как RAID-1 на оба накопителя NVMe. Однако предыдущая установка на накопитель eMMC 128 ГБ также работала без каких-либо проблем.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Welcome to VyOS - vyos ttyS0
+vyos login:
+</pre></div>
+</div>
+<p>Выполните установку образа командой CLI <code class="docutils literal notranslate"><span class="pre">install</span> <span class="pre">image</span></code>. Эта установка использует два диска NVMe по 128 ГБ, объединённых в RAID1.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Welcome to VyOS!
+
+   ┌── ┐
+   . VyOS 1.4.0
+   └ ──┘  sagitta
+
+* Support portal: https://support.vyos.io
+* Documentation:  https://docs.vyos.io/en/sagitta
+* Project news:   https://blog.vyos.io
+* Bug reports:    https://vyos.dev
+
+You can change this banner using "set system login banner post-login" command.
+
+VyOS is a free software distribution that includes multiple components,
+you can check individual component licenses under /usr/share/doc/*/copyright
+Use of this pre-built image is governed by the EULA you can find in
+/usr/share/vyos/EULA
+
+vyos@vyos:~$ install image
+
+Welcome to VyOS installation!
+This command will install VyOS to your permanent storage.
+Would you like to continue? [y/N] y
+
+What would you like to name this image? (Default: 1.4.0)
+
+Please enter a password for the "vyos" user:
+Please confirm password for the "vyos" user:
+
+What console should be used by default? (K: KVM, S: Serial)? (Default: S)
+
+Probing disks
+4 disk(s) found
+Would you like to configure RAID-1 mirroring? [Y/n] y
+
+The following disks were found:
+      /dev/sda (14.4 GB)
+      /dev/mmcblk0 (116.5 GB)
+Would you like to configure RAID-1 mirroring on them? [Y/n] n
+
+Would you like to choose two disks for RAID-1 mirroring? [Y/n] y
+Disks available:
+      1: /dev/sda     (14.4 GB)
+      2: /dev/mmcblk0 (116.5 GB)
+      3: /dev/nvme1n1 (119.2 GB)
+      4: /dev/nvme0n1 (119.2 GB)
+Select first disk: 3
+
+Remaining disks:
+      1: /dev/sda     (14.4 GB)
+      2: /dev/mmcblk0 (116.5 GB)
+      3: /dev/nvme0n1 (119.2 GB)
+Select second disk: 3
+
+Installation will delete all data on both drives. Continue? [y/N] y
+
+Searching for data from previous installations
+No previous installation found
+Creating partitions on /dev/nvme1n1
+Creating partition table...
+Creating partitions on /dev/nvme0n1
+Creating partition table...
+Creating RAID array
+Updating initramfs
+Creating filesystem on RAID array
+The following config files are available for boot:
+      1: /opt/vyatta/etc/config/config.boot
+      2: /opt/vyatta/etc/config.boot.default
+
+Which file would you like as boot config? (Default: 1)
+Creating temporary directories
+Mounting new partitions
+Creating a configuration file
+Copying system image files
+Installing GRUB configuration files
+Installing GRUB to the drives
+Cleaning up
+Unmounting target filesystems
+Removing temporary files
+The image installed successfully; please reboot now.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id8">
+<h3>Оборудование<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ lspci
+00:00.0 Host bridge: Intel Corporation Device 461c
+00:02.0 VGA compatible controller: Intel Corporation Alder Lake-N [UHD Graphics]
+00:0a.0 Signal processing controller: Intel Corporation Platform Monitoring Technology (rev 01)
+00:0d.0 USB controller: Intel Corporation Device 464e
+00:14.0 USB controller: Intel Corporation Device 54ed
+00:14.2 RAM memory: Intel Corporation Device 54ef
+00:15.0 Serial bus controller: Intel Corporation Device 54e8
+00:16.0 Communication controller: Intel Corporation Device 54e0
+00:1a.0 SD Host controller: Intel Corporation Device 54c4
+00:1c.0 PCI bridge: Intel Corporation Device 54b8
+00:1c.2 PCI bridge: Intel Corporation Device 54ba
+00:1c.3 PCI bridge: Intel Corporation Device 54bb
+00:1c.6 PCI bridge: Intel Corporation Device 54be
+00:1d.0 PCI bridge: Intel Corporation Device 54b0
+00:1f.0 ISA bridge: Intel Corporation Device 5481
+00:1f.4 SMBus: Intel Corporation Device 54a3
+00:1f.5 Serial bus controller: Intel Corporation Device 54a4
+01:00.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+02:00.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+02:02.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+02:06.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+02:0e.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+03:00.0 Ethernet controller: Intel Corporation Ethernet Controller I226-V (rev 04)
+04:00.0 Ethernet controller: Intel Corporation Ethernet Controller I226-V (rev 04)
+05:00.0 Network controller: MEDIATEK Corp. MT7922 802.11ax PCI Express Wireless Network Adapter
+06:00.0 SATA controller: ASMedia Technology Inc. Device 0622 (rev 01)
+07:00.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+08:00.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+08:02.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+08:06.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+08:0e.0 PCI bridge: ASMedia Technology Inc. Device 1806 (rev 01)
+09:00.0 Ethernet controller: Intel Corporation I210 Gigabit Network Connection (rev 03)
+0a:00.0 Ethernet controller: Intel Corporation I210 Gigabit Network Connection (rev 03)
+0b:00.0 Ethernet controller: Intel Corporation I210 Gigabit Network Connection (rev 03)
+0d:00.0 Non-Volatile memory controller: Device 1ed0:2283
+0f:00.0 Non-Volatile memory controller: Device 1ed0:2283
+11:00.0 Ethernet controller: Mellanox Technologies MT27500 Family [ConnectX-3]
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ lsusb
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 005: ID 0e8d:c616 MediaTek Inc. Wireless_Device
+Bus 003 Device 003: ID 413c:2113 Dell Computer Corp. KB216 Wired Keyboard
+Bus 003 Device 004: ID 03f0:9d1d HP, Inc HP lt4120 Snapdragon X5 LTE
+Bus 003 Device 002: ID 05e3:0610 Genesys Logic, Inc. Hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 002: ID 05e3:0620 Genesys Logic, Inc. GL3523 Hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+</pre></div>
+</div>
+<section id="id9">
+<h4>WWAN<a class="headerlink" href="#id9" title="Link to this heading"></a></h4>
+<p>Модуль LTE включается так же просто, как этот фрагмент конфигурации:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>interfaces {
+   wwan wwan0 {
+      address "dhcp"
+      apn "YOUR-APN-GOES-HERE"
+   }
+}
+</pre></div>
+</div>
+<p>Дополнительную информацию см. в разделе: <a class="reference internal" href="../configuration/interfaces/wwan.html#wwan-interface"><span class="std std-ref">WWAN</span></a></p>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="cloud/oracle.html" class="btn btn-neutral float-left" title="Oracle" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="update.html" class="btn btn-neutral float-right" title="Обновление VyOS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

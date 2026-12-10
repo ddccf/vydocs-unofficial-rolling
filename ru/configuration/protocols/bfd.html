@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Bidirectional Forwarding Detection (BFD) is a network protocol that detects communication failures between two connected routing devices in milliseconds. " name="description" />
+<meta content="bfd, bidirectional forwarding detection, bgp, ospf, isis, multihop, echo-mode" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BFD &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/bfd.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="BGP" href="bgp.html" />
+    <link rel="prev" title="Babel" href="babel.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">BFD</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bfd-static-route-monitoring">Мониторинг статических маршрутов с помощью BFD</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Статические маршруты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">BFD</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/bfd.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bfd">
+<span id="routing-bfd"></span><h1>BFD<a class="headerlink" href="#bfd" title="Link to this heading"></a></h1>
+<p><abbr title="Bidirectional Forwarding Detection">BFD</abbr> — сетевой протокол, который обнаруживает сбои связи между двумя соединёнными устройствами маршрутизации всего за миллисекунды, намного быстрее традиционных протоколов маршрутизации. BFD не маршрутизирует трафик сам по себе. Вместо этого он обеспечивает быстрое обнаружение отказов для других протоколов, таких как <abbr title="Border Gateway Protocol">BGP</abbr>, <abbr title="Open Shortest Path First">OSPF</abbr>, и статических маршрутов.</p>
+<p>BFD описан и расширен следующими RFC: <span class="target" id="index-6"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc5880.html"><strong>RFC 5880</strong></a>, <span class="target" id="index-7"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc5881.html"><strong>RFC 5881</strong></a> и <span class="target" id="index-8"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc5883.html"><strong>RFC 5883</strong></a>.</p>
+<p><strong>Как работает BFD</strong></p>
+<p>BFD устанавливает сеанс между двумя соседями и обменивается быстрыми управляющими пакетами <abbr title="User Datagram Protocol">UDP</abbr> с согласованным интервалом (например, 300 мс между последовательными пакетами). Если сосед не получает эти пакеты в течение времени обнаружения (согласованный интервал, умноженный на множитель обнаружения), BFD предполагает сбой соединения и уведомляет протоколы маршрутизации.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address">
+set protocols bfd peer &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт адрес IPv4 или IPv6 соседа BFD.</strong></p>
+<p>Можно настроить несколько соседей BFD, указав отдельный IP-адрес для каждого соседа, за которым нужно наблюдать.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для соседей IPv6 необходимо настроить IP-адрес источника или интерфейс.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-echo-mode">
+set protocols bfd peer &lt;address&gt; echo-mode</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-echo-mode" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает режим передачи эха BFD для соседа с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 echo-mode
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-multihop">
+set protocols bfd peer &lt;address&gt; multihop</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-multihop" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает соседа с указанным IP-адресом как многоскачкового соседа.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для многоскачковых соседей BFD необходимо настроить локальный IP-адрес источника.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 multihop
+set protocols bfd peer 198.51.100.33 source address 198.51.100.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-source-address-address">
+set protocols bfd peer &lt;address&gt; source address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт IP-адрес источника для сеанса BFD с соседом с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для соседей BFD IPv6 настройка IP-адреса источника или интерфейса обязательна.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 source address 198.51.100.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-source-interface-interface">
+set protocols bfd peer &lt;address&gt; source interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-source-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интерфейс источника для сеанса BFD с соседом с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для соседей BFD IPv6 настройка IP-адреса источника или интерфейса обязательна.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 2001:db8::2 source interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-interval-echo-interval-10-60000">
+set protocols bfd peer &lt;address&gt; interval echo-interval &lt;10-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-interval-echo-interval-10-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт минимальный интервал в миллисекундах, с которым локальная система может принимать пакеты эха от соседа с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 interval echo-interval 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-interval-multiplier-2-255">
+set protocols bfd peer &lt;address&gt; interval multiplier &lt;2-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-interval-multiplier-2-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт множитель обнаружения для соседа с указанным IP-адресом.</strong></p>
+<p>BFD умножает согласованный интервал на это значение, чтобы вычислить время обнаружения — период, по истечении которого сеанс объявляется неработающим, если управляющие пакеты не поступили.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 interval multiplier 3
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-interval-receive-10-60000">
+set protocols bfd peer &lt;address&gt; interval receive &lt;10-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-interval-receive-10-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, с которым локальная система может принимать управляющие пакеты BFD от соседа с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 interval receive 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-interval-transmit-10-60000">
+set protocols bfd peer &lt;address&gt; interval transmit &lt;10-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-interval-transmit-10-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, с которым локальная система должна передавать управляющие пакеты BFD соседу с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 interval transmit 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-shutdown">
+set protocols bfd peer &lt;address&gt; shutdown</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-shutdown" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает сеанс BFD с соседом с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 shutdown
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-minimum-ttl-1-254">
+set protocols bfd peer &lt;address&gt; minimum-ttl &lt;1-254&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-minimum-ttl-1-254" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт минимальное значение <abbr title="Time to Live">TTL</abbr>, которое должны иметь входящие управляющие пакеты BFD, чтобы быть принятыми от соседа с указанным IP-адресом.</strong></p>
+<p>BFD отбрасывает любой пакет, TTL которого ниже этого порога.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Этот параметр применяется только к многоскачковым сеансам.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 minimum-ttl 250
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-passive">
+set protocols bfd peer &lt;address&gt; passive</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает сеанс BFD с соседом с указанным IP-адресом на работу в пассивном режиме.</strong></p>
+<p>В пассивном режиме локальная система не инициирует сеанс BFD. Вместо этого она ждёт получения первого управляющего пакета BFD от удалённого соседа.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Чтобы сеанс установился, хотя бы один из двух соседей должен оставаться в активном режиме. Если оба соседа пассивны, ни один не инициирует сеанс, и он никогда не установится.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 198.51.100.33 passive
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-profile-profile">
+set protocols bfd peer &lt;address&gt; profile &lt;profile&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-profile-profile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет настройки из указанного профиля BFD к соседу с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 profile datacenter-fast
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bfd-peer-address-vrf-vrf">
+set protocols bfd peer &lt;address&gt; vrf &lt;vrf&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bfd-peer-address-vrf-vrf" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привязывает сеанс BFD с соседом с указанным IP-адресом к конкретному экземпляру <abbr title="Virtual Routing and Forwarding">VRF</abbr>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bfd peer 192.0.2.1 vrf customer-a
+</pre></div>
+</div>
+<section id="enable-bfd-in-bgp">
+<h3>Включение BFD в BGP<a class="headerlink" href="#enable-bfd-in-bgp" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bgp-neighbor-neighbor-bfd">
+set protocols bgp neighbor &lt;neighbor&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bgp-neighbor-neighbor-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает обнаружение отказов BFD для сеанса BGP с соседом с указанным IP-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bgp neighbor 192.0.2.1 bfd
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-bgp-peer-group-neighbor-bfd">
+set protocols bgp peer-group &lt;neighbor&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-bgp-peer-group-neighbor-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает обнаружение отказов BFD для всех соседей в указанной группе соседей BGP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols bgp peer-group INTERNAL-PEERS bfd
+</pre></div>
+</div>
+</section>
+<section id="enable-bfd-in-ospf">
+<h3>Включение BFD в OSPF<a class="headerlink" href="#enable-bfd-in-ospf" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-bfd">
+set protocols ospf interface &lt;interface&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает обнаружение отказов BFD для соседей OSPF, обнаруженных на указанном интерфейсе.</strong></p>
+<p>Когда OSPF образует смежность с соседом на этом интерфейсе, он запрашивает у BFD установление сеанса с этим соседом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospf interface eth0 bfd
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-bfd">
+set protocols ospfv3 interface &lt;interface&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает обнаружение отказов BFD для соседей OSPFv3, обнаруженных на указанном интерфейсе.</strong></p>
+<p>Когда OSPFv3 образует смежность с соседом на этом интерфейсе, он запрашивает у BFD установление сеанса с этим соседом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospfv3 interface eth0 bfd
+</pre></div>
+</div>
+</section>
+<section id="enable-bfd-in-is-is">
+<h3>Включение BFD в IS-IS<a class="headerlink" href="#enable-bfd-in-is-is" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-bfd">
+set protocols isis interface &lt;interface&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает обнаружение отказов BFD для соседей IS-IS, обнаруженных на указанном интерфейсе.</strong></p>
+<p>Когда IS-IS образует смежность с соседом на этом интерфейсе, он запрашивает у BFD установление сеанса с этим соседом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0 bfd
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-bfd-peers">
+show bfd peers</span>
+<a class="cmdlink" href="#opcmd-show-bfd-peers" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает всех соседей BFD.</strong></p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show bfd peers
+BFD Peers:
+        peer 198.51.100.33 vrf default
+                ID: 4182341893
+                Remote ID: 3267892964
+                Active mode
+                Status: up
+                Uptime: 1 month(s), 16 hour(s), 29 minute(s), 38 second(s)
+                Diagnostics: ok
+                Remote diagnostics: ok
+                Peer Type: configured
+                RTT min/avg/max: 245/267/289 usec
+                Local timers:
+                        Detect-multiplier: 3
+                        Receive interval: 300ms
+                        Transmission interval: 300ms
+                        Echo receive interval: 50ms
+                        Echo transmission interval: disabled
+                Remote timers:
+                        Detect-multiplier: 3
+                        Receive interval: 300ms
+                        Transmission interval: 300ms
+                        Echo receive interval: disabled
+
+        peer 198.51.100.55 multihop local-address 198.51.100.1 vrf default
+                ID: 3618932327
+                Remote ID: 3312345688
+                Active mode
+                Minimum TTL: 254
+                Status: up
+                Uptime: 20 hour(s), 16 minute(s), 19 second(s)
+                Diagnostics: ok
+                Remote diagnostics: ok
+                Peer Type: configured
+                RTT min/avg/max: 1240/1289/1356 usec
+                Local timers:
+                        Detect-multiplier: 3
+                        Receive interval: 300ms
+                        Transmission interval: 300ms
+                        Echo receive interval: 50ms
+                        Echo transmission interval: disabled
+                Remote timers:
+                        Detect-multiplier: 3
+                        Receive interval: 1000ms
+                        Transmission interval: 1000ms
+                        Echo receive interval: disabled
+</pre></div>
+</div>
+</section>
+<section id="bfd-static-route-monitoring">
+<h2>Мониторинг статических маршрутов с помощью BFD<a class="headerlink" href="#bfd-static-route-monitoring" title="Link to this heading"></a></h2>
+<p>Отслеживаемый статический маршрут присутствует в <abbr title="Routing Information Base">RIB</abbr> только когда сеанс BFD активен. Если сеанс завершается, маршрут удаляется.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-profile-profile">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; bfd profile &lt;profile&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-profile-profile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает обнаружение отказов BFD для односкачкового статического маршрута.</strong></p>
+<p>BFD использует IP-адрес следующего перехода как IP-адрес соседа BFD и применяет настройки из указанного профиля BFD.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 10.0.0.0/24 next-hop 192.0.2.1 bfd profile datacenter-fast
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-multi-hop-source-address-address">
+set protocols static route &lt;subnet&gt; next-hop &lt;address&gt; bfd multi-hop source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route-subnet-next-hop-address-bfd-multi-hop-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает обнаружение отказов BFD для многоскачкового статического маршрута.</strong></p>
+<p>BFD использует IP-адрес следующего перехода как IP-адрес соседа BFD, а многоскачковый IP-адрес источника — как локальный IP-адрес источника исходящих пакетов BFD.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 10.0.0.0/24 next-hop 198.51.100.33 bfd multi-hop source-address 198.51.100.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-profile-profile">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; bfd profile &lt;profile&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-profile-profile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает обнаружение отказов BFD для односкачкового статического маршрута IPv6.</strong></p>
+<p>BFD использует адрес IPv6 следующего перехода как адрес IPv6 соседа BFD и применяет настройки из указанного профиля BFD.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8::1 bfd profile datacenter-fast
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-multi-hop-source-address-address">
+set protocols static route6 &lt;subnet&gt; next-hop &lt;address&gt; bfd multi-hop source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-static-route6-subnet-next-hop-address-bfd-multi-hop-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает обнаружение отказов BFD для многоскачкового статического маршрута IPv6.</strong></p>
+<p>BFD использует адрес IPv6 следующего перехода как адрес IPv6 соседа BFD, а многоскачковый адрес IPv6 источника — как локальный адрес IPv6 источника исходящих пакетов BFD.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route6 2001:db8:1::/64 next-hop 2001:db8:100::33 bfd multi-hop source-address 2001:db8::1
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="babel.html" class="btn btn-neutral float-left" title="Babel" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="bgp.html" class="btn btn-neutral float-right" title="BGP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

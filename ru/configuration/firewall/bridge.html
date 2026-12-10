@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Bridge layer rule sets: the packet flow through the bridge layer, base and custom rule sets, rules, matching criteria, actions, default actions, logging, descriptions, packet modifications, and operational commands. " name="description" />
+<meta content="firewall, bridge layer, rule set, ethernet-type, vlan, logging" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Уровень моста &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/firewall/bridge.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Уровень IPv4" href="ipv4.html" />
+    <link rel="prev" title="Группы межсетевого экрана" href="groups.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Межсетевой экран</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#packet-flow">Поток пакетов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#zone-based-firewall">Зонная фильтрация</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#firewall-configuration">Конфигурация межсетевого экрана</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="global-options.html">Глобальные параметры межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="groups.html">Группы межсетевого экрана</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Уровень моста</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv4.html">Уровень IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv6.html">Уровень IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="flowtables.html">Flowtables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zone.html">Зонная фильтрация</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Межсетевой экран</a></li>
+      <li class="breadcrumb-item active">Уровень моста</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/firewall/bridge.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bridge-layer">
+<span id="firewall-configuration"></span><h1>Уровень моста<a class="headerlink" href="#bridge-layer" title="Link to this heading"></a></h1>
+<section id="packet-flow">
+<h2>Поток пакетов<a class="headerlink" href="#packet-flow" title="Link to this heading"></a></h2>
+<p>Межсетевой экран обрабатывает пакеты, проходящие через мост, в разных точках обработки в зависимости от того, продвигает ли мост пакет, доставляет ли его маршрутизатору или маршрутизатор отправляет пакет через мост.</p>
+<section id="forwarded-packets">
+<h3>Продвигаемые пакеты<a class="headerlink" href="#forwarded-packets" title="Link to this heading"></a></h3>
+<p>Когда маршрутизатор получает пакет на интерфейсе-члене моста, межсетевой экран сначала обрабатывает его в точке обработки <code class="docutils literal notranslate"><span class="pre">prerouting</span></code> до того, как мост примет решение о продвижении. Если мост продвигает пакет между своими интерфейсами-членами, межсетевой экран затем обрабатывает его в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code>.</p>
+<p>Правила для этих точек обработки можно настроить в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">prerouting</span> <span class="pre">filter</span> <span class="pre">...</span></code> и <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">forward</span> <span class="pre">filter</span> <span class="pre">...</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/firewall-bridge-forward.webp" src="../../images/firewall-bridge-forward.webp" />
+</figure>
+</section>
+<section id="packets-delivered-to-the-router">
+<h3>Пакеты, доставляемые маршрутизатору<a class="headerlink" href="#packets-delivered-to-the-router" title="Link to this heading"></a></h3>
+<p>Когда пакет, полученный на интерфейсе-члене моста, предназначен самому маршрутизатору, межсетевой экран сначала обрабатывает пакет в точке обработки <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>, а затем в точке <code class="docutils literal notranslate"><span class="pre">input</span></code>. Уровень моста передаёт пакет IPv4 или IPv6, который он не отбрасывает, уровню IP, который затем обрабатывает пакет начиная с точки обработки <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>.</p>
+<p>Правила для точки обработки <code class="docutils literal notranslate"><span class="pre">input</span></code> можно настроить в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">input</span> <span class="pre">filter</span> <span class="pre">...</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/firewall-bridge-input.webp" src="../../images/firewall-bridge-input.webp" />
+</figure>
+</section>
+<section id="packets-the-router-sends-out-through-a-bridge">
+<h3>Пакеты, которые маршрутизатор отправляет через мост<a class="headerlink" href="#packets-the-router-sends-out-through-a-bridge" title="Link to this heading"></a></h3>
+<p>Когда маршрутизатор отправляет пакет через мост, межсетевой экран обрабатывает пакет в точке обработки <code class="docutils literal notranslate"><span class="pre">output</span></code>. Пакет может быть маршрутизируемым пакетом или пакетом, который генерирует сам маршрутизатор.</p>
+<p>Правила для точки обработки <code class="docutils literal notranslate"><span class="pre">output</span></code> настраиваются в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">output</span> <span class="pre">filter</span> <span class="pre">...</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/firewall-bridge-output.webp" src="../../images/firewall-bridge-output.webp" />
+</figure>
+</section>
+</section>
+<section id="bridge-rule-sets">
+<h2>Наборы правил моста<a class="headerlink" href="#bridge-rule-sets" title="Link to this heading"></a></h2>
+<p>Межсетевой экран использует наборы правил для обработки пакетов. Набор правил включает нумерованные правила и действие по умолчанию и бывает базовым или пользовательским:</p>
+<ul class="simple">
+<li><p><strong>Базовый набор правил</strong> называется по точке обработки: <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>, <code class="docutils literal notranslate"><span class="pre">input</span></code>, <code class="docutils literal notranslate"><span class="pre">forward</span></code> или <code class="docutils literal notranslate"><span class="pre">output</span></code>. Межсетевой экран применяет его к пакетам в этой точке обработки.</p></li>
+<li><p><strong>Пользовательский набор правил</strong> настраивается с задаваемым вами именем. Межсетевой экран применяет пользовательский набор правил к пакетам, которые базовый набор правил направляет в него действием <code class="docutils literal notranslate"><span class="pre">jump</span></code> — напрямую или через другие пользовательские наборы правил. Межсетевой экран применяет его в точке обработки этого базового набора правил. Если ни один базовый набор правил не направляет пакеты в пользовательский набор правил, межсетевой экран его не применяет.</p></li>
+</ul>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="rules">
+<h3>Правила<a class="headerlink" href="#rules" title="Link to this heading"></a></h3>
+<p>Правило имеет номер от 1 до 999999, действие и, необязательно, один или несколько критериев соответствия, таких как адрес источника, протокол и порт назначения, тип Ethernet или идентификатор <abbr title="Virtual Local Area Network">VLAN</abbr>. Когда пакет соответствует всем критериям правила, межсетевой экран применяет действие правила. Если у правила нет критериев, межсетевой экран применяет действие правила ко всем пакетам, достигающим этого правила.</p>
+<p>Межсетевой экран применяет правила к пакету по порядку, от наименьшего номера к наибольшему. В зависимости от действия межсетевой экран затем продолжает со следующим правилом, например после <code class="docutils literal notranslate"><span class="pre">continue</span></code>, <code class="docutils literal notranslate"><span class="pre">jump</span></code> или <code class="docutils literal notranslate"><span class="pre">notrack</span></code>, либо прекращает применять правила к пакету, например после <code class="docutils literal notranslate"><span class="pre">accept</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code> или <code class="docutils literal notranslate"><span class="pre">queue</span></code>.</p>
+</section>
+<section id="matching-criteria">
+<span id="firewall-bridge-matching-criteria"></span><h3>Критерии соответствия<a class="headerlink" href="#matching-criteria" title="Link to this heading"></a></h3>
+<p>В этом разделе описаны критерии соответствия, доступные только в правилах уровня моста. Страницы <a class="reference internal" href="ipv4.html"><span class="doc">IPv4</span></a> и <a class="reference internal" href="ipv6.html"><span class="doc">IPv6</span></a> описывают критерии, общие для правил уровня моста и правил IPv4/IPv6:</p>
+<ul class="simple">
+<li><p>Адреса: <code class="docutils literal notranslate"><span class="pre">[source</span> <span class="pre">|</span> <span class="pre">destination]</span> <span class="pre">address</span></code>, <code class="docutils literal notranslate"><span class="pre">[source</span> <span class="pre">|</span> <span class="pre">destination]</span> <span class="pre">address-mask</span></code>, <code class="docutils literal notranslate"><span class="pre">[source</span> <span class="pre">|</span> <span class="pre">destination]</span> <span class="pre">mac-address</span></code> и <code class="docutils literal notranslate"><span class="pre">[source</span> <span class="pre">|</span> <span class="pre">destination]</span> <span class="pre">mac-address-mask</span></code>.</p></li>
+<li><p>Порты: <code class="docutils literal notranslate"><span class="pre">[source</span> <span class="pre">|</span> <span class="pre">destination]</span> <span class="pre">port</span></code>.</p></li>
+<li><p>Протоколы: <code class="docutils literal notranslate"><span class="pre">protocol</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp</span></code>, <code class="docutils literal notranslate"><span class="pre">icmpv6</span></code> и <code class="docutils literal notranslate"><span class="pre">tcp</span></code>.</p></li>
+<li><p>Поля пакета: <code class="docutils literal notranslate"><span class="pre">dscp</span></code>, <code class="docutils literal notranslate"><span class="pre">dscp-exclude</span></code>, <code class="docutils literal notranslate"><span class="pre">ttl</span></code>, <code class="docutils literal notranslate"><span class="pre">hop-limit</span></code>, <code class="docutils literal notranslate"><span class="pre">fragment</span></code>, <code class="docutils literal notranslate"><span class="pre">packet-length</span></code>, <code class="docutils literal notranslate"><span class="pre">packet-length-exclude</span></code>, <code class="docutils literal notranslate"><span class="pre">packet-type</span></code> и <code class="docutils literal notranslate"><span class="pre">ipsec</span></code>.</p></li>
+<li><p>Скорость и время: <code class="docutils literal notranslate"><span class="pre">limit</span></code> и <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p></li>
+<li><p>Метки и состояние соединения: <code class="docutils literal notranslate"><span class="pre">mark</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">connection-mark</span></code> и <code class="docutils literal notranslate"><span class="pre">connection-status</span></code>.</p></li>
+<li><p>Интерфейсы: <code class="docutils literal notranslate"><span class="pre">inbound-interface</span></code> и <code class="docutils literal notranslate"><span class="pre">outbound-interface</span></code>.</p></li>
+</ul>
+<p>Чтобы настроить общий критерий в правиле уровня моста, замените <code class="docutils literal notranslate"><span class="pre">ipv4</span></code> или <code class="docutils literal notranslate"><span class="pre">ipv6</span></code> в команде на <code class="docutils literal notranslate"><span class="pre">bridge</span></code>. Например, <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">forward</span> <span class="pre">filter</span> <span class="pre">rule</span> <span class="pre">10</span> <span class="pre">source</span> <span class="pre">address</span> <span class="pre">192.0.2.2</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; ethernet-type [802.1q | 802.1ad | arp | ipv4 | ipv6]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; ethernet-type [802.1q | 802.1ad | arp | ipv4 | ipv6]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам с указанным типом Ethernet.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">802.1q</span></code>: Пакеты с тегом клиентского VLAN.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">802.1ad</span></code>: Пакеты с тегом служебного VLAN.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">arp</span></code>: пакеты <abbr title="Address Resolution Protocol">ARP</abbr>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv4</span></code>: Пакеты IPv4.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv6</span></code>: Пакеты IPv6.</p></li>
+</ul>
+<p>Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед значением, чтобы применить правило ко всем остальным типам Ethernet, например <code class="docutils literal notranslate"><span class="pre">ethernet-type</span> <span class="pre">!arp</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 ethernet-type arp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; vlan ethernet-type [802.1q | 802.1ad | arp | ipv4 | ipv6]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; vlan ethernet-type [802.1q | 802.1ad | arp | ipv4 | ipv6]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-ethernet-type-802-1q-802-1ad-arp-ipv4-ipv6" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам с тегом VLAN, который содержит указанный тип Ethernet.</strong></p>
+<p>Значения те же, что и для <code class="docutils literal notranslate"><span class="pre">ethernet-type</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед значением, чтобы применить правило ко всем остальным типам Ethernet.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 vlan ethernet-type ipv4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-id-0-4095">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; vlan id &lt;0-4095&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-id-0-4095" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-id-0-4095">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; vlan id &lt;0-4095&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-id-0-4095" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам с указанным идентификатором VLAN.</strong></p>
+<p>Введите идентификатор VLAN от 0 до 4095 или диапазон, например <code class="docutils literal notranslate"><span class="pre">100-200</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 vlan id 22
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-priority-0-7">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; vlan priority &lt;0-7&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-vlan-priority-0-7" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-priority-0-7">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; vlan priority &lt;0-7&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-vlan-priority-0-7" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам с указанным приоритетом VLAN, который является <abbr title="Priority Code Point">PCP</abbr> в теге VLAN.</strong></p>
+<p>Введите приоритет от 0 до 7 или диапазон, например <code class="docutils literal notranslate"><span class="pre">4-7</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 vlan priority 5
+</pre></div>
+</div>
+</section>
+<section id="reference-a-group-in-a-criterion">
+<h3>Ссылка на группу в критерии<a class="headerlink" href="#reference-a-group-in-a-criterion" title="Link to this heading"></a></h3>
+<p>В критериях соответствия для адресов, сетей, адресов <abbr title="Media Access Control">MAC</abbr>, портов и интерфейсов можно ссылаться на группу. Группа, на которую ссылается критерий, должна существовать на момент коммита конфигурации. В противном случае коммит завершится с ошибкой.</p>
+<section id="ipv4-address-group">
+<h4>Группа адресов IPv4<a class="headerlink" href="#ipv4-address-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv4-address-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group ipv4-address-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv4-address-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv4-address-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group ipv4-address-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv4-address-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой адрес IPv4 которых входит в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">address-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, адрес IPv4 которых не входит в группу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 source group ipv4-address-group SERVERS
+</pre></div>
+</div>
+</section>
+<section id="ipv6-address-group">
+<h4>Группа адресов IPv6<a class="headerlink" href="#ipv6-address-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv6-address-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group ipv6-address-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv6-address-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv6-address-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group ipv6-address-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv6-address-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой адрес IPv6 которых входит в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">ipv6-address-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, адрес IPv6 которых не входит в группу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 destination group ipv6-address-group SERVERS6
+</pre></div>
+</div>
+</section>
+<section id="ipv4-network-group">
+<h4>Группа сетей IPv4<a class="headerlink" href="#ipv4-network-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv4-network-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group ipv4-network-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv4-network-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv4-network-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group ipv4-network-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv4-network-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой адрес IPv4 которых принадлежит сети из указанной группы.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">network-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, адрес IPv4 которых не принадлежит ни одной сети группы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 source group ipv4-network-group LAN4
+</pre></div>
+</div>
+</section>
+<section id="ipv6-network-group">
+<h4>Группа сетей IPv6<a class="headerlink" href="#ipv6-network-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv6-network-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group ipv6-network-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-ipv6-network-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv6-network-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group ipv6-network-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-ipv6-network-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой адрес IPv6 которых принадлежит сети из указанной группы.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">ipv6-network-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, адрес IPv6 которых не принадлежит ни одной сети группы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 source group ipv6-network-group LAN6
+</pre></div>
+</div>
+</section>
+<section id="mac-group">
+<h4>Группа MAC<a class="headerlink" href="#mac-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-mac-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group mac-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-mac-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-mac-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group mac-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-mac-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой MAC-адрес которых входит в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">mac-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, MAC-адрес которых не входит в группу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 source group mac-group OFFICE
+</pre></div>
+</div>
+</section>
+<section id="port-group">
+<h4>Группа портов<a class="headerlink" href="#port-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-port-group-name-name">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; [source | destination] group port-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-source-destination-group-port-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-port-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; [source | destination] group port-group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-source-destination-group-port-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, исходный или целевой порт которых входит в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">port-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, порт которых не входит в группу.</p>
+<p>Используйте этот критерий вместе с <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">udp</span></code> или <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">tcp_udp</span></code> в одном правиле. В правиле не может быть одновременно <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">port</span></code> и <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">group</span> <span class="pre">port-group</span></code> либо одновременно <code class="docutils literal notranslate"><span class="pre">destination</span> <span class="pre">port</span></code> и <code class="docutils literal notranslate"><span class="pre">destination</span> <span class="pre">group</span> <span class="pre">port-group</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 destination group port-group WEB
+</pre></div>
+</div>
+</section>
+<section id="inbound-interface-group">
+<h4>Группа входящих интерфейсов<a class="headerlink" href="#inbound-interface-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-prerouting-filter-rule-1-999999-inbound-interface-group-name-name">
+set firewall bridge [forward | input | prerouting] filter rule &lt;1-999999&gt; inbound-interface group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-prerouting-filter-rule-1-999999-inbound-interface-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-inbound-interface-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; inbound-interface group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-inbound-interface-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, которые маршрутизатор получает на интерфейсе, входящем в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">interface-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, которые маршрутизатор получает на интерфейсе, не входящем в группу.</p>
+<p>Нельзя использовать <code class="docutils literal notranslate"><span class="pre">inbound-interface</span> <span class="pre">name</span></code> и <code class="docutils literal notranslate"><span class="pre">inbound-interface</span> <span class="pre">group</span></code> в одном правиле. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 inbound-interface group LAN
+</pre></div>
+</div>
+</section>
+<section id="outbound-interface-group">
+<h4>Группа исходящих интерфейсов<a class="headerlink" href="#outbound-interface-group" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-output-filter-rule-1-999999-outbound-interface-group-name-name">
+set firewall bridge [forward | output] filter rule &lt;1-999999&gt; outbound-interface group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-output-filter-rule-1-999999-outbound-interface-group-name-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-outbound-interface-group-name-name">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; outbound-interface group &lt;name | !name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-outbound-interface-group-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет действие правила к пакетам, которые маршрутизатор отправляет через интерфейс, входящий в указанную группу.</strong></p>
+<p>Определите группу с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">group</span> <span class="pre">interface-group</span></code>. Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы, чтобы применить правило к пакетам, которые маршрутизатор отправляет через интерфейс, не входящий в группу.</p>
+<p>Нельзя использовать <code class="docutils literal notranslate"><span class="pre">outbound-interface</span> <span class="pre">name</span></code> и <code class="docutils literal notranslate"><span class="pre">outbound-interface</span> <span class="pre">group</span></code> в одном правиле. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 outbound-interface group WAN
+</pre></div>
+</div>
+</section>
+</section>
+<section id="actions">
+<h3>Действия<a class="headerlink" href="#actions" title="Link to this heading"></a></h3>
+<p>Когда пакет достигает правила, действие применяется, если пакет соответствует всем его критериям (если они есть). Действие вступает в силу в точке обработки, в которой межсетевой экран применяет набор правил. Исключением является действие <code class="docutils literal notranslate"><span class="pre">notrack</span></code>: оно помечает пакет как неотслеживаемый, и механизм отслеживания соединений игнорирует пакет также во всех последующих точках обработки.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-filter-rule-1-999999-action-accept-continue-drop-jump-queue-return">
+set firewall bridge [forward | input | output] filter rule &lt;1-999999&gt; action [accept | continue | drop | jump | queue | return]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-filter-rule-1-999999-action-accept-continue-drop-jump-queue-return" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-filter-rule-1-999999-action-accept-continue-drop-jump-notrack-queue-reject-return">
+set firewall bridge prerouting filter rule &lt;1-999999&gt; action [accept | continue | drop | jump | notrack | queue | reject | return]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-filter-rule-1-999999-action-accept-continue-drop-jump-notrack-queue-reject-return" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-action-accept-continue-drop-jump-queue-return">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; action [accept | continue | drop | jump | queue | return]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-action-accept-continue-drop-jump-queue-return" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает действие, которое межсетевой экран применяет к пакету.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">accept</span></code>: Межсетевой экран принимает пакет и прекращает применять к нему правила в этой точке обработки. Правила в последующих точках обработки всё ещё могут его отбросить.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drop</span></code>: Межсетевой экран отбрасывает пакет.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">queue</span></code>: Межсетевой экран передаёт пакет приложению через очередь и прекращает применять к нему правила в этой точке обработки. Продолжить обработку пакета решает приложение.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reject</span></code>: Межсетевой экран отбрасывает пакет и, для пакетов IPv4 и IPv6, не отправленных на широковещательный или групповой адрес, посылает ответ отправителю. Это действие допускается только в правилах базового набора правил <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">continue</span></code>: Межсетевой экран переходит к следующему правилу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jump</span></code>: Межсетевой экран передаёт пакет в пользовательский набор правил, указанный в <code class="docutils literal notranslate"><span class="pre">jump-target</span></code>, и применяет к пакету правила этого набора.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">return</span></code>: В пользовательском наборе правил межсетевой экран возвращается к набору, который передал пакет в пользовательский набор, и продолжает работу там. В базовом наборе правил межсетевой экран принимает пакет, не применяя действие по умолчанию.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">notrack</span></code>: Межсетевой экран помечает пакет как неотслеживаемый и переходит к следующему правилу. Это действие допускается только в правилах базового набора правил <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>.</p></li>
+</ul>
+<p>Каждому правилу требуется действие. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 action accept
+</pre></div>
+</div>
+<section id="jump-to-a-custom-rule-set">
+<h4>Переход в пользовательский набор правил<a class="headerlink" href="#jump-to-a-custom-rule-set" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-jump-target-text">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; jump-target &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-jump-target-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-jump-target-text">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; jump-target &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-jump-target-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает пользовательский набор правил, в который действие <code class="docutils literal notranslate"><span class="pre">jump</span></code> передаёт пакет.</strong></p>
+<p>Правило с действием <code class="docutils literal notranslate"><span class="pre">jump</span></code> требует <code class="docutils literal notranslate"><span class="pre">jump-target</span></code>, а <code class="docutils literal notranslate"><span class="pre">jump-target</span></code> требует действия <code class="docutils literal notranslate"><span class="pre">jump</span></code>. Пользовательский набор правил, указанный в <code class="docutils literal notranslate"><span class="pre">jump-target</span></code>, должен существовать. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 jump-target BR-CUSTOM
+</pre></div>
+</div>
+</section>
+<section id="send-packets-to-a-queue">
+<h4>Отправка пакетов в очередь<a class="headerlink" href="#send-packets-to-a-queue" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-0-65535">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; queue &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-0-65535" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-0-65535">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; queue &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает очередь, в которую действие <code class="docutils literal notranslate"><span class="pre">queue</span></code> отправляет пакет.</strong></p>
+<p>Введите номер очереди от 0 до 65535 или диапазон номеров очередей, например <code class="docutils literal notranslate"><span class="pre">0-3</span></code>. Если очередь не настроена, действие <code class="docutils literal notranslate"><span class="pre">queue</span></code> отправляет пакет в очередь 0.</p>
+<p>Правило должно иметь действие <code class="docutils literal notranslate"><span class="pre">queue</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 queue 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-options-bypass">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; queue-options bypass</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-options-bypass" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-options-bypass">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; queue-options bypass</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-options-bypass" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Позволяет пакетам проходить через межсетевой экран, когда ни одно приложение не может получить их из очереди, вместо их отбрасывания.</strong></p>
+<p>Правило должно иметь действие <code class="docutils literal notranslate"><span class="pre">queue</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 queue-options bypass
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-options-fanout">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; queue-options fanout</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-queue-options-fanout" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-options-fanout">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; queue-options fanout</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-queue-options-fanout" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает межсетевой экран так, чтобы он назначал пакет очереди в соответствии с <abbr title="Central Processing Unit">CPU</abbr>, на которой межсетевой экран применяет правило.</strong></p>
+<p>Например, при <code class="docutils literal notranslate"><span class="pre">queue</span> <span class="pre">4-7</span></code> пакеты на CPU 0 попадают в очередь 4, на CPU 1 — в очередь 5, на CPU 2 — в очередь 6, а на CPU 3 — в очередь 7. Если процессоров больше, чем очередей, назначение повторяется: пакеты на CPU 4 снова попадают в очередь 4.</p>
+<p>Без <code class="docutils literal notranslate"><span class="pre">fanout</span></code> межсетевой экран выбирает очередь из диапазона на основе полей пакета, например исходного адреса, адреса назначения и протокола.</p>
+<p>Правило должно иметь действие <code class="docutils literal notranslate"><span class="pre">queue</span></code> и диапазон в <code class="docutils literal notranslate"><span class="pre">queue</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 queue-options fanout
+</pre></div>
+</div>
+</section>
+</section>
+<section id="default-actions">
+<h3>Действия по умолчанию<a class="headerlink" href="#default-actions" title="Link to this heading"></a></h3>
+<p>Действие по умолчанию применяется к пакету, который всё ещё требует обработки после того, как применены все правила набора. Если действие по умолчанию не настроено, межсетевой экран использует <code class="docutils literal notranslate"><span class="pre">accept</span></code> в базовом наборе правил и <code class="docutils literal notranslate"><span class="pre">drop</span></code> в пользовательском наборе правил.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-default-action-accept-drop">
+set firewall bridge [forward | input | output | prerouting] filter default-action [accept | drop]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-default-action-accept-drop" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-default-action-accept-continue-drop-jump-reject-return">
+set firewall bridge name &lt;name&gt; default-action [accept | continue | drop | jump | reject | return]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-default-action-accept-continue-drop-jump-reject-return" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает действие по умолчанию, которое межсетевой экран применяет к пакету.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">accept</span></code>: Межсетевой экран принимает пакет и прекращает применять к нему правила в этой точке обработки. Правила в последующих точках обработки всё ещё могут его отбросить.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drop</span></code>: Межсетевой экран отбрасывает пакет.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">continue</span></code>: Доступно только в пользовательском наборе правил. Межсетевой экран возвращается к набору, который передал пакет в пользовательский набор, и продолжает работу там.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">return</span></code>: Доступно только в пользовательском наборе правил. Работает так же, как <code class="docutils literal notranslate"><span class="pre">continue</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">jump</span></code>: Доступно только в пользовательском наборе правил. Межсетевой экран передаёт пакет в пользовательский набор правил, указанный в <code class="docutils literal notranslate"><span class="pre">default-jump-target</span></code>, и применяет к пакету правила этого набора.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reject</span></code>: Доступно только в пользовательском наборе правил. Межсетевой экран отбрасывает пакет и, для пакетов IPv4 и IPv6, не отправленных на широковещательный или групповой адрес, посылает ответ отправителю. Передавать пакеты в пользовательский набор правил с этим действием по умолчанию могут только базовые наборы правил <code class="docutils literal notranslate"><span class="pre">prerouting</span></code> и <code class="docutils literal notranslate"><span class="pre">input</span></code>. В противном случае коммит завершится с ошибкой.</p></li>
+</ul>
+<p>Пользовательский набор правил с действием по умолчанию <code class="docutils literal notranslate"><span class="pre">jump</span></code> требует <code class="docutils literal notranslate"><span class="pre">default-jump-target</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter default-action drop
+set firewall bridge name BR-CUSTOM default-action return
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-default-jump-target-text">
+set firewall bridge name &lt;name&gt; default-jump-target &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-default-jump-target-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает целевой пользовательский набор правил для действия по умолчанию <code class="docutils literal notranslate"><span class="pre">jump</span></code>.</strong></p>
+<p>Действие по умолчанию отправляющего пользовательского набора правил должно быть <code class="docutils literal notranslate"><span class="pre">jump</span></code>, а целью должен быть другой существующий пользовательский набор правил. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge name BR-CUSTOM default-jump-target BR-NEXT
+</pre></div>
+</div>
+</section>
+<section id="logging">
+<h3>Журналирование<a class="headerlink" href="#logging" title="Link to this heading"></a></h3>
+<p>Используйте <code class="docutils literal notranslate"><span class="pre">log</span></code> для журналирования пакетов, к которым применяется действие правила, и <code class="docutils literal notranslate"><span class="pre">default-log</span></code> — для пакетов, к которым применяется действие по умолчанию. Для каждого записываемого в журнал пакета межсетевой экран пишет сообщение в системный журнал с уровнем <code class="docutils literal notranslate"><span class="pre">warn</span></code>. Сообщения журнала, созданные с помощью <code class="docutils literal notranslate"><span class="pre">log</span></code>, начинаются с префикса <code class="docutils literal notranslate"><span class="pre">[bri-&lt;point&gt;-&lt;name&gt;-&lt;rule&gt;-&lt;action&gt;]</span></code>, а сообщения, созданные с помощью <code class="docutils literal notranslate"><span class="pre">default-log</span></code>, — с префикса <code class="docutils literal notranslate"><span class="pre">[bri-&lt;point&gt;-&lt;name&gt;-default-&lt;action&gt;]</span></code>, где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;point&gt;</span></code> — это <code class="docutils literal notranslate"><span class="pre">PRE</span></code> для точки обработки <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>, <code class="docutils literal notranslate"><span class="pre">FWD</span></code> для <code class="docutils literal notranslate"><span class="pre">forward</span></code>, <code class="docutils literal notranslate"><span class="pre">INP</span></code> для <code class="docutils literal notranslate"><span class="pre">input</span></code> и <code class="docutils literal notranslate"><span class="pre">OUT</span></code> для <code class="docutils literal notranslate"><span class="pre">output</span></code>. Для пользовательского набора правил <code class="docutils literal notranslate"><span class="pre">&lt;point&gt;</span></code> — это <code class="docutils literal notranslate"><span class="pre">NAM</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> — это <code class="docutils literal notranslate"><span class="pre">filter</span></code> для базового набора правил либо имя пользовательского набора правил.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;rule&gt;</span></code> — это номер правила.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;action&gt;</span></code> — это первая буква действия в верхнем регистре, например <code class="docutils literal notranslate"><span class="pre">A</span></code> для <code class="docutils literal notranslate"><span class="pre">accept</span></code> и <code class="docutils literal notranslate"><span class="pre">D</span></code> для <code class="docutils literal notranslate"><span class="pre">drop</span></code>.</p></li>
+</ul>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; log</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; log</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Записывает в журнал пакеты, к которым межсетевой экран применяет действие указанного правила.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 log
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-default-log">
+set firewall bridge [forward | input | output | prerouting] filter default-log</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-default-log" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-default-log">
+set firewall bridge name &lt;name&gt; default-log</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-default-log" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Записывает в журнал пакет, к которому межсетевой экран применяет действие по умолчанию указанного набора правил.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter default-log
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-level-emerg-alert-crit-err-warn-notice-info-debug">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; log-options level [emerg | alert | crit | err | warn | notice | info | debug]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-level-emerg-alert-crit-err-warn-notice-info-debug" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-level-emerg-alert-crit-err-warn-notice-info-debug">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; log-options level [emerg | alert | crit | err | warn | notice | info | debug]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-level-emerg-alert-crit-err-warn-notice-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Записывает дополнительное сообщение журнала о пакете с указанным уровнем важности.</strong></p>
+<p>Дополнительное сообщение не имеет префикса, а уровень сообщения журнала, созданного с помощью <code class="docutils literal notranslate"><span class="pre">log</span></code>, не меняется.</p>
+<p>Также настройте <code class="docutils literal notranslate"><span class="pre">log</span></code> для правила. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 log-options level notice
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-group-0-65535">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; log-options group &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-group-0-65535" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-group-0-65535">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; log-options group &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-group-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отправляет дополнительное сообщение о пакете в указанную группу журнала.</strong></p>
+<p>Дополнительное сообщение не имеет префикса.</p>
+<p>Также настройте <code class="docutils literal notranslate"><span class="pre">log</span></code> для правила. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 log-options group 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-snapshot-length-0-9000">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; log-options snapshot-length &lt;0-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-snapshot-length-0-9000" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-snapshot-length-0-9000">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; log-options snapshot-length &lt;0-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-snapshot-length-0-9000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает количество байт пакета, которые межсетевой экран включает в сообщение для группы журнала.</strong></p>
+<p>Также настройте <code class="docutils literal notranslate"><span class="pre">log</span></code> и <code class="docutils literal notranslate"><span class="pre">log-options</span> <span class="pre">group</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 log-options snapshot-length 128
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-queue-threshold-0-65535">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; log-options queue-threshold &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-log-options-queue-threshold-0-65535" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-queue-threshold-0-65535">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; log-options queue-threshold &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-log-options-queue-threshold-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает количество сообщений, которые межсетевой экран ставит в очередь перед отправкой в группу журнала.</strong></p>
+<p>Также настройте <code class="docutils literal notranslate"><span class="pre">log</span></code> и <code class="docutils literal notranslate"><span class="pre">log-options</span> <span class="pre">group</span></code>. В противном случае коммит завершится с ошибкой.</p>
+<p>Параметр действует, только если значение больше 0 и меньше порога очереди группы журнала, который равен 100, если приложение, читающее группу, не изменит его.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 log-options queue-threshold 20
+</pre></div>
+</div>
+</section>
+<section id="descriptions">
+<h3>Описания<a class="headerlink" href="#descriptions" title="Link to this heading"></a></h3>
+<p>Добавьте описание к набору правил или к правилу, чтобы пояснить его назначение. Описание набора правил отображается в выводе <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span> <span class="pre">summary</span></code>, а описание правила — в выводе <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">[forward</span> <span class="pre">|</span> <span class="pre">input</span> <span class="pre">|</span> <span class="pre">output</span> <span class="pre">|</span> <span class="pre">prerouting]</span> <span class="pre">filter</span> <span class="pre">detail</span></code> и <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">detail</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-description-text">
+set firewall bridge [forward | input | output | prerouting] filter description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-description-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-description-text">
+set firewall bridge name &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для набора правил.</strong></p>
+<p>Описание может содержать до 255 символов. Описания, содержащие пробелы, можно вводить в одинарных или двойных кавычках.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter description 'Forwarded bridge traffic'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-description-text">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-description-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-description-text">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для правила.</strong></p>
+<p>Описание может содержать до 255 символов. Описания, содержащие пробелы, можно вводить в одинарных или двойных кавычках.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 description 'Accept guest VLAN'
+</pre></div>
+</div>
+</section>
+<section id="disable-a-rule">
+<h3>Отключение правила<a class="headerlink" href="#disable-a-rule" title="Link to this heading"></a></h3>
+<p>Правило можно отключить вместо удаления. Отключённое правило остаётся в конфигурации, и его можно снова включить, удалив <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-disable">
+set firewall bridge [forward | input | output | prerouting] filter rule &lt;1-999999&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-input-output-prerouting-filter-rule-1-999999-disable" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-name-name-rule-1-999999-disable">
+set firewall bridge name &lt;name&gt; rule &lt;1-999999&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-name-name-rule-1-999999-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает правило.</strong></p>
+<p>Межсетевой экран не применяет отключённое правило, и команды <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span></code> его не перечисляют.</p>
+<p>Коммит проверяет отключённое правило так же, как любое другое, поэтому отключённое правило должно быть корректным. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 disable
+</pre></div>
+</div>
+</section>
+<section id="packet-modifications">
+<h3>Модификации пакетов<a class="headerlink" href="#packet-modifications" title="Link to this heading"></a></h3>
+<p>Правила могут изменять пакеты, соответствующие их критериям. Межсетевой экран применяет модификации до применения действия правила, поэтому последующие правила и точки обработки работают с изменённым пакетом.</p>
+<p>Модификации пакетов доступны только в базовых наборах правил точек обработки <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>, <code class="docutils literal notranslate"><span class="pre">forward</span></code> и <code class="docutils literal notranslate"><span class="pre">output</span></code>. Из них только базовые наборы правил <code class="docutils literal notranslate"><span class="pre">forward</span></code> и <code class="docutils literal notranslate"><span class="pre">output</span></code> могут задавать метку соединения.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-dscp-0-63">
+set firewall bridge [prerouting | forward | output] filter rule &lt;1-999999&gt; set dscp &lt;0-63&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-dscp-0-63" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает значение <abbr title="Differentiated Services Code Point">DSCP</abbr>, которое межсетевой экран устанавливает в пакетах IPv4.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set dscp 46
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-mark-1-2147483647">
+set firewall bridge [prerouting | forward | output] filter rule &lt;1-999999&gt; set mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-mark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает метку пакета, которую межсетевой экран устанавливает на пакеты.</strong></p>
+<p>Метка пакета — это число, которое сохраняется с пакетом, пока маршрутизатор его обрабатывает. Правила могут использовать её в критерии <code class="docutils literal notranslate"><span class="pre">mark</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set mark 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-tcp-mss-500-1460">
+set firewall bridge [prerouting | forward | output] filter rule &lt;1-999999&gt; set tcp-mss &lt;500-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-tcp-mss-500-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает значение <abbr title="Maximum Segment Size">MSS</abbr>, которое межсетевой экран устанавливает в пакетах TCP с опцией MSS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set tcp-mss 1400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-ttl-0-255">
+set firewall bridge [prerouting | forward | output] filter rule &lt;1-999999&gt; set ttl &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-ttl-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает значение <abbr title="Time to Live">TTL</abbr>, которое межсетевой экран устанавливает в пакетах IPv4.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set ttl 128
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-hop-limit-0-255">
+set firewall bridge [prerouting | forward | output] filter rule &lt;1-999999&gt; set hop-limit &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-prerouting-forward-output-filter-rule-1-999999-set-hop-limit-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает предельное число переходов, которое межсетевой экран устанавливает в пакетах IPv6.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set hop-limit 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-bridge-forward-output-filter-rule-1-999999-set-connection-mark-0-2147483647">
+set firewall bridge [forward | output] filter rule &lt;1-999999&gt; set connection-mark &lt;0-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-bridge-forward-output-filter-rule-1-999999-set-connection-mark-0-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает метку соединения, которую межсетевой экран устанавливает для соединения пакета.</strong></p>
+<p>Метка соединения — это число, которое сохраняется с соединением в механизме отслеживания соединений. Правила могут использовать её в критерии <code class="docutils literal notranslate"><span class="pre">connection-mark</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall bridge forward filter rule 10 set connection-mark 123
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="rule-sets">
+<h3>Наборы правил<a class="headerlink" href="#rule-sets" title="Link to this heading"></a></h3>
+<p>Используйте следующие команды, чтобы показать сведения о наборах правил, их правилах, состояниях глобальной политики состояний и группах межсетевого экрана.</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall">
+show firewall</span>
+<a class="cmdlink" href="#opcmd-show-firewall" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила всех наборов правил IPv4, IPv6 и Bridge с действием, протоколом, условиями и счётчиками пакетов и байт каждого правила, а также состояния глобальной политики состояний на уровне IP с их счётчиками пакетов и байт.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-summary">
+show firewall summary</span>
+<a class="cmdlink" href="#opcmd-show-firewall-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сводку настроенных наборов правил межсетевого экрана и групп межсетевого экрана.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-statistics">
+show firewall statistics</span>
+<a class="cmdlink" href="#opcmd-show-firewall-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила всех наборов правил IPv4, IPv6 и Bridge с действием, источником, назначением, интерфейсами и счётчиками пакетов и байт каждого правила, а также состояния глобальной политики состояний на уровне IP с их счётчиками пакетов и байт.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-statistics-detail">
+show firewall statistics detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-statistics-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила всех наборов правил IPv4, IPv6 и bridge с описанием, действием, источником, назначением, интерфейсами и счётчиками пакетов и байт каждого правила, а также состояния глобальной политики состояний на уровне IP с их счётчиками пакетов и байт, в виде вертикального списка.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge">
+show firewall bridge</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила всех наборов правил моста с действием, протоколом, условиями и счётчиками пакетов и байт каждого правила.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-forward-input-output-prerouting-filter">
+show firewall bridge [forward | input | output | prerouting] filter</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-forward-input-output-prerouting-filter" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила указанного базового набора правил с действием, протоколом, условиями и счётчиками пакетов и байт каждого правила.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-detail">
+show firewall bridge [forward | input | output | prerouting] filter detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила указанного базового набора правил с описанием, действием, протоколом, условиями и счётчиками пакетов и байт каждого правила, в виде вертикального списка.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-rule-rule">
+show firewall bridge [forward | input | output | prerouting] filter rule &lt;rule&gt;</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-rule-rule" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает указанное правило базового набора правил с действием, протоколом, условиями и счётчиками пакетов и байт.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-rule-rule-detail">
+show firewall bridge [forward | input | output | prerouting] filter rule &lt;rule&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-forward-input-output-prerouting-filter-rule-rule-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает указанное правило базового набора правил с описанием, действием, протоколом, условиями и счётчиками пакетов и байт, в виде вертикального списка.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-name-name">
+show firewall bridge name &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-name-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила указанного пользовательского набора правил с действием, протоколом, условиями и счётчиками пакетов и байт каждого правила.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-name-name-detail">
+show firewall bridge name &lt;name&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-name-name-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает правила указанного пользовательского набора правил с описанием, действием, протоколом, условиями и счётчиками пакетов и байт каждого правила, в виде вертикального списка.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-name-name-rule-rule">
+show firewall bridge name &lt;name&gt; rule &lt;rule&gt;</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-name-name-rule-rule" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает указанное правило пользовательского набора правил с действием, протоколом, условиями и счётчиками пакетов и байт.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-bridge-name-name-rule-rule-detail">
+show firewall bridge name &lt;name&gt; rule &lt;rule&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-bridge-name-name-rule-rule-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает указанное правило пользовательского набора правил с описанием, действием, протоколом, условиями и счётчиками пакетов и байт, в виде вертикального списка.</strong></p>
+</div>
+</div>
+</section>
+<section id="logs">
+<h3>Журналы<a class="headerlink" href="#logs" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall">
+show log firewall</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала всех наборов правил IPv4, IPv6 и bridge, а также глобальной политики состояний.</strong></p>
+<p>Команда не показывает сообщения базовых наборов правил <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge">
+show log firewall bridge</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала всех наборов правил Bridge.</strong></p>
+<p>Команда не показывает сообщения базового набора правил <code class="docutils literal notranslate"><span class="pre">prerouting</span></code>. Чтобы показать их, используйте <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">log</span> <span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">prerouting</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge-forward-input-output-prerouting">
+show log firewall bridge [forward | input | output | prerouting]</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge-forward-input-output-prerouting" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge-forward-input-output-prerouting-filter">
+show log firewall bridge [forward | input | output | prerouting] filter</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge-forward-input-output-prerouting-filter" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала указанного базового набора правил.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge-forward-input-output-prerouting-filter-rule-rule">
+show log firewall bridge [forward | input | output | prerouting] filter rule &lt;rule&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge-forward-input-output-prerouting-filter-rule-rule" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала указанного правила базового набора правил.</strong></p>
+<p>Команда не показывает сообщения правил с действиями <code class="docutils literal notranslate"><span class="pre">queue</span></code> и <code class="docutils literal notranslate"><span class="pre">notrack</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge-name-name">
+show log firewall bridge name &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge-name-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала указанного пользовательского набора правил.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-firewall-bridge-name-name-rule-rule">
+show log firewall bridge name &lt;name&gt; rule &lt;rule&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-firewall-bridge-name-name-rule-rule" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает сообщения журнала указанного правила пользовательского набора правил.</strong></p>
+<p>Команда не показывает сообщения правил с действием <code class="docutils literal notranslate"><span class="pre">queue</span></code>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующий пример определяет группу интерфейсов, правила в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code> и пользовательский набор правил, в который правило 30 отправляет пакеты. Действие по умолчанию базового набора правил <code class="docutils literal notranslate"><span class="pre">forward</span></code> отбрасывает и записывает в журнал пакеты, которые не приняло ни одно правило.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group interface-group TRUNK-RIGHT interface 'eth3'
+
+set firewall bridge forward filter default-action 'drop'
+set firewall bridge forward filter default-log
+set firewall bridge forward filter rule 10 action 'continue'
+set firewall bridge forward filter rule 10 inbound-interface name 'eth2'
+set firewall bridge forward filter rule 10 vlan id '22'
+set firewall bridge forward filter rule 20 action 'drop'
+set firewall bridge forward filter rule 20 inbound-interface group 'TRUNK-RIGHT'
+set firewall bridge forward filter rule 20 vlan id '60'
+set firewall bridge forward filter rule 30 action 'jump'
+set firewall bridge forward filter rule 30 jump-target 'TEST'
+set firewall bridge forward filter rule 30 outbound-interface name '!eth1'
+set firewall bridge forward filter rule 35 action 'accept'
+set firewall bridge forward filter rule 35 vlan id '11'
+set firewall bridge forward filter rule 40 action 'continue'
+set firewall bridge forward filter rule 40 destination mac-address '00:00:5e:00:53:02'
+set firewall bridge forward filter rule 40 source mac-address '00:00:5e:00:53:01'
+set firewall bridge name TEST default-action 'accept'
+set firewall bridge name TEST default-log
+set firewall bridge name TEST rule 10 action 'continue'
+set firewall bridge name TEST rule 10 log
+set firewall bridge name TEST rule 10 vlan priority '0'
+</pre></div>
+</div>
+<p>Чтобы просмотреть правила базового набора правил <code class="docutils literal notranslate"><span class="pre">forward</span></code> и пользовательского набора правил <code class="docutils literal notranslate"><span class="pre">TEST</span></code> с их счётчиками, используйте:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show firewall bridge
+</pre></div>
+</div>
+<p>Чтобы просмотреть сообщения журнала базового набора правил <code class="docutils literal notranslate"><span class="pre">forward</span></code> и пользовательского набора правил <code class="docutils literal notranslate"><span class="pre">TEST</span></code>, используйте:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show log firewall bridge
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="groups.html" class="btn btn-neutral float-left" title="Группы межсетевого экрана" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ipv4.html" class="btn btn-neutral float-right" title="Уровень IPv4" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

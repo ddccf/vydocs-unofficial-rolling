@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Multiprotocol Label Switching (MPLS) is a packet-forwarding method that forwards traffic using exact-match lookups on MPLS labels rather than IP address lookups. " name="description" />
+<meta content="mpls, ldp, label distribution protocol, lsp, label switching" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPLS &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/mpls.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Многоадресная передача" href="multicast.html" />
+    <link rel="prev" title="IS-IS" href="isis.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MPLS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mpls-support-in-vyos">Поддержка MPLS в VyOS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#label-distribution-protocol-ldp">Протокол распределения меток (LDP)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Статические маршруты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">MPLS</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/mpls.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mpls">
+<span id="id1"></span><h1>MPLS<a class="headerlink" href="#mpls" title="Link to this heading"></a></h1>
+<p><abbr title="Multiprotocol Label Switching">MPLS</abbr> — это метод пересылки пакетов, отличающийся от традиционной пересылки IP. Вместо поиска по IP-адресам маршрутизаторы MPLS пересылают трафик с помощью поиска точного совпадения по меткам MPLS, вставляемым между заголовками уровня 2 (Ethernet) и уровня 3 (IP).</p>
+<p>Метки MPLS могут назначаться статически или динамически. Этот раздел посвящён динамическому выделению меток с помощью протоколов распределения меток, таких как <abbr title="Label Distribution Protocol">LDP</abbr> и <abbr title="Resource Reservation Protocol for Traffic Engineering">RSVP-TE</abbr>, или через расширения <abbr title="Segment Routing">SR</abbr> для OSPF или IS-IS.</p>
+<p>Эти протоколы устанавливают однонаправленный путь, называемый <abbr title="Label-Switched Path">LSP</abbr>, через сеть. Когда пакет входит в сеть MPLS, входной маршрутизатор добавляет к нему метку MPLS на основе адресата и пересылает пакет по LSP. Каждый промежуточный маршрутизатор использует входящую метку для поиска исходящего интерфейса и следующего значения метки, заменяет метку и пересылает пакет через этот интерфейс. Выходной маршрутизатор снимает метку и пересылает исходный пакет с помощью обычной IP-маршрутизации.</p>
+<section id="mpls-support-in-vyos">
+<h2>Поддержка MPLS в VyOS<a class="headerlink" href="#mpls-support-in-vyos" title="Link to this heading"></a></h2>
+<p>Поддержка MPLS в VyOS находится в разработке, поэтому её набор функций в настоящее время ограничен. Базовая пересылка MPLS работает, поскольку лежащий в основе стек маршрутизации FRR поддерживает <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3031">RFC 3031</a>.</p>
+<p>Поддерживаемые функции:</p>
+<ul class="simple">
+<li><p><strong>LDP</strong>: реализован согласно <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5036">RFC 5036</a>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Другие связанные стандарты LDP включают RFC <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6720">6720</a>, <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6667">6667</a>, <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5919">5919</a>, <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5561">5561</a> и <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7552">7552</a>.</p>
+</div>
+<p>Текущие ограничения:</p>
+<ul class="simple">
+<li><p><strong>MPLS VPN</strong>: поддержка VPN-служб с MPLS, таких как L2VPN и mVPN, пока отсутствует.</p></li>
+<li><p><strong>RSVP-TE</strong>: не поддерживается, так как лежащий в основе стек FRR в настоящее время его не реализует.</p></li>
+</ul>
+</section>
+<section id="label-distribution-protocol-ldp">
+<h2>Протокол распределения меток (LDP)<a class="headerlink" href="#label-distribution-protocol-ldp" title="Link to this heading"></a></h2>
+<p>MPLS поддерживает различные протоколы для создания путей. VyOS реализует LDP через лежащий в основе стек маршрутизации FRR согласно <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5036">RFC 5036</a>.</p>
+<p>LDP — это протокол сигнализации MPLS на основе TCP, который динамически распространяет метки для создания путей с коммутацией по меткам. Он не является протоколом маршрутизации и зависит от существующих протоколов маршрутизации для принятия решений о пересылке и связи с другими маршрутизаторами с поддержкой LDP.</p>
+<p>Для обмена объявлениями меток LDP устанавливает TCP-сеансы с автоматически обнаруженными или статически настроенными соседями. Каждый сеанс формируется с использованием транспортного адреса соседа, который должен присутствовать в таблице маршрутизации и быть постоянно достижимым.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Рекомендуется использовать один и тот же адрес как для идентификатора маршрутизатора LDP, так и для транспортного адреса обнаружения. Чтобы MPLS LDP работал в VyOS, оба параметра должны быть явно настроены.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LDP не имеет механизма обновления существующего сеанса. Чтобы применить изменение конфигурации или изменение согласованных возможностей сеанса, соседа LDP необходимо сбросить на локальном маршрутизаторе.</p>
+</div>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-interface-interface">
+set protocols mpls interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает MPLS на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-parameters-no-propagate-ttl">
+set protocols mpls parameters no-propagate-ttl</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-parameters-no-propagate-ttl" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает перенос TTL IP в заголовок MPLS при наложении метки.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls parameters no-propagate-ttl
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-parameters-maximum-ttl-1-255">
+set protocols mpls parameters maximum-ttl &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-parameters-maximum-ttl-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальное значение TTL для пакетов MPLS.</strong></p>
+<p>Это значение используется, когда TTL не переносится из заголовка IP. По умолчанию — 255.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls parameters maximum-ttl 15
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-interface-interface">
+set protocols mpls ldp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает LDP на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-interface-interface-disable-establish-hello">
+set protocols mpls ldp interface &lt;interface&gt; disable-establish-hello</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-interface-interface-disable-establish-hello" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает вызванный Hello, который маршрутизатор отправляет на указанном интерфейсе в ответ на получение LDP Hello от соседа.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp interface eth0 disable-establish-hello
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-router-id-address">
+set protocols mpls ldp router-id &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-router-id-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт IP-адрес, используемый как идентификатор маршрутизатора LDP для локального устройства.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp router-id 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-transport-ipv4-address-address">
+set protocols mpls ldp discovery transport-ipv4-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-transport-ipv4-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт транспортный адрес IPv4 для соединений LDP IPv4.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery transport-ipv4-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-transport-ipv6-address-address">
+set protocols mpls ldp discovery transport-ipv6-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-transport-ipv6-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт транспортный адрес IPv6 для соединений LDP IPv6.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery transport-ipv6-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-password-password">
+set protocols mpls ldp neighbor &lt;ipv4-address&gt; password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает аутентификацию для сеанса LDP с указанным соседом.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Чтобы сеанс успешно установился, оба соседа должны быть настроены с одним и тем же паролем.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp neighbor 192.0.2.2 password mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-session-holdtime-15-65535">
+set protocols mpls ldp neighbor &lt;ipv4-address&gt; session-holdtime &lt;15-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-session-holdtime-15-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания сеанса LDP в секундах, анонсируемое указанному соседу.</strong></p>
+<p>Чтобы это изменение вступило в силу, соседа необходимо сбросить.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp neighbor 192.0.2.2 session-holdtime 180
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-ttl-security-disable-1-254">
+set protocols mpls ldp neighbor &lt;ipv4-address&gt; ttl-security &lt;disable | 1-254&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-neighbor-ipv4-address-ttl-security-disable-1-254" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает защиту TTL (<abbr title="Generalized TTL Security Mechanism">GTSM</abbr>) для сеанса LDP с указанным соседом.</strong></p>
+<p>Используйте <code class="docutils literal notranslate"><span class="pre">disable</span></code>, чтобы отключить защиту TTL, или задайте число переходов (1–254), чтобы ограничить, какие входящие пакеты принимаются на основе их TTL.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp neighbor 192.0.2.2 ttl-security 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv4-interval-1-65535">
+set protocols mpls ldp discovery hello-ipv4-interval &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv4-interval-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах, с которым маршрутизатор отправляет сообщения IPv4 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery hello-ipv4-interval 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv4-holdtime-1-65535">
+set protocols mpls ldp discovery hello-ipv4-holdtime &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv4-holdtime-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания в секундах, анонсируемое в сообщениях IPv4 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery hello-ipv4-holdtime 15
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv6-interval-1-65535">
+set protocols mpls ldp discovery hello-ipv6-interval &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv6-interval-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах, с которым маршрутизатор отправляет сообщения IPv6 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery hello-ipv6-interval 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv6-holdtime-1-65535">
+set protocols mpls ldp discovery hello-ipv6-holdtime &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-hello-ipv6-holdtime-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания в секундах, анонсируемое в сообщениях IPv6 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery hello-ipv6-holdtime 15
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-session-ipv4-holdtime-15-65535">
+set protocols mpls ldp discovery session-ipv4-holdtime &lt;15-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-session-ipv4-holdtime-15-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания сеанса LDP в секундах, анонсируемое в сообщениях IPv4 LDP Initialization.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery session-ipv4-holdtime 180
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-discovery-session-ipv6-holdtime-15-65535">
+set protocols mpls ldp discovery session-ipv6-holdtime &lt;15-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-discovery-session-ipv6-holdtime-15-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания сеанса LDP в секундах, анонсируемое в сообщениях IPv6 LDP Initialization.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp discovery session-ipv6-holdtime 180
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-import-ipv4-import-filter-filter-access-list-1-2699">
+set protocols mpls ldp import ipv4 import-filter filter-access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-import-ipv4-import-filter-filter-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv4 (связи между префиксом IPv4 и меткой MPLS) от соседей LDP с помощью указанного списка доступа.</strong></p>
+<p>Принимаются только привязки меток, префикс которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp import ipv4 import-filter filter-access-list 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-import-ipv4-import-filter-neighbor-access-list-1-2699">
+set protocols mpls ldp import ipv4 import-filter neighbor-access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-import-ipv4-import-filter-neighbor-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv4 (связи между префиксом IPv4 и меткой MPLS) от соседей LDP с помощью указанного списка доступа.</strong></p>
+<p>Принимаются только привязки меток, полученные от соседа, адрес IPv4 которого разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp import ipv4 import-filter neighbor-access-list 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-import-ipv6-import-filter-filter-access-list6-1-2699">
+set protocols mpls ldp import ipv6 import-filter filter-access-list6 &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-import-ipv6-import-filter-filter-access-list6-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv6 (связи между префиксом IPv6 и меткой MPLS) от соседей LDP с помощью указанного списка доступа.</strong></p>
+<p>Принимаются только привязки меток, префикс которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp import ipv6 import-filter filter-access-list6 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-import-ipv6-import-filter-neighbor-access-list6-1-2699">
+set protocols mpls ldp import ipv6 import-filter neighbor-access-list6 &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-import-ipv6-import-filter-neighbor-access-list6-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv6 (связи между префиксом IPv6 и меткой MPLS) от соседей LDP с помощью указанного списка доступа.</strong></p>
+<p>Принимаются только привязки меток, полученные от соседа, адрес IPv6 которого разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp import ipv6 import-filter neighbor-access-list6 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv4-export-filter-filter-access-list-1-2699">
+set protocols mpls ldp export ipv4 export-filter filter-access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv4-export-filter-filter-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv4 (связи между префиксом IPv4 и меткой MPLS), анонсируемые соседям LDP, с помощью указанного списка доступа.</strong></p>
+<p>Анонсируются только привязки меток, префикс которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv4 export-filter filter-access-list 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv4-export-filter-neighbor-access-list-1-2699">
+set protocols mpls ldp export ipv4 export-filter neighbor-access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv4-export-filter-neighbor-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv4 (связи между префиксом IPv4 и меткой MPLS), анонсируемые соседям LDP, с помощью указанного списка доступа.</strong></p>
+<p>Привязки меток анонсируются только соседям, адрес IPv4 которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv4 export-filter neighbor-access-list 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv6-export-filter-filter-access-list6-1-2699">
+set protocols mpls ldp export ipv6 export-filter filter-access-list6 &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv6-export-filter-filter-access-list6-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv6 (связи между префиксом IPv6 и меткой MPLS), анонсируемые соседям LDP, с помощью указанного списка доступа.</strong></p>
+<p>Анонсируются только привязки меток, префикс которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv6 export-filter filter-access-list6 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv6-export-filter-neighbor-access-list6-1-2699">
+set protocols mpls ldp export ipv6 export-filter neighbor-access-list6 &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv6-export-filter-neighbor-access-list6-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует привязки меток IPv6 (связи между префиксом IPv6 и меткой MPLS), анонсируемые соседям LDP, с помощью указанного списка доступа.</strong></p>
+<p>Привязки меток анонсируются только соседям, адрес IPv6 которых разрешён списком доступа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv6 export-filter neighbor-access-list6 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv4-explicit-null">
+set protocols mpls ldp export ipv4 explicit-null</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv4-explicit-null" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на анонсирование метки Explicit Null для своих непосредственно подключённых префиксов IPv4 соседям LDP.</strong></p>
+<p>Это указывает предпоследнему маршрутизатору пересылать пакеты с метками без изменений, не удаляя метку MPLS.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv4 explicit-null
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-export-ipv6-explicit-null">
+set protocols mpls ldp export ipv6 explicit-null</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-export-ipv6-explicit-null" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на анонсирование метки Explicit Null для своих непосредственно подключённых префиксов IPv6 соседям LDP.</strong></p>
+<p>Это указывает предпоследнему маршрутизатору пересылать пакеты с метками без изменений, не удаляя метку MPLS.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp export ipv6 explicit-null
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-allocation-ipv4-access-list-1-2699">
+set protocols mpls ldp allocation ipv4 access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-allocation-ipv4-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничивает выделение меток MPLS префиксами IPv4, разрешёнными указанным списком доступа.</strong></p>
+<p>По умолчанию LDP выделяет метку для каждого префикса IPv4 в таблице маршрутизации. Распространённой передовой практикой является ограничение выделения адресами loopback.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp allocation ipv4 access-list 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-allocation-ipv6-access-list6-1-2699">
+set protocols mpls ldp allocation ipv6 access-list6 &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-allocation-ipv6-access-list6-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничивает выделение меток MPLS префиксами IPv6, разрешёнными указанным списком доступа.</strong></p>
+<p>По умолчанию LDP выделяет метку для каждого префикса IPv6 в таблице маршрутизации. Распространённой передовой практикой является ограничение выделения адресами loopback.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp allocation ipv6 access-list6 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-parameters-cisco-interop-tlv">
+set protocols mpls ldp parameters cisco-interop-tlv</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-parameters-cisco-interop-tlv" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на согласование <abbr title="Type-Length-Value">TLV</abbr> возможности Dual-Stack (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7552">RFC 7552</a>) с использованием несовместимого с Cisco формата для двухстековых сеансов LDP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp parameters cisco-interop-tlv
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-parameters-ordered-control">
+set protocols mpls ldp parameters ordered-control</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-parameters-ordered-control" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает режим управления упорядоченным распределением меток LDP (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5036">RFC 5036</a>) для маршрутизатора.</strong></p>
+<p>По умолчанию маршрутизатор работает в режиме независимого управления распределением меток.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp parameters ordered-control
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-parameters-transport-prefer-ipv4">
+set protocols mpls ldp parameters transport-prefer-ipv4</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-parameters-transport-prefer-ipv4" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на предпочтение TCP-соединения IPv4 для соседства LDP, когда LDP настроен для двухстековой работы (включены семейства адресов IPv4 и IPv6).</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp parameters transport-prefer-ipv4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-enable">
+set protocols mpls ldp targeted-neighbor ipv4 enable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Позволяет маршрутизатору принимать целевые сеансы LDP IPv4.</strong></p>
+<p>Это позволяет маршрутизатору устанавливать смежности LDP с соседями, не подключёнными напрямую, отвечая на входящие целевые (одноадресные) сообщения LDP Hello.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv4 enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-enable">
+set protocols mpls ldp targeted-neighbor ipv6 enable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Позволяет маршрутизатору принимать целевые сеансы LDP IPv6.</strong></p>
+<p>Это позволяет маршрутизатору устанавливать смежности LDP с соседями, не подключёнными напрямую, отвечая на входящие целевые (одноадресные) сообщения LDP Hello.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv6 enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-address-address">
+set protocols mpls ldp targeted-neighbor ipv4 address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на инициирование целевого сеанса LDP IPv4 с указанным удалённым <abbr title="Label Switching Router">LSR</abbr>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv4 address 192.0.2.5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-address-address">
+set protocols mpls ldp targeted-neighbor ipv6 address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на инициирование целевого сеанса LDP IPv6 с указанным удалённым LSR.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv6 address 2001:db8::5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-hello-holdtime-1-65535">
+set protocols mpls ldp targeted-neighbor ipv4 hello-holdtime &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-hello-holdtime-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания в секундах, анонсируемое в целевых сообщениях IPv4 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv4 hello-holdtime 45
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-hello-interval-1-65535">
+set protocols mpls ldp targeted-neighbor ipv4 hello-interval &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv4-hello-interval-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах между целевыми сообщениями IPv4 LDP Hello, отправляемыми удалённым LSR.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv4 hello-interval 15
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-hello-holdtime-1-65535">
+set protocols mpls ldp targeted-neighbor ipv6 hello-holdtime &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-hello-holdtime-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время удержания в секундах, анонсируемое в целевых сообщениях IPv6 LDP Hello.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv6 hello-holdtime 45
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-hello-interval-1-65535">
+set protocols mpls ldp targeted-neighbor ipv6 hello-interval &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-mpls-ldp-targeted-neighbor-ipv6-hello-interval-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах между целевыми сообщениями IPv6 LDP Hello, отправляемыми удалённым LSR.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols mpls ldp targeted-neighbor ipv6 hello-interval 15
+</pre></div>
+</div>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<p>После установления LDP назначения меток можно просмотреть непосредственно в выводе <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">ip</span> <span class="pre">route</span></code> или <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">ipv6</span> <span class="pre">route</span></code>. Для просмотра рабочих состояний LDP используйте следующие команды.</p>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding">
+show mpls ldp binding</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает <abbr title="Label Information Base">LIB</abbr>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding-prefix">
+show mpls ldp binding &lt;prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает привязки меток LDP для указанного префикса.</p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code> принимает префикс IPv4 (<code class="docutils literal notranslate"><span class="pre">x.x.x.x/x</span></code>) или префикс IPv6 (<code class="docutils literal notranslate"><span class="pre">h:h:h:h:h:h:h:h/h</span></code>).</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding-detail">
+show mpls ldp binding detail</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает подробные записи LIB (Label Information Base) LDP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding-neighbor-address">
+show mpls ldp binding neighbor &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding-neighbor-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает привязки меток LDP, изученные от указанного соседа.</p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> принимает адрес IPv4 или IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding-local-label-label">
+show mpls ldp binding local-label &lt;label&gt;</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding-local-label-label" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает привязки меток LDP, связанные с указанным локально назначенным значением метки.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-binding-remote-label-label">
+show mpls ldp binding remote-label &lt;label&gt;</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-binding-remote-label-label" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает привязки меток LDP, связанные с указанным удалённо назначенным значением метки.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-discovery">
+show mpls ldp discovery</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-discovery" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает информацию о сообщениях обнаружения LDP Hello.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-discovery-detail">
+show mpls ldp discovery detail</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-discovery-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает подробную информацию о сообщениях обнаружения LDP Hello.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-interface">
+show mpls ldp interface</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает информацию об интерфейсах LDP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor">
+show mpls ldp neighbor</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает базовую информацию о соседях LDP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor-detail">
+show mpls ldp neighbor detail</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает подробную информацию о соседях LDP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor-capabilities">
+show mpls ldp neighbor capabilities</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor-capabilities" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает возможности LDP, согласованные с каждым соседом при инициализации сеанса.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor-address">
+show mpls ldp neighbor &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает информацию о соседе LDP для указанного соседа.</p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> принимает адрес IPv4 или IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor-address-detail">
+show mpls ldp neighbor &lt;address&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor-address-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает подробную информацию о сеансе LDP для указанного соседа.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-ldp-neighbor-address-capabilities">
+show mpls ldp neighbor &lt;address&gt; capabilities</span>
+<a class="cmdlink" href="#opcmd-show-mpls-ldp-neighbor-address-capabilities" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает возможности LDP, согласованные с указанным соседом.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-table">
+show mpls table</span>
+<a class="cmdlink" href="#opcmd-show-mpls-table" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает таблицу MPLS.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-mpls-pseudowire">
+show mpls pseudowire</span>
+<a class="cmdlink" href="#opcmd-show-mpls-pseudowire" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает интерфейсы псевдопроводов MPLS.</p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Сброс<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-mpls-ldp-neighbor-address">
+reset mpls ldp neighbor &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-mpls-ldp-neighbor-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Сбрасывает установленный сеанс LDP с указанным соседом.</p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> принимает адрес IPv4 или IPv6.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующая конфигурация настраивает базовый маршрутизатор с поддержкой MPLS LDP. OSPF используется как лежащий в основе IGP для обеспечения достижимости между адресами loopback соседей LDP, которые затем используются как транспортные адреса LDP и идентификаторы маршрутизаторов. Пересылка MPLS и LDP включены на интерфейсе, подключающем к сети.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospf area 0 network '192.0.2.1/32'
+set protocols ospf area 0 network '192.0.2.4/31'
+set protocols ospf parameters router-id '192.0.2.1'
+set protocols mpls interface 'eth1'
+set protocols mpls ldp discovery transport-ipv4-address '192.0.2.1'
+set protocols mpls ldp interface 'eth1'
+set protocols mpls ldp interface 'lo'
+set protocols mpls ldp router-id '192.0.2.1'
+set interfaces ethernet eth1 address '192.0.2.5/31'
+set interfaces loopback lo address '192.0.2.1/32'
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>В этом примере предполагается роль транзитного маршрутизатора (P-router): пересылка MPLS включена только на транзитном интерфейсе, но не на loopback. Если маршрутизатору нужно завершать инкапсулированный трафик MPLS на своём loopback (роль PE-router), также настройте <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">mpls</span> <span class="pre">interface</span> <span class="pre">'lo'</span></code>.</p>
+</div>
+<p>Примените ту же конфигурацию на соседе LDP (используя его собственные адреса loopback и транзитного интерфейса), чтобы установить базовый сеанс LDP.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="isis.html" class="btn btn-neutral float-left" title="IS-IS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="multicast.html" class="btn btn-neutral float-right" title="Многоадресная передача" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

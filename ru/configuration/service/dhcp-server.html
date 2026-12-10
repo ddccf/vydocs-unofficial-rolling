@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сервер DHCP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/dhcp-server.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="DNS forwarding" href="dns.html" />
+    <link rel="prev" title="Ретрансляция DHCP" href="dhcp-relay.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Сервер DHCP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ipv4-server">Сервер IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-server">Сервер IPv6</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Сервер DHCP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/dhcp-server.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dhcp-server">
+<span id="id1"></span><h1>Сервер DHCP<a class="headerlink" href="#dhcp-server" title="Link to this heading"></a></h1>
+<p>VyOS использует сервер DHCP Kea для назначения адресов как IPv4, так и IPv6.</p>
+<section id="ipv4-server">
+<h2>Сервер IPv4<a class="headerlink" href="#ipv4-server" title="Link to this heading"></a></h2>
+<p>Сетевая топология объявляется с помощью shared-network-name и объявлений подсетей. Служба DHCP может обслуживать несколько общих сетей, причём каждая общая сеть имеет 1 или более подсетей. Каждая подсеть должна присутствовать на интерфейсе. Внутри подсети можно объявить диапазон, определяющий пул динамических адресов. Можно определить несколько диапазонов, и они могут содержать пропуски. Можно задать статические сопоставления, чтобы назначать клиентам «статические» адреса на основе их MAC-адреса.</p>
+<section id="configuration">
+<h3>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-hostfile-update">
+set service dhcp-server hostfile-update</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-hostfile-update" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создавать DNS-запись для каждой аренды клиента, добавляя клиентов в файл /etc/hosts.    Запись будет иметь формат: <code class="docutils literal notranslate"><span class="pre">&lt;shared-network-name&gt;_&lt;hostname&gt;.&lt;domain-name&gt;</span></code></p>
+</div>
+</div>
+<section id="shared-network-options">
+<h4>Параметры общей сети<a class="headerlink" href="#shared-network-options" title="Link to this heading"></a></h4>
+<p>Следующие параметры DHCP применяются ко всей общей сети. Все подсети наследуют эти значения, если только тот же параметр не задан локально.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-name-filename">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-name &lt;filename&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-name-filename" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя загрузочного файла (параметр DHCP 67).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сервер, с которого должен загружаться начальный загрузочный файл (поле siaddr DHCP).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-size-size">
+set service dhcp-server shared-network-name &lt;name&gt; option bootfile-size &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-bootfile-size-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Размер загрузочного файла в блоках по 512 октетов (параметр DHCP 13).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-captive-portal-url">
+set service dhcp-server shared-network-name &lt;name&gt; option captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Конечная точка API captive portal (параметр DHCP 114).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-capwap-controller-address">
+set service dhcp-server shared-network-name &lt;name&gt; option capwap-controller &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-capwap-controller-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес контроллера доступа CAPWAP (параметр DHCP 138).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-client-prefix-length-prefix-length">
+set service dhcp-server shared-network-name &lt;name&gt; option client-prefix-length &lt;prefix-length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-client-prefix-length-prefix-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает маску подсети клиента согласно RFC 950. Если не задано, используется объявление подсети (параметр DHCP 1).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-default-router-address">
+set service dhcp-server shared-network-name &lt;name&gt; option default-router &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-default-router-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес маршрутизатора по умолчанию (параметр DHCP 3).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-name-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; option domain-name &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-name-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр domain-name должен быть доменным именем, которое добавляется к имени хоста клиента для формирования полного доменного имени (FQDN) (параметр DHCP 15).</p>
+<p>Это параметр конфигурации для всего определения общей сети. Все подсети наследуют этот элемент конфигурации, если он не задан локально.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-search-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр domain-name должен быть доменным именем, используемым при дополнении DNS-запроса, когда не передаётся полное FQDN. Этот параметр можно указывать несколько раз, если нужно несколько доменов поиска (параметр DHCP 119).</p>
+<p>Это параметр конфигурации для всего определения общей сети. Все подсети наследуют этот элемент конфигурации, если он не задан локально.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-interface-mtu-mtu">
+set service dhcp-server shared-network-name &lt;name&gt; option interface-mtu &lt;mtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-interface-mtu-mtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>MTU интерфейса клиента (параметр DHCP 26).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ip-forwarding">
+set service dhcp-server shared-network-name &lt;name&gt; option ip-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ip-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включить IP-пересылку на клиенте (параметр DHCP 19).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ipv6-only-preferred-seconds">
+set service dhcp-server shared-network-name &lt;name&gt; option ipv6-only-preferred &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ipv6-only-preferred-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключить IPv4 на хостах только с IPv6 на указанное число секунд (RFC 8925, параметр DHCP 108).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-name-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сообщить клиенту, что сервер DNS доступен по адресу <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (параметр DHCP 6).</p>
+<p>Это параметр конфигурации для всего определения общей сети. Все подсети наследуют этот элемент конфигурации, если он не задан локально. Можно определить несколько серверов DNS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ntp-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option ntp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-ntp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера NTP (параметр DHCP 42). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-pop-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option pop-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-pop-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера POP3 (параметр DHCP 70). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-server-identifier-address">
+set service dhcp-server shared-network-name &lt;name&gt; option server-identifier &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-server-identifier-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес идентификатора сервера DHCP (параметр DHCP 54).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-smtp-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option smtp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-smtp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера SMTP (параметр DHCP 69). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-static-route-subnet-next-hop-address">
+set service dhcp-server shared-network-name &lt;name&gt; option static-route &lt;subnet&gt; next-hop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-static-route-subnet-next-hop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Подсеть назначения бесклассового статического маршрута (параметры DHCP 121 и 249). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-tftp-server-name-server-name">
+set service dhcp-server shared-network-name &lt;name&gt; option tftp-server-name &lt;server-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-tftp-server-name-server-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя сервера TFTP (параметр DHCP 66).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-offset-seconds">
+set service dhcp-server shared-network-name &lt;name&gt; option time-offset &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-offset-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Смещение подсети клиента в секундах от всемирного координированного времени (UTC) (параметр DHCP 2).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option time-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера времени (параметр DHCP 4). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-zone-timezone">
+set service dhcp-server shared-network-name &lt;name&gt; option time-zone &lt;timezone&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-time-zone-timezone" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Часовой пояс, отправляемый клиентам (параметры DHCP 100 и 101, <code class="docutils literal notranslate"><span class="pre">pcode</span></code> и <code class="docutils literal notranslate"><span class="pre">tcode</span></code>, RFC 4833).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-vendor-option-vendor-option-name-value">
+set service dhcp-server shared-network-name &lt;name&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр конфигурации позволяет задать vendor-option для всего определения общей сети. Все подсети наследуют этот элемент конфигурации, если он не задан локально (параметр DHCP 43). Пример для Ubiquiti показан ниже:</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<p>Передать адрес контроллера Unifi <code class="docutils literal notranslate"><span class="pre">172.16.100.1</span></code> всем клиентам <code class="docutils literal notranslate"><span class="pre">NET1</span></code></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' option vendor-option
+ubiquiti unifi-controller '172.16.100.1'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wins-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; option wins-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wins-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера Windows Internet Name Service (WINS) (параметр DHCP 44). Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wpad-url-url">
+set service dhcp-server shared-network-name &lt;name&gt; option wpad-url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-option-wpad-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>URL автодообнаружения веб-прокси (WPAD) (параметр DHCP 252).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-listen-address-address">
+set service dhcp-server listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр конфигурации позволяет серверу DHCP прослушивать запросы DHCP, отправляемые на указанный адрес; он реально полезен только для сервера, клиенты которого доступны исключительно через unicast, например через агенты ретрансляции DHCP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-log-level-fatal-error-warn-info-debug">
+set service dhcp-server log-level &lt;fatal | error | warn | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-log-level-fatal-error-warn-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте уровень детализации журналирования сервера DHCP Kea. Уровень по умолчанию — <code class="docutils literal notranslate"><span class="pre">info</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="individual-client-subnet">
+<h4>Отдельная подсеть клиента<a class="headerlink" href="#individual-client-subnet" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-authoritative">
+set service dhcp-server shared-network-name &lt;name&gt; authoritative</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-authoritative" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает, что это устройство — единственный сервер DHCP для данной сети. Если другие устройства пытаются выдавать аренды DHCP, эта машина отправляет „DHCPNAK“ любому устройству, пытающемуся запросить IP-адрес, недопустимый для этой сети.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-subnet-id-id">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; subnet-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-subnet-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр конфигурации обязателен и должен быть уникальным для каждой подсети. Он необходим для сопоставления подсетей с записями в файле аренд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-default-router-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option default-router &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-default-router-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Это параметр конфигурации для <code class="docutils literal notranslate"><span class="pre">&lt;subnet&gt;</span></code>, указывающий, что в составе ответа клиенту нужно сообщить, что шлюз по умолчанию доступен по адресу <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (параметр DHCP 3).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-name-server-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Это параметр конфигурации для подсети, указывающий, что в составе ответа клиенту нужно сообщить, что сервер DNS доступен по адресу <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (параметр DHCP 6).</p>
+<p>Можно определить несколько серверов DNS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-lease-time">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; lease &lt;time&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-lease-time" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Назначить IP-адрес этой машине на <code class="docutils literal notranslate"><span class="pre">&lt;time&gt;</span></code> секунд.</p>
+<p>Значение по умолчанию — 86400 секунд, что соответствует одним суткам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-start-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; range &lt;n&gt; start &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-start-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создать диапазон адресов DHCP с идентификатором диапазона <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. Аренды DHCP берутся из этого пула. Пул начинается с адреса <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-stop-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; range &lt;n&gt; stop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-range-n-stop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создать диапазон адресов DHCP с идентификатором диапазона <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. Аренды DHCP берутся из этого пула. Пул заканчивается адресом <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-exclude-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; exclude &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-exclude-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Всегда исключать этот адрес из любого определённого диапазона. Этот адрес никогда не будет назначен сервером DHCP.</p>
+<p>Этот параметр можно указывать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-name-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option domain-name &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-name-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр domain-name должен быть доменным именем, которое добавляется к имени хоста клиента для формирования полного доменного имени (FQDN) (параметр DHCP 15).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-search-domain-name">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр domain-name должен быть доменным именем, используемым при дополнении DNS-запроса, когда не передаётся полное FQDN. Этот параметр можно указывать несколько раз, если нужно несколько доменов поиска (параметр DHCP 119).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-vendor-option-vendor-option-name-value">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр конфигурации позволяет задать vendor-option для подсети, указанной в определении общей сети (параметр DHCP 43). Пример для Ubiquiti показан ниже:</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<p>Создать <code class="docutils literal notranslate"><span class="pre">172.18.201.0/24</span></code> как подсеть в <code class="docutils literal notranslate"><span class="pre">NET1</span></code> и передать адрес контроллера Unifi <code class="docutils literal notranslate"><span class="pre">172.16.100.1</span></code> клиентам этой подсети.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet
+'172.18.201.0/24' option vendor-option ubiquiti unifi-controller '172.16.100.1'
+</pre></div>
+</div>
+</section>
+<section id="dynamic-dns-update-rfc-2136">
+<h4>Динамическое обновление DNS (RFC 2136)<a class="headerlink" href="#dynamic-dns-update-rfc-2136" title="Link to this heading"></a></h4>
+<p>Служба DHCP в VyOS поддерживает протокол DDNS RFC-2136. На основе событий изменения аренд DHCP сервер DHCP формирует запросы обновления DDNS (определяемые как NameChangeRequests или NCR) и отправляет их совместимому серверу DNS, который соответствующим образом обновляет свою базу имён.</p>
+<p>Встроенный DNS-форвардер VyOS не поддерживает DDNS; вам понадобится внешний сервер DNS с поддержкой DDNS RFC-2136.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update">
+set service dhcp-server dynamic-dns-update</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включает DDNS глобально.</p>
+</div>
+</div>
+<p><strong>Параметры поведения</strong></p>
+<p>Эти параметры можно задать на глобальном уровне и переопределить на уровне области, т. е. для отдельных общих сетей или подсетей. См. примеры ниже.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-send-updates-enable-disable">
+set service dhcp-server dynamic-dns-update send-updates &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-send-updates-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Если на глобальном уровне задано <code class="docutils literal notranslate"><span class="pre">enable</span></code>, обновления будут включены для всех областей, кроме тех, где на уровне области явно задано <code class="docutils literal notranslate"><span class="pre">disable</span></code>. Если задано <code class="docutils literal notranslate"><span class="pre">disable</span></code>, обновления будут отправляться только для областей, где <code class="docutils literal notranslate"><span class="pre">send-updates</span></code> явно задано как <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+<p>Эта модель применяется к нескольким параметрам поведения ниже: если параметр не задан, настройка наследуется от родительской области. Вы можете переопределить настройку родительской области, явно задав параметр.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-no-update-enable-disable">
+set service dhcp-server dynamic-dns-update override-no-update &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-no-update-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>VyOS проигнорирует запрос клиента не обновлять записи DNS и отправит запросы обновления DDNS в любом случае.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-client-update-enable-disable">
+set service dhcp-server dynamic-dns-update override-client-update &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-override-client-update-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>VyOS переопределит настройки DDNS-запросов клиента и всегда будет обновлять как прямые, так и обратные записи DNS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-update-on-renew-enable-disable">
+set service dhcp-server dynamic-dns-update update-on-renew &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-update-on-renew-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Выдавать запросы обновления DDNS при продлении аренды DHCP. В загруженных сетях это может создавать большой объём трафика.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-conflict-resolution-enable-disable">
+set service dhcp-server dynamic-dns-update conflict-resolution &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-conflict-resolution-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использовать разрешение конфликтов по RFC-4703. Этот алгоритм помогает в ситуации, когда несколько клиентов резервируют одинаковые IP-адреса или объявляют идентичные имена хостов. Следует использовать в большинстве ситуаций.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-replace-client-name-never-always-when-present-when-not-present">
+set service dhcp-server dynamic-dns-update replace-client-name [ never | always | when-present | when-not-present ]</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-replace-client-name-never-always-when-present-when-not-present" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<ul class="simple">
+<li><p><strong>never</strong>: использовать имя, отправленное клиентом. Если клиент его не предоставил, не генерировать. Это поведение по умолчанию</p></li>
+<li><p><strong>always</strong>: всегда генерировать имя для клиента</p></li>
+<li><p><strong>when-present</strong>: заменять имя, отправленное клиентом, сгенерированным; если клиент его не отправил, не генерировать</p></li>
+<li><p><strong>when-not-present</strong>: использовать имя, отправленное клиентом. Если клиент его не отправил, сгенерировать его для клиента</p></li>
+</ul>
+<p>Имена генерируются с использованием <code class="docutils literal notranslate"><span class="pre">generated-prefix</span></code>, <code class="docutils literal notranslate"><span class="pre">qualifying-suffix</span></code> и строки IP-адреса клиента.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-generated-prefix-prefix">
+set service dhcp-server dynamic-dns-update generated-prefix &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-generated-prefix-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Префикс, используемый при генерации имени клиента.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-qualifying-suffix-suffix">
+set service dhcp-server dynamic-dns-update qualifying-suffix &lt;suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-qualifying-suffix-suffix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>DNS-суффикс, используемый при генерации имени клиента.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-ttl-percent-1-100">
+set service dhcp-server dynamic-dns-update ttl-percent &lt;1-100&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-ttl-percent-1-100" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>TTL записи DNS в процентах от времени аренды DHCP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-set-character-string">
+set service dhcp-server dynamic-dns-update hostname-char-set &lt;character string&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-set-character-string" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Символы, считающиеся недопустимыми в имени клиента. Они будут заменены строкой <code class="docutils literal notranslate"><span class="pre">hostname-char-replacement</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-replacement-character-string">
+set service dhcp-server dynamic-dns-update hostname-char-replacement &lt;character string&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-hostname-char-replacement-character-string" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Строка замены для недопустимых символов, определённых в <code class="docutils literal notranslate"><span class="pre">hostname-char-set</span></code>.</p>
+</div>
+</div>
+<p><strong>Определение ключей TSIG</strong></p>
+<p>Это глобальный список ключей TSIG для обновлений DDNS. Их нужно указывать по имени в определениях доменов DNS.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-algorithm-algorithm">
+set service dhcp-server dynamic-dns-update tsig-key &lt;key-name&gt; algorithm &lt;algorithm&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-algorithm-algorithm" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт алгоритм для ключа TSIG. Поддерживаемые алгоритмы: <code class="docutils literal notranslate"><span class="pre">hmac-md5</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha1</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha224</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha384</span></code>, <code class="docutils literal notranslate"><span class="pre">hmac-sha512</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-secret-key-secret">
+set service dhcp-server dynamic-dns-update tsig-key &lt;key-name&gt; secret &lt;key-secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-tsig-key-key-name-secret-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>секретное значение ключа TSIG в кодировке base64</p>
+</div>
+</div>
+<p><strong>Определение доменов DNS</strong></p>
+<p>Это глобальная конфигурация серверов DNS для обновляемых прямых и обратных доменов DNS. Для каждого домена можно указать несколько серверов DNS.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-key-name-tsig-key-name">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; key-name &lt;tsig-key-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-key-name-tsig-key-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Ключ TSIG, используемый для домена.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-address-ip-address">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; dns-server &lt;number&gt; address &lt;ip-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-address-ip-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес сервера DNS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-port-port">
+set service dhcp-server dynamic-dns-update [forward|reverse]-domain &lt;domain-name&gt; dns-server &lt;number&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-dynamic-dns-update-forward-reverse-domain-domain-name-dns-server-number-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Порт UDP сервера DNS. По умолчанию — <code class="docutils literal notranslate"><span class="pre">53</span></code>.</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<p>Глобальная конфигурация, которая, скорее всего, вам понадобится:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update send-updates enable
+set service dhcp-server dynamic-dns-update conflict-resolution enable
+</pre></div>
+</div>
+<p>Переопределение приведённой выше конфигурации для общей сети NET1:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' dynamic-dns-update replace-client-name when-not-present
+set service dhcp-server shared-network-name 'NET1' dynamic-dns-update generated-prefix ip
+set service dhcp-server shared-network-name 'NET1' dynamic-dns-update qualifying-suffix mybigdomain.net
+</pre></div>
+</div>
+<p>И в подсети внутри той же общей сети:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet '172.18.201.0/24' dynamic-dns-update qualifying-suffix mydomain.net
+</pre></div>
+</div>
+<p>Настройка ключей TSIG:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update tsig-key mydomain-net algorithm hmac-sha256
+set service dhcp-server dynamic-dns-update tsig-key mydomain-net secret eWF5YW15bGl0dGxla2V5IQ==
+set service dhcp-server dynamic-dns-update tsig-key reverse-172-18-201 algorithm hmac-sha256
+set service dhcp-server dynamic-dns-update tsig-key reverse-172-18-201 secret eWF5YW15YW5vdGhlcmxpdHRsZWtleSE=
+</pre></div>
+</div>
+<p>Настройка доменов DDNS:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server dynamic-dns-update forward-domain mydomain.net key-name mydomain-net
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 1 address '172.18.0.254'
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 1 port 1053
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 2 address '192.168.124.254'
+set service dhcp-server dynamic-dns-update forward-domain mydomain.net dns-server 2 port 53
+set service dhcp-server dynamic-dns-update forward-domain 201.18.172.in-addr.arpa key-name reverse-172-18-201
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 1 address '172.18.0.254'
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 1 port 1053
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 2 address '192.168.124.254'
+set service dhcp-server dynamic-dns-update reverse-domain 201.18.172.in-addr.arpa dns-server 2 port 53
+</pre></div>
+</div>
+</section>
+<section id="high-availability">
+<h4>Высокая доступность<a class="headerlink" href="#high-availability" title="Link to this heading"></a></h4>
+<p>VyOS поддерживает высокую доступность для сервера DHCP. Высокая доступность DHCP может работать в двух разных режимах:</p>
+<ul class="simple">
+<li><p><strong>Active-active</strong>: оба сервера DHCP будут отвечать на запросы DHCP. Если <code class="docutils literal notranslate"><span class="pre">mode</span></code> не задан, используется это поведение по умолчанию.</p></li>
+<li><p><strong>Active-passive</strong>: на запросы DHCP будет отвечать только <code class="docutils literal notranslate"><span class="pre">primary</span></code>-сервер. Если этот сервер выйдет из строя, его место займёт <code class="docutils literal notranslate"><span class="pre">secondary</span></code>-сервер.</p></li>
+</ul>
+<p>Высокую доступность DHCP необходимо явно настроить с помощью следующих инструкций на обоих серверах:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-mode-active-active-active-passive">
+set service dhcp-server high-availability mode [active-active | active-passive]</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-mode-active-active-active-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт режим работы функции высокой доступности. Значение по умолчанию, если команда не указана, — <code class="docutils literal notranslate"><span class="pre">active-active</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-source-address-address">
+set service dhcp-server high-availability source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Локальный IP-адрес <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>, используемый при обмене данными с узлом-партнёром HA.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-remote-address">
+set service dhcp-server high-availability remote &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-remote-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> удалённого узла-партнёра — второго сервера DHCP в этом кластере HA.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-name-name">
+set service dhcp-server high-availability name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт имя сервера-партнёра для установления и идентификации соединения HA (высокой доступности).</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Убедитесь, что указанное значение не конфликтует с системным host-name.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-high-availability-status-primary-secondary">
+set service dhcp-server high-availability status &lt;primary | secondary&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-high-availability-status-primary-secondary" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Инструкции primary и secondary определяют, является сервер первичным или вторичным.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Чтобы первичный и вторичный серверы DHCP поддерживали синхронизацию своих таблиц аренды, они должны иметь возможность связываться друг с другом по TCP-порту 647. Если у вас действуют правила межсетевого экрана, скорректируйте их соответствующим образом.</p>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Диалог между партнёрами HA не шифруется и не аутентифицируется. Поскольку большинство серверов DHCP находятся в собственной защищённой интрасети организации, это было бы излишними накладными расходами. Однако если у вас есть партнёры HA DHCP, связь которых проходит через небезопасные сети, мы рекомендуем рассмотреть использование туннелирования VPN между ними, чтобы партнёрство HA было защищено от вмешательства (случайного или иного) третьих сторон.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="static-mappings">
+<span id="dhcp-server-v4-static-mapping"></span><h4>Статические сопоставления<a class="headerlink" href="#static-mappings" title="Link to this heading"></a></h4>
+<p>Вы можете задать статическое назначение DHCP для каждого узла (резервирование DHCP). Вам понадобятся MAC-адрес станции и желаемый IP-адрес. Адрес должен быть внутри определения подсети, но может быть вне инструкции range.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-mac-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; mac &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-mac-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт новое статическое сопоставление DHCP с именем <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>, которое действительно для узла, идентифицируемого по его MAC-адресу <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-duid-identifier">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; duid &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-duid-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт новое статическое сопоставление DHCP с именем <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>, которое действительно для узла, идентифицируемого по его уникальному идентификатору DHCP (DUID) <code class="docutils literal notranslate"><span class="pre">&lt;identifier&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-ip-address-address">
+set service dhcp-server shared-network-name &lt;name&gt; subnet &lt;subnet&gt; static-mapping &lt;hostname&gt; ip-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-name-subnet-subnet-static-mapping-hostname-ip-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Статический IP-адрес DHCP, назначаемый узлу, идентифицируемому по <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>. IP-адрес должен находиться внутри <code class="docutils literal notranslate"><span class="pre">&lt;subnet&gt;</span></code>, который определён, но может быть вне динамического диапазона, созданного с помощью <code class="docutils literal notranslate"><span class="pre">{cfgcmd}</span> <span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">subnet</span> <span class="pre">&lt;subnet&gt;</span> <span class="pre">range</span> <span class="pre">&lt;n&gt;</span></code>. Если ip-address не указан, используется IP-адрес из динамического пула.</p>
+<p>Это полезно, например, в сочетании с обновлением hostfile.</p>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Это эквивалент блока host в dhcpd.conf от isc-dhcpd.</p>
+</div>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<ul class="simple">
+<li><p>IP-адрес <code class="docutils literal notranslate"><span class="pre">192.168.1.100</span></code> должен быть статически сопоставлен клиенту с именем <code class="docutils literal notranslate"><span class="pre">client1</span></code></p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 subnet-id 1
+set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 static-mapping client1 ip-address 192.168.1.100
+set service dhcp-server shared-network-name 'NET1' subnet 192.168.1.0/24 static-mapping client1 mac aa:bb:11:22:33:00
+</pre></div>
+</div>
+<p>Конфигурация будет выглядеть следующим образом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcp-server shared-network-name NET1
+ subnet 192.168.1.0/24 {
+     static-mapping client1 {
+         ip-address 192.168.1.100
+         mac aa:bb:11:22:33:00
+     }
+     subnet-id 1
+ }
+</pre></div>
+</div>
+</section>
+<section id="relay-agent-information-option-82">
+<h4>Информация агента ретрансляции (Option 82)<a class="headerlink" href="#relay-agent-information-option-82" title="Link to this heading"></a></h4>
+<p>Некоторые ретрансляторы DHCP поддерживают вставку информации в запрос DHCP в зависимости от того, откуда пришёл запрос. Обычно это используется для определения поведения сервера DHCP на основе комбинации порта/коммутатора, на которой впервые был обнаружен запрос. То есть устройство, подключённое к определённому порту (или набору портов), всегда получает один и тот же IP-адрес (или диапазон IP-адресов). Эта информация обычно включается в запрос с помощью Option 82, поэтому именно так мы называем эту часть конфигурации.</p>
+<p>Это поведение управляется в двух частях. Во-первых, определяются «клиентские классы», которые определяют, какие входные данные соответствуют. Как только найдено положительное совпадение, запрос «помечается» этим клиентским классом. Во-вторых, когда сервер DHCP обрабатывает запрос, он проверяет, определён ли в конфигурации клиентский класс. Если да, то эта часть конфигурации переопределяет остальные</p>
+<p>Клиентские классы могут применяться на уровне подсети или диапазона в зависимости от желаемого поведения сервера.</p>
+<p><strong>Определение клиентского класса</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-circuit-id-value">
+set service dhcp-server client-class &lt;name&gt; relay-agent-information circuit-id &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-circuit-id-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт новый клиентский класс (если он ещё не определён) и настраивает его на совпадение с частью «Circuit ID» поля Option 82 в запросе DHCP. Это подопция «1» в соответствии с RFC 3046. Указанное здесь значение интерпретируется как необработанное шестнадцатеричное значение, если оно начинается с префикса 0x, или как текст ASCII в противном случае. Например, <code class="docutils literal notranslate"><span class="pre">e1-5</span></code> и <code class="docutils literal notranslate"><span class="pre">0x65312d35</span></code> — одно и то же</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-remote-id-value">
+set service dhcp-server client-class &lt;name&gt; relay-agent-information remote-id &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-relay-agent-information-remote-id-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт новый клиентский класс (если он ещё не определён) и настраивает его на совпадение с частью «Remote ID» поля Option 82 в запросе DHCP. Это подопция «2» в соответствии с RFC 3046. Указанное здесь значение интерпретируется как необработанное шестнадцатеричное значение, если оно начинается с префикса 0x, или как текст ASCII в противном случае. Например, <code class="docutils literal notranslate"><span class="pre">10.100.0.41</span></code> и <code class="docutils literal notranslate"><span class="pre">0x31302e3130302e302e3431</span></code> — одно и то же</p>
+</div>
+</div>
+<p><strong>Применение клиентского класса</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-client-class-class-name">
+set service dhcp-server shared-network-name &lt;subnet-name&gt; subnet &lt;CIDR&gt; client-class &lt;class-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-client-class-class-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Применяет клиентский класс с именем <code class="docutils literal notranslate"><span class="pre">&lt;class-name&gt;</span></code> к подсети <code class="docutils literal notranslate"><span class="pre">&lt;subnet-name&gt;</span></code>. Это означает, что всякий раз, когда клиентский класс соответствует запросу, он всегда в первую очередь направляется в это определение подсети.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-range-range-name-client-class-class-name">
+set service dhcp-server shared-network-name &lt;subnet-name&gt; subnet &lt;CIDR&gt; range &lt;range-name&gt; client-class &lt;class-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-shared-network-name-subnet-name-subnet-cidr-range-range-name-client-class-class-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Применяет клиентский класс с именем <code class="docutils literal notranslate"><span class="pre">&lt;class-name&gt;</span></code> к диапазону <code class="docutils literal notranslate"><span class="pre">&lt;range-name&gt;</span></code>, принадлежащему подсети <code class="docutils literal notranslate"><span class="pre">&lt;subnet-name&gt;</span></code>. Это означает, что всякий раз, когда клиентский класс соответствует запросу, он всегда в первую очередь направляется в это определение диапазона.</p>
+</div>
+</div>
+<p>NB: Kea (сервер DHCP, используемый VyOS) запрограммирована предлагать как можно больше вариантов в ответ на повторные запросы DHCP Discover. Некоторые операционные системы (в частности, Microsoft Windows) делают несколько запросов DHCP Discover, прежде чем остановиться на адресе. Особенно часто это происходит, когда сервер DHCP не настроен как авторитетный. Это может объяснить, почему ожидаемый вами адрес не выбирается. В таких ситуациях помогает Wireshark.</p>
+<p><strong>Пример:</strong></p>
+<p>Следующий пример конфигурации классифицирует запросы, приходящие на порт <code class="docutils literal notranslate"><span class="pre">e1-5</span></code> от ретранслятора DHCP <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code>, и гарантирует, что им будет выделен адрес <code class="docutils literal notranslate"><span class="pre">192.0.2.4</span></code>. Любым запросам, которые не соответствуют Circuit ID и Remote ID, вместо этого будет выделен адрес из диапазона otherRange обычным образом.</p>
+<p>NB: Поля Circuit ID и Remote ID — произвольный свободный текст. <em>Большинство</em> коммутаторов устанавливает Remote ID в IP-адрес интерфейса управления, но на это не следует полагаться. Для получения подробностей обратитесь к документации вашего ретранслятора DHCP или, в крайнем случае, просмотрите запросы DHCP в Wireshark.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>service {
+    dhcp-server {
+        client-class className {
+            relay-agent-information {
+                circuit-id e1-5
+                remote-id 192.0.2.1
+            }
+        }
+        shared-network-name test {
+            subnet 192.0.2.0/24 {
+                range classNameRange {
+                    client-class className
+                    start 192.0.2.4
+                    stop 192.0.2.4
+                }
+                range otherRange {
+                    start 192.0.2.5
+                    stop 192.0.2.100
+                }
+                subnet-id 1
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+</section>
+<section id="matching-on-hostname-or-vendor-class-id-option-12-option-60">
+<h4>Сопоставление по hostname или идентификатору класса поставщика (Option 12 / Option 60)<a class="headerlink" href="#matching-on-hostname-or-vendor-class-id-option-12-option-60" title="Link to this heading"></a></h4>
+<p>Помимо информации агента ретрансляции, клиентский класс может сопоставляться по содержимому hostname (Option 12) или идентификатора класса поставщика (Option 60), отправляемых самим клиентом. Обычно это используется для различения разных моделей устройств в одной подсети, например для выдачи загрузочного файла, специфичного для модели.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-hostname-value-value">
+set service dhcp-server client-class &lt;name&gt; hostname value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-hostname-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление точного hostname, отправленного клиентом. Как и в случае Option 82 выше, значение, начинающееся с 0x, интерпретируется как необработанное шестнадцатеричное, любое другое значение — как текст ASCII.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-hostname-substring-value-value">
+set service dhcp-server client-class &lt;name&gt; hostname substring value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-hostname-substring-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление, если <code class="docutils literal notranslate"><span class="pre">value</span></code> встречается где-либо в hostname без учёта регистра. В отличие от точного сопоставления <code class="docutils literal notranslate"><span class="pre">value</span></code> выше, <code class="docutils literal notranslate"><span class="pre">value</span></code> здесь должно быть обычным текстом ASCII (не необработанным шестнадцатеричным) и не должно содержать одинарную кавычку (<code class="docutils literal notranslate"><span class="pre">'</span></code>).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-value-value">
+set service dhcp-server client-class &lt;name&gt; vendor-class-id value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>То же, что <code class="docutils literal notranslate"><span class="pre">hostname</span></code> выше, но вместо этого сопоставляется по идентификатору класса поставщика (Option 60).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-substring-value-value">
+set service dhcp-server client-class &lt;name&gt; vendor-class-id substring value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-vendor-class-id-substring-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление, если <code class="docutils literal notranslate"><span class="pre">value</span></code> встречается где-либо в идентификаторе класса поставщика, так же как для <code class="docutils literal notranslate"><span class="pre">hostname</span> <span class="pre">substring</span> <span class="pre">value</span></code>.</p>
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">value</span></code> и <code class="docutils literal notranslate"><span class="pre">substring</span></code> взаимоисключающие для заданного типа сопоставления.</p>
+</section>
+<section id="client-class-options">
+<h4>Опции клиентского класса<a class="headerlink" href="#client-class-options" title="Link to this heading"></a></h4>
+<p>Клиентский класс может выдавать свои собственные опции DHCP каждому клиенту, которому он соответствует, независимо от того, из какой подсети или пула взята аренда клиента, используя тот же синтаксис опций, что и описанный ниже <a class="reference internal" href="#dhcp-server-v4-options"><span class="std std-ref">Опции</span></a>. Это не относится к подсети или диапазону, ограниченному классом с помощью <code class="docutils literal notranslate"><span class="pre">client-class</span></code> (см. выше), он обслуживает только клиентов этого класса.</p>
+<p>Опция DHCP, такая как <code class="docutils literal notranslate"><span class="pre">domain-name</span></code> или <code class="docutils literal notranslate"><span class="pre">tftp-server-name</span></code>, которая также задана в статическом сопоставлении, диапазоне, подсети или общей сети, имеет приоритет над той же опцией клиентского класса.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> и <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code> — особые. Помимо Option 67, <code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> устанавливает поле <code class="docutils literal notranslate"><span class="pre">file</span></code> заголовка BOOTP, а <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code> устанавливает его поле <code class="docutils literal notranslate"><span class="pre">siaddr</span></code> (следующий сервер). Для этих полей заголовка соответствующий клиентский класс имеет приоритет над подсетью и общей сетью, а статическое сопоставление имеет приоритет над классом. Так, если <code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> задан и в подсети, и в клиентском классе, клиент, который читает Option 67, получает значение подсети, а клиент, который читает поле <code class="docutils literal notranslate"><span class="pre">file</span></code>, получает значение класса.</p>
+<p>Задавайте <code class="docutils literal notranslate"><span class="pre">bootfile-name</span></code> и <code class="docutils literal notranslate"><span class="pre">bootfile-server</span></code> в общей сети, подсети, клиентском классе или статическом сопоставлении, но не в диапазоне. Если опция задана в диапазоне, сервер DHCP отклоняет свою конфигурацию, и commit завершается ошибкой (проверено с Kea 3.0.3).</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-option-option-value">
+set service dhcp-server client-class &lt;name&gt; option &lt;option&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-option-option-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Доставлять <code class="docutils literal notranslate"><span class="pre">&lt;option&gt;</span></code> со значением <code class="docutils literal notranslate"><span class="pre">&lt;value&gt;</span></code> каждому клиенту, соответствующему этому клиентскому классу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-server-client-class-name-disable">
+set service dhcp-server client-class &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-server-client-class-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает клиентский класс, не удаляя его. Отключённый клиентский класс не записывается в конфигурацию Kea, его опции не выдаются. Подсеть, ограниченная классом с помощью <code class="docutils literal notranslate"><span class="pre">client-class</span></code>, не обслуживает клиентов, пока класс отключён.</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<p>Следующая конфигурация выдаёт загрузочный файл, специфичный для модели (Option 67), двум моделям устройств в одной подсети, идентифицируемым по подстроке их hostname DHCP, без разделения подсети на пулы для каждой модели:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>service {
+    dhcp-server {
+        client-class MODEL-A {
+            hostname {
+                substring {
+                    value model-a
+                }
+            }
+            option {
+                bootfile-name model-a.cfg
+            }
+        }
+        client-class MODEL-B {
+            hostname {
+                substring {
+                    value model-b
+                }
+            }
+            option {
+                bootfile-name model-b.cfg
+            }
+        }
+        shared-network-name phones {
+            subnet 192.0.2.0/24 {
+                range 0 {
+                    start 192.0.2.10
+                    stop 192.0.2.200
+                }
+                subnet-id 1
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+<p>Ни один из клиентских классов не нужно применять к подсети или диапазону — Kea проверяет каждый определённый клиентский класс для каждого запроса и объединяет опции каждого соответствующего класса, независимо от того, из какого пула взята аренда.</p>
+<p>Клиентские классы записываются в сервер DHCP в порядке их имён: числа по значению (<code class="docutils literal notranslate"><span class="pre">9</span></code> перед <code class="docutils literal notranslate"><span class="pre">10</span></code>), в остальном — в алфавитном порядке. Если клиент соответствует более чем одному классу и эти классы выдают одну и ту же опцию с разными значениями, побеждает значение из первого соответствующего класса.</p>
+</section>
+</section>
+<section id="options">
+<span id="dhcp-server-v4-options"></span><h3>Опции<a class="headerlink" href="#options" title="Link to this heading"></a></h3>
+<p>Следующие опции DHCP можно задать в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> или <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcp-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">subnet</span> <span class="pre">&lt;subnet&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code>.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 11.8%" />
+<col style="width: 6.9%" />
+<col style="width: 22.5%" />
+<col style="width: 39.2%" />
+<col style="width: 19.6%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Имя настройки</p></th>
+<th class="head"><p>Номер опции</p></th>
+<th class="head"><p>Имя опции DHCP</p></th>
+<th class="head"><p>Описание опции</p></th>
+<th class="head"><p>Множественная</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bootfile-name</p></td>
+<td><p>67</p></td>
+<td><p>boot-file-name</p></td>
+<td><p>Имя загрузочного файла</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>bootfile-server</p></td>
+<td><p>siaddr</p></td>
+<td><p>next-server</p></td>
+<td><p>Сервер, с которого должен загружаться начальный загрузочный файл</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>bootfile-size</p></td>
+<td><p>13</p></td>
+<td><p>boot-size</p></td>
+<td><p>Размер загрузочного файла</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>captive-portal</p></td>
+<td><p>114</p></td>
+<td><p>v4-captive-portal</p></td>
+<td><p>Конечная точка API портала авторизации</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>capwap-controller</p></td>
+<td><p>138</p></td>
+<td><p>capwap-ac-v4</p></td>
+<td><p>IPv4-адрес контроллера доступа CAPWAP</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>client-prefix-length</p></td>
+<td><p>1</p></td>
+<td><p>subnet-mask</p></td>
+<td><p>Задаёт маску подсети клиентов в соответствии с RFC 950. Если не задано, используется объявление подсети.</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>default-router</p></td>
+<td><p>3</p></td>
+<td><p>routers</p></td>
+<td><p>IPv4-адрес маршрутизатора в подсети клиента</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>domain-name</p></td>
+<td><p>15</p></td>
+<td><p>domain-name</p></td>
+<td><p>Доменное имя клиента</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>domain-search</p></td>
+<td><p>119</p></td>
+<td><p>domain-search</p></td>
+<td><p>Список поиска доменных имён клиента</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>interface-mtu</p></td>
+<td><p>26</p></td>
+<td><p>interface-mtu</p></td>
+<td><p>MTU интерфейса клиента</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>ip-forwarding</p></td>
+<td><p>19</p></td>
+<td><p>ip-forwarding</p></td>
+<td><p>Включает IP-пересылку на клиенте</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>ipv6-only-preferred</p></td>
+<td><p>108</p></td>
+<td><p>v6-only-preferred</p></td>
+<td><p>Отключает IPv4 на хостах, поддерживающих только IPv6 (RFC 8925)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>name-server</p></td>
+<td><p>6</p></td>
+<td><p>domain-name-servers</p></td>
+<td><p>Адреса серверов доменных имён (DNS)</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>ntp-server</p></td>
+<td><p>42</p></td>
+<td><p>ntp-servers</p></td>
+<td><p>IPv4-адрес сервера NTP</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>pop-server</p></td>
+<td><p>70</p></td>
+<td><p>pop-server</p></td>
+<td><p>IPv4-адрес сервера POP3</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>server-identifier</p></td>
+<td><p>54</p></td>
+<td><p>dhcp-server-identifier</p></td>
+<td><p>IPv4-адрес идентификатора сервера DHCP</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>smtp-server</p></td>
+<td><p>69</p></td>
+<td><p>smtp-server</p></td>
+<td><p>IPv4-адрес сервера SMTP</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>static-route</p></td>
+<td><p>121, 249</p></td>
+<td><p>classless-static-route, ms-classless-static-route</p></td>
+<td><p>Подсеть назначения бесклассового статического маршрута</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>tftp-server-name</p></td>
+<td><p>66</p></td>
+<td><p>tftp-server-name</p></td>
+<td><p>Имя сервера TFTP</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-offset</p></td>
+<td><p>2</p></td>
+<td><p>time-offset</p></td>
+<td><p>Смещение подсети клиента в секундах от Всемирного координированного времени (UTC)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>time-server</p></td>
+<td><p>4</p></td>
+<td><p>time-servers</p></td>
+<td><p>IPv4-адрес сервера времени</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-zone</p></td>
+<td><p>100, 101</p></td>
+<td><p>pcode, tcode</p></td>
+<td><p>Часовой пояс для передачи клиентам (RFC 4833)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>vendor-option</p></td>
+<td><p>43</p></td>
+<td><p>vendor-encapsulated-options</p></td>
+<td><p>Опции, специфичные для поставщика</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>wins-server</p></td>
+<td><p>44</p></td>
+<td><p>netbios-name-servers</p></td>
+<td><p>IPv4-адрес сервера Windows Internet Name Service (WINS)</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>wpad-url</p></td>
+<td><p>252</p></td>
+<td><p>wpad-url</p></td>
+<td><p>URL автоконфигурации веб-прокси (WPAD)</p></td>
+<td><p>N</p></td>
+</tr>
+</tbody>
+</table>
+<p>Множественная: можно указать несколько раз.</p>
+</section>
+<section id="example">
+<h3>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>См. конфигурацию <a class="reference internal" href="../../quick-start.html#dhcp-dns-quick-start"><span class="std std-ref">Быстрый старт DHCP/DNS</span></a>.</p>
+<section id="dhcp-server-v4-example-failover">
+<span id="id2"></span><h4>Высокая доступность<a class="headerlink" href="#dhcp-server-v4-example-failover" title="Link to this heading"></a></h4>
+<p>Конфигурация пары HA DHCP:</p>
+<ul class="simple">
+<li><p>Настройка HA DHCP для сети 192.0.2.0/24</p></li>
+<li><p>Использовать режим HA active-active.</p></li>
+<li><p>Шлюз по умолчанию и сервер DNS находятся по адресу <code class="docutils literal notranslate"><span class="pre">192.0.2.254</span></code></p></li>
+<li><p>Первичный сервер DHCP с именем dhcp-primary использует адрес <code class="docutils literal notranslate"><span class="pre">192.168.189.252</span></code></p></li>
+<li><p>Вторичный сервер DHCP с именем dhcp-secondary использует адрес <code class="docutils literal notranslate"><span class="pre">192.168.189.253</span></code></p></li>
+<li><p>Диапазон DHCP простирается от <code class="docutils literal notranslate"><span class="pre">192.168.189.10</span></code> до <code class="docutils literal notranslate"><span class="pre">192.168.189.250</span></code></p></li>
+</ul>
+<p>Общая конфигурация, действительная как для первичного, так и для вторичного узла.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option default-router '192.0.2.254'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option name-server '192.0.2.254'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 option domain-name 'vyos.net'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 range 0 start '192.0.2.10'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 range 0 stop '192.0.2.250'
+set service dhcp-server shared-network-name NET-VYOS subnet 192.0.2.0/24 subnet-id '1'
+</pre></div>
+</div>
+<p><strong>Первичный</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server high-availability mode 'active-active'
+set service dhcp-server high-availability source-address '192.168.189.252'
+set service dhcp-server high-availability name 'dhcp-secondary'
+set service dhcp-server high-availability remote '192.168.189.253'
+set service dhcp-server high-availability status 'primary'
+</pre></div>
+</div>
+<p><strong>Вторичный</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-server high-availability mode 'active-active'
+set service dhcp-server high-availability source-address '192.168.189.253'
+set service dhcp-server high-availability name 'dhcp-primary'
+set service dhcp-server high-availability remote '192.168.189.252'
+set service dhcp-server high-availability status 'secondary'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation-mode">
+<span id="dhcp-server-v4-example-raw"></span><h3>Режим работы<a class="headerlink" href="#operation-mode" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-server">
+show log dhcp server</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать файл журнала демона сервера DHCP</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-client">
+show log dhcp client</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-client" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журналы всех процессов клиента DHCP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcp-client-interface-interface">
+show log dhcp client interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcp-client-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журналы процесса клиента DHCP для указанного <code class="docutils literal notranslate"><span class="pre">interface</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcp-server">
+restart dhcp server</span>
+<a class="cmdlink" href="#opcmd-restart-dhcp-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Перезапустить сервер DHCP</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-statistics">
+show dhcp server statistics</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать статистику сервера DHCP:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server statistics
+Pool           Size    Leases    Available  Usage
+-----------  ------  --------  -----------  -------
+dhcpexample      99         2           97  2%
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-statistics-pool-pool">
+show dhcp server statistics pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-statistics-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать статистику сервера DHCP для указанного пула.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases">
+show dhcp server leases</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать состояния всех активных аренд:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool      Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  --------  ----------  --------
+192.168.11.134  00:50:79:66:68:09  active   2023/11/29 09:51:05  2023/11/29 10:21:05  0:24:10      LAN       VPCS1       local
+192.168.11.133  50:00:00:06:00:00  active   2023/11/29 09:51:38  2023/11/29 10:21:38  0:24:43      LAN       VYOS-6      local
+10.11.11.108    50:00:00:05:00:00  active   2023/11/29 09:51:43  2023/11/29 10:21:43  0:24:48      VIF-1001  VYOS5       local
+192.168.11.135  00:50:79:66:68:07  active   2023/11/29 09:55:16  2023/11/29 09:59:16  0:02:21                            remote
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Статические сопоставления не отображаются. Чтобы показать все состояния, используйте <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">dhcp</span> <span class="pre">server</span> <span class="pre">leases</span> <span class="pre">state</span> <span class="pre">all</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-origin-local-remote">
+show dhcp server leases origin [local | remote]</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-origin-local-remote" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать состояния всех активных аренд, выданных локальным (этим сервером) или удалённым (резервным сервером):</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases origin remote
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool      Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  --------  ----------  --------
+192.168.11.135  00:50:79:66:68:07  active   2023/11/29 09:55:16  2023/11/29 09:59:16  0:02:21                            remote
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-pool-pool">
+show dhcp server leases pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать только аренды в указанном пуле.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcp server leases pool LAN
+IP Address      MAC address        State    Lease start          Lease expiration     Remaining    Pool    Hostname    Origin
+--------------  -----------------  -------  -------------------  -------------------  -----------  ------  ----------  --------
+192.168.11.134  00:50:79:66:68:09  active   2023/11/29 09:51:05  2023/11/29 10:21:05  0:23:55      LAN     VPCS1       local
+192.168.11.133  50:00:00:06:00:00  active   2023/11/29 09:51:38  2023/11/29 10:21:38  0:24:28      LAN     VYOS-6      local
+vyos@vyos:~$
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-sort-key">
+show dhcp server leases sort &lt;key&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-sort-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Сортировать вывод по указанному ключу. Возможные ключи: ip, hardware_address, state, start, end, remaining, pool, hostname (по умолчанию = ip)</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcp-server-leases-state-state">
+show dhcp server leases state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcp-server-leases-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать только аренды с указанным состоянием. Возможные состояния: all, active, free, expired, released, abandoned, reset, backup (по умолчанию = active)</p>
+</div>
+</div>
+</section>
+</section>
+<section id="ipv6-server">
+<h2>Сервер IPv6<a class="headerlink" href="#ipv6-server" title="Link to this heading"></a></h2>
+<p>Топология сети объявляется с помощью shared-network-name и объявлений subnet. Служба DHCPv6 может обслуживать несколько общих сетей, при этом каждая общая сеть имеет одну или несколько подсетей. Каждая подсеть должна присутствовать на интерфейсе. Внутри подсети можно объявить диапазон для определения пула динамических адресов. Делегирование префикса и статические сопоставления могут назначать клиентам префиксы или фиксированные адреса на основе их DUID.</p>
+<section id="dhcp-server-v6-config">
+<span id="id3"></span><h3>Конфигурация<a class="headerlink" href="#dhcp-server-v6-config" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-preference-preference-value">
+set service dhcpv6-server preference &lt;preference value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-preference-preference-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Клиенты, получающие сообщения advertise от нескольких серверов, выбирают сервер с наибольшим значением предпочтения. Диапазон этого значения — <code class="docutils literal notranslate"><span class="pre">0...255</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-log-level-fatal-error-warn-info-debug">
+set service dhcpv6-server log-level &lt;fatal | error | warn | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-log-level-fatal-error-warn-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт уровень детализации журналирования сервера Kea DHCPv6. Уровень по умолчанию — <code class="docutils literal notranslate"><span class="pre">info</span></code>.</p>
+</div>
+</div>
+<section id="id4">
+<h4>Параметры общей сети<a class="headerlink" href="#id4" title="Link to this heading"></a></h4>
+<p>Следующие опции DHCPv6 применяются ко всей общей сети. Все подсети наследуют эти значения, если та же опция не задана локально.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-captive-portal-url">
+set service dhcpv6-server shared-network-name &lt;name&gt; option captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Конечная точка API портала авторизации (Option 103 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-capwap-controller-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option capwap-controller &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-capwap-controller-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес контроллера доступа CAPWAP (Option 52 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-domain-search-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option domain-search &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-domain-search-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Доменное имя, используемое при выполнении DNS-запросов, когда не передан полный FQDN. Эту опцию можно указать несколько раз, если требуется несколько доменов поиска (Option 24 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-info-refresh-time-seconds">
+set service dhcpv6-server shared-network-name &lt;name&gt; option info-refresh-time &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-info-refresh-time-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Время в секундах, которое клиенты без сохранения состояния должны ждать между обновлениями предоставленной им информации (Option 32 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-name-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сообщает клиенту, что сервер DNS находится по адресу <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code> (Option 23 DHCPv6). Можно определить несколько серверов DNS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-domain-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nis-domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-domain-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Доменное имя <abbr title="Network Information Service">NIS</abbr> для использования клиентами (Option 29 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nis-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nis-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6-адрес сервера NIS (Option 27 DHCPv6). Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-domain-domain-name">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nisplus-domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-domain-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Доменное имя <abbr title="Network Information Service Plus">NIS+</abbr> для использования клиентами (Option 30 DHCPv6).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option nisplus-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-nisplus-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6-адрес сервера NIS+ (Option 28 DHCPv6). Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sip-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option sip-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sip-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6-адрес сервера <abbr title="Session Initiation Protocol">SIP</abbr> (Option 21 и 22 DHCPv6, <code class="docutils literal notranslate"><span class="pre">sip-server-dns</span></code> и <code class="docutils literal notranslate"><span class="pre">sip-server-addr</span></code>). Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sntp-server-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; option sntp-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-sntp-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IPv6-адрес сервера SNTP для использования клиентами (Option 31 DHCPv6). Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-time-zone-timezone">
+set service dhcpv6-server shared-network-name &lt;name&gt; option time-zone &lt;timezone&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-time-zone-timezone" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Часовой пояс для передачи клиентам (опции 41 и 42 DHCPv6, <code class="docutils literal notranslate"><span class="pre">new-posix-timezone</span></code> и <code class="docutils literal notranslate"><span class="pre">new-tzdb-timezone</span></code>, RFC 4833).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-vendor-option-vendor-option-name-value">
+set service dhcpv6-server shared-network-name &lt;name&gt; option vendor-option &lt;vendor&gt; &lt;option-name&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-option-vendor-option-vendor-option-name-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт опцию DHCPv6, специфичную для поставщика, для общей сети (Option 17 DHCPv6). Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+</section>
+<section id="id5">
+<h4>Отдельная подсеть клиента<a class="headerlink" href="#id5" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-interface-interface">
+set service dhcpv6-server shared-network-name &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Привязывает общую сеть <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> к <code class="docutils literal notranslate"><span class="pre">&lt;interface&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-subnet-id-id">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; subnet-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-subnet-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр конфигурации обязателен и должен быть уникальным для каждой подсети. Он необходим для сопоставления подсетей с записями в файле аренд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-lease-time-default-maximum-minimum-seconds">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; lease-time {default | maximum | minimum} &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-lease-time-default-maximum-minimum-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Время аренды по умолчанию для аренд DHCPv6 составляет 24 часа. Его можно изменить, указав <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">maximum</span></code> и <code class="docutils literal notranslate"><span class="pre">minimum</span></code>. Все значения должны быть указаны в секундах.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-start-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; range &lt;n&gt; start &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-start-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт диапазон адресов DHCPv6 с идентификатором диапазона <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. Аренды DHCPv6 берутся из этого пула. Пул начинается с адреса <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-stop-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; range &lt;n&gt; stop &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-range-n-stop-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт диапазон адресов DHCPv6 с идентификатором диапазона <code class="docutils literal notranslate"><span class="pre">&lt;n&gt;</span></code>. Аренды DHCPv6 берутся из этого пула. Пул заканчивается на адресе <code class="docutils literal notranslate"><span class="pre">&lt;address&gt;</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="prefix-delegation">
+<h4>Делегирование префикса<a class="headerlink" href="#prefix-delegation" title="Link to this heading"></a></h4>
+<p>Для выдачи отдельным клиентам отдельных префиксов используется следующая конфигурация:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-prefix-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; prefix-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-prefix-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Делегирует префиксы из <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code> клиентам в подсети <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code>. Диапазон определяется <code class="docutils literal notranslate"><span class="pre">&lt;length&gt;</span></code> в битах, от 32 до 64.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-delegated-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; delegated-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-delegated-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Выдаёт префиксы размером <code class="docutils literal notranslate"><span class="pre">&lt;length&gt;</span></code> бит из <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code> клиентам в подсети <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;</span></code> при запросе делегирования префикса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-exclude-prefix">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; excluded-prefix &lt;exclude-prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-exclude-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Исключает <code class="docutils literal notranslate"><span class="pre">&lt;exclude-prefix&gt;</span></code> из <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-length-length">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; prefix-delegation prefix &lt;pd-prefix&gt; excluded-prefix-length &lt;length&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-prefix-delegation-prefix-pd-prefix-excluded-prefix-length-length" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт длину исключаемого префикса в <code class="docutils literal notranslate"><span class="pre">&lt;pd-prefix&gt;</span></code>.</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<ul class="simple">
+<li><p>Общая сеть с именем <code class="docutils literal notranslate"><span class="pre">PD-NET</span></code> обслуживает подсеть <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code>.</p></li>
+<li><p>Она подключена к <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p></li>
+<li><p>Пул адресов должен быть от <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> до <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>Она выдаёт префиксы от <code class="docutils literal notranslate"><span class="pre">2001:db8:0:10::/64</span></code> до <code class="docutils literal notranslate"><span class="pre">2001:db8:0:1f::/64</span></code>.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'PD-NET' interface 'eth1'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 prefix-delegation prefix 2001:db8:0:10:: delegated-length '64'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 prefix-delegation prefix 2001:db8:0:10:: prefix-length '60'
+set service dhcpv6-server shared-network-name 'PD-NET' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+</section>
+<section id="address-pools">
+<h4>Пулы адресов<a class="headerlink" href="#address-pools" title="Link to this heading"></a></h4>
+<p>Пулы адресов DHCPv6 должны быть настроены, чтобы система работала как сервер DHCPv6. В следующем примере описан типичный сценарий.</p>
+<p><strong>Пример:</strong></p>
+<ul class="simple">
+<li><p>Общая сеть с именем <code class="docutils literal notranslate"><span class="pre">NET1</span></code> обслуживает подсеть <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code></p></li>
+<li><p>Она подключена к <code class="docutils literal notranslate"><span class="pre">eth1</span></code></p></li>
+<li><p>Сервер DNS расположен по адресу <code class="docutils literal notranslate"><span class="pre">2001:db8::ffff</span></code></p></li>
+<li><p>Пул адресов должен быть от <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> до <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>Время аренды будет оставлено значением по умолчанию, которое составляет 24 часа</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET' interface 'eth1'
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 option name-server 2001:db8::ffff
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+<p>Конфигурация будет выглядеть следующим образом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server
+    shared-network-name NET1 {
+        subnet 2001:db8::/64 {
+           range 1 {
+              start 2001:db8::100
+              stop 2001:db8::199
+           }
+           option {
+              name-server 2001:db8::ffff
+           }
+           subnet-id 1
+        }
+    }
+</pre></div>
+</div>
+</section>
+<section id="dhcp-server-v6-static-mapping">
+<span id="id6"></span><h4>Статические сопоставления<a class="headerlink" href="#dhcp-server-v6-static-mapping" title="Link to this heading"></a></h4>
+<p>Чтобы сопоставить конкретные IPv6-адреса конкретным хостам, можно создать статические сопоставления (резервирование DHCPv6). В следующем примере объясняется этот процесс.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-duid-identifier">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; duid &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-duid-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт новое статическое сопоставление DHCPv6 с именем <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>, которое действительно для узла, идентифицируемого по его уникальному идентификатору DHCP (DUID) <code class="docutils literal notranslate"><span class="pre">&lt;identifier&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-address-address">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; ipv6-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Статический IPv6-адрес, назначаемый узлу, идентифицируемому по <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>. Эту опцию можно указать несколько раз.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-prefix-delegated-prefix">
+set service dhcpv6-server shared-network-name &lt;name&gt; subnet &lt;prefix&gt; static-mapping &lt;hostname&gt; ipv6-prefix &lt;delegated-prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-server-shared-network-name-name-subnet-prefix-static-mapping-hostname-ipv6-prefix-delegated-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Статический IPv6-префикс, назначаемый узлу, идентифицируемому по <code class="docutils literal notranslate"><span class="pre">&lt;hostname&gt;</span></code>.</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<ul class="simple">
+<li><p>IPv6-адрес <code class="docutils literal notranslate"><span class="pre">2001:db8::101</span></code> должен быть статически сопоставлен</p></li>
+<li><p>IPv6-префикс <code class="docutils literal notranslate"><span class="pre">2001:db8:0:101::/64</span></code> должен быть статически сопоставлен</p></li>
+<li><p>Сопоставление для конкретного хоста должно называться <code class="docutils literal notranslate"><span class="pre">client1</span></code></p></li>
+</ul>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Идентификатор — это DUID устройства: список шестнадцатеричных значений через двоеточие (как используется в опции isc-dhcp dhcpv6.client-id). Если у устройства уже есть динамическая аренда от сервера DHCPv6, его DUID можно найти с помощью <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">service</span> <span class="pre">dhcpv6</span> <span class="pre">server</span> <span class="pre">leases</span></code>. DUID начинается с 5-го октета (после 4-го двоеточия) в IAID_DUID.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 ipv6-address 2001:db8::101
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 ipv6-prefix 2001:db8:0:101::/64
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 static-mapping client1 duid 00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+</pre></div>
+</div>
+<p>Конфигурация будет выглядеть следующим образом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server shared-network-name NET1
+ subnet 2001:db8::/64 {
+     static-mapping client1 {
+         duid 00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+         ipv6-address 2001:db8::101
+         ipv6-prefix 2001:db8:0:101::/64
+     }
+ }
+</pre></div>
+</div>
+</section>
+</section>
+<section id="dhcp-server-v6-options">
+<span id="id7"></span><h3>Опции<a class="headerlink" href="#dhcp-server-v6-options" title="Link to this heading"></a></h3>
+<p>Следующие опции DHCPv6 можно задать в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">dhcpv6-server</span> <span class="pre">shared-network-name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> или в <code class="docutils literal notranslate"><span class="pre">subnet</span> <span class="pre">&lt;prefix&gt;</span> <span class="pre">option</span> <span class="pre">...</span></code> в рамках той же общей сети.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 11.8%" />
+<col style="width: 6.9%" />
+<col style="width: 22.5%" />
+<col style="width: 39.2%" />
+<col style="width: 19.6%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Имя настройки</p></th>
+<th class="head"><p>Номер опции</p></th>
+<th class="head"><p>Имя опции DHCP</p></th>
+<th class="head"><p>Описание опции</p></th>
+<th class="head"><p>Множественная</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>captive-portal</p></td>
+<td><p>103</p></td>
+<td><p>v6-captive-portal</p></td>
+<td><p>Конечная точка API портала авторизации</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-odd"><td><p>capwap-controller</p></td>
+<td><p>52</p></td>
+<td><p>capwap-ac-v6</p></td>
+<td><p>IPv6-адрес контроллера доступа CAPWAP</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>domain-search</p></td>
+<td><p>24</p></td>
+<td><p>domain-search</p></td>
+<td><p>Список поиска доменных имён клиента</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>info-refresh-time</p></td>
+<td><p>32</p></td>
+<td><p>information-refresh-time</p></td>
+<td><p>Время в секундах, которое клиенты без сохранения состояния должны ждать между обновлениями информации</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>name-server</p></td>
+<td><p>23</p></td>
+<td><p>dns-servers</p></td>
+<td><p>Адреса серверов доменных имён (DNS)</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>nis-domain</p></td>
+<td><p>29</p></td>
+<td><p>nis-domain-name</p></td>
+<td><p>Доменное имя NIS для использования клиентом</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>nis-server</p></td>
+<td><p>27</p></td>
+<td><p>nis-servers</p></td>
+<td><p>IPv6-адрес сервера NIS</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>nisplus-domain</p></td>
+<td><p>30</p></td>
+<td><p>nisp-domain-name</p></td>
+<td><p>Доменное имя NIS+ для использования клиентом</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>nisplus-server</p></td>
+<td><p>28</p></td>
+<td><p>nisp-servers</p></td>
+<td><p>IPv6-адрес сервера NIS+</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>sip-server</p></td>
+<td><p>21, 22</p></td>
+<td><p>sip-server-dns, sip-server-addr</p></td>
+<td><p>IPv6-адрес сервера SIP</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-even"><td><p>sntp-server</p></td>
+<td><p>31</p></td>
+<td><p>sntp-servers</p></td>
+<td><p>IPv6-адрес сервера SNTP для использования клиентом</p></td>
+<td><p>Y</p></td>
+</tr>
+<tr class="row-odd"><td><p>time-zone</p></td>
+<td><p>41, 42</p></td>
+<td><p>new-posix-timezone, new-tzdb-timezone</p></td>
+<td><p>Часовой пояс для передачи клиентам (RFC 4833)</p></td>
+<td><p>N</p></td>
+</tr>
+<tr class="row-even"><td><p>vendor-option</p></td>
+<td><p>17</p></td>
+<td><p>vendor-opts</p></td>
+<td><p>Опции, специфичные для поставщика</p></td>
+<td><p>Y</p></td>
+</tr>
+</tbody>
+</table>
+<p>Множественная: можно указать несколько раз.</p>
+</section>
+<section id="id8">
+<h3>Пример<a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<p>Пулы адресов DHCPv6 должны быть настроены, чтобы система работала как сервер DHCPv6. В следующем примере описан типичный сценарий.</p>
+<ul class="simple">
+<li><p>Общая сеть с именем <code class="docutils literal notranslate"><span class="pre">NET1</span></code> обслуживает подсеть <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code></p></li>
+<li><p>Она подключена к <code class="docutils literal notranslate"><span class="pre">eth1</span></code></p></li>
+<li><p>Сервер DNS расположен по адресу <code class="docutils literal notranslate"><span class="pre">2001:db8::ffff</span></code></p></li>
+<li><p>Пул адресов должен быть от <code class="docutils literal notranslate"><span class="pre">2001:db8::100</span></code> до <code class="docutils literal notranslate"><span class="pre">2001:db8::199</span></code>.</p></li>
+<li><p>Время аренды будет оставлено значением по умолчанию, которое составляет 24 часа</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-server shared-network-name 'NET1' interface 'eth1'
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 start 2001:db8::100
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 range 1 stop 2001:db8::199
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 option name-server 2001:db8::ffff
+set service dhcpv6-server shared-network-name 'NET1' subnet 2001:db8::/64 subnet-id 1
+</pre></div>
+</div>
+<p>Конфигурация будет выглядеть следующим образом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show service dhcpv6-server
+    shared-network-name NET1 {
+        subnet 2001:db8::/64 {
+           range 1 {
+              start 2001:db8::100
+              stop 2001:db8::199
+           }
+           option {
+              name-server 2001:db8::ffff
+           }
+           subnet-id 1
+        }
+    }
+</pre></div>
+</div>
+</section>
+<section id="dhcp-server-v6-op-cmd">
+<span id="id9"></span><h3>Режим работы<a class="headerlink" href="#dhcp-server-v6-op-cmd" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-server">
+show log dhcpv6 server</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать файл журнала демона сервера DHCPv6</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-client">
+show log dhcpv6 client</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-client" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журналы всех процессов клиента DHCPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dhcpv6-client-interface-interface">
+show log dhcpv6 client interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-log-dhcpv6-client-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журналы процесса клиента DHCPv6 для указанного <code class="docutils literal notranslate"><span class="pre">interface</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcpv6-server">
+restart dhcpv6 server</span>
+<a class="cmdlink" href="#opcmd-restart-dhcpv6-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Для перезапуска сервера DHCPv6</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases">
+show dhcpv6 server leases</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать состояние всех назначенных аренд:</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show dhcpv6 server leases
+IPv6 address      State    Last communication    Lease expiration     Remaining    Type   Pool      DUID
+----------------  -------  --------------------  -------------------  -----------  -----  --------  --------------------------------------------
+2001:db8::101     active   2019/12/05 19:40:10   2019/12/06 07:40:10  11:45:21     IA_NA  NET1      98:76:54:32:00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+2001:db8::102     active   2019/12/05 14:01:23   2019/12/06 02:01:23  6:06:34      IA_NA  NET1      87:65:43:21:00:01:00:01:11:22:33:44:fa:fb:fc:fd:fe:ff
+2001:db8:10::/64  active   2019/12/05 23:20:10   2019/12/06 11:40:10  11:45:21     IA_PD  PD-NET1   98:76:54:32:00:01:00:01:12:34:56:78:aa:bb:cc:dd:ee:ff
+</pre></div>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>Статические сопоставления не отображаются. Чтобы показать все состояния, используйте <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">dhcp</span> <span class="pre">server</span> <span class="pre">leases</span> <span class="pre">state</span> <span class="pre">all</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-pool-pool">
+show dhcpv6 server leases pool &lt;pool&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-pool-pool" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать только аренды в указанном пуле.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-sort-key">
+show dhcpv6 server leases sort &lt;key&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-sort-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Сортировать вывод по указанному ключу. Возможные ключи: expires, iaid_duid, ip, last_comm, pool, remaining, state, type (по умолчанию = ip)</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dhcpv6-server-leases-state-state">
+show dhcpv6 server leases state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-dhcpv6-server-leases-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать только аренды с указанным состоянием. Возможные состояния: abandoned, active, all, backup, expired, free, released, reset (по умолчанию = active)</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="dhcp-relay.html" class="btn btn-neutral float-left" title="Ретрансляция DHCP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="dns.html" class="btn btn-neutral float-right" title="DNS forwarding" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка VPP IPsec &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/ipsec.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Настройка NAT в VPP" href="nat/index.html" />
+    <link rel="prev" title="Настройка IPFIX в VPP" href="ipfix.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="dataplane/index.html">Базовая настройка dataplane VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaces/index.html">Настройка интерфейсов VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="acl.html">Настройка VPP ACL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Настройка VPP IPsec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#requirements">Требования</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#integration-details">Детали интеграции</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#supported-ipsec-modes">Поддерживаемые режимы IPsec</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#supported-encryption-and-integrity-algorithms">Поддерживаемые алгоритмы шифрования и целостности</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-examples">Примеры конфигурации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#potential-issues-and-troubleshooting">Возможные проблемы и диагностика</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="nat/index.html">Настройка NAT в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Конфигурация VPP</a></li>
+      <li class="breadcrumb-item active">Настройка VPP IPsec</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/ipsec.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-ipsec">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-ipsec-configuration">
+<h1>Настройка VPP IPsec<a class="headerlink" href="#vpp-ipsec-configuration" title="Link to this heading"></a></h1>
+<p>Плоскость данных VPP в VyOS может разгружать обработку IPSec с ядра. Это можжет значительно ускорить обработку трафика IPSec при выполнении необходимых условий.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Реализация IPsec в VPP не так богата функциями, как IPsec в ядре Linux. Она поддерживает только подмножество алгоритмов и режимов.</p>
+</div>
+<section id="requirements">
+<h2>Требования<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<p>Чтобы разгрузка IPSec работала, должны быть выполнены следующие требования:</p>
+<ul class="simple">
+<li><p>Плоскость данных VPP должна быть настроена.</p></li>
+<li><p><a class="reference internal" href="dataplane/ipsec.html"><span class="doc">Настройки IPsec</span></a> в VPP должны бытть настроены по необходимости.</p></li>
+<li><p>IPSec должен быть настроен в разделе конфигурации VPN, см. <a class="reference internal" href="../../configuration/vpn/ipsec/index.html"><span class="doc">IPsec</span></a>.</p></li>
+<li><p>И источник, и назначение трафика IPSec должны быть достижимы через интерфейссы VPP, чтобы он мог выполнять как шифрование, так и расшифровку трафика.</p></li>
+</ul>
+</section>
+<section id="integration-details">
+<h2>Детали интеграции<a class="headerlink" href="#integration-details" title="Link to this heading"></a></h2>
+<p>Плоскость данных VPP разгружает обработку IPSec с ядра, но не управляет конфигурацией IPSec как таковой. Управление конфигурацией IPSec и работа плоскости управления, например согласование IKE, по-прежнему выполняются ядром и другими демонами.</p>
+<p>После настройки туннеля IPSec в ядре VPP получает необходимую информацию черрез сообщения netlink и создаёт соответствующие SA и политики, чтобы иметь возможность разгружать трафик.</p>
+<p>Когда VPP используется для разгрузки IPsec, он создаёт виртуальный интерфейс определённого типа для подключения к соседу. Тип интерфейса можно настроить  с помощью параметра <code class="docutils literal notranslate"><span class="pre">interface-type</span></code> в настройках плоскости данных.</p>
+</section>
+<section id="supported-ipsec-modes">
+<h2>Поддерживаемые режимы IPsec<a class="headerlink" href="#supported-ipsec-modes" title="Link to this heading"></a></h2>
+<p>VPP поддерживает разгрузку соединений IPsec в следующих режимах IPsec:</p>
+<ul class="simple">
+<li><p>Туннельный режим</p></li>
+<li><p>Транспортный режим</p></li>
+</ul>
+</section>
+<section id="supported-encryption-and-integrity-algorithms">
+<h2>Поддерживаемые алгоритмы шифрования и целостности<a class="headerlink" href="#supported-encryption-and-integrity-algorithms" title="Link to this heading"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Поскольку плоскость данных VPP используется только для разгрузки обработки трафика IPsec, упомянутые ниже алгоритмы применимы к профилям ESP в конфигурации IPsec. На профили IKE эти ограничения не распространяются, и онни могут использовать любые алгоритмы, поддерживаемые ядром.</p>
+</div>
+<p>VPP <strong>поддерживает</strong> только следующие <strong>алгоритмы шифрования</strong>:</p>
+<ul class="simple">
+<li><p>AES-CBC</p></li>
+<li><p>AES-GCM с ICV</p></li>
+</ul>
+<p>VPP <strong>не поддерживает</strong> следующие <strong>алгоритмы шифрования</strong>:</p>
+<ul class="simple">
+<li><p>Шифрование Null</p></li>
+<li><p>AES-CTR</p></li>
+<li><p>AES-CCM с ICV</p></li>
+<li><p>Шифрование Null с AES-GMAC</p></li>
+<li><p>3DES-EDE-CBC</p></li>
+<li><p>Blowfish-CBC</p></li>
+<li><p>Camellia-CBC</p></li>
+<li><p>Camellia-COUNTER</p></li>
+<li><p>Camellia-CCM с ICV</p></li>
+<li><p>Serpent-CBC</p></li>
+<li><p>Twofish-CBC</p></li>
+<li><p>CAST-CBC</p></li>
+<li><p>ChaCha20/Poly1305 с ICV</p></li>
+</ul>
+<p>VPP <strong>поддерживает</strong> следующие <strong>алгоритмы целостности</strong>:</p>
+<ul class="simple">
+<li><p>MD5 HMAC</p></li>
+<li><p>SHA1 HMAC</p></li>
+<li><p>SHA2_256_128 HMAC</p></li>
+<li><p>SHA2_384_192 HMAC</p></li>
+<li><p>SHA2_512_256 HMAC</p></li>
+</ul>
+<p>VPP <strong>не поддерживает</strong> следующие <strong>алгоритмы целостности</strong>:</p>
+<ul class="simple">
+<li><p>MD5_128 HMAC</p></li>
+<li><p>SHA1_160 HMAC</p></li>
+<li><p>SHA2_256_96 HMAC</p></li>
+<li><p>AES XCBC</p></li>
+<li><p>AES CMAC</p></li>
+<li><p>AES-GMAC</p></li>
+</ul>
+<p>Если вы настроили профили ESP с алгоритмами, не поддерживаемыми VPP, и трафиик для таких соседей проходит через интерфейсы VPP, такой трафик будет отброшен.</p>
+</section>
+<section id="configuration-examples">
+<h2>Примеры конфигурации<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h2>
+<p><strong>ACL для трафика IPsec в VPP</strong></p>
+<p>При использовании VPP для разгрузки трафика IPsec может потребоваться скорректировать правила межсетевого экрана, чтобы разрешить необходимые протоколы и порты. Ниже приведён пример настройки ACL для трафика IPsec в VPPP:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl ip interface &lt;interface-name&gt; input acl-tag 10 tag-name 'IPSEC'
+set vpp acl ip tag-name IPSEC description 'Allow IPsec traffic'
+set vpp acl ip tag-name IPSEC rule 10 action 'permit'
+set vpp acl ip tag-name IPSEC rule 10 destination port '500'
+set vpp acl ip tag-name IPSEC rule 10 protocol 'tcp'
+set vpp acl ip tag-name IPSEC rule 20 action 'permit'
+set vpp acl ip tag-name IPSEC rule 20 destination port '500'
+set vpp acl ip tag-name IPSEC rule 20 protocol 'udp'
+set vpp acl ip tag-name IPSEC rule 30 action 'permit'
+set vpp acl ip tag-name IPSEC rule 30 destination port '4500'
+set vpp acl ip tag-name IPSEC rule 30 protocol 'tcp'
+set vpp acl ip tag-name IPSEC rule 40 action 'permit'
+set vpp acl ip tag-name IPSEC rule 40 destination port '4500'
+set vpp acl ip tag-name IPSEC rule 40 protocol 'udp'
+set vpp acl ip tag-name IPSEC rule 50 action 'permit'
+set vpp acl ip tag-name IPSEC rule 50 protocol 'esp'
+</pre></div>
+</div>
+<p>Обратите внимание на порядок правил, так как они обрабатываются последовательно. Обязательно размещайте правила, связанные с IPsec, перед любыми другими правилами, которые могут запретить трафик, чтобы гарантироватть разрешение трафика IPsec.</p>
+<p><strong>Простой туннель IPsec на основе VTI</strong></p>
+<p>На хосте VPP:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '192.168.1.1/24'
+set interfaces ethernet eth2 address '192.168.100.1/24'
+
+set interfaces vti vti1
+set protocols static route 192.168.200.0/24 interface vti1
+
+set vpn ipsec authentication psk psk1 id 'peerA'
+set vpn ipsec authentication psk psk1 id 'peerB'
+set vpn ipsec authentication psk psk1 secret 'AB'
+
+set vpn ipsec esp-group esp1 mode 'tunnel'
+set vpn ipsec esp-group esp1 pfs 'disable'
+set vpn ipsec esp-group esp1 proposal 10 encryption 'aes256'
+set vpn ipsec esp-group esp1 proposal 10 hash 'sha256'
+set vpn ipsec ike-group ike1 close-action 'none'
+set vpn ipsec ike-group ike1 dead-peer-detection action 'clear'
+set vpn ipsec ike-group ike1 proposal 10 encryption 'aes256'
+set vpn ipsec ike-group ike1 proposal 10 hash 'sha256'
+
+set vpn ipsec interface 'eth1'
+
+set vpn ipsec site-to-site peer peerB authentication local-id 'peerA'
+set vpn ipsec site-to-site peer peerB authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer peerB authentication remote-id 'peerB'
+set vpn ipsec site-to-site peer peerB connection-type 'none'
+set vpn ipsec site-to-site peer peerB default-esp-group 'esp1'
+set vpn ipsec site-to-site peer peerB ike-group 'ike1'
+set vpn ipsec site-to-site peer peerB local-address '192.168.1.1'
+set vpn ipsec site-to-site peer peerB remote-address '192.168.1.3'
+set vpn ipsec site-to-site peer peerB vti bind 'vti1'
+set vpn ipsec site-to-site peer peerB vti traffic-selector remote prefix '192.168.200.0/24'
+
+set vpp settings interface eth1
+set vpp settings interface eth2
+set vpp settings ignore-kernel-routes
+</pre></div>
+</div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eth1</span></code> — интерфейс, подключённый к соседу IPsec.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eth2</span></code> — интерфейс, подключённый к локальной подсети, где ожидается незашифрованный трафик.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">192.168.100.0/24</span></code> — локальная подсеть, доступная через туннель IPsec.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">192.168.200.0/24</span></code> — удалённая подсеть, доступная через туннель IPsec.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vti1</span></code> — интерфейс VTI, созданный VPP для туннеля IPsec.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">peerA</span></code> и <code class="docutils literal notranslate"><span class="pre">peerB</span></code> — идентификаторы локальной стороны и удалённого соседа соответственно.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p><strong>Что важно в этой конфигурации</strong></p>
+<p>VPP использует только удалённый селектор трафика, чтобы определить, какой трафик следует разгружать в туннель IPsec.</p>
+<p>Добавление дополнительных маршрутов через интерфейс VTI не влияет на фактическую работу IPsec в VPP.</p>
+</div>
+</section>
+<section id="potential-issues-and-troubleshooting">
+<h2>Возможные проблемы и диагностика<a class="headerlink" href="#potential-issues-and-troubleshooting" title="Link to this heading"></a></h2>
+<p>Неправильная настройка IPsec может привести к различным проблемам, включая:</p>
+<ul>
+<li><p><strong>Однонаправленный поток трафика или ускорение</strong></p>
+<p>Если в ядре есть конфликтующий маршрут для удалённой подсети, такой маршрут может иметь приоритет над политическим маршрутом, созданным для туннеля IPseec в VPP. Это может привести к однонаправленному потоку трафика или ускорению только в одном направлении. Это не влияет на безопасность, поскольку трафик всё равно будет зашифрован ядром, но может привести к снижению производительности. Чтобы избежать этого, убедитесь, что в таблице маршрутизации ядра нет конфликтующих маршрутов.</p>
+</li>
+<li><p><strong>Конфликт с маршрутами ядра</strong></p>
+<p>Если включена опция синхронизации маршрутов ядра, VPP установит все маршруты из ядра. Если эти маршруты настроены через интерфейсы VTI к соседу IPsec, онни будут конфликтовать с политическими маршрутами, созданными для туннеля IPsec в VPP. Рассмотрите использование конфигурации IPSec на основе политик, чтобы избежать этого, или [отключите синхронизацию маршрутов ядра].</p>
+</li>
+<li><p><strong>Неподдерживаемые алгоритмы</strong></p>
+<p>Если вы настроили профили ESP с алгоритмами, не поддерживаемыми VPP, и трафиик для таких соседей проходит через интерфейсы VPP, такой трафик будет отброшенн. Чтобы выявить такие случаи, можно проверить системные журналы на наличие сообщений от VPP со строкой <code class="docutils literal notranslate"><span class="pre">linux-cp/ipsec:</span> <span class="pre">Invalid/Unsupported</span> <span class="pre">crypto</span> <span class="pre">algoo</span></code> или <code class="docutils literal notranslate"><span class="pre">linux-cp/ipsec:</span> <span class="pre">Invalid/Unsupported</span> <span class="pre">integ</span> <span class="pre">algo</span></code>.</p>
+</li>
+<li><p><strong>Соединение установлено, но трафик не идёт</strong></p>
+<p>Даже при использовании совместимых алгоритмов могут быть другие причины, по которым трафик не идёт. Одна из наиболее частых — блокировка трафика между соседями, что особенно часто встречается в публичных облаках. Убедитесь, что протокол ESP и TCP/UDP-порты 500 и 4500 разрешены между соседями. Либо рассмотрите принудительное включение инкапсуляции UDP с обеих сторон туннеля:</p>
+</li>
+</ul>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-peer-name-force-udp-encapsulation">
+set vpn ipsec site-to-site peer &lt;peer-name&gt; force-udp-encapsulation</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-peer-name-force-udp-encapsulation" title="Permalink to this Command"></a></div></div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipfix.html" class="btn btn-neutral float-left" title="Настройка IPFIX в VPP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="nat/index.html" class="btn btn-neutral float-right" title="Настройка NAT в VPP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

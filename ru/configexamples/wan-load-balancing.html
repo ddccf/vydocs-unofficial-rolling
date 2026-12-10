@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Примеры балансировщика нагрузки WAN &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/wan-load-balancing.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Базовая настройка PPPoE IPv6 для домашней сети" href="pppoe-ipv6-basic.html" />
+    <link rel="prev" title="Практическое руководство по высокой доступности" href="ha.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="firewall.html">Примеры фильтрации</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ha.html">Практическое руководство по высокой доступности</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Примеры балансировщика нагрузки WAN</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#example-1-distributing-load-evenly">Пример 1: Равномерное распределение нагрузки</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-static-routes-to-ping-targets">Создайте статические маршруты к целям ping</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configure-the-load-balancer">Настройте балансировщик нагрузки</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-2-failover-based-on-interface-weights">Пример 2: Переключение при отказе на основе весов интерфейсов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wan-example2-overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-interface-weight-based-configuration">Создайте конфигурацию на основе весов интерфейсов</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-3-failover-based-on-rule-order">Пример 3: Переключение при отказе на основе порядка правил</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wan-example3-overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-rule-order-based-configuration">Создайте конфигурацию на основе порядка правил</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-4-failover-based-on-rule-order-priority-traffic">Пример 4: Переключение при отказе на основе порядка правил — приоритетный трафик</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wan-example4-overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-rule-order-based-configuration-with-low-speed-secondary-link">Создайте конфигурацию на основе порядка правил с низкоскоростным вторичным каналом</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#example-5-exclude-traffic-from-load-balancing">Пример 5: Исключение трафика из балансировки нагрузки</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#adding-a-rule-for-the-second-interface">Добавление правила для второго интерфейса</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pppoe-ipv6-basic.html">Базовая настройка PPPoE IPv6 для домашней сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inter-vrf-routing-vrf-lite.html">Маршрутизация между VRF через VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Шаблоны конфигураций</a></li>
+      <li class="breadcrumb-item active">Примеры балансировщика нагрузки WAN</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/wan-load-balancing.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wan-load-balancer-examples">
+<span id="wan-load-balancing"></span><h1>Примеры балансировщика нагрузки WAN<a class="headerlink" href="#wan-load-balancer-examples" title="Link to this heading"></a></h1>
+<section id="example-1-distributing-load-evenly">
+<h2>Пример 1: Равномерное распределение нагрузки<a class="headerlink" href="#example-1-distributing-load-evenly" title="Link to this heading"></a></h2>
+<p>Используемая в этом примере схема показана на следующей диаграмме:</p>
+<a class="reference internal image-reference" href="../images/Wan_load_balancing1.webp"><img alt="Схема топологии сети" class="align-center" src="../images/Wan_load_balancing1.webp" style="width: 80%;" /></a>
+<section id="overview">
+<h3>Обзор<a class="headerlink" href="#overview" title="Link to this heading"></a></h3>
+<blockquote>
+<div><ul class="simple">
+<li><p>Весь трафик, поступающий через eth2, балансируется между eth0 и eth1 на маршрутизаторе.</p></li>
+<li><p>Пакеты ping будут отправляться на четыре цели для проверки работоспособности (33.44.55.66, 44.55.66.77, 55.66.77.88 и 66.77.88.99).</p></li>
+<li><p>Всем исходящим пакетам назначается адрес источника назначенного интерфейса (SNAT).</p></li>
+<li><p>eth0 исключается из пула интерфейсов балансировщика нагрузки после 5 неудачных ping, eth1 исключается после 4 неудачных ping.</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="create-static-routes-to-ping-targets">
+<h3>Создайте статические маршруты к целям ping<a class="headerlink" href="#create-static-routes-to-ping-targets" title="Link to this heading"></a></h3>
+<p>Создайте статические маршруты через двух провайдеров к целям ping и зафиксируйте изменения:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols static route 33.44.55.66/32 next-hop 11.22.33.1
+set protocols static route 44.55.66.77/32 next-hop 11.22.33.1 
+set protocols static route 55.66.77.88/32 next-hop 22.33.44.1
+set protocols static route 66.77.88.99/32 next-hop 22.33.44.1
+</pre></div>
+</div>
+</section>
+<section id="configure-the-load-balancer">
+<h3>Настройте балансировщик нагрузки<a class="headerlink" href="#configure-the-load-balancer" title="Link to this heading"></a></h3>
+<p>Настройте балансировщик нагрузки WAN с описанными выше параметрами:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan interface-health eth0 failure-count 5
+set load-balancing wan interface-health eth0 nexthop 11.22.33.1
+set load-balancing wan interface-health eth0 test 10 type ping
+set load-balancing wan interface-health eth0 test 10 target 33.44.55.66
+set load-balancing wan interface-health eth0 test 20 type ping
+set load-balancing wan interface-health eth0 test 20 target 44.55.66.77
+set load-balancing wan interface-health eth1 failure-count 4
+set load-balancing wan interface-health eth1 nexthop 22.33.44.1
+set load-balancing wan interface-health eth1 test 10 type ping
+set load-balancing wan interface-health eth1 test 10 target 55.66.77.88
+set load-balancing wan interface-health eth1 test 20 type ping
+set load-balancing wan interface-health eth1 test 20 target 66.77.88.99
+set load-balancing wan rule 10 inbound-interface eth2
+set load-balancing wan rule 10 interface eth0
+set load-balancing wan rule 10 interface eth1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example-2-failover-based-on-interface-weights">
+<h2>Пример 2: Переключение при отказе на основе весов интерфейсов<a class="headerlink" href="#example-2-failover-based-on-interface-weights" title="Link to this heading"></a></h2>
+<p>В этом примере используется режим переключения при отказе.</p>
+<section id="wan-example2-overview">
+<span id="id1"></span><h3>Обзор<a class="headerlink" href="#wan-example2-overview" title="Link to this heading"></a></h3>
+<p>В этом примере eth0 — основной интерфейс, а eth1 — дополнительный. Это обеспечивает простую функцию переключения при отказе. Если eth0 выходит из строя, его роль берёт на себя eth1.</p>
+</section>
+<section id="create-interface-weight-based-configuration">
+<h3>Создайте конфигурацию на основе весов интерфейсов<a class="headerlink" href="#create-interface-weight-based-configuration" title="Link to this heading"></a></h3>
+<p>Шаги настройки такие же, как в предыдущем примере, за исключением правила 10. Поэтому мы сохраняем конфигурацию, удаляем правило 10 и добавляем новое правило для режима переключения при отказе:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>delete load-balancing wan rule 10
+set load-balancing wan rule 10 failover
+set load-balancing wan rule 10 inbound-interface eth2
+set load-balancing wan rule 10 interface eth0 weight 10
+set load-balancing wan rule 10 interface eth1 weight 1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example-3-failover-based-on-rule-order">
+<h2>Пример 3: Переключение при отказе на основе порядка правил<a class="headerlink" href="#example-3-failover-based-on-rule-order" title="Link to this heading"></a></h2>
+<p>В предыдущем примере использовалась команда failover для отправки трафика через eth1, если eth0 выходит из строя. В этом примере функция переключения при отказе обеспечивается порядком правил.</p>
+<section id="wan-example3-overview">
+<span id="id2"></span><h3>Обзор<a class="headerlink" href="#wan-example3-overview" title="Link to this heading"></a></h3>
+<p>Будут созданы два правила: первое направляет трафик, поступающий из eth2, в eth0, а второе направляет трафик в eth1. Если eth0 выходит из строя, первое правило пропускается и срабатывает второе, направляя трафик в eth1.</p>
+</section>
+<section id="create-rule-order-based-configuration">
+<h3>Создайте конфигурацию на основе порядка правил<a class="headerlink" href="#create-rule-order-based-configuration" title="Link to this heading"></a></h3>
+<p>Мы сохраняем конфигурацию из предыдущего примера, удаляем правило 10 и создаём два новых правила, как описано:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>delete load-balancing wan rule 10
+set load-balancing wan rule 10 inbound-interface eth2
+set load-balancing wan rule 10 interface eth0
+set load-balancing wan rule 20 inbound-interface eth2
+set load-balancing wan rule 20 interface eth1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example-4-failover-based-on-rule-order-priority-traffic">
+<h2>Пример 4: Переключение при отказе на основе порядка правил — приоритетный трафик<a class="headerlink" href="#example-4-failover-based-on-rule-order-priority-traffic" title="Link to this heading"></a></h2>
+<p>Порядок правил для приоритизации трафика полезен в сценариях, где вторичный канал имеет меньшую скорость и должен нести только трафик с высоким приоритетом. В этом примере предполагается, что eth1 подключён к более медленному соединению, чем eth0, и должен приоритизировать трафик VoIP.</p>
+<section id="wan-example4-overview">
+<span id="id3"></span><h3>Обзор<a class="headerlink" href="#wan-example4-overview" title="Link to this heading"></a></h3>
+<p>Порядок правил для приоритизации трафика полезен в сценариях, где вторичный канал имеет меньшую скорость и должен нести только трафик с высоким приоритетом. В этом примере предполагается, что eth1 подключён к более медленному соединению, чем eth0, и должен приоритизировать трафик VoIP.</p>
+</section>
+<section id="create-rule-order-based-configuration-with-low-speed-secondary-link">
+<h3>Создайте конфигурацию на основе порядка правил с низкоскоростным вторичным каналом<a class="headerlink" href="#create-rule-order-based-configuration-with-low-speed-secondary-link" title="Link to this heading"></a></h3>
+<p>Мы сохраняем конфигурацию из предыдущего примера, удаляем правило 20 и создаём новое правило, как описано:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>delete load-balancing wan rule 20
+set load-balancing wan rule 20 inbound-interface eth2
+set load-balancing wan rule 20 interface eth1
+set load-balancing wan rule 20 destination port sip
+set load-balancing wan rule 20 protocol tcp
+set protocols static route 0.0.0.0/0 next-hop 11.22.33.1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example-5-exclude-traffic-from-load-balancing">
+<h2>Пример 5: Исключение трафика из балансировки нагрузки<a class="headerlink" href="#example-5-exclude-traffic-from-load-balancing" title="Link to this heading"></a></h2>
+<p>В этом примере есть два интерфейса LAN в разных подсетях вместо одного, как в предыдущих примерах:</p>
+<a class="reference internal image-reference" href="../images/Wan_load_balancing_exclude1.webp"><img alt="Схема топологии сети" class="align-center" src="../images/Wan_load_balancing_exclude1.webp" style="width: 80%;" /></a>
+<section id="adding-a-rule-for-the-second-interface">
+<h3>Добавление правила для второго интерфейса<a class="headerlink" href="#adding-a-rule-for-the-second-interface" title="Link to this heading"></a></h3>
+<p>Основываясь на предыдущем примере, в балансировщик нагрузки можно добавить ещё одно правило для трафика со второго интерфейса eth3. Однако трафик, предназначенный для прохождения между подсетями LAN, также будет отправляться в eth0 и eth1. Чтобы предотвратить это, требуется ещё одно правило. Это правило исключает трафик между локальными подсетями из балансировщика нагрузки. Оно также исключает пакеты с локальным источником (необходимо для веб-кэширования при балансировке нагрузки). eth+ используется как псевдоним, обозначающий все ethernet-интерфейсы:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule 5 exclude
+set load-balancing wan rule 5 inbound-interface eth+
+set load-balancing wan rule 5 destination address 10.0.0.0/8
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ha.html" class="btn btn-neutral float-left" title="Практическое руководство по высокой доступности" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="pppoe-ipv6-basic.html" class="btn btn-neutral float-right" title="Базовая настройка PPPoE IPv6 для домашней сети" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

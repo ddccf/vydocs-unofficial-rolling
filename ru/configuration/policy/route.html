@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Политика route и route6 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/policy/route.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Политика карт маршрутов" href="route-map.html" />
+    <link rel="prev" title="Политика списков префиксов" href="prefix-list.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Политика</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#policy-sections">Разделы политик</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="access-list.html">Политика списков доступа</a></li>
+<li class="toctree-l4"><a class="reference internal" href="prefix-list.html">Политика списков префиксов</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Политика route и route6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="route-map.html">Политика карт маршрутов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="local-route.html">Политика локальных маршрутов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="as-path-list.html">BGP — политика AS Path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="community-list.html">BGP — список сообществ</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extcommunity-list.html">BGP — список расширенных сообществ</a></li>
+<li class="toctree-l4"><a class="reference internal" href="large-community-list.html">BGP — список больших сообществ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Политика</a></li>
+      <li class="breadcrumb-item active">Политика route и route6</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/policy/route.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="route-and-route6-policy">
+<h1>Политика route и route6<a class="headerlink" href="#route-and-route6-policy" title="Link to this heading"></a></h1>
+<p>В этом разделе определяются политики маршрутов IPv4 и IPv6. Затем эти политики маршрутов можно связать с интерфейсами.</p>
+<section id="rule-sets">
+<h2>Наборы правил<a class="headerlink" href="#rule-sets" title="Link to this heading"></a></h2>
+<p>Набор правил — это именованная коллекция правил, которую можно применить к интерфейсу. Каждое правило пронумеровано, имеет действие, выполняемое при совпадении, и возможность задать критерии сопоставления. Пакеты данных проходят через правила от 1 до 999999; при первом совпадении выполняется действие правила.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-description-text">
+set policy route &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-description-text">
+set policy route6 &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт описание набора правил.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-default-log">
+set policy route &lt;name&gt; default-log</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-default-log" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-default-log">
+set policy route6 &lt;name&gt; default-log</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-default-log" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр для журналирования пакетов, попадающих под default-action.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-interface-interface">
+set policy route &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-interface-interface" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-interface-interface">
+set policy route6 &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Применяет политику маршрутизации к интерфейсу</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-description-text">
+set policy route &lt;name&gt; rule &lt;n&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-description-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-description-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт описание для каждого правила.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-log-enable-disable">
+set policy route &lt;name&gt; rule &lt;n&gt; log &lt;enable|disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-log-enable-disable" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-log-enable-disable">
+set policy route6 &lt;name&gt; rule &lt;n&gt; log &lt;enable|disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-log-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр для включения или отключения журналирования срабатывания правила.</p>
+</div>
+</div>
+<section id="matching-criteria">
+<h3>Критерии соответствия<a class="headerlink" href="#matching-criteria" title="Link to this heading"></a></h3>
+<p>Для <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route</span></code> и <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route6</span></code> доступно множество вариантов критериев сопоставления. Эти параметры перечислены в этом разделе.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-connection-mark-1-2147483647">
+set policy route &lt;name&gt; rule &lt;n&gt; connection-mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-connection-mark-1-2147483647" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-connection-mark-1-2147483647">
+set policy route6 &lt;name&gt; rule &lt;n&gt; connection-mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-connection-mark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе метки соединения.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-mark-match-criteria">
+set policy route &lt;name&gt; rule &lt;n&gt; mark &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-mark-match-criteria" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-mark-match-criteria">
+set policy route6 &lt;name&gt; rule &lt;n&gt; mark &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-mark-match-criteria" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Соответствие по метке межсетевого экрана (fwmark), где &lt;match_criteria&gt; может быть:</p>
+<ul class="simple">
+<li><p>&lt;0-2147483647&gt; одна метка fwmark</p></li>
+<li><p>!&lt;0-2147483647&gt; всё, кроме одной метки fwmark</p></li>
+<li><p>&lt;start-end&gt; диапазон меток</p></li>
+<li><p>!&lt;start-end&gt; всё, кроме диапазона меток</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>При использовании команд <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">table</span></code> или <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span></code> настройки метки игнорируются и перезаписываются меткой, специфичной для таблицы, которая равна 0x7FFFFFFF минус идентификатор таблицы/VRF.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-source-address-match-criteria">
+set policy route &lt;name&gt; rule &lt;n&gt; source address &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-source-address-match-criteria" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-destination-address-match-criteria">
+set policy route &lt;name&gt; rule &lt;n&gt; destination address &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-destination-address-match-criteria" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-source-address-match-criteria">
+set policy route6 &lt;name&gt; rule &lt;n&gt; source address &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-source-address-match-criteria" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-destination-address-match-criteria">
+set policy route6 &lt;name&gt; rule &lt;n&gt; destination address &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-destination-address-match-criteria" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе адреса ipv4|ipv6 источника или назначения, где &lt;match_criteria&gt; может быть:</p>
+</div>
+</div>
+<dl class="simple myst">
+<dt>Для ipv4:</dt><dd><ul class="simple">
+<li><p>&lt;x.x.x.x&gt;: IP-адрес для сопоставления.</p></li>
+<li><p>&lt;x.x.x.x/x&gt;: подсеть для сопоставления.</p></li>
+<li><p>&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;: диапазон IP-адресов для сопоставления.</p></li>
+<li><p>!&lt;x.x.x.x&gt;: сопоставить всё, кроме указанного адреса.</p></li>
+<li><p>!&lt;x.x.x.x/x&gt;: сопоставить всё, кроме указанной подсети.</p></li>
+<li><p>!&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;: сопоставить всё, кроме указанного диапазона.</p></li>
+</ul>
+</dd>
+<dt>И для ipv6:</dt><dd><ul class="simple">
+<li><p>&lt;h:h:h:h:h:h:h:h&gt;: адрес IPv6 для сопоставления.</p></li>
+<li><p>&lt;h:h:h:h:h:h:h:h/x&gt;: префикс IPv6 для сопоставления.</p></li>
+<li><p>&lt;h:h:h:h:h:h:h:h&gt;-&lt;h:h:h:h:h:h:h:h&gt;: диапазон IPv6 для сопоставления.</p></li>
+<li><p>!&lt;h:h:h:h:h:h:h:h&gt;: сопоставить всё, кроме указанного адреса.</p></li>
+<li><p>!&lt;h:h:h:h:h:h:h:h/x&gt;: сопоставить всё, кроме указанного префикса.</p></li>
+<li><p>!&lt;h:h:h:h:h:h:h:h&gt;-&lt;h:h:h:h:h:h:h:h&gt;: сопоставить всё, кроме указанного диапазона.</p></li>
+</ul>
+</dd>
+</dl>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-source-group-address-group-domain-group-mac-group-network-group-port-group-text">
+set policy route &lt;name&gt; rule &lt;n&gt; source group &lt;address-group|domain-group|mac-group|network-group|port-group&gt; &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-source-group-address-group-domain-group-mac-group-network-group-port-group-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-destination-group-address-group-domain-group-mac-group-network-group-port-group-text">
+set policy route &lt;name&gt; rule &lt;n&gt; destination group &lt;address-group|domain-group|mac-group|network-group|port-group&gt; &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-destination-group-address-group-domain-group-mac-group-network-group-port-group-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-source-group-address-group-domain-group-mac-group-network-group-port-group-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; source group &lt;address-group|domain-group|mac-group|network-group|port-group&gt; &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-source-group-address-group-domain-group-mac-group-network-group-port-group-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-destination-group-address-group-domain-group-mac-group-network-group-port-group-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; destination group &lt;address-group|domain-group|mac-group|network-group|port-group&gt; &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-destination-group-address-group-domain-group-mac-group-network-group-port-group-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе групп источника или назначения, где &lt;text&gt; — имя или идентификатор группы. Добавьте символ „!“ в начале для обратного критерия сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-destination-port-match-criteria">
+set policy route &lt;name&gt; rule &lt;n&gt; destination port &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-destination-port-match-criteria" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-destination-port-match-criteria">
+set policy route6 &lt;name&gt; rule &lt;n&gt; destination port &lt;match_criteria&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-destination-port-match-criteria" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе порта назначения, где &lt;match_criteria&gt; может быть:</p>
+<ul class="simple">
+<li><p>&lt;port name&gt;: именованный порт (любое имя из /etc/services, например http).</p></li>
+<li><p>&lt;1-65535&gt;: номер порта.</p></li>
+<li><p>&lt;start&gt;-&lt;end&gt;: диапазон номеров портов (например, 1001-1005).</p></li>
+</ul>
+<p>Несколько портов назначения можно указать в виде списка через запятую. Весь список также можно «инвертировать» с помощью „!“. Например: „!22,telnet,http,123,1001-1005“</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-disable">
+set policy route &lt;name&gt; rule &lt;n&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-disable" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-disable">
+set policy route6 &lt;name&gt; rule &lt;n&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Параметр для отключения правила.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-dscp-text">
+set policy route &lt;name&gt; rule &lt;n&gt; dscp &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-dscp-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-dscp-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; dscp &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-dscp-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-dscp-exclude-text">
+set policy route &lt;name&gt; rule &lt;n&gt; dscp-exclude &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-dscp-exclude-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-dscp-exclude-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; dscp-exclude &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-dscp-exclude-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление на основе значения dscp. Поддерживаются несколько значений от 0 до 63 и диапазоны.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-fragment-match-grag-match-non-frag">
+set policy route &lt;name&gt; rule &lt;n&gt; fragment &lt;match-grag|match-non-frag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-fragment-match-grag-match-non-frag" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-fragment-match-grag-match-non-frag">
+set policy route6 &lt;name&gt; rule &lt;n&gt; fragment &lt;match-grag|match-non-frag&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-fragment-match-grag-match-non-frag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт сопоставление фрагментов IP, где:</p>
+<ul class="simple">
+<li><p>match-frag: второй и последующие фрагменты фрагментированных пакетов.</p></li>
+<li><p>match-non-frag: первые фрагменты или нефрагментированные пакеты.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-icmp-code-type">
+set policy route &lt;name&gt; rule &lt;n&gt; icmp &lt;code | type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-icmp-code-type" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-icmpv6-code-type">
+set policy route6 &lt;name&gt; rule &lt;n&gt; icmpv6 &lt;code | type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-icmpv6-code-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление на основе кода и типа icmp|icmpv6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-icmp-type-name-text">
+set policy route &lt;name&gt; rule &lt;n&gt; icmp type-name &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-icmp-type-name-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-icmpv6-type-name-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; icmpv6 type-name &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-icmpv6-type-name-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление на основе имени типа icmp|icmpv6. Используйте Tab, чтобы узнать, какие критерии имён типов поддерживаются.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-ipsec-match-ipsec-match-none">
+set policy route &lt;name&gt; rule &lt;n&gt; ipsec &lt;match-ipsec|match-none&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-ipsec-match-ipsec-match-none" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-ipsec-match-ipsec-match-none">
+set policy route6 &lt;name&gt; rule &lt;n&gt; ipsec &lt;match-ipsec|match-none&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-ipsec-match-ipsec-match-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления входящих IPSec, где:</p>
+<ul class="simple">
+<li><p>match-ipsec: сопоставлять входящие пакеты IPsec.</p></li>
+<li><p>match-none: сопоставлять входящие пакеты, не относящиеся к IPsec.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-limit-burst-0-4294967295">
+set policy route &lt;name&gt; rule &lt;n&gt; limit burst &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-limit-burst-0-4294967295" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-limit-burst-0-4294967295">
+set policy route6 &lt;name&gt; rule &lt;n&gt; limit burst &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-limit-burst-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное число пакетов, допустимое сверх заданной скорости.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-limit-rate-text">
+set policy route &lt;name&gt; rule &lt;n&gt; limit rate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-limit-rate-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-limit-rate-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; limit rate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-limit-rate-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальную среднюю скорость сопоставления. Формат: целое_число/единица_времени, где единица времени может быть second, minute, hour или day. Например, 1/second означает, что правило должно срабатывать в среднем раз в секунду.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-protocol-text-0-255-tcp-udp-all">
+set policy route &lt;name&gt; rule &lt;n&gt; protocol &lt;text | 0-255 | tcp_udp | all &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-protocol-text-0-255-tcp-udp-all" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-protocol-text-0-255-tcp-udp-all">
+set policy route6 &lt;name&gt; rule &lt;n&gt; protocol &lt;text | 0-255 | tcp_udp | all &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-protocol-text-0-255-tcp-udp-all" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет критерий протокола. Номер протокола или имя, определённое в <code class="docutils literal notranslate"><span class="pre">/etc/protocols</span></code>. Специальные имена: <code class="docutils literal notranslate"><span class="pre">all</span></code> для всех протоколов и <code class="docutils literal notranslate"><span class="pre">tcp_udp</span></code> для пакетов на основе tcp и udp. Символ <code class="docutils literal notranslate"><span class="pre">!</span></code> инвертирует выбранный протокол.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-packet-length-text">
+set policy route &lt;name&gt; rule &lt;n&gt; packet-length &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-packet-length-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-packet-length-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; packet-length &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-packet-length-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-packet-length-exclude-text">
+set policy route &lt;name&gt; rule &lt;n&gt; packet-length-exclude &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-packet-length-exclude-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-packet-length-exclude-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; packet-length-exclude &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-packet-length-exclude-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление на основе длины пакета. Поддерживаются несколько значений от 1 до 65535 и диапазоны.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-packet-type-broadcast-host-multicast-other">
+set policy route &lt;name&gt; rule &lt;n&gt; packet-type [broadcast | host | multicast | other]</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-packet-type-broadcast-host-multicast-other" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-packet-type-broadcast-host-multicast-other">
+set policy route6 &lt;name&gt; rule &lt;n&gt; packet-type [broadcast | host | multicast | other]</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-packet-type-broadcast-host-multicast-other" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление на основе типа пакета.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-recent-count-1-255">
+set policy route &lt;name&gt; rule &lt;n&gt; recent count &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-recent-count-1-255" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-recent-count-1-255">
+set policy route6 &lt;name&gt; rule &lt;n&gt; recent count &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-recent-count-1-255" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-recent-time-1-4294967295">
+set policy route &lt;name&gt; rule &lt;n&gt; recent time &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-recent-time-1-4294967295" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-recent-time-1-4294967295">
+set policy route6 &lt;name&gt; rule &lt;n&gt; recent time &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-recent-time-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт параметры сопоставления недавно замеченных источников. Это сопоставление можно использовать, задав count (адрес источника встречался более &lt;1-255&gt; раз) и/или time (адрес источника встречался за последние &lt;0-4294967295&gt; секунд).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-state-established-invalid-new-related">
+set policy route &lt;name&gt; rule &lt;n&gt; state &lt;established | invalid | new | related&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-state-established-invalid-new-related" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-state-established-invalid-new-related">
+set policy route6 &lt;name&gt; rule &lt;n&gt; state &lt;established | invalid | new | related&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-state-established-invalid-new-related" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе состояния сеанса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-tcp-flags-text">
+set policy route &lt;name&gt; rule &lt;n&gt; tcp flags &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-tcp-flags-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-tcp-flags-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; tcp flags &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-tcp-flags-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт критерий сопоставления на основе флагов TCP. Допустимые значения флагов TCP: SYN ACK FIN RST URG PSH ALL. При указании нескольких флагов их следует разделять запятыми. Например, значение „SYN,!ACK,!FIN,!RST“ будет соответствовать только пакетам с установленным флагом SYN и снятыми флагами ACK, FIN и RST.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-monthdays-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time monthdays &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-monthdays-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-monthdays-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time monthdays &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-monthdays-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-startdate-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time startdate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-startdate-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-startdate-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time startdate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-startdate-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-starttime-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time starttime &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-starttime-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-starttime-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time starttime &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-starttime-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-stopdate-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time stopdate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-stopdate-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-stopdate-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time stopdate &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-stopdate-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-stoptime-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time stoptime &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-stoptime-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-stoptime-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time stoptime &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-stoptime-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-weekdays-text">
+set policy route &lt;name&gt; rule &lt;n&gt; time weekdays &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-weekdays-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-weekdays-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time weekdays &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-weekdays-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-time-utc">
+set policy route &lt;name&gt; rule &lt;n&gt; time utc</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-time-utc" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-time-utc">
+set policy route6 &lt;name&gt; rule &lt;n&gt; time utc</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-time-utc" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Время, в течение которого должно действовать определённое правило.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-rule-n-ttl-eq-gt-lt-0-255">
+set policy route rule &lt;n&gt; ttl &lt;eq | gt | lt&gt; &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-rule-n-ttl-eq-gt-lt-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет параметр time to live, где „eq“ означает „равно“, „gt“ — „больше“, а „lt“ — „меньше“.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-rule-n-hop-limit-eq-gt-lt-0-255">
+set policy route6 rule &lt;n&gt; hop-limit &lt;eq | gt | lt&gt; &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-rule-n-hop-limit-eq-gt-lt-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет параметр hop-limit, где „eq“ означает „равно“, „gt“ — „больше“, а „lt“ — „меньше“.</p>
+</div>
+</div>
+</section>
+<section id="actions">
+<h3>Действия<a class="headerlink" href="#actions" title="Link to this heading"></a></h3>
+<p>При совпадении всех образцов, определённых в правиле, можно выполнить различные действия. К ним относятся отбрасывание пакета, изменение определённых данных или задание другой таблицы маршрутизации.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-action-drop">
+set policy route &lt;name&gt; rule &lt;n&gt; action drop</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-action-drop" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-action-drop">
+set policy route6 &lt;name&gt; rule &lt;n&gt; action drop</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-action-drop" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт действие правила — отбросить.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-connection-mark-1-2147483647">
+set policy route &lt;name&gt; rule &lt;n&gt; set connection-mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-connection-mark-1-2147483647" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-connection-mark-1-2147483647">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set connection-mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-connection-mark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт конкретную метку соединения.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-dscp-0-63">
+set policy route &lt;name&gt; rule &lt;n&gt; set dscp &lt;0-63&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-dscp-0-63" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-dscp-0-63">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set dscp &lt;0-63&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-dscp-0-63" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт изменения пакета: кодовая точка дифференцированных услуг (DSCP)</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-mark-1-2147483647">
+set policy route &lt;name&gt; rule &lt;n&gt; set mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-mark-1-2147483647" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-mark-1-2147483647">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set mark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-mark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт конкретную метку пакета.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-table-main-1-200">
+set policy route &lt;name&gt; rule &lt;n&gt; set table &lt;main | 1-200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-table-main-1-200" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-table-main-1-200">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set table &lt;main | 1-200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-table-main-1-200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт таблицу маршрутизации для пересылки пакета.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>При использовании команд <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">table</span></code> или <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span></code> сопоставление по метке невозможно, поскольку она перезаписывается меткой, специфичной для таблицы, которая равна 0x7FFFFFFF минус идентификатор таблицы/VRF.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-tcp-mss-500-1460">
+set policy route &lt;name&gt; rule &lt;n&gt; set tcp-mss &lt;500-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-tcp-mss-500-1460" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-tcp-mss-500-1460">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set tcp-mss &lt;500-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-tcp-mss-500-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт изменения пакета: явно устанавливает значение максимального размера сегмента TCP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-name-rule-n-set-vrf-default-text">
+set policy route &lt;name&gt; rule &lt;n&gt; set vrf &lt;default | text &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-name-rule-n-set-vrf-default-text" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route6-name-rule-n-set-vrf-default-text">
+set policy route6 &lt;name&gt; rule &lt;n&gt; set vrf &lt;default | text &gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route6-name-rule-n-set-vrf-default-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт VRF для пересылки пакета.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>При использовании команд <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">table</span></code> или <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span></code> сопоставление по метке невозможно, поскольку она перезаписывается меткой, специфичной для таблицы, которая равна 0x7FFFFFFF минус идентификатор таблицы/VRF.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="prefix-list.html" class="btn btn-neutral float-left" title="Политика списков префиксов" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="route-map.html" class="btn btn-neutral float-right" title="Политика карт маршрутов" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

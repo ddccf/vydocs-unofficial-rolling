@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Conntrack sync preserves active sessions during failover between active and backup routers in a VyOS high-availability pair by continuously syncing conntrack entries between them. " name="description" />
+<meta content="conntrack-sync, connection-tracking, ha, high-availability, vrrp" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conntrack sync &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/conntrack-sync.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Консольный сервер" href="console-server.html" />
+    <link rel="prev" title="Config sync" href="config-sync.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Conntrack sync</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Conntrack sync</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/conntrack-sync.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="conntrack-sync">
+<span id="id1"></span><h1>Conntrack sync<a class="headerlink" href="#conntrack-sync" title="Link to this heading"></a></h1>
+<p>Conntrack Sync (Connection Tracking Synchronization) используется для сохранения активных сеансов при переключении между основным и резервным маршрутизаторами в паре высокой доступности (<abbr title="High Availability">HA</abbr>).</p>
+<p>Каждый активный сеанс на основном маршрутизаторе отслеживается как локальная запись conntrack, а для некоторых протоколов также создаются expect-записи для предполагаемых последующих соединений (например, канала данных FTP или медиапотоков SIP). Conntrack sync непрерывно копирует эти записи на резервные маршрутизаторы через один или несколько выделенных интерфейсов, поэтому хранит актуальную картину каждого активного сеанса почти в реальном времени. Этот трафик передаётся по IPv4 — либо как многоадресный (по умолчанию), либо как одноадресный на настроенный адрес соседа.</p>
+<p>При переключении резервный маршрутизатор принимает все активные сеансы и поддерживает их в текущем состоянии, не отбрасывая и не сбрасывая их. Переключение инициируется протоколом VRRP (Virtual Router Redundancy Protocol), который обнаруживает, что текущий основной маршрутизатор стал недоступен, и переводит один из резервных маршрутизаторов в состояние основного.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="failover-integration">
+<h3>Интеграция с переключением<a class="headerlink" href="#failover-integration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-failover-mechanism-vrrp-sync-group-name">
+set service conntrack-sync failover-mechanism vrrp sync-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-failover-mechanism-vrrp-sync-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привяжите службу conntrack-sync к указанной группе синхронизации VRRP.</strong></p>
+<p>Эта настройка обязательна. Указанная группа уже должна быть настроена в <code class="docutils literal notranslate"><span class="pre">high-availability</span> <span class="pre">vrrp</span> <span class="pre">sync-group</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync failover-mechanism vrrp sync-group syncgrp
+</pre></div>
+</div>
+</section>
+<section id="sync-transport">
+<h3>Транспорт синхронизации<a class="headerlink" href="#sync-transport" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-interface-name">
+set service conntrack-sync interface &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-interface-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, используемый для обмена состоянием conntrack с соседом.</strong></p>
+<p>Интерфейс должен иметь адрес в том же семействе адресов, что и настроенный сосед или многоадресная группа.</p>
+<p>Повторите команду, чтобы настроить несколько интерфейсов. В этом случае интерфейсы должны использовать один и тот же режим транспорта (либо все многоадресный, либо все одноадресный).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-interface-name-peer-address">
+set service conntrack-sync interface &lt;name&gt; peer &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-interface-name-peer-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv4- или IPv6-адрес соседа для одноадресной синхронизации на указанном интерфейсе.</strong></p>
+<p>Установка <code class="docutils literal notranslate"><span class="pre">peer</span></code> переключает этот интерфейс из многоадресного режима (по умолчанию) в одноадресный.</p>
+<p>Повторите команду для всех интерфейсов, настроенных для обмена состоянием conntrack, поскольку смешивание одноадресных и многоадресных интерфейсов приводит к сбою commit.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync interface eth1 peer 192.0.2.2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-interface-name-port-1-65535">
+set service conntrack-sync interface &lt;name&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-interface-name-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте UDP-порт, используемый на указанном интерфейсе синхронизации.</strong></p>
+<p>В режиме multicast это UDP-порт, используемый группой multicast. В режиме unicast это UDP-порт назначения на соседе.</p>
+<p>Порт по умолчанию — 3780.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync interface eth1 port 3781
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-listen-address-address">
+set service conntrack-sync listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный IPv4- или IPv6-адрес, который маршрутизатор прослушивает для трафика синхронизации unicast.</strong></p>
+<p>Команда применяется только когда conntrack sync работает в режиме unicast.</p>
+<p>Адрес прослушивания должен быть назначен интерфейсу синхронизации и использовать то же семейство адресов, что и настроенные соседи. Использование адреса с другого интерфейса может привести к сбою conntrack sync без вывода ошибок.</p>
+<p>Повторите команду, чтобы настроить несколько адресов прослушивания.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync listen-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-mcast-group-multicast-address">
+set service conntrack-sync mcast-group &lt;multicast-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-mcast-group-multicast-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv4- или IPv6-группу multicast, к которой подключаются оба маршрутизатора HA-пары для обмена трафиком синхронизации.</strong></p>
+<p>Команда применяется только когда conntrack sync работает в режиме multicast. Все маршрутизаторы должны быть настроены с одной и той же группой.</p>
+<p>По умолчанию — 225.0.0.50.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync mcast-group 225.0.0.60
+</pre></div>
+</div>
+</section>
+<section id="sync-scope">
+<h3>Область синхронизации<a class="headerlink" href="#sync-scope" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-accept-protocol-tcp-udp-icmp-icmp6-sctp-dccp">
+set service conntrack-sync accept-protocol &lt;tcp | udp | icmp | icmp6 | sctp | dccp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-accept-protocol-tcp-udp-icmp-icmp6-sctp-dccp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте протокол, локальные записи conntrack которого синхронизируются с HA-соседом.</strong></p>
+<p>Повторите команду, чтобы настроить несколько протоколов. Если не указано, синхронизируются записи conntrack для всех отслеживаемых протоколов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync accept-protocol tcp
+set service conntrack-sync accept-protocol udp
+set service conntrack-sync accept-protocol icmp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-ignore-address-address-prefix">
+set service conntrack-sync ignore-address &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-ignore-address-address-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключите локальные записи conntrack, связанные с указанным IP-адресом или префиксом, из синхронизации с HA-соседом.</strong></p>
+<p>Принимает IPv4- и IPv6-адреса или префиксы.</p>
+<p>Повторите команду, чтобы настроить несколько значений.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync ignore-address 192.0.2.0/24
+set service conntrack-sync ignore-address 2001:db8::/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-expect-sync-all-ftp-h323-nfs-sip-sqlnet">
+set service conntrack-sync expect-sync &lt;all | ftp | h323 | nfs | sip | sqlnet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-expect-sync-all-ftp-h323-nfs-sip-sqlnet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте протокол, записи expect которого синхронизируются с HA-соседом.</strong></p>
+<p>Повторите команду, чтобы настроить несколько протоколов. Используйте <code class="docutils literal notranslate"><span class="pre">all</span></code>, чтобы синхронизировать записи expect для всех поддерживаемых протоколов. <code class="docutils literal notranslate"><span class="pre">all</span></code> нельзя комбинировать с любым другим значением.</p>
+<p>Если не указано, записи expect не синхронизируются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync expect-sync ftp
+set service conntrack-sync expect-sync sip
+</pre></div>
+</div>
+</section>
+<section id="buffers-and-timers">
+<h3>Буферы и таймеры<a class="headerlink" href="#buffers-and-timers" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-event-listen-queue-size-0-4294967295">
+set service conntrack-sync event-listen-queue-size &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-event-listen-queue-size-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальный размер буфера событий conntrack (в мегабайтах).</strong></p>
+<p>Буфер начинается с 2 МБ и растёт до указанного значения, если события поступают быстрее, чем их можно обработать.</p>
+<p>По умолчанию — 8.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync event-listen-queue-size 16
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-sync-queue-size-0-4294967295">
+set service conntrack-sync sync-queue-size &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-sync-queue-size-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте размер очереди, в которой хранятся сообщения синхронизации между соседями (в мегабайтах)</strong></p>
+<p>Одно и то же значение применяется к обоим направлениям, в любом режиме — multicast или unicast.</p>
+<p>По умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync sync-queue-size 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-purge-timeout-1-2147483647">
+set service conntrack-sync purge-timeout &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-purge-timeout-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте задержку в секундах перед удалением синхронизированных записей после переключения.</strong></p>
+<p>По умолчанию — 60.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если ваша схема позволяет восстановившемуся маршрутизатору вернуть себе активную роль, задайте для VRRP <code class="docutils literal notranslate"><span class="pre">preempt-delay</span></code> значение не меньше этого на VRRP <code class="docutils literal notranslate"><span class="pre">sync-group</span></code>, привязанной к службе conntrack sync. Это даст восстановившемуся маршрутизатору время получить текущие записи conntrack перед принятием роли.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync purge-timeout 60
+</pre></div>
+</div>
+</section>
+<section id="behavior">
+<h3>Поведение<a class="headerlink" href="#behavior" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-disable-external-cache">
+set service conntrack-sync disable-external-cache</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-disable-external-cache" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Внедряйте записи conntrack напрямую в таблицу отслеживания соединений ядра резервных маршрутизаторов по мере их поступления, вместо того чтобы хранить их во внешнем кеше, используемом по умолчанию.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync disable-external-cache
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-disable-syslog">
+set service conntrack-sync disable-syslog</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-disable-syslog" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите журналирование через syslog операционных событий conntrack-sync.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync disable-syslog
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-conntrack-sync-startup-resync">
+set service conntrack-sync startup-resync</span>
+<a class="cmdlink" href="#cfgcmd-set-service-conntrack-sync-startup-resync" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запрашивайте полную копию записей conntrack у HA-соседа при запуске службы conntrack sync.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service conntrack-sync startup-resync
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-table-ipv4-ipv6">
+show conntrack table &lt;ipv4 | ipv6&gt;</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-table-ipv4-ipv6" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите записи conntrack для указанного семейства адресов (IPv4 или IPv6).</strong></p>
+</div>
+</div>
+<p>Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show conntrack table ipv4
+Id          Original src      Original dst      Original packets    Original bytes    Reply src         Reply dst         Reply packets    Reply bytes    Protocol    State        Timeout    Mark    Zone
+----------  ----------------  ----------------  ------------------  ----------------  ----------------  ----------------  ---------------  -------------  ----------  -----------  ---------  ------  ------
+282920088   192.0.2.2:41724   192.0.2.15:22     79                  8741              192.0.2.15:22     192.0.2.2:41724   52               8495           tcp         TIME_WAIT    3          0
+102466872   198.51.100.1      198.51.100.4      31953               2684052           198.51.100.4      198.51.100.1      31953            2684052        icmp                     29         0       110
+1445684978  192.0.2.2:37762   192.0.2.15:22     111                 9969              192.0.2.15:22     192.0.2.2:37762   86               13323          tcp         ESTABLISHED  431999     0
+3302843234  192.0.2.2:37758   192.0.2.15:22     2612                3845685           192.0.2.15:22     192.0.2.2:37758   254              17447          tcp         TIME_WAIT    11         0
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если таблица пуста и отображается предупреждение, conntrack не включён. Чтобы включить его, создайте правило NAT или межсетевого экрана, например: <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">state-policy</span> <span class="pre">established</span> <span class="pre">action</span> <span class="pre">accept</span></code>.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-cache-external-main">
+show conntrack-sync cache external [main]</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-cache-external-main" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите обычные записи conntrack во внешнем кеше.</strong></p>
+<p>Ключевое слово <code class="docutils literal notranslate"><span class="pre">main</span></code> необязательно и даёт тот же вывод.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-cache-external-expect">
+show conntrack-sync cache external expect</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-cache-external-expect" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите записи expect во внешнем кеше.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-cache-internal-main">
+show conntrack-sync cache internal [main]</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-cache-internal-main" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите обычные записи conntrack во внутреннем кеше.</strong></p>
+<p>Ключевое слово <code class="docutils literal notranslate"><span class="pre">main</span></code> необязательно и даёт тот же вывод.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-cache-internal-expect">
+show conntrack-sync cache internal expect</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-cache-internal-expect" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите записи expect во внутреннем кеше.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-statistics">
+show conntrack-sync statistics</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите операционную статистику службы conntrack sync.</strong></p>
+</div>
+</div>
+<p>Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show conntrack-sync statistics
+Main Table Statistics:
+
+cache internal:
+current active connections:            19606
+connections created:                 6298470    failed:            0
+connections updated:                 3786793    failed:            0
+connections destroyed:               6278864    failed:            0
+
+cache external:
+current active connections:            15771
+connections created:                 1660193    failed:            0
+connections updated:                   77204    failed:            0
+connections destroyed:               1644422    failed:            0
+
+traffic processed:
+0 Bytes                         0 Pckts
+
+multicast traffic (active device=eth0.5):
+976826240 Bytes sent            212898000 Bytes recv
+8302333 Pckts sent              2009929 Pckts recv
+0 Error send                    0 Error recv
+
+message tracking:
+0 Malformed msgs                  263 Lost msgs
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-statistics">
+show conntrack statistics</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите операционную статистику подсистемы отслеживания соединений ядра.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-conntrack-sync-status">
+show conntrack-sync status</span>
+<a class="cmdlink" href="#opcmd-show-conntrack-sync-status" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите текущее рабочее состояние службы conntrack sync.</strong></p>
+</div>
+</div>
+<p>Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show conntrack-sync status
+sync-interface        : eth0.5
+failover-mechanism    : vrrp [sync-group GEFOEKOM]
+last state transition : no transition yet!
+ExpectationSync       : disabled
+</pre></div>
+</div>
+</section>
+<section id="restart-reset">
+<h3>Перезапуск/сброс<a class="headerlink" href="#restart-reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-conntrack-sync">
+restart conntrack-sync</span>
+<a class="cmdlink" href="#opcmd-restart-conntrack-sync" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Перезапустите службу conntrack sync. При перезапуске локальный кеш очищается.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-conntrack-sync-external-cache">
+reset conntrack-sync external-cache</span>
+<a class="cmdlink" href="#opcmd-reset-conntrack-sync-external-cache" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Очистите внешний кеш и запросите свежую копию записей conntrack у HA-соседа.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-conntrack-sync-internal-cache">
+reset conntrack-sync internal-cache</span>
+<a class="cmdlink" href="#opcmd-reset-conntrack-sync-internal-cache" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Очистите внутренний кеш и запросите свежую копию записей conntrack у HA-соседа.</strong></p>
+</div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Ниже показано, как настроить HA-пару из двух узлов с conntrack sync.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../images/service_conntrack_sync-schema.webp"><img alt="Пример conntrack sync" src="../../images/service_conntrack_sync-schema.webp" style="width: 420.0px; height: 536.0px;" /></a>
+<figcaption>
+<p><span class="caption-text">Пример conntrack sync</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>Примените следующую конфигурацию на <code class="docutils literal notranslate"><span class="pre">router1</span></code> и <code class="docutils literal notranslate"><span class="pre">router2</span></code>. Единственное различие между двумя узлами — приоритет VRRP: используйте <code class="docutils literal notranslate"><span class="pre">200</span></code> на <code class="docutils literal notranslate"><span class="pre">router1</span></code> (который становится VRRP master, т. е. активным) и <code class="docutils literal notranslate"><span class="pre">100</span></code> на <code class="docutils literal notranslate"><span class="pre">router2</span></code> (который становится резервным).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group internal interface 'eth1'
+set high-availability vrrp group internal vrid '10'
+set high-availability vrrp group internal priority '200'
+set high-availability vrrp group internal virtual-address '192.0.2.254/24'
+set high-availability vrrp sync-group syncgrp member 'internal'
+set service conntrack-sync accept-protocol 'tcp'
+set service conntrack-sync accept-protocol 'udp'
+set service conntrack-sync accept-protocol 'icmp'
+set service conntrack-sync failover-mechanism vrrp sync-group 'syncgrp'
+set service conntrack-sync interface 'eth0'
+set service conntrack-sync mcast-group '225.0.0.50'
+</pre></div>
+</div>
+<p>После commit активный маршрутизатор заполняет свой внутренний кеш локальными записями conntrack и отправляет их резервному, который сохраняет их во внешнем кеше. Выполнение <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">conntrack-sync</span> <span class="pre">statistics</span></code> на каждом соседе отражает эту асимметрию.</p>
+<p>На активном маршрутизаторе:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ show conntrack-sync statistics
+
+Main Table Statistics:
+
+cache internal:
+current active connections:               10
+connections created:                    8517    failed:            0
+connections updated:                     127    failed:            0
+connections destroyed:                  8507    failed:            0
+
+cache external:
+current active connections:                0
+connections created:                       0    failed:            0
+connections updated:                       0    failed:            0
+connections destroyed:                     0    failed:            0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+multicast traffic (active device=eth0):
+              868780 Bytes sent               224136 Bytes recv
+               20595 Pckts sent                14034 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+</pre></div>
+</div>
+<p>На резервном маршрутизаторе:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ show conntrack-sync statistics
+
+Main Table Statistics:
+
+cache internal:
+current active connections:                0
+connections created:                       0    failed:            0
+connections updated:                       0    failed:            0
+connections destroyed:                     0    failed:            0
+
+cache external:
+current active connections:               10
+connections created:                     888    failed:            0
+connections updated:                     134    failed:            0
+connections destroyed:                   878    failed:            0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+multicast traffic (active device=eth0):
+              234184 Bytes sent               907504 Bytes recv
+               14663 Pckts sent                21495 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="config-sync.html" class="btn btn-neutral float-left" title="Config sync" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="console-server.html" class="btn btn-neutral float-right" title="Консольный сервер" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

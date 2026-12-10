@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка VPP IPv6 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/dataplane/ipv6.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="Настройка VPP L2LEARN" href="l2learn.html" />
+    <link rel="prev" title="Настройка VPP IPsec" href="ipsec.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">Базовая настройка dataplane VPP</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="system.html">Конфигурация VyOS для VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="buffers.html">Настройка буферов dataplane VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="cpu.html">Настройка CPU в dataplane VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interface.html">Настройка интерфейсов dataplane VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Настройка VPP IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="l2learn.html">Настройка VPP L2LEARN</a></li>
+<li class="toctree-l4"><a class="reference internal" href="lcp.html">Настройка VPP LCP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="logging.html">Настройка журналирования VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="memory.html">Настройка памяти VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="unix.html">Настройка dataplane VPP Unix</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../interfaces/index.html">Настройка интерфейсов VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../acl.html">Настройка VPP ACL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nat/index.html">Настройка NAT в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Конфигурация VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Базовая настройка dataplane VPP</a></li>
+      <li class="breadcrumb-item active">Настройка VPP IPv6</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/dataplane/ipv6.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-dataplane-ipv6">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-ipv6-configuration">
+<h1>Настройка VPP IPv6<a class="headerlink" href="#vpp-ipv6-configuration" title="Link to this heading"></a></h1>
+<p>VPP позволяет настраивать ресурсы, выделяемые для обработки трафика IPv6, независимо от IPv4. Это помогает избежать нерационального расходования ресурсов в сетях без трафика IPv6. Если трафик IPv6 присутствует, особенно при больших таблицах маршрутизации, необходимо выделить дополнительные ресурсы для обработки IPv6, чтобы dataplane оставался стабильным.</p>
+<p>Для обработки трафика IPv6 можно настроить два основных ресурса:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-settings-resource-allocation-ipv6-hash-buckets-value">
+set vpp settings resource-allocation ipv6 hash-buckets &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-settings-resource-allocation-ipv6-hash-buckets-value" title="Permalink to this Command"></a></div></div>
+<p>Этот параметр задаёт количество хэш-бакетов, используемых для маршрутизации IPv6. Если у вас большая таблица маршрутизации IPv6, может потребоваться увеличить это значение для обеспечения эффективной производительности таблицы маршрутизации и быстрого поиска.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-settings-resource-allocation-ipv6-heap-size-value">
+set vpp settings resource-allocation ipv6 heap-size &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-settings-resource-allocation-ipv6-heap-size-value" title="Permalink to this Command"></a></div></div>
+<p>Этот параметр задаёт размер кучи, используемой для пересылки IPv6. Если у вас большая таблица маршрутизации IPv6, может потребоваться увеличить это значение, чтобы таблица маршрутизации могла вместить все маршруты.</p>
+<section id="potential-issues-and-troubleshooting">
+<h2>Возможные проблемы и диагностика<a class="headerlink" href="#potential-issues-and-troubleshooting" title="Link to this heading"></a></h2>
+<p>Неправильная настройка IPv6 может привести к различным проблемам, включая:</p>
+<ul class="simple">
+<li><p>Неэффективный, медленный поиск в таблице маршрутизации и обработка трафика из-за недостаточного числа хэш-бакетов</p></li>
+<li><p>Сбои или нестабильность dataplane из-за недостаточного размера кучи при обработке большого числа маршрутов IPv6</p></li>
+<li><p>Общая нестабильность dataplane при обработке трафика IPv6</p></li>
+</ul>
+<p>Рассмотрите увеличение значений конфигурации, если вы испытываете проблемы с обработкой трафика IPv6 или у вас большая таблица маршрутизации IPv6.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipsec.html" class="btn btn-neutral float-left" title="Настройка VPP IPsec" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="l2learn.html" class="btn btn-neutral float-right" title="Настройка VPP L2LEARN" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Config sync is a VyOS service that replicates selected sections of one router's configuration to another by pushing changes from a primary to a secondary over the HTTPS API. " name="description" />
+<meta content="config-sync, configuration synchronization, primary, secondary, https api" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Config sync &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/config-sync.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Conntrack sync" href="conntrack-sync.html" />
+    <link rel="prev" title="UDP broadcast relay" href="broadcast-relay.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Config sync</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Config sync</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/config-sync.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="config-sync">
+<span id="id1"></span><h1>Config sync<a class="headerlink" href="#config-sync" title="Link to this heading"></a></h1>
+<p>Синхронизация конфигурации (config-sync) — это служба VyOS, которая реплицирует выбранные разделы конфигурации одного маршрутизатора на другой маршрутизатор. Она устраняет необходимость вручную дублировать изменения конфигурации с первичного маршрутизатора на вторичный.</p>
+<p>Синхронизация выполняется посредством post-commit хука на первичном маршрутизаторе. Хук отслеживает разделы, выбранные для синхронизации. Когда любой из них изменяется при commit, хук вызывает HTTPS API на вторичном маршрутизаторе и отправляет текущее состояние всех выбранных разделов в одном из следующих режимов:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">load</span></code>: заменяет выбранные разделы на вторичном маршрутизаторе версией первичного. Всё, что существует только на вторичном внутри этих разделов, удаляется.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span></code>: объединяет версию выбранных разделов с первичного с вторичным. Конфликтующие значения перезаписываются значениями первичного. Записи, существующие только на вторичном, сохраняются.</p></li>
+</ul>
+<p>Синхронизация строго однонаправленная: от первичного к вторичному; изменения, сделанные на вторичном, обратно не передаются.</p>
+<p>Оба маршрутизатора должны быть в сети во время commit на первичном, который изменяет настроенный раздел. Если вторичный недоступен, commit на первичном всё равно завершается успешно, но конфигурация не синхронизируется, а сбой записывается в системный журнал.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="secondary-router-parameters">
+<h3>Параметры вторичного маршрутизатора<a class="headerlink" href="#secondary-router-parameters" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-secondary-address-address">
+set service config-sync secondary address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-secondary-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес вторичного маршрутизатора.</strong></p>
+<p>Первичный маршрутизатор передаёт синхронизированную конфигурацию на этот адрес через HTTPS API вторичного. Значением может быть IPv4-адрес, IPv6-адрес или <abbr title="Fully Qualified Domain Name">FQDN</abbr>. Это значение обязательно.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Адрес должен быть задан, когда настроен <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">config-sync</span></code>. В противном случае commit отклоняется.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync secondary address 192.0.2.112
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-secondary-port-1-65535">
+set service config-sync secondary port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-secondary-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт, на котором прослушивает HTTPS API вторичного маршрутизатора.</strong></p>
+<p>Значение должно совпадать с портом, настроенным в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">https</span> <span class="pre">port</span></code> на вторичном маршрутизаторе. Если они различаются, commit на первичном завершается успешно, но синхронизация после commit не удаётся. Вторичный маршрутизатор не обновляется, а первичный записывает ошибку в системный журнал.</p>
+<p>По умолчанию — 443, что соответствует значению по умолчанию для <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">https</span> <span class="pre">port</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync secondary port 8443
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-secondary-key-key">
+set service config-sync secondary key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-secondary-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте ключ HTTPS API, который первичный маршрутизатор использует для аутентификации в HTTPS API вторичного маршрутизатора.</strong></p>
+<p>Значение должно совпадать с ключом, настроенным в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">https</span> <span class="pre">api</span> <span class="pre">keys</span> <span class="pre">id</span> <span class="pre">&lt;ID&gt;</span> <span class="pre">key</span></code> на вторичном. Если на вторичном нет подходящего ключа, commit на первичном всё равно завершается успешно, но синхронизация после commit не удаётся. Вторичный маршрутизатор не обновляется, а первичный записывает ошибку в системный журнал.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Это значение должно быть задано, когда настроен <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">config-sync</span></code>. В противном случае commit отклоняется.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync secondary key 'foo'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-secondary-timeout-1-3600">
+set service config-sync secondary timeout &lt;1-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-secondary-timeout-1-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, как долго (в секундах) первичный маршрутизатор ожидает HTTPS-ответа от вторичного после отправки конфигурации.</strong></p>
+<p>По умолчанию — 60 секунд.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync secondary timeout 120
+</pre></div>
+</div>
+</section>
+<section id="synchronization-mode">
+<h3>Режим синхронизации<a class="headerlink" href="#synchronization-mode" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-mode-load-set">
+set service config-sync mode &lt;load | set&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-mode-load-set" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, как вторичный маршрутизатор применяет конфигурацию, отправленную первичным:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">load</span></code>: заменяет выбранные разделы на вторичном маршрутизаторе версией первичного. Всё, что существует только на вторичном внутри этих разделов, удаляется.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span></code>: объединяет версию выбранных разделов с первичного с вторичным. Конфликтующие значения перезаписываются значениями первичного. Записи, существующие только на вторичном, сохраняются.</p></li>
+</ul>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Это значение должно быть задано, когда настроен <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">config-sync</span></code>. В противном случае commit отклоняется.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync mode load
+</pre></div>
+</div>
+</section>
+<section id="sections-to-synchronize">
+<h3>Разделы для синхронизации<a class="headerlink" href="#sections-to-synchronize" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-config-sync-section-section">
+set service config-sync section &lt;section&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-config-sync-section-section" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте один или несколько разделов конфигурации для синхронизации с первичного маршрутизатора на вторичный.</strong></p>
+<p>Повторите команду, чтобы добавить дополнительные разделы. Если какой-либо настроенный раздел был изменён при commit на первичном, хук отправляет текущее состояние всех настроенных разделов на вторичный. Если ни один из настроенных разделов не изменялся, хук ничего не делает.</p>
+<p>Поддерживаемые разделы:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">firewall</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfaces</span> <span class="pre">&lt;bonding</span> <span class="pre">|</span> <span class="pre">bridge</span> <span class="pre">|</span> <span class="pre">dummy</span> <span class="pre">|</span> <span class="pre">ethernet</span> <span class="pre">|</span> <span class="pre">geneve</span> <span class="pre">|</span> <span class="pre">input</span> <span class="pre">|</span> <span class="pre">l2tpv3</span> <span class="pre">|</span> <span class="pre">loopback</span> <span class="pre">|</span> <span class="pre">macsec</span> <span class="pre">|</span> <span class="pre">openvpn</span> <span class="pre">|</span> <span class="pre">pppoe</span> <span class="pre">|</span> <span class="pre">pseudo-ethernet</span> <span class="pre">|</span> <span class="pre">sstpc</span> <span class="pre">|</span> <span class="pre">tunnel</span> <span class="pre">|</span> <span class="pre">virtual-ethernet</span> <span class="pre">|</span> <span class="pre">vti</span> <span class="pre">|</span> <span class="pre">vxlan</span> <span class="pre">|</span> <span class="pre">wireguard</span> <span class="pre">|</span> <span class="pre">wireless</span> <span class="pre">|</span> <span class="pre">wwan&gt;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nat</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nat66</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pki</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">policy</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">protocols</span> <span class="pre">&lt;babel</span> <span class="pre">|</span> <span class="pre">bfd</span> <span class="pre">|</span> <span class="pre">bgp</span> <span class="pre">|</span> <span class="pre">failover</span> <span class="pre">|</span> <span class="pre">igmp-proxy</span> <span class="pre">|</span> <span class="pre">isis</span> <span class="pre">|</span> <span class="pre">mpls</span> <span class="pre">|</span> <span class="pre">nhrp</span> <span class="pre">|</span> <span class="pre">ospf</span> <span class="pre">|</span> <span class="pre">ospfv3</span> <span class="pre">|</span> <span class="pre">pim</span> <span class="pre">|</span> <span class="pre">pim6</span> <span class="pre">|</span> <span class="pre">rip</span> <span class="pre">|</span> <span class="pre">ripng</span> <span class="pre">|</span> <span class="pre">rpki</span> <span class="pre">|</span> <span class="pre">segment-routing</span> <span class="pre">|</span> <span class="pre">static&gt;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">qos</span> <span class="pre">&lt;interface</span> <span class="pre">|</span> <span class="pre">policy&gt;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">&lt;console-server</span> <span class="pre">|</span> <span class="pre">dhcp-relay</span> <span class="pre">|</span> <span class="pre">dhcp-server</span> <span class="pre">|</span> <span class="pre">dhcpv6-relay</span> <span class="pre">|</span> <span class="pre">dhcpv6-server</span> <span class="pre">|</span> <span class="pre">dns</span> <span class="pre">|</span> <span class="pre">lldp</span> <span class="pre">|</span> <span class="pre">mdns</span> <span class="pre">|</span> <span class="pre">monitoring</span> <span class="pre">|</span> <span class="pre">ndp-proxy</span> <span class="pre">|</span> <span class="pre">ntp</span> <span class="pre">|</span> <span class="pre">snmp</span> <span class="pre">|</span> <span class="pre">tftp-server</span> <span class="pre">|</span> <span class="pre">webproxy&gt;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">&lt;conntrack</span> <span class="pre">|</span> <span class="pre">flow-accounting</span> <span class="pre">|</span> <span class="pre">login</span> <span class="pre">|</span> <span class="pre">option</span> <span class="pre">|</span> <span class="pre">sflow</span> <span class="pre">|</span> <span class="pre">static-host-mapping</span> <span class="pre">|</span> <span class="pre">sysctl</span> <span class="pre">|</span> <span class="pre">time-zone&gt;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vpn</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vrf</span></code></p></li>
+</ul>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Как минимум один раздел должен быть задан, когда настроен <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">config-sync</span></code>. В противном случае commit отклоняется.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync section protocols ospf
+set service config-sync section system time-zone
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-configuration-secondary-sync-commands-running-candidate-saved-config-node-path">
+show configuration secondary sync [commands] [running | candidate | saved [&lt;config-node-path&gt;]]</span>
+<a class="cmdlink" href="#opcmd-show-configuration-secondary-sync-commands-running-candidate-saved-config-node-path" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите разницу между локальной конфигурацией на первичном и рабочей конфигурацией на вторичном.</strong></p>
+<p>Команда получает рабочую конфигурацию вторичного в реальном времени через HTTPS API, поэтому вторичный должен быть доступен.</p>
+<p>Локальная конфигурация по умолчанию — <code class="docutils literal notranslate"><span class="pre">running</span></code>; её можно задать как <code class="docutils literal notranslate"><span class="pre">candidate</span></code> (некоммиченные изменения) или <code class="docutils literal notranslate"><span class="pre">saved</span></code> (последняя сохранённая конфигурация). Удалённой стороной всегда является рабочая конфигурация вторичного.</p>
+<p>По умолчанию разница отображается в формате конфигурации с фигурными скобками, где <code class="docutils literal notranslate"><span class="pre">-</span></code> отмечает строки, существующие только на вторичном, а <code class="docutils literal notranslate"><span class="pre">+</span></code> — строки, существующие только на первичном. Необязательное ключевое слово <code class="docutils literal notranslate"><span class="pre">commands</span></code> выводит ту же разницу в виде последовательности команд конфигурации <code class="docutils literal notranslate"><span class="pre">set</span></code> и <code class="docutils literal notranslate"><span class="pre">delete</span></code>, где <code class="docutils literal notranslate"><span class="pre">set</span></code> перечисляет пути, присутствующие только на первичном, а <code class="docutils literal notranslate"><span class="pre">delete</span></code> — пути, присутствующие только на вторичном.</p>
+<p>Необязательный аргумент <code class="docutils literal notranslate"><span class="pre">&lt;config-node-path&gt;</span></code> ограничивает разницу одним разделом и должен быть одним из разделов, уже настроенных в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">config-sync</span> <span class="pre">section</span></code>. Если он опущен, разница охватывает все настроенные разделы.</p>
+</div>
+</div>
+<p>Примеры:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Compare the full running configuration against the secondary
+show configuration secondary sync
+
+# Compare only the OSPF protocol configuration against the secondary
+show configuration secondary sync running protocols ospf
+
+# Compare the candidate configuration against the secondary,
+# rendered as commands
+show configuration secondary sync commands candidate
+</pre></div>
+</div>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующий пример синхронизирует разделы <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">time-zone</span></code> и <code class="docutils literal notranslate"><span class="pre">protocols</span> <span class="pre">ospf</span></code> с маршрутизатора A (первичный, <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code>) на маршрутизатор B (вторичный, <code class="docutils literal notranslate"><span class="pre">192.0.2.112</span></code>). HTTPS API маршрутизатора B прослушивает TCP-порт 8443.</p>
+<p>Включите и настройте службу HTTPS API на маршрутизаторе B:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https listen-address '192.0.2.112'
+set service https port '8443'
+set service https api keys id primary key 'foo'
+set service https api rest
+</pre></div>
+</div>
+<p>Настройте службу config-sync на маршрутизаторе A:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service config-sync mode 'load'
+set service config-sync secondary address '192.0.2.112'
+set service config-sync secondary port '8443'
+set service config-sync secondary key 'foo'
+set service config-sync section protocols 'ospf'
+set service config-sync section system 'time-zone'
+</pre></div>
+</div>
+<p>Внесите на маршрутизаторе A изменения, относящиеся к одному из синхронизируемых разделов. Post-commit хук срабатывает автоматически при commit:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos-A# set system time-zone 'America/Los_Angeles'
+vyos@vyos-A# commit
+INFO:vyos_config_sync:Config synchronization: Mode=load, Secondary=192.0.2.112
+vyos@vyos-A# save
+
+vyos@vyos-A# set protocols ospf area 0 network '198.51.100.0/30'
+vyos@vyos-A# commit
+INFO:vyos_config_sync:Config synchronization: Mode=load, Secondary=192.0.2.112
+vyos@vyos-A# save
+</pre></div>
+</div>
+<p>Каждый commit на маршрутизаторе A изменяет один раздел, но поскольку хук отправляет все настроенные разделы всякий раз, когда изменяется любой из них, оба commit заменяют полное состояние <code class="docutils literal notranslate"><span class="pre">system</span></code> и <code class="docutils literal notranslate"><span class="pre">protocols</span> <span class="pre">ospf</span></code> на маршрутизаторе B.</p>
+<p>Убедитесь, что изменения применены на маршрутизаторе B:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos-B:~$ show configuration commands | match time-zone
+set system time-zone 'America/Los_Angeles'
+
+vyos@vyos-B:~$ show configuration commands | match ospf
+set protocols ospf area 0 network '198.51.100.0/30'
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="broadcast-relay.html" class="btn btn-neutral float-left" title="UDP broadcast relay" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="conntrack-sync.html" class="btn btn-neutral float-right" title="Conntrack sync" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

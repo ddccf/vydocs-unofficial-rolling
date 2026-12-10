@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPN IPsec «сеть — сеть» &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/vpn/ipsec/site2site_ipsec.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="VPN удалённого доступа IPSec IKEv2" href="remoteaccess_ipsec.html" />
+    <link rel="prev" title="Общие сведения об IPsec" href="ipsec_general.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">VPN</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">IPsec</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="ipsec_general.html">Общие сведения об IPsec</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">VPN IPsec «сеть — сеть»</a></li>
+<li class="toctree-l4"><a class="reference internal" href="remoteaccess_ipsec.html">VPN удалённого доступа IPSec IKEv2</a></li>
+<li class="toctree-l4"><a class="reference internal" href="troubleshooting_ipsec.html">Устранение неполадок IPsec VPN типа «сеть — сеть»</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../l2tp.html">L2TP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../openconnect.html">OpenConnect</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../pptp.html">Сервер PPTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../rsa-keys.html">RSA-ключи</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sstp.html">Сервер SSTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dmvpn.html">DMVPN</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">VPN</a></li>
+          <li class="breadcrumb-item"><a href="index.html">IPsec</a></li>
+      <li class="breadcrumb-item active">VPN IPsec «сеть — сеть»</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/vpn/ipsec/site2site_ipsec.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ipsec-site-to-site-vpn">
+<span id="size2site-ipsec"></span><h1>VPN IPsec «сеть — сеть»<a class="headerlink" href="#ipsec-site-to-site-vpn" title="Link to this heading"></a></h1>
+<section id="ipsec-site-to-site-vpn-types">
+<h2>Типы VPN IPsec «сеть — сеть»<a class="headerlink" href="#ipsec-site-to-site-vpn-types" title="Link to this heading"></a></h2>
+<p>VyOS поддерживает два типа VPN IPsec: VPN IPsec на основе политик и VPN IPsec на основе маршрутов.</p>
+<section id="policy-based-vpn">
+<h3>VPN на основе политик<a class="headerlink" href="#policy-based-vpn" title="Link to this heading"></a></h3>
+<p>VPN на основе политик основан на статически настроенных политиках. Каждая политика создаёт отдельную ассоциацию безопасности (SA) IPSec. Трафик, соответствующий этим SA, шифруется и направляется удалённому узлу.</p>
+</section>
+<section id="route-based-vpn">
+<h3>VPN на основе маршрутов<a class="headerlink" href="#route-based-vpn" title="Link to this heading"></a></h3>
+<p>VPN на основе маршрутов основан на защищённом трафике, проходящем через виртуальные туннельные интерфейсы (VTI). Этот тип VPN IPsec позволяет использовать протоколы маршрутизации.</p>
+</section>
+</section>
+<section id="configuration-site-to-site-vpn">
+<h2>Настройка VPN «сеть — сеть»<a class="headerlink" href="#configuration-site-to-site-vpn" title="Link to this heading"></a></h2>
+<section id="requirements-and-prerequisites-for-site-to-site-vpn">
+<h3>Требования и предварительные условия для VPN «сеть — сеть»<a class="headerlink" href="#requirements-and-prerequisites-for-site-to-site-vpn" title="Link to this heading"></a></h3>
+<p><strong>Согласуемые параметры, которые должны совпадать</strong></p>
+<dl>
+<dt>Фаза 1</dt><dd><ul class="simple">
+<li><p>Версия IKE</p></li>
+<li><p>Аутентификация</p></li>
+<li><p>Шифрование</p></li>
+<li><p>Хеширование</p></li>
+<li><p>PRF</p></li>
+<li><p>Время жизни</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Strongswan рекомендует использовать одинаковое значение времени жизни на обоих узлах</p>
+</div>
+</dd>
+<dt>Фаза 2</dt><dd><ul class="simple">
+<li><p>Шифрование</p></li>
+<li><p>Хеширование</p></li>
+<li><p>PFS</p></li>
+<li><p>Режим (туннельный или транспортный)</p></li>
+<li><p>Время жизни</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Strongswan рекомендует использовать одинаковое значение времени жизни на обоих узлах</p>
+</div>
+<ul class="simple">
+<li><p>Удалённая и локальная сети в SA должны быть совместимы на обоих узлах</p></li>
+</ul>
+</dd>
+</dl>
+</section>
+<section id="configuration-steps-for-site-to-site-vpn">
+<h3>Шаги настройки VPN «сеть — сеть»<a class="headerlink" href="#configuration-steps-for-site-to-site-vpn" title="Link to this heading"></a></h3>
+<p>Следующий пример показывает конфигурацию одного из маршрутизаторов, участвующих в VPN IPsec.</p>
+<dl class="simple">
+<dt>Информация о туннеле:</dt><dd><ul class="simple">
+<li><dl class="simple">
+<dt>Фаза 1:</dt><dd><ul>
+<li><p>шифрование: AES256</p></li>
+<li><p>хеш: SHA256</p></li>
+<li><p>PRF: SHA256</p></li>
+<li><p>DH: 14</p></li>
+<li><p>время жизни: 28800</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Фаза 2:</dt><dd><ul>
+<li><p>Режим IPsec: tunnel</p></li>
+<li><p>шифрование: AES256</p></li>
+<li><p>хеш: SHA256</p></li>
+<li><p>PFS: наследуется из фазы 1 DH</p></li>
+<li><p>время жизни: 3600</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Если используется VPN на основе политик</dt><dd><ul>
+<li><p>Удалённая сеть — 192.168.50.0/24. Локальная сеть — 192.168.10.0/24</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Если используется VPN на основе маршрутов</dt><dd><ul>
+<li><p>IP-адрес интерфейса VTI — 10.0.0.1/30</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Мы не рекомендуем использовать конфигурации VPN на основе политик и VPN на основе маршрутов для одного и того же узла.</p>
+</div>
+<p><strong>1. Настройте ike-group (фаза 1 IKE)</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec ike-group IKE close-action 'start'
+set vpn ipsec ike-group IKE key-exchange 'ikev1'
+set vpn ipsec ike-group IKE lifetime '28800'
+set vpn ipsec ike-group IKE proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE proposal 10 encryption 'aes256'
+set vpn ipsec ike-group IKE proposal 10 hash 'sha256'
+set vpn ipsec ike-group IKE proposal 10 prf 'prfsha256'
+</pre></div>
+</div>
+<p><strong>2. Настройте ESP-group (фаза 2 IKE)</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec esp-group ESP lifetime '3600'
+set vpn ipsec esp-group ESP mode 'tunnel'
+set vpn ipsec esp-group ESP pfs 'enable'
+set vpn ipsec esp-group ESP proposal 10 encryption 'aes256'
+set vpn ipsec esp-group ESP proposal 10 hash 'sha256'
+</pre></div>
+</div>
+<p><strong>3. Укажите интерфейс, обращённый к защищаемому назначению.</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec interface eth0
+</pre></div>
+</div>
+<p><strong>4. Настройте ключи PSK и идентификаторы аутентификации для этого ключа, если тип аутентификации — PSK</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec authentication psk PSK-KEY id '192.168.0.2'
+set vpn ipsec authentication psk PSK-KEY id '192.168.5.2'
+set vpn ipsec authentication psk PSK-KEY secret 'vyos'
+</pre></div>
+</div>
+<p>Чтобы задать секрет base64, закодируйте пароль в виде открытого текста в base64 и задайте secret-type</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>echo -n "vyos" | base64
+dnlvcw==
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec authentication psk PSK-KEY secret 'dnlvcw=='
+set vpn ipsec authentication psk PSK-KEY secret-type base64
+</pre></div>
+</div>
+<p><strong>5. Настройте узел и примените IKE-group и esp-group к узлу.</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec site-to-site peer PEER1 authentication local-id '192.168.0.2'
+set vpn ipsec site-to-site peer PEER1 authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer PEER1 authentication remote-id '192.168.5.2'
+set vpn ipsec site-to-site peer PEER1 connection-type 'initiate'
+set vpn ipsec site-to-site peer PEER1 default-esp-group 'ESP'
+set vpn ipsec site-to-site peer PEER1 ike-group 'IKE'
+set vpn ipsec site-to-site peer PEER1 local-address '192.168.0.2'
+set vpn ipsec site-to-site peer PEER1 remote-address '192.168.5.2'
+
+Peer selects the key from step 4 according to local-id/remote-id pair.
+</pre></div>
+</div>
+<p><strong>6. В зависимости от типа VPN (VPN на основе маршрутов или VPN на основе политик).</strong></p>
+<blockquote>
+<div><p><strong>6.1 Для VPN на основе политик настройте SA с помощью команды tunnel, указав удалённую и локальную сети.</strong></p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec site-to-site peer PEER1 tunnel 1 local prefix '192.168.10.0/24'
+set vpn ipsec site-to-site peer PEER1 tunnel 1 remote prefix '192.168.50.0/24'
+</pre></div>
+</div>
+</div></blockquote>
+<p><strong>6.2 Для VPN на основе маршрутов создайте интерфейс VTI, назначьте этому интерфейсу IP-адрес и привяжите этот интерфейс к узлу VPN.</strong></p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vti vti1 address 10.0.0.1/30
+set vpn ipsec site-to-site peer PEER1 vti bind vti1
+set vpn ipsec options disable-route-autoinstall
+</pre></div>
+</div>
+<p>Создайте маршрутизацию между локальными сетями через интерфейс VTI с помощью динамической или статической маршрутизации.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocol static route 192.168.50.0/24 next-hop 10.0.0.2
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="initiator-and-responder-connection-types">
+<h3>Типы соединений инициатора и ответчика<a class="headerlink" href="#initiator-and-responder-connection-types" title="Link to this heading"></a></h3>
+<p>В VPN IPsec «сеть — сеть» рекомендуется, чтобы один узел был инициатором, а другой — ответчиком. Инициатор активно устанавливает туннель VPN. Ответчик пассивно ожидает, пока удалённый узел установит туннель VPN. В зависимости от выбранной роли рекомендуется выбирать подходящие значения для close-action и действия DPD.</p>
+<dl class="simple myst">
+<dt>Результатом неправильного выбора значения может быть нестабильная работа VPN.</dt><dd><ul class="simple">
+<li><p>Создание дублирующихся CHILD SA.</p></li>
+<li><p>Ни одна из сторон VPN не инициирует установление туннеля.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Приведённая ниже блок-схема может служить краткой справкой по комбинации close-action в зависимости от того, как настроен узел.</p>
+<figure class="align-default">
+<img alt="../../../images/IPSec_close_action_settings.webp" src="../../../images/IPSec_close_action_settings.webp" />
+</figure>
+<p>Аналогичные комбинации применимы для dead-peer-detection.</p>
+</section>
+<section id="detailed-configuration-commands">
+<h3>Подробные команды настройки<a class="headerlink" href="#detailed-configuration-commands" title="Link to this heading"></a></h3>
+<section id="psk-key-authentication">
+<h4>Аутентификация по ключу PSK<a class="headerlink" href="#psk-key-authentication" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-authentication-psk-name-dhcp-interface">
+set vpn ipsec authentication psk &lt;name&gt; dhcp-interface</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-authentication-psk-name-dhcp-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>ID для аутентификации, динамически сгенерированный из адреса DHCP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-authentication-psk-id-id">
+set vpn ipsec authentication psk id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-authentication-psk-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>статические ID для аутентификации. Как правило, локальный и удалённый адреса <code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h&gt;</span></code> или <code class="docutils literal notranslate"><span class="pre">%any</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-authentication-psk-secret-secret">
+set vpn ipsec authentication psk secret &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-authentication-psk-secret-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Предварительно заданный общий секрет, используемый в настроенном режиме <code class="docutils literal notranslate"><span class="pre">pre-shared-secret</span></code>. Секреты в кодировке Base64 разрешены, если настроен <code class="docutils literal notranslate"><span class="pre">secret-type</span> <span class="pre">base64</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-authentication-psk-secret-type-type">
+set vpn ipsec authentication psk secret-type &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-authentication-psk-secret-type-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает тип секрета:</p>
+<ul class="simple">
+<li><p><strong>plaintext</strong> — тип «простой текст» (значение по умолчанию).</p></li>
+<li><p><strong>base64</strong> — тип Base64.</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="peer-configuration">
+<h4>Настройка узла<a class="headerlink" href="#peer-configuration" title="Link to this heading"></a></h4>
+<section id="peer-authentication-commands">
+<h5>Команды аутентификации узла<a class="headerlink" href="#peer-authentication-commands" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-mode-mode">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication mode &lt;mode&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-mode-mode" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Режим аутентификации между VyOS и удалённым узлом:</p>
+<ul class="simple">
+<li><p><strong>pre-shared-secret</strong> — использовать предварительно заданную фразу общего секрета.</p></li>
+<li><p><strong>rsa</strong> — использовать простой общий ключ RSA.</p></li>
+<li><p><strong>x509</strong> — использовать инфраструктуру сертификатов для аутентификации.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-local-id-id">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication local-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-local-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>ID для локального маршрутизатора VyOS. Если задан, при аутентификации он будет отправлен удалённому узлу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-remote-id-id">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication remote-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-remote-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>ID для удалённого узла вместо использования имени или адреса узла. Полезно, если удалённый узел находится за NAT или если используется <code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">x509</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-local-key-key">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication rsa local-key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-local-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя пары ключей PKI с локальным закрытым ключом.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-remote-key-key">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication rsa remote-key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-remote-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя пары ключей PKI с удалённым открытым ключом.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-passphrase-passphrase">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication rsa passphrase &lt;passphrase&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-rsa-passphrase-passphrase" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Парольная фраза локального закрытого ключа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-use-x509-id-id">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication use-x509-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-use-x509-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использовать локальный ID из сертификата x509. Нельзя использовать, если задан <code class="docutils literal notranslate"><span class="pre">id</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-x509-ca-certificate-name">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication x509 ca-certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-x509-ca-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя сертификата CA в конфигурации PKI. Используется для аутентификации удалённого узла в режиме x509.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-x509-certificate-name">
+set vpn ipsec site-to-site peer &lt;name&gt; authentication x509 certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-authentication-x509-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя сертификата в конфигурации PKI, который будет использоваться для аутентификации локального маршрутизатора на удалённом узле.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-authentication-x509-passphrase-passphrase">
+set vpn ipsec authentication x509 passphrase &lt;passphrase&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-authentication-x509-passphrase-passphrase" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Парольная фраза закрытого ключа, если необходимо.</p>
+</div>
+</div>
+</section>
+<section id="global-peer-configuration-commands">
+<h5>Глобальные команды настройки узла<a class="headerlink" href="#global-peer-configuration-commands" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-connection-type-type">
+set vpn ipsec site-to-site peer &lt;name&gt; connection-type &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-connection-type-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Рабочий режим определяет, как обрабатывать этот процесс соединения.</p>
+<ul>
+<li><p><strong>initiate</strong> — выполняет начальное подключение к удалённому узлу сразу после настройки и после загрузки. В этом режиме соединение не будет перезапущено при разрыве, поэтому его следует использовать только вместе с DPD или другими методами отслеживания сеансов.</p></li>
+<li><p><strong>trap</strong> — не пытается немедленно инициировать соединение с удалённым узлом. Вместо этого он устанавливает trap-политику, которая запустит согласование IKE и установит сеанс IPsec, когда с локальной стороны будет отправлен соответствующий трафик. Это может быть полезно, когда нет прямого соединения с узлом из-за межсетевого экрана или NAT между локальной и удалённой сторонами.</p>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Режим <code class="docutils literal notranslate"><span class="pre">trap</span></code> не нужен в большинстве сред и при неправильном использовании может привести к путанице с соединениями или непреднамеренному поведению времени работы туннеля. Использование этого режима требует тщательного согласования с такими параметрами, как <code class="docutils literal notranslate"><span class="pre">close-action</span></code> и DPD. Для большинства развёртываний используйте <code class="docutils literal notranslate"><span class="pre">initiate</span></code> и <code class="docutils literal notranslate"><span class="pre">none</span></code>, как описано ниже.</p>
+</div>
+</li>
+<li><p><strong>none</strong> — только загружает соединение, которое затем можно инициировать вручную или использовать в качестве конфигурации ответчика.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для большинства VPN «сеть — сеть» настройте один узел с <code class="docutils literal notranslate"><span class="pre">connection-type</span> <span class="pre">initiate</span></code> (активная сторона), а другой узел — с <code class="docutils literal notranslate"><span class="pre">connection-type</span> <span class="pre">none</span></code> (пассивная сторона), чтобы обеспечить стабильное и предсказуемое поведение туннеля. При использовании <code class="docutils literal notranslate"><span class="pre">connection-type</span> <span class="pre">initiate</span></code> необходимо также настроить DPD или другой метод отслеживания сеансов (например, <code class="docutils literal notranslate"><span class="pre">close-action</span></code>) для автоматического повторного установления туннеля после разрыва. В противном случае туннель не переподключится автоматически, если он упадёт.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-default-esp-group-name">
+set vpn ipsec site-to-site peer &lt;name&gt; default-esp-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-default-esp-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя группы ESP, используемой по умолчанию для шифрования трафика. Может быть переопределено отдельными настройками для привязки туннеля или интерфейса VTI.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-description-description">
+set vpn ipsec site-to-site peer &lt;name&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Описание для этого узла.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-dhcp-interface-interface">
+set vpn ipsec site-to-site peer &lt;name&gt; dhcp-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-dhcp-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Укажите интерфейс, IP-адрес которого, полученный по DHCP для соединения IPSec с этим узлом, будет использоваться как <code class="docutils literal notranslate"><span class="pre">local-address</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-force-udp-encapsulation">
+set vpn ipsec site-to-site peer &lt;name&gt; force-udp-encapsulation</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-force-udp-encapsulation" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Принудительно инкапсулировать ESP в датаграммы UDP. Полезно, если между локальной и удалённой сторонами есть межсетевой экран или NAT, которые не пропускают обычные пакеты ESP между ними.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-ike-group-name">
+set vpn ipsec site-to-site peer &lt;name&gt; ike-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-ike-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Имя группы IKE, используемой для обмена ключами.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-ikev2-reauth-yes-no-inherit">
+set vpn ipsec site-to-site peer &lt;name&gt; ikev2-reauth &lt;yes|no|inherit&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-ikev2-reauth-yes-no-inherit" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте поведение повторной аутентификации IKEv2 для указанного узла IPsec «сеть — сеть».</strong></p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">yes</span></code>: активный канал IKE SA между двумя узлами завершается и повторно устанавливается при каждом интервале смены ключей с явной повторной проверкой идентичности каждого узла.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no</span></code> (по умолчанию): повторная аутентификация (повторная проверка идентичности) отключена для этого соседа. Активный канал IKE SA бесшовно обновляется на каждом интервале перевыпуска ключей без завершения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inherit</span></code>: сосед наследует поведение повторной аутентификации из назначенной группы IKE. Повторная аутентификация применяется только в том случае, если она явно включена в конфигурации этой группы.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-local-address-address">
+set vpn ipsec site-to-site peer &lt;name&gt; local-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-local-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Локальный IP-адрес для подключения IPsec к этому соседу. Если указано <code class="docutils literal notranslate"><span class="pre">any</span></code>, будет использоваться IP-адрес, настроенный на интерфейсе с маршрутом по умолчанию.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-remote-address-address">
+set vpn ipsec site-to-site peer &lt;name&gt; remote-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-remote-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удалённый IP-адрес или имя хоста для подключения IPsec. Адрес IPv4 или IPv6 используется, когда у соседа есть публичный статический IP-адрес. Имя хоста — это DNS-имя, которое можно использовать, когда у соседа есть публичный IP-адрес и DNS-имя, но IP-адрес может время от времени меняться.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-replay-window-size">
+set vpn ipsec site-to-site peer &lt;name&gt; replay-window &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-replay-window-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Окно защиты IPsec от повторного воспроизведения, настраиваемое для CHILD_SA (по умолчанию: 32); значение 0 отключает защиту IPsec от повторного воспроизведения.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-virtual-address-address">
+set vpn ipsec site-to-site peer &lt;name&gt; virtual-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-virtual-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Определяет виртуальный IP-адрес, который запрашивает инициатор, после чего ответчик назначает один или несколько адресов IPv4 и/или IPv6 из нескольких пулов. Шаблонные адреса 0.0.0.0 и :: запрашивают произвольный адрес; можно указать конкретные адреса.</p>
+</div>
+</div>
+</section>
+<section id="child-sas-configuration-commands">
+<h5>Команды настройки CHILD SA<a class="headerlink" href="#child-sas-configuration-commands" title="Link to this heading"></a></h5>
+<section id="policy-based-child-sas-configuration-commands">
+<h6>Команды настройки CHILD SA на основе политик<a class="headerlink" href="#policy-based-child-sas-configuration-commands" title="Link to this heading"></a></h6>
+<p>Каждый настроенный туннель в конфигурации соседа — это новый CHILD SA.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-disable">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключить этот туннель.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-esp-group-name">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; esp-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-esp-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указать группу ESP для этого CHILD SA.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-priority-number">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; priority &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-priority-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Приоритет для туннелей IPsec VPN на основе политик (меньшее значение предпочтительнее).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-protocol-name">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; protocol &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-protocol-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Определить протокол для сопоставления трафика, который должен быть зашифрован и отправлен этому соседу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-local-prefix-network">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; local prefix &lt;network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-local-prefix-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-сеть на локальной стороне.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-local-port-number">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; local port &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-local-port-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Номер локального порта. Действует только при использовании вместе с <code class="docutils literal notranslate"><span class="pre">prefix</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-remote-prefix-network">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; remote prefix &lt;network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-remote-prefix-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-сеть на удалённой стороне.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-remote-port-number">
+set vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt; remote port &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-tunnel-number-remote-port-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Номер удалённого порта. Действует только при использовании вместе с <code class="docutils literal notranslate"><span class="pre">prefix</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="route-based-child-sas-configuration-commands">
+<h6>Команды настройки CHILD SA на основе маршрутов<a class="headerlink" href="#route-based-child-sas-configuration-commands" title="Link to this heading"></a></h6>
+<p>Чтобы настроить VPN на основе маршрутов, достаточно создать интерфейс vti и привязать его к соседу. Любой трафик, который будет отправлен на интерфейс VTI, будет зашифрован и отправлен этому соседу. Использование VTI делает конфигурацию IPsec гораздо более гибкой и простой в сложных ситуациях и позволяет динамически добавлять/удалять удалённые сети, доступные через соседа, поскольку в этом режиме маршрутизатору не нужно создавать дополнительные SA/политики для каждой удалённой сети.</p>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>При использовании IPsec типа «сеть — сеть» с интерфейсами VTI обязательно отключите автоматическую установку маршрутов.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec options disable-route-autoinstall
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-bind-interface">
+set vpn ipsec site-to-site peer &lt;name&gt; vti bind &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-bind-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Интерфейс VTI для привязки к этому соседу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-esp-group-name">
+set vpn ipsec site-to-site peer &lt;name&gt; vti esp-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-esp-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Группа ESP для шифрования трафика, проходящего через этот интерфейс VTI.</p>
+</div>
+</div>
+<p>Параметры селекторов трафика для трафика, который должен проходить через интерфейс vti.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-traffic-selector-local-prefix-network">
+set vpn ipsec site-to-site peer &lt;name&gt; vti traffic-selector local prefix &lt;network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-traffic-selector-local-prefix-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Локальный префикс для интересующего трафика.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-traffic-selector-remote-prefix-network">
+set vpn ipsec site-to-site peer &lt;name&gt; vti traffic-selector remote prefix &lt;network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-site-to-site-peer-name-vti-traffic-selector-remote-prefix-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удалённый префикс для интересующего трафика.</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+</section>
+<section id="ipsec-op-mode-commands">
+<h3>Команды рабочего режима IPsec<a class="headerlink" href="#ipsec-op-mode-commands" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ike-sa">
+show vpn ike sa</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ike-sa" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает сведения об активных IKE SA.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ike-secrets">
+show vpn ike secrets</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ike-secrets" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает настроенные ключи аутентификации.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ike-status">
+show vpn ike status</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ike-status" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает состояние демона Strongswan.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ipsec-connections">
+show vpn ipsec connections</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ipsec-connections" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает сводное состояние всех настроенных IKE SA и IPsec SA.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ipsec-sa-detail">
+show vpn ipsec sa [detail]</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ipsec-sa-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает сведения об активных IPsec SA.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ipsec-status">
+show vpn ipsec status</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ipsec-status" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает состояние процесса IPsec.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ipsec-policy">
+show vpn ipsec policy</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ipsec-policy" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает криптографические политики в ядре.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpn-ipsec-state">
+show vpn ipsec state</span>
+<a class="cmdlink" href="#opcmd-show-vpn-ipsec-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает криптографическое состояние в ядре.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-ipsec">
+show log ipsec</span>
+<a class="cmdlink" href="#opcmd-show-log-ipsec" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает журналы IPsec.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-vpn-ipsec-site-to-site-all">
+reset vpn ipsec site-to-site all</span>
+<a class="cmdlink" href="#opcmd-reset-vpn-ipsec-site-to-site-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Очистить все подключения IPsec и повторно инициировать их, если VyOS настроен как инициатор.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-vpn-ipsec-site-to-site-peer-name">
+reset vpn ipsec site-to-site peer &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-vpn-ipsec-site-to-site-peer-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Очистить все IKE SA соседей вместе с IPsec SA и повторно инициировать их, если VyOS настроен как инициатор.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-vpn-ipsec-site-to-site-peer-name-tunnel-number">
+reset vpn ipsec site-to-site peer &lt;name&gt; tunnel &lt;number&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-vpn-ipsec-site-to-site-peer-name-tunnel-number" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Очистить указанный IPsec SA и повторно инициировать его, если VyOS настроен как инициатор.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-vpn-ipsec-site-to-site-peer-name-vti-number">
+reset vpn ipsec site-to-site peer &lt;name&gt; vti &lt;number&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-vpn-ipsec-site-to-site-peer-name-vti-number" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Очистить IPsec SA, привязанный к интерфейсу vti этого соседа, и повторно инициировать его, если VyOS настроен как инициатор.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-ipsec">
+restart ipsec</span>
+<a class="cmdlink" href="#opcmd-restart-ipsec" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Перезапустить демон Strongswan.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры:<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="policy-based-vpn-example">
+<h3>Пример VPN на основе политик<a class="headerlink" href="#policy-based-vpn-example" title="Link to this heading"></a></h3>
+<p><strong>PEER1:</strong></p>
+<ul class="simple">
+<li><p>Интерфейс WAN на <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">eth0</span></code>: <code class="docutils literal notranslate"><span class="pre">10.0.1.2/30</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">dum0</span></code>: <code class="docutils literal notranslate"><span class="pre">192.168.0.1/24</span></code> (для тестирования)</p></li>
+<li><p>Инициатор</p></li>
+</ul>
+<p><strong>PEER2:</strong></p>
+<ul class="simple">
+<li><p>Интерфейс WAN на <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">eth0</span></code>: <code class="docutils literal notranslate"><span class="pre">10.0.2.2/30</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">dum0</span></code>: <code class="docutils literal notranslate"><span class="pre">192.168.1.0/24</span></code> (для тестирования)</p></li>
+<li><p>Ответчик</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># PEER1
+set interfaces dummy dum0 address '192.168.0.1/32'
+set interfaces ethernet eth0 address '10.0.1.2/30'
+set protocols static route 0.0.0.0/0 next-hop 10.0.1.1
+set vpn ipsec authentication psk AUTH-PSK id '10.0.1.2'
+set vpn ipsec authentication psk AUTH-PSK id '10.0.2.2'
+set vpn ipsec authentication psk AUTH-PSK secret 'test'
+set vpn ipsec esp-group ESP-GRPOUP lifetime '3600'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 encryption 'aes256'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 hash 'sha1'
+set vpn ipsec ike-group IKE-GROUP close-action 'start'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection action 'restart'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection interval '30'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection timeout '120'
+set vpn ipsec ike-group IKE-GROUP key-exchange 'ikev1'
+set vpn ipsec ike-group IKE-GROUP lifetime '28800'
+set vpn ipsec ike-group IKE-GROUP proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE-GROUP proposal 10 encryption 'aes256'
+set vpn ipsec ike-group IKE-GROUP proposal 10 hash 'sha1'
+set vpn ipsec interface 'eth0'
+set vpn ipsec site-to-site peer PEER2 authentication local-id '10.0.1.2'
+set vpn ipsec site-to-site peer PEER2 authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer PEER2 authentication remote-id '10.0.2.2'
+set vpn ipsec site-to-site peer PEER2 connection-type 'initiate'
+set vpn ipsec site-to-site peer PEER2 default-esp-group 'ESP-GRPOUP'
+set vpn ipsec site-to-site peer PEER2 ike-group 'IKE-GROUP'
+set vpn ipsec site-to-site peer PEER2 local-address '10.0.1.2'
+set vpn ipsec site-to-site peer PEER2 remote-address '10.0.2.2'
+set vpn ipsec site-to-site peer PEER2 tunnel 0 local prefix '192.168.0.0/24'
+set vpn ipsec site-to-site peer PEER2 tunnel 0 remote prefix '192.168.1.0/24'
+
+
+# PEER2
+set interfaces dummy dum0 address '192.168.1.1/32'
+set interfaces ethernet eth0 address '10.0.2.2/30'
+set protocols static route 0.0.0.0/0 next-hop 10.0.2.1
+set vpn ipsec authentication psk AUTH-PSK id '10.0.1.2'
+set vpn ipsec authentication psk AUTH-PSK id '10.0.2.2'
+set vpn ipsec authentication psk AUTH-PSK secret 'test'
+set vpn ipsec esp-group ESP-GRPOUP lifetime '3600'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 encryption 'aes256'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 hash 'sha1'
+set vpn ipsec ike-group IKE-GROUP close-action 'none'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection action 'clear'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection interval '30'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection timeout '120'
+set vpn ipsec ike-group IKE-GROUP key-exchange 'ikev1'
+set vpn ipsec ike-group IKE-GROUP lifetime '28800'
+set vpn ipsec ike-group IKE-GROUP proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE-GROUP proposal 10 encryption 'aes256'
+set vpn ipsec ike-group IKE-GROUP proposal 10 hash 'sha1'
+set vpn ipsec interface 'eth0'
+set vpn ipsec site-to-site peer PEER1 authentication local-id '10.0.2.2'
+set vpn ipsec site-to-site peer PEER1 authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer PEER1 authentication remote-id '10.0.1.2'
+set vpn ipsec site-to-site peer PEER1 connection-type 'none'
+set vpn ipsec site-to-site peer PEER1 default-esp-group 'ESP-GRPOUP'
+set vpn ipsec site-to-site peer PEER1 ike-group 'IKE-GROUP'
+set vpn ipsec site-to-site peer PEER1 local-address '10.0.2.2'
+set vpn ipsec site-to-site peer PEER1 remote-address '10.0.1.2'
+set vpn ipsec site-to-site peer PEER1 tunnel 0 local prefix '192.168.1.0/24'
+set vpn ipsec site-to-site peer PEER1 tunnel 0 remote prefix '192.168.0.0/24'
+</pre></div>
+</div>
+<p>Показать состояние настройки IPsec VPN на основе политик:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@PEER2:~$ show vpn ike sa
+Peer ID / IP                            Local ID / IP
+------------                            -------------
+10.0.1.2 10.0.1.2                       10.0.2.2 10.0.2.2
+
+    State  IKEVer  Encrypt      Hash          D-H Group      NAT-T  A-Time  L-Time
+    -----  ------  -------      ----          ---------      -----  ------  ------
+    up     IKEv1   AES_CBC_256  HMAC_SHA1_96  MODP_2048      no     1254    25633
+
+
+vyos@srv-gw0:~$ show vpn ipsec sa
+Connection      State    Uptime    Bytes In/Out    Packets In/Out    Remote address    Remote ID    Proposal
+--------------  -------  --------  --------------  ----------------  ----------------  -----------  ----------------------------------
+PEER1-tunnel-0  up       20m42s    0B/0B           0/0               10.0.1.2          10.0.1.2     AES_CBC_256/HMAC_SHA1_96/MODP_2048
+
+vyos@PEER2:~$ show vpn ipsec connections
+Connection      State    Type    Remote address    Local TS        Remote TS       Local id    Remote id    Proposal
+--------------  -------  ------  ----------------  --------------  --------------  ----------  -----------  ----------------------------------
+PEER1           up       IKEv1   10.0.1.2          -               -               10.0.2.2    10.0.1.2     AES_CBC/256/HMAC_SHA1_96/MODP_2048
+PEER1-tunnel-0  up       IPsec   10.0.1.2          192.168.1.0/24  192.168.0.0/24  10.0.2.2    10.0.1.2     AES_CBC/256/HMAC_SHA1_96/MODP_2048
+</pre></div>
+</div>
+<p>Если на eth0 есть правила SNAT, необходимо добавить правило исключения</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># PEER1 side
+set nat source rule 10 destination address '192.168.1.0/24'
+set nat source rule 10 'exclude'
+set nat source rule 10 outbound-interface name 'eth0'
+set nat source rule 10 source address '192.168.0.0/24'
+
+# PEER2 side
+set nat source rule 10 destination address '192.168.0.0/24'
+set nat source rule 10 'exclude'
+set nat source rule 10 outbound-interface name 'eth0'
+set nat source rule 10 source address '192.168.1.0/24'
+</pre></div>
+</div>
+</section>
+<section id="route-based-vpn-example">
+<h3>Пример VPN на основе маршрутов<a class="headerlink" href="#route-based-vpn-example" title="Link to this heading"></a></h3>
+<p><strong>PEER1:</strong></p>
+<ul class="simple">
+<li><p>Интерфейс WAN на <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">eth0</span></code>: <code class="docutils literal notranslate"><span class="pre">10.0.1.2/30</span></code></p></li>
+<li><p>IP-адрес интерфейса „vti0“: <code class="docutils literal notranslate"><span class="pre">10.100.100.1/30</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">dum0</span></code>: <code class="docutils literal notranslate"><span class="pre">192.168.0.1/24</span></code> (для тестирования)</p></li>
+<li><p>Роль: инициатор</p></li>
+</ul>
+<p><strong>PEER2:</strong></p>
+<ul class="simple">
+<li><p>Интерфейс WAN на <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">eth0</span></code>: <code class="docutils literal notranslate"><span class="pre">10.0.2.2/30</span></code></p></li>
+<li><p>IP-адрес интерфейса „vti0“: <code class="docutils literal notranslate"><span class="pre">10.100.100.2/30</span></code></p></li>
+<li><p>IP-адрес интерфейса <code class="docutils literal notranslate"><span class="pre">dum0</span></code>: <code class="docutils literal notranslate"><span class="pre">192.168.1.0/24</span></code> (для тестирования)</p></li>
+<li><p>Роль: ответчик</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># PEER1
+set interfaces dummy dum0 address '192.168.0.1/32'
+set interfaces ethernet eth0 address '10.0.1.2/30'
+set interfaces vti vti0 address '10.100.100.1/30'
+set protocols static route 0.0.0.0/0 next-hop 10.0.1.1
+set protocols static route 192.168.1.0/24 next-hop 10.100.100.2
+set vpn ipsec authentication psk AUTH-PSK id '10.0.1.2'
+set vpn ipsec authentication psk AUTH-PSK id '10.0.2.2'
+set vpn ipsec authentication psk AUTH-PSK secret 'test'
+set vpn ipsec esp-group ESP-GRPOUP lifetime '3600'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 encryption 'aes256'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 hash 'sha1'
+set vpn ipsec ike-group IKE-GROUP close-action 'start'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection action 'restart'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection interval '30'
+set vpn ipsec ike-group IKE-GROUP key-exchange 'ikev2'
+set vpn ipsec ike-group IKE-GROUP lifetime  '28800'
+set vpn ipsec ike-group IKE-GROUP proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE-GROUP proposal 10 encryption 'aes256'
+set vpn ipsec ike-group IKE-GROUP proposal 10 hash 'sha1'
+set vpn ipsec interface 'eth0'
+set vpn ipsec options disable-route-autoinstall
+set vpn ipsec site-to-site peer PEER2 authentication local-id '10.0.1.2'
+set vpn ipsec site-to-site peer PEER2 authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer PEER2 authentication remote-id '10.0.2.2'
+set vpn ipsec site-to-site peer PEER2 connection-type 'initiate'
+set vpn ipsec site-to-site peer PEER2 default-esp-group 'ESP-GRPOUP'
+set vpn ipsec site-to-site peer PEER2 ike-group 'IKE-GROUP'
+set vpn ipsec site-to-site peer PEER2 local-address '10.0.1.2'
+set vpn ipsec site-to-site peer PEER2 remote-address '10.0.2.2'
+set vpn ipsec site-to-site peer PEER2 vti bind 'vti0'
+
+
+# PEER2
+set interfaces dummy dum0 address '192.168.1.1/32'
+set interfaces ethernet eth0 address '10.0.2.2/30'
+set interfaces vti vti0 address '10.100.100.2/30'
+set protocols static route 0.0.0.0/0 next-hop 10.0.2.1
+set protocols static route 192.168.0.0/24 next-hop 10.100.100.1
+set vpn ipsec authentication psk AUTH-PSK id '10.0.1.2'
+set vpn ipsec authentication psk AUTH-PSK id '10.0.2.2'
+set vpn ipsec authentication psk AUTH-PSK secret 'test'
+set vpn ipsec esp-group ESP-GRPOUP lifetime '3600'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 encryption 'aes256'
+set vpn ipsec esp-group ESP-GRPOUP proposal 10 hash 'sha1'
+set vpn ipsec ike-group IKE-GROUP close-action 'none'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection action 'clear'
+set vpn ipsec ike-group IKE-GROUP dead-peer-detection interval '30'
+set vpn ipsec ike-group IKE-GROUP key-exchange 'ikev2'
+set vpn ipsec ike-group IKE-GROUP lifetime '28800'
+set vpn ipsec ike-group IKE-GROUP proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE-GROUP proposal 10 encryption 'aes256'
+set vpn ipsec ike-group IKE-GROUP proposal 10 hash 'sha1'
+set vpn ipsec interface 'eth0'
+set vpn ipsec options disable-route-autoinstall
+set vpn ipsec site-to-site peer PEER1 authentication local-id '10.0.2.2'
+set vpn ipsec site-to-site peer PEER1 authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer PEER1 authentication remote-id '10.0.1.2'
+set vpn ipsec site-to-site peer PEER1 connection-type 'none'
+set vpn ipsec site-to-site peer PEER1 default-esp-group 'ESP-GRPOUP'
+set vpn ipsec site-to-site peer PEER1 ike-group 'IKE-GROUP'
+set vpn ipsec site-to-site peer PEER1 local-address '10.0.2.2'
+set vpn ipsec site-to-site peer PEER1 remote-address '10.0.1.2'
+set vpn ipsec site-to-site peer PEER1 vti bind 'vti0'
+</pre></div>
+</div>
+<p>Показать состояние настройки IPsec VPN на основе маршрутов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@PEER2:~$ show vpn ike sa
+Peer ID / IP                            Local ID / IP
+------------                            -------------
+10.0.1.2 10.0.1.2                       10.0.2.2 10.0.2.2
+
+    State  IKEVer  Encrypt      Hash          D-H Group      NAT-T  A-Time  L-Time
+    -----  ------  -------      ----          ---------      -----  ------  ------
+    up     IKEv2   AES_CBC_256  HMAC_SHA1_96  MODP_2048      no     404     27650
+
+vyos@PEER2:~$ show vpn ipsec sa
+Connection    State    Uptime    Bytes In/Out    Packets In/Out    Remote address    Remote ID    Proposal
+------------  -------  --------  --------------  ----------------  ----------------  -----------  ----------------------------------
+PEER1-vti     up       3m28s     0B/0B           0/0               10.0.1.2          10.0.1.2     AES_CBC_256/HMAC_SHA1_96/MODP_2048
+
+vyos@PEER2:~$ show vpn ipsec connections
+Connection    State    Type    Remote address    Local TS    Remote TS    Local id    Remote id    Proposal
+------------  -------  ------  ----------------  ----------  -----------  ----------  -----------  ----------------------------------
+PEER1         up       IKEv2   10.0.1.2          -           -            10.0.2.2    10.0.1.2     AES_CBC/256/HMAC_SHA1_96/MODP_2048
+PEER1-vti     up       IPsec   10.0.1.2          0.0.0.0/0   0.0.0.0/0    10.0.2.2    10.0.1.2     AES_CBC/256/HMAC_SHA1_96/MODP_2048
+                                               ::/0        ::/0
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipsec_general.html" class="btn btn-neutral float-left" title="Общие сведения об IPsec" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="remoteaccess_ipsec.html" class="btn btn-neutral float-right" title="VPN удалённого доступа IPSec IKEv2" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Маршрутизация между VRF через VRF Lite &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/inter-vrf-routing-vrf-lite.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="DMVPN с двумя HUB и двумя облаками" href="dmvpn-dualhub-dualcloud.html" />
+    <link rel="prev" title="PPPoE через L2TP" href="lac-lns.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="firewall.html">Примеры фильтрации</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ha.html">Практическое руководство по высокой доступности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wan-load-balancing.html">Примеры балансировщика нагрузки WAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pppoe-ipv6-basic.html">Базовая настройка PPPoE IPv6 для домашней сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Маршрутизация между VRF через VRF Lite</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#overview">Обзор</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#topology">Топология</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ip-schema">Схема IP-адресации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#rd-rt-schema">Схема RD и RT</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#configurations">Конфигурации</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#remote-networks">Удалённые сети</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#core-router">Маршрутизатор ядра</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#conclusions">Выводы</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#appendix-a">Приложение A</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#full-configuration-from-all-devices">Полная конфигурация всех устройств</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#appendix-b">Приложение B</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#route-filtering">Фильтрация маршрутов</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Шаблоны конфигураций</a></li>
+      <li class="breadcrumb-item active">Маршрутизация между VRF через VRF Lite</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/inter-vrf-routing-vrf-lite.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="inter-vrf-routing-over-vrf-lite">
+<h1>Маршрутизация между VRF через VRF Lite<a class="headerlink" href="#inter-vrf-routing-over-vrf-lite" title="Link to this heading"></a></h1>
+<p><strong>Virtual Routing and Forwarding</strong> — технология, позволяющая нескольким экземплярам таблицы маршрутизации существовать в одном устройстве. Один из ключевых аспектов <strong>VRF</strong> в том, что они не разделяют общие маршруты или интерфейсы, поэтому пакеты пересылаются только между интерфейсами, принадлежащими одному VRF.</p>
+<p>Любая информация, относящаяся к VRF, по умолчанию не передаётся между устройствами — и даже внутри одного устройства; эта техника называется <strong>VRF-Lite</strong>.</p>
+<p>Изоляция сетей — в целом хороший принцип, но бывают случаи, когда нужно, чтобы одна сеть могла обращаться к другой сети в другом VRF.</p>
+<p>Цель этого документа — рассмотреть такие случаи динамическим способом без использования MPLS-LDP.</p>
+<p>Общую информацию о L3VPN см. в главе <a class="reference internal" href="../configuration/vrf/index.html#l3vpn-vrfs"><span class="std std-ref">VRF L3VPN</span></a>.</p>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>Предположим, есть требование иметь несколько сетей.</p>
+<ul class="simple">
+<li><p>LAN 1</p></li>
+<li><p>LAN 2</p></li>
+<li><p>Управление</p></li>
+<li><p>Интернет</p></li>
+</ul>
+<p>Обе локальные сети должны иметь возможность маршрутизировать трафик между собой, в обеих будут управляемые устройства через выделенную сеть управления, и обеим нужен доступ в интернет, но LAN2 потребуется доступ к некоторому набору внешних сетей, а не ко всем. Сети управления потребуется доступ к обеим локальным сетям, но не должно быть доступа извне или наружу.</p>
+<p>Этот сценарий при обычной маршрутизации может стать кошмаром и потребовать фильтрации на множестве интерфейсов.</p>
+<p>Простое решение — использовать разные таблицы маршрутизации, или VRF, для всех сетей, чтобы сохранить ограничения маршрутизации. Но для маршрутизации между разными VRF понадобился бы кабель или логическое соединение между ними:</p>
+<ul class="simple">
+<li><p>Одно кабельное/логическое соединение между LAN1 и LAN2</p></li>
+<li><p>Одно кабельное/логическое соединение между LAN1 и интернетом</p></li>
+<li><p>Одно кабельное/логическое соединение между LAN2 и интернетом</p></li>
+<li><p>Одно кабельное/логическое соединение между LAN1 и сетью управления</p></li>
+<li><p>Одно кабельное/логическое соединение между LAN2 и сетью управления</p></li>
+</ul>
+<p>Как видим, это непрактично.</p>
+<p>Для решения этого сценария мы используем расширение протокола маршрутизации BGP, которое поможет нам с «экспортом» между VRF без необходимости в MPLS.</p>
+<p>MP-BGP, или MultiProtocol BGP, вводит два основных понятия для решения этого ограничения: - Route Distinguisher (RD): используется для различения разных VRF — называемых VPN — внутри процесса BGP. RD добавляется к каждой сети IPv4, анонсируемой в BGP для этой VPN, делая её уникальным маршрутом VPNv4. - Route Target (RT): это расширенное сообщество BGP, добавляемое к маршруту VPNv4 в процессе импорта/экспорта. Когда маршрут переходит из таблицы маршрутизации VRF в процесс BGP, к нему добавляются настроенные расширенные сообщества экспорта для этой VPN. Когда этот маршрут должен перейти из BGP в таблицу маршрутизации VRF, он пройдёт только если политика импорта данной VPN соответствует любому из добавленных к этому префиксу сообществ.</p>
+</section>
+<section id="topology">
+<h2>Топология<a class="headerlink" href="#topology" title="Link to this heading"></a></h2>
+<a class="reference internal image-reference" href="../images/inter-vrf-routing-vrf-lite.webp"><img alt="Схема топологии сети" class="align-center" src="../images/inter-vrf-routing-vrf-lite.webp" style="width: 70%;" /></a>
+<section id="ip-schema">
+<h3>Схема IP-адресации<a class="headerlink" href="#ip-schema" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>Устройство A</p></td>
+<td><p>Устройство B</p></td>
+<td><p>Сеть IPv4</p></td>
+<td><p>Сеть IPv6</p></td>
+</tr>
+<tr class="row-even"><td><p>Ядро</p></td>
+<td><p>LAN1</p></td>
+<td><p>10.1.1.0/30</p></td>
+<td><p>2001:db8::/127</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ядро</p></td>
+<td><p>LAN2</p></td>
+<td><p>172.16.2.0/30</p></td>
+<td><p>2001:db8::2/127</p></td>
+</tr>
+<tr class="row-even"><td><p>Ядро</p></td>
+<td><p>Управление</p></td>
+<td><p>192.168.3.0/30</p></td>
+<td><p>2001:db8::4/127</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ядро</p></td>
+<td><p>ISP</p></td>
+<td><p>10.2.2.0/30</p></td>
+<td><p>2001:db8::6/127</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rd-rt-schema">
+<h3>Схема RD и RT<a class="headerlink" href="#rd-rt-schema" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>VRF</p></td>
+<td><p>RD</p></td>
+<td><p>RT</p></td>
+</tr>
+<tr class="row-even"><td><p>LAN1</p></td>
+<td><p>64496:1</p></td>
+<td><p>64496:1</p></td>
+</tr>
+<tr class="row-odd"><td><p>LAN2</p></td>
+<td><p>64496:2</p></td>
+<td><p>64496:2</p></td>
+</tr>
+<tr class="row-even"><td><p>Управление</p></td>
+<td><p>64496:50</p></td>
+<td><p>64496:50</p></td>
+</tr>
+<tr class="row-odd"><td><p>Интернет</p></td>
+<td><p>64496:100</p></td>
+<td><p>64496:100</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="configurations">
+<h2>Конфигурации<a class="headerlink" href="#configurations" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Между ядром и каждым маршрутизатором LAN и управления мы используем статическую маршрутизацию, а между маршрутизатором ядра и маршрутизатором ISP — BGP, но можно использовать любой протокол динамической маршрутизации.</p>
+</div>
+<section id="remote-networks">
+<h3>Удалённые сети<a class="headerlink" href="#remote-networks" title="Link to this heading"></a></h3>
+<p>Следующий шаблон конфигурации можно использовать на каждом удалённом маршрутизаторе нашей топологии.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Interface Configuration
+set interface eth eth&lt;N&gt; address &lt;IP ADDRESS/CIDR&gt;
+
+# Static default route back to Core
+set protocols static route 0.0.0.0/0 next-hop &lt;CORE IP ADDRESS&gt;
+</pre></div>
+</div>
+</section>
+<section id="core-router">
+<h3>Маршрутизатор ядра<a class="headerlink" href="#core-router" title="Link to this heading"></a></h3>
+<section id="step-1-vrf-and-configurations-to-remote-networks">
+<h4>Шаг 1: VRF и конфигурации для удалённых сетей<a class="headerlink" href="#step-1-vrf-and-configurations-to-remote-networks" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Конфигурация</p></li>
+</ul>
+<p>Задайте имя VRF и ID таблицы, назначьте адрес интерфейсу и привяжите его к VRF. Затем добавьте статический маршрут к удалённой сети.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># VRF name and table ID (MANDATORY)
+set vrf name &lt;VRF&gt; table &lt;ID&gt;
+
+# Interface Configuration
+set interface eth eth&lt;N&gt; address &lt;IP ADDRESS/CIDR&gt;
+
+# Assign interface to VRF
+set interface eth eth&lt;N&gt; vrf &lt;VRF&gt;
+
+# Static route to remote Network
+set vrf name &lt;VRF&gt; protocols static route &lt;NETWORK/CIDR&gt; next-hop &lt;REMOTE IP ADDRESS&gt;
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Проверка</p></li>
+</ul>
+<p>Проверка таблицы маршрутизации VRF должна показать активные записи как статических, так и подключённых маршрутов. Тест PING между ядром и удалённым маршрутизатором — способ проверить связность внутри VRF.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># show ip route vrf &lt;VRF&gt;
+# show ipv6 route vrf &lt;VRF&gt;
+
+vyos@Core:~$ show ip route vrf LAN1
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF LAN1:
+S&gt;* 10.0.0.0/24 [1/0] via 10.1.1.2, eth0, weight 1, 00:05:41
+C&gt;* 10.1.1.0/30 is directly connected, eth0, 00:05:44
+
+vyos@Core:~$ show ipv6 route vrf LAN1
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF LAN1:
+C&gt;* 2001:db8::/127 is directly connected, eth0, 00:18:43
+S&gt;* 2001:db8:0:1::/64 [1/0] via 2001:db8::1, eth0, weight 1, 00:16:03
+C&gt;* fe80::/64 is directly connected, eth0, 00:18:43
+
+# ping &lt;DESTINATION&gt; vrf &lt;VRF&gt;
+
+vyos@Core:~$ ping 10.1.1.2 vrf LAN1
+PING 10.1.1.2 (10.1.1.2) 56(84) bytes of data.
+64 bytes from 10.1.1.2: icmp_seq=1 ttl=64 time=1.52 ms
+64 bytes from 10.1.1.2: icmp_seq=2 ttl=64 time=0.830 ms
+^C
+--- 10.1.1.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.830/1.174/1.518/0.344 ms
+vyos@Core:~$ ping 10.0.0.1 vrf LAN1
+PING 10.0.0.1 (10.0.0.1) 56(84) bytes of data.
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=64 time=0.785 ms
+64 bytes from 10.0.0.1: icmp_seq=2 ttl=64 time=0.948 ms
+^C
+--- 10.0.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 0.785/0.866/0.948/0.081 ms
+
+vyos@Core:~$ ping 2001:db8:0:1::1 vrf LAN1
+PING 2001:db8:0:1::1(2001:db8:0:1::1) 56 data bytes
+64 bytes from 2001:db8:0:1::1: icmp_seq=1 ttl=64 time=3.04 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=2 ttl=64 time=1.04 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=3 ttl=64 time=0.925 ms
+^C
+--- 2001:db8:0:1::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 0.925/1.665/3.035/0.969 ms
+</pre></div>
+</div>
+</section>
+<section id="step-2-bgp-configuration-for-vrf-lite">
+<h4>Шаг 2: конфигурация BGP для VRF-Lite<a class="headerlink" href="#step-2-bgp-configuration-for-vrf-lite" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Конфигурация</p></li>
+</ul>
+<p>Задайте глобальный local-as BGP, а также внутри VRF. Перераспределите статические маршруты, чтобы внести настроенные сети в процесс BGP, но по-прежнему внутри VRF.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># set BGP global local-as
+set protocols bgp system-as &lt;ASN&gt;
+
+# set BGP VRF local-as and redistribution
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; redistribute static
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Проверка</p></li>
+</ul>
+<p>Проверьте таблицу VRF BGP и убедитесь, что статические маршруты внедрены с правильной информацией next-hop.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># show ip bgp vrf &lt;VRF&gt;
+# show bgp vrf &lt;VRF&gt; ipv6
+
+vyos@Core:~$ show ip bgp vrf LAN1
+BGP table version is 3, local router ID is 10.1.1.1, vrf id 8
+Default local pref 100, local AS 64496
+Status codes:  s suppressed, d damped, h history, * valid, &gt; best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, &lt; announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          Next Hop            Metric LocPrf Weight Path
+*&gt; 10.0.0.0/24      10.1.1.2                 0         32768 ?
+
+vyos@Core# run show bgp vrf LAN1 ipv6
+BGP table version is 13, local router ID is 10.1.1.1, vrf id 8
+Default local pref 100, local AS 64496
+Status codes:  s suppressed, d damped, h history, * valid, &gt; best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, &lt; announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          Next Hop            Metric LocPrf Weight Path
+*&gt; 2001:db8:0:1::/64
+                    2001:db8::1              0         32768 ?
+</pre></div>
+</div>
+</section>
+<section id="step-3-vpn-configuration">
+<h4>Шаг 3: конфигурация VPN<a class="headerlink" href="#step-3-vpn-configuration" title="Link to this heading"></a></h4>
+<ul class="simple">
+<li><p>Конфигурация</p></li>
+</ul>
+<p>Внутри VRF мы задаём Route-Distinguisher (RD) и Route-Targets (RT), затем включаем экспорт/импорт VPN.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># set Route-distinguisher
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; rd vpn export '&lt;RD&gt;'
+
+# set route-target for import/export
+# Note: RT are a list that can be more than one community between apostrophe
+#       and separated by blank space. Ex: '&lt;RT:1&gt; &lt;RT:2&gt; &lt;RT:3&gt;'
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; route-target vpn export '&lt;RT:Export&gt;'
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; route-target vpn import '&lt;RT:Import&gt;'
+
+# Enable VPN export/import under this VRF
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; export vpn
+set vrf name &lt;VRF&gt; protocols bgp address-family &lt;AF IPv4/IPv6&gt; import vpn
+</pre></div>
+</div>
+<p>Ключевой момент: чтобы два VRF могли обмениваться данными, EXPORT rt из VRF1 должен быть в списке IMPORT rt из VRF2. Но это только в ОДНОМ направлении; для полноценного обмена EXPORT rt из VRF2 должен быть в списке IMPORT rt из VRF1.</p>
+<p>В некоторых случаях это не требуется — например, для некоторых устройств защиты от DDoS, — но большинство дизайнов маршрутизации между VRF используют описанную выше конфигурацию.</p>
+<ul class="simple">
+<li><p>Проверка</p></li>
+</ul>
+<p>После настройки всех VRF, задействованных в этой топологии, подробнее рассмотрим и таблицу BGP, и таблицу маршрутизации для VRF LAN1</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># show ip bgp vrf &lt;VRF&gt;
+# show bgp vrf &lt;VRF&gt; ipv6
+
+vyos@Core# run show ip bgp vrf LAN1
+BGP table version is 53, local router ID is 10.1.1.1, vrf id 8
+Default local pref 100, local AS 64496
+Status codes:  s suppressed, d damped, h history, * valid, &gt; best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, &lt; announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+   Network          Next Hop            Metric LocPrf Weight Path
+*&gt; 0.0.0.0/0        10.2.2.2@7&lt;                            0 64497 i
+*&gt; 10.0.0.0/24      10.1.1.2                 0         32768 ?
+*&gt; 10.2.2.0/30      10.2.2.2@7&lt;              0             0 64497 ?
+*&gt; 192.0.2.0/24     10.2.2.2@7&lt;              0             0 64497 ?
+*&gt; 192.168.0.0/24   192.168.3.2@11&lt;          0         32768 ?
+*&gt; 198.51.100.0/24  10.2.2.2@7&lt;              0             0 64497 ?
+*&gt; 203.0.113.0/24   10.2.2.2@7&lt;              0             0 64497 ?
+
+vyos@Core# run show bgp vrf LAN1 ipv6
+BGP table version is 13, local router ID is 10.1.1.1, vrf id 8
+Default local pref 100, local AS 64496
+Status codes:  s suppressed, d damped, h history, * valid, &gt; best, = multipath,
+               i internal, r RIB-failure, S Stale, R Removed
+Nexthop codes: @NNN nexthop's vrf id, &lt; announce-nh-self
+Origin codes:  i - IGP, e - EGP, ? - incomplete
+RPKI validation codes: V valid, I invalid, N Not found
+
+Network          Next Hop            Metric LocPrf Weight Path
+*&gt; ::/0             fe80::5200:ff:fe02:3@7&lt;
+                                                           0 64497 i
+*&gt; 2001:db8::6/127  fe80::5200:ff:fe02:3@7&lt;
+                                             0             0 64497 ?
+*&gt; 2001:db8:0:1::/64
+                    2001:db8::1              0         32768 ?
+*&gt; 2001:db8:0:3::/64
+                    2001:db8::5@11&lt;          0         32768 ?
+*&gt; 2001:db8:1::/48  fe80::5200:ff:fe02:3@7&lt;
+                                             0             0 64497 ?
+*&gt; 2001:db8:2::/48  fe80::5200:ff:fe02:3@7&lt;
+                                             0             0 64497 ?
+*&gt; 2001:db8:3::/48  fe80::5200:ff:fe02:3@7&lt;
+                                             0             0 64497 ?
+
+# show ip route vrf &lt;VRF&gt;
+# show ipv6 route vrf &lt;VRF&gt;
+
+vyos@Core:~$ show ip route vrf LAN1
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF LAN1:
+B&gt;* 0.0.0.0/0 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:00:38
+S&gt;* 10.0.0.0/24 [1/0] via 10.1.1.2, eth0, weight 1, 00:29:57
+C&gt;* 10.1.1.0/30 is directly connected, eth0, 00:29:59
+B   10.2.2.0/30 [20/0] via 10.2.2.2 (vrf Internet) inactive, weight 1, 00:00:38
+B&gt;* 172.16.0.0/24 [20/0] via 172.16.2.2, eth1 (vrf LAN2), weight 1, 00:00:38
+B&gt;* 192.0.2.0/24 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:00:38
+B&gt;* 198.51.100.0/24 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:00:38
+B&gt;* 203.0.113.0/24 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:00:38
+
+vyos@Core# run show ipv6 route vrf LAN1
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF LAN1:
+B&gt;* ::/0 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:07:50
+C&gt;* 2001:db8::/127 is directly connected, eth0, 05:33:43
+B&gt;* 2001:db8::6/127 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:07:50
+S&gt;* 2001:db8:0:1::/64 [1/0] via 2001:db8::1, eth0, weight 1, 05:31:03
+B&gt;* 2001:db8:0:3::/64 [20/0] via 2001:db8::5, eth2 (vrf Management), weight 1, 00:07:50
+B&gt;* 2001:db8:1::/48 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:07:50
+B&gt;* 2001:db8:2::/48 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:07:50
+B&gt;* 2001:db8:3::/48 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:07:50
+C&gt;* fe80::/64 is directly connected, eth0, 05:33:43
+</pre></div>
+</div>
+<p>Как видно в таблице BGP, каждый импортированный маршрут внедрён с символом «&#64;», за которым следует id VPN; в таблице маршрутизации VRF, если маршрут был установлен, в круглых скобках видна таблица VRF, из которой он экспортирован.</p>
+</section>
+<section id="step-4-end-to-end-verification">
+<h4>Шаг 4: сквозная проверка<a class="headerlink" href="#step-4-end-to-end-verification" title="Link to this heading"></a></h4>
+<p>Теперь выполним несколько сквозных проверок</p>
+<ul class="simple">
+<li><p>Из сети управления в LAN1/LAN2</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@Management:~$ ping 10.0.0.1 source-address 192.168.0.1
+PING 10.0.0.1 (10.0.0.1) from 192.168.0.1 : 56(84) bytes of data.
+64 bytes from 10.0.0.1: icmp_seq=1 ttl=63 time=1.93 ms
+64 bytes from 10.0.0.1: icmp_seq=2 ttl=63 time=2.12 ms
+64 bytes from 10.0.0.1: icmp_seq=3 ttl=63 time=2.12 ms
+^C
+--- 10.0.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2005ms
+rtt min/avg/max/mdev = 1.931/2.056/2.123/0.088 ms
+vyos@Management:~$ ping 172.16.0.1 source-address 192.168.0.1
+PING 172.16.0.1 (172.16.0.1) from 192.168.0.1 : 56(84) bytes of data.
+64 bytes from 172.16.0.1: icmp_seq=1 ttl=63 time=1.62 ms
+64 bytes from 172.16.0.1: icmp_seq=2 ttl=63 time=1.75 ms
+^C
+--- 172.16.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 1.621/1.686/1.752/0.065 ms
+vyos@Management:~$ ping 2001:db8:0:1::1 source-address 2001:db8:0:3::1
+PING 2001:db8:0:1::1(2001:db8:0:1::1) from 2001:db8:0:3::1 : 56 data bytes
+64 bytes from 2001:db8:0:1::1: icmp_seq=1 ttl=63 time=2.44 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=2 ttl=63 time=2.40 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=3 ttl=63 time=2.41 ms
+^C
+--- 2001:db8:0:1::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 2.399/2.418/2.442/0.017 ms
+vyos@Management:~$ ping 2001:db8:0:2::1 source-address 2001:db8:0:3::1
+PING 2001:db8:0:2::1(2001:db8:0:2::1) from 2001:db8:0:3::1 : 56 data bytes
+64 bytes from 2001:db8:0:2::1: icmp_seq=1 ttl=63 time=1.66 ms
+64 bytes from 2001:db8:0:2::1: icmp_seq=2 ttl=63 time=1.99 ms
+64 bytes from 2001:db8:0:2::1: icmp_seq=3 ttl=63 time=1.88 ms
+64 bytes from 2001:db8:0:2::1: icmp_seq=4 ttl=63 time=2.32 ms
+^C
+--- 2001:db8:0:2::1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3005ms
+rtt min/avg/max/mdev = 1.660/1.960/2.315/0.236 ms
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Из сети управления наружу (не проходит, как и задумано)</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@Management:~$ show ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+S&gt;* 0.0.0.0/0 [1/0] via 192.168.3.1, eth2, weight 1, 00:01:58
+C&gt;* 192.168.0.0/24 is directly connected, dum0, 00:02:05
+C&gt;* 192.168.3.0/30 is directly connected, eth2, 00:02:03
+vyos@Management:~$ ping 192.0.2.1
+PING 192.0.2.1 (192.0.2.1) 56(84) bytes of data.
+From 192.168.3.1 icmp_seq=1 Destination Net Unreachable
+From 192.168.3.1 icmp_seq=2 Destination Net Unreachable
+^C
+--- 192.0.2.1 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1002ms
+
+vyos@Management:~$ ping 195.51.100.1
+PING 195.51.100.1 (195.51.100.1) 56(84) bytes of data.
+From 192.168.3.1 icmp_seq=1 Destination Net Unreachable
+From 192.168.3.1 icmp_seq=2 Destination Net Unreachable
+From 192.168.3.1 icmp_seq=3 Destination Net Unreachable
+^C
+--- 195.51.100.1 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2003ms
+
+vyos@Management:~$ ping 2001:db8:1::1
+PING 2001:db8:1::1(2001:db8:1::1) 56 data bytes
+From 2001:db8::4 icmp_seq=1 Destination unreachable: No route
+From 2001:db8::4 icmp_seq=2 Destination unreachable: No route
+^C
+--- 2001:db8:1::1 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1002ms
+
+vyos@Management:~$ ping 2001:db8:2::1
+PING 2001:db8:2::1(2001:db8:2::1) 56 data bytes
+From 2001:db8::4 icmp_seq=1 Destination unreachable: No route
+From 2001:db8::4 icmp_seq=2 Destination unreachable: No route
+^C
+--- 2001:db8:2::1 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1002ms
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Из LAN1 наружу</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@LAN1:~$ ping 192.0.2.1 source-address 10.0.0.1
+PING 192.0.2.1 (192.0.2.1) from 10.0.0.1 : 56(84) bytes of data.
+64 bytes from 192.0.2.1: icmp_seq=1 ttl=63 time=1.47 ms
+64 bytes from 192.0.2.1: icmp_seq=2 ttl=63 time=1.41 ms
+64 bytes from 192.0.2.1: icmp_seq=3 ttl=63 time=1.80 ms
+^C
+--- 192.0.2.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 1.414/1.563/1.803/0.171 ms
+vyos@LAN1:~$ ping 198.51.100.1 source-address 10.0.0.1
+PING 198.51.100.1 (198.51.100.1) from 10.0.0.1 : 56(84) bytes of data.
+64 bytes from 198.51.100.1: icmp_seq=1 ttl=63 time=1.71 ms
+64 bytes from 198.51.100.1: icmp_seq=2 ttl=63 time=1.83 ms
+^C
+--- 198.51.100.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 1.705/1.766/1.828/0.061 ms
+vyos@LAN1:~$ ping 203.0.113.1 source-address 10.0.0.1
+PING 203.0.113.1 (203.0.113.1) from 10.0.0.1 : 56(84) bytes of data.
+64 bytes from 203.0.113.1: icmp_seq=1 ttl=63 time=1.25 ms
+64 bytes from 203.0.113.1: icmp_seq=2 ttl=63 time=1.88 ms
+^C
+--- 203.0.113.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 1.249/1.566/1.884/0.317 ms
+vyos@LAN1:~$ ping 2001:db8:1::1 source-address 2001:db8:0:1::1
+PING 2001:db8:1::1(2001:db8:1::1) from 2001:db8:0:1::1 : 56 data bytes
+64 bytes from 2001:db8:1::1: icmp_seq=1 ttl=63 time=2.35 ms
+64 bytes from 2001:db8:1::1: icmp_seq=2 ttl=63 time=2.29 ms
+64 bytes from 2001:db8:1::1: icmp_seq=3 ttl=63 time=2.22 ms
+^C
+--- 2001:db8:1::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 2.215/2.285/2.352/0.055 ms
+vyos@LAN1:~$ ping 2001:db8:2::1 source-address 2001:db8:0:1::1
+PING 2001:db8:2::1(2001:db8:2::1) from 2001:db8:0:1::1 : 56 data bytes
+64 bytes from 2001:db8:2::1: icmp_seq=1 ttl=63 time=1.37 ms
+64 bytes from 2001:db8:2::1: icmp_seq=2 ttl=63 time=2.68 ms
+64 bytes from 2001:db8:2::1: icmp_seq=3 ttl=63 time=2.00 ms
+^C
+--- 2001:db8:2::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 1.367/2.015/2.679/0.535 ms
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>мы используем параметр «source-address», потому что не перераспределяем подключённые интерфейсы в BGP на маршрутизаторе ядра, поэтому обратного маршрута нет и ping завершится неудачно.</p>
+</div>
+<ul class="simple">
+<li><p>Из LAN1 в LAN2</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@LAN1:~$ ping 172.16.0.1 source-address 10.0.0.1
+PING 172.16.0.1 (172.16.0.1) from 10.0.0.1 : 56(84) bytes of data.
+64 bytes from 172.16.0.1: icmp_seq=1 ttl=63 time=3.00 ms
+64 bytes from 172.16.0.1: icmp_seq=2 ttl=63 time=2.20 ms
+^C
+--- 172.16.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 2.199/2.600/3.001/0.401 ms
+vyos@LAN1:~$ ping 2001:db8:0:2::1 source 2001:db8:0:1::1
+PING 2001:db8:0:2::1(2001:db8:0:2::1) from 2001:db8:0:1::1 : 56 data bytes
+64 bytes from 2001:db8:0:2::1: icmp_seq=1 ttl=63 time=4.82 ms
+64 bytes from 2001:db8:0:2::1: icmp_seq=2 ttl=63 time=1.95 ms
+64 bytes from 2001:db8:0:2::1: icmp_seq=3 ttl=63 time=1.98 ms
+^C
+--- 2001:db8:0:2::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 1.949/2.915/4.815/1.343 ms
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="conclusions">
+<h2>Выводы<a class="headerlink" href="#conclusions" title="Link to this heading"></a></h2>
+<p>Маршрутизация между VRF — известное решение для сложных сценариев маршрутизации, позволяющее динамически «просачивать» маршруты между VRF. Рекомендуется уделить особое внимание проектированию route-target и их применению: это минимизирует будущие вмешательства, поскольку создание нового VRF автоматически даст нужный эффект в его распространении.</p>
+</section>
+<section id="appendix-a">
+<h2>Приложение A<a class="headerlink" href="#appendix-a" title="Link to this heading"></a></h2>
+<section id="full-configuration-from-all-devices">
+<h3>Полная конфигурация всех устройств<a class="headerlink" href="#full-configuration-from-all-devices" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Ядро</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '10.1.1.1/30'
+set interfaces ethernet eth0 address '2001:db8::/127'
+set interfaces ethernet eth0 vrf 'LAN1'
+set interfaces ethernet eth1 address '172.16.2.1/30'
+set interfaces ethernet eth1 address '2001:db8::2/127'
+set interfaces ethernet eth1 vrf 'LAN2'
+set interfaces ethernet eth2 address '192.168.3.1/30'
+set interfaces ethernet eth2 address '2001:db8::4/127'
+set interfaces ethernet eth2 vrf 'Management'
+set interfaces ethernet eth3 address '10.2.2.1/30'
+set interfaces ethernet eth3 address '2001:db8::6/127'
+set interfaces ethernet eth3 vrf 'Internet'
+set protocols bgp address-family ipv4-unicast
+set protocols bgp system-as '64496'
+set vrf name Internet protocols bgp address-family ipv4-unicast export vpn
+set vrf name Internet protocols bgp address-family ipv4-unicast import vpn
+set vrf name Internet protocols bgp address-family ipv4-unicast rd vpn export '64496:100'
+set vrf name Internet protocols bgp address-family ipv4-unicast route-target vpn export '64496:100'
+set vrf name Internet protocols bgp address-family ipv4-unicast route-target vpn import '64496:1 64496:2'
+set vrf name Internet protocols bgp address-family ipv6-unicast export vpn
+set vrf name Internet protocols bgp address-family ipv6-unicast import vpn
+set vrf name Internet protocols bgp address-family ipv6-unicast rd vpn export '64496:100'
+set vrf name Internet protocols bgp address-family ipv6-unicast route-target vpn export '64496:100'
+set vrf name Internet protocols bgp address-family ipv6-unicast route-target vpn import '64496:1 64496:2'
+set vrf name Internet protocols bgp neighbor 10.2.2.2 address-family ipv4-unicast
+set vrf name Internet protocols bgp neighbor 10.2.2.2 remote-as '64497'
+set vrf name Internet protocols bgp neighbor 2001:db8::7 address-family ipv6-unicast
+set vrf name Internet protocols bgp neighbor 2001:db8::7 remote-as '64497'
+set vrf name Internet table '104'
+set vrf name LAN1 protocols bgp address-family ipv4-unicast export vpn
+set vrf name LAN1 protocols bgp address-family ipv4-unicast import vpn
+set vrf name LAN1 protocols bgp address-family ipv4-unicast rd vpn export '64496:1'
+set vrf name LAN1 protocols bgp address-family ipv4-unicast redistribute static
+set vrf name LAN1 protocols bgp address-family ipv4-unicast route-target vpn export '64496:1'
+set vrf name LAN1 protocols bgp address-family ipv4-unicast route-target vpn import '64496:100 64496:50 64496:2'
+set vrf name LAN1 protocols bgp address-family ipv6-unicast export vpn
+set vrf name LAN1 protocols bgp address-family ipv6-unicast import vpn
+set vrf name LAN1 protocols bgp address-family ipv6-unicast rd vpn export '64496:1'
+set vrf name LAN1 protocols bgp address-family ipv6-unicast redistribute static
+set vrf name LAN1 protocols bgp address-family ipv6-unicast route-target vpn export '64496:1'
+set vrf name LAN1 protocols bgp address-family ipv6-unicast route-target vpn import '64496:100 64496:50 64496:2'
+set vrf name LAN1 protocols static route 10.0.0.0/24 next-hop 10.1.1.2
+set vrf name LAN1 protocols static route6 2001:db8:0:1::/64 next-hop 2001:db8::1
+set vrf name LAN1 table '101'
+set vrf name LAN2 protocols bgp address-family ipv4-unicast export vpn
+set vrf name LAN2 protocols bgp address-family ipv4-unicast import vpn
+set vrf name LAN2 protocols bgp address-family ipv4-unicast rd vpn export '64496:2'
+set vrf name LAN2 protocols bgp address-family ipv4-unicast redistribute static
+set vrf name LAN2 protocols bgp address-family ipv4-unicast route-target vpn export '64496:2'
+set vrf name LAN2 protocols bgp address-family ipv4-unicast route-target vpn import '64496:100 64496:50 64496:1'
+set vrf name LAN2 protocols bgp address-family ipv6-unicast export vpn
+set vrf name LAN2 protocols bgp address-family ipv6-unicast import vpn
+set vrf name LAN2 protocols bgp address-family ipv6-unicast rd vpn export '64496:2'
+set vrf name LAN2 protocols bgp address-family ipv6-unicast redistribute static
+set vrf name LAN2 protocols bgp address-family ipv6-unicast route-target vpn export '64496:2'
+set vrf name LAN2 protocols bgp address-family ipv6-unicast route-target vpn import '64496:100 64496:50 64496:1'
+set vrf name LAN2 protocols static route 172.16.0.0/24 next-hop 172.16.2.2
+set vrf name LAN2 protocols static route6 2001:db8:0:2::/64 next-hop 2001:db8::3
+set vrf name LAN2 table '102'
+set vrf name Management protocols bgp address-family ipv4-unicast export vpn
+set vrf name Management protocols bgp address-family ipv4-unicast import vpn
+set vrf name Management protocols bgp address-family ipv4-unicast rd vpn export '64496:50'
+set vrf name Management protocols bgp address-family ipv4-unicast redistribute static
+set vrf name Management protocols bgp address-family ipv4-unicast route-target vpn export '64496:50'
+set vrf name Management protocols bgp address-family ipv4-unicast route-target vpn import '64496:1 64496:2'
+set vrf name Management protocols bgp address-family ipv6-unicast export vpn
+set vrf name Management protocols bgp address-family ipv6-unicast import vpn
+set vrf name Management protocols bgp address-family ipv6-unicast rd vpn export '64496:50'
+set vrf name Management protocols bgp address-family ipv6-unicast redistribute static
+set vrf name Management protocols bgp address-family ipv6-unicast route-target vpn export '64496:50'
+set vrf name Management protocols bgp address-family ipv6-unicast route-target vpn import '64496:1 64496:2'
+set vrf name Management protocols static route 192.168.0.0/24 next-hop 192.168.3.2
+set vrf name Management protocols static route6 2001:db8:0:3::/64 next-hop 2001:db8::5
+set vrf name Management table '103'
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>LAN1</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '10.0.0.1/24'
+set interfaces dummy dum0 address '2001:db8:0:1::1/64'
+set interfaces ethernet eth0 address '10.1.1.2/30'
+set interfaces ethernet eth0 address '2001:db8::1/127'
+set protocols static route 0.0.0.0/0 next-hop 10.1.1.1
+set protocols static route6 ::/0 next-hop 2001:db8::1
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>LAN2</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '172.16.0.1/24'
+set interfaces dummy dum0 address '2001:db8:0:2::1/64'
+set interfaces ethernet eth1 address '172.16.2.2/30'
+set interfaces ethernet eth1 address '2001:db8::3/127'
+set protocols static route 0.0.0.0/0 next-hop 172.16.2.1
+set protocols static route6 ::/0 next-hop 2001:db8::2
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Управление</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '192.168.0.1/24'
+set interfaces dummy dum0 address '2001:db8:0:3::1/64'
+set interfaces ethernet eth2 address '192.168.3.2/30'
+set interfaces ethernet eth2 address '2001:db8::5/127'
+set protocols static route 0.0.0.0/0 next-hop 192.168.3.1
+set protocols static route6 ::/0 next-hop 2001:db8::4
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>ISP</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '192.0.2.1/24'
+set interfaces dummy dum0 address '2001:db8:1::1/48'
+set interfaces dummy dum1 address '198.51.100.1/24'
+set interfaces dummy dum1 address '2001:db8:2::1/48'
+set interfaces dummy dum2 address '203.0.113.1/24'
+set interfaces dummy dum2 address '2001:db8:3::1/48'
+set interfaces ethernet eth3 address '10.2.2.2/30'
+set interfaces ethernet eth3 address '2001:db8::7/127'
+set protocols bgp address-family ipv4-unicast redistribute connected
+set protocols bgp address-family ipv6-unicast redistribute connected
+set protocols bgp system-as '64497'
+set protocols bgp neighbor 10.2.2.1 address-family ipv4-unicast default-originate
+set protocols bgp neighbor 10.2.2.1 remote-as '64496'
+set protocols bgp neighbor 2001:db8::6 address-family ipv6-unicast default-originate
+set protocols bgp neighbor 2001:db8::6 remote-as '64496'
+set protocols static route 0.0.0.0/0 next-hop 10.2.2.1
+set protocols static route6 ::/0 next-hop 2001:db8::6
+</pre></div>
+</div>
+</section>
+</section>
+<section id="appendix-b">
+<h2>Приложение B<a class="headerlink" href="#appendix-b" title="Link to this heading"></a></h2>
+<section id="route-filtering">
+<h3>Фильтрация маршрутов<a class="headerlink" href="#route-filtering" title="Link to this heading"></a></h3>
+<p>При импорте маршрутов с помощью MP-BGP можно отфильтровать их часть до того, как они будут внедрены в таблицу BGP. Один из самых распространённых случаев — использовать route-map с prefix-list.</p>
+<ul class="simple">
+<li><p>Конфигурация</p></li>
+</ul>
+<p>Сначала создаём prefix-list и добавляем в него все нужные маршруты.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># set both ipv4 and ipv6 policies
+
+set policy prefix-list LAN2-Internet rule 1 action 'permit'
+set policy prefix-list LAN2-Internet rule 1 le '24'
+set policy prefix-list LAN2-Internet rule 1 prefix '198.51.0.0/16'
+set policy prefix-list LAN2-Internet rule 2 action 'permit'
+set policy prefix-list LAN2-Internet rule 2 prefix '192.0.2.0/24'
+set policy prefix-list LAN2-Internet rule 3 action 'permit'
+set policy prefix-list LAN2-Internet rule 3 prefix '192.168.0.0/24'
+set policy prefix-list LAN2-Internet rule 4 action 'permit'
+set policy prefix-list LAN2-Internet rule 4 prefix '10.0.0.0/24'
+
+set policy prefix-list6 LAN2-Internet-v6 rule 1 action 'permit'
+set policy prefix-list6 LAN2-Internet-v6 rule 1 prefix '2001:db8:1::/48'
+set policy prefix-list6 LAN2-Internet-v6 rule 2 action 'permit'
+set policy prefix-list6 LAN2-Internet-v6 rule 2 prefix '2001:db8:2::/48'
+set policy prefix-list6 LAN2-Internet-v6 rule 3 action 'permit'
+set policy prefix-list6 LAN2-Internet-v6 rule 3 prefix '2001:db8:0:3::/64'
+set policy prefix-list6 LAN2-Internet-v6 rule 4 action 'permit'
+set policy prefix-list6 LAN2-Internet-v6 rule 4 prefix '2001:db8:0:1::/64'
+</pre></div>
+</div>
+<p>Затем добавьте route-map со ссылкой на указанный выше prefix. Учтите, что действия внутри prefix определяют, какие маршруты будут затронуты действиями внутри правил route-map.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set policy route-map LAN2-Internet rule 1 action 'permit'
+set policy route-map LAN2-Internet rule 1 match ip address prefix-list 'LAN2-Internet'
+
+set policy route-map LAN2-Internet-v6 rule 1 action 'permit'
+set policy route-map LAN2-Internet-v6 rule 1 match ipv6 address prefix-list 'LAN2-Internet-v6'
+</pre></div>
+</div>
+<p>Мы используем подход «белого списка», разрешая только необходимое. Если нужен подход «чёрного списка», придётся изменить действие в route-map на deny, НО добавить правило, разрешающее остальное, из-за неявного deny в route-map.</p>
+<p>Затем нужно привязать политику к процессу BGP. Это делается в операторе import в том VRF, который нужно фильтровать.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vrf name LAN2 protocols bgp address-family ipv4-unicast route-map vpn import 'LAN2-Internet'
+set vrf name LAN2 protocols bgp address-family ipv6-unicast route-map vpn import 'LAN2-Internet-v6'
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Проверка</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># show ip route vrf LAN2
+
+B&gt;* 10.0.0.0/24 [20/0] via 10.1.1.2, eth0 (vrf LAN1), weight 1, 00:45:28
+S&gt;* 172.16.0.0/24 [1/0] via 172.16.2.2, eth1, weight 1, 00:45:32
+C&gt;* 172.16.2.0/30 is directly connected, eth1, 00:45:39
+B&gt;* 192.0.2.0/24 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:45:24
+B&gt;* 192.168.0.0/24 [20/0] via 192.168.3.2, eth2 (vrf Management), weight 1, 00:45:27
+B&gt;* 198.51.100.0/24 [20/0] via 10.2.2.2, eth3 (vrf Internet), weight 1, 00:45:24
+
+# show ipv6 route vrf LAN2
+
+C&gt;* 2001:db8::2/127 is directly connected, eth1, 00:46:26
+B&gt;* 2001:db8:0:1::/64 [20/0] via 2001:db8::1, eth0 (vrf LAN1), weight 1, 00:46:17
+S&gt;* 2001:db8:0:2::/64 [1/0] via 2001:db8::3, eth1, weight 1, 00:46:21
+B&gt;* 2001:db8:0:3::/64 [20/0] via 2001:db8::5, eth2 (vrf Management), weight 1, 00:46:16
+B&gt;* 2001:db8:1::/48 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:46:13
+B&gt;* 2001:db8:2::/48 [20/0] via fe80::5200:ff:fe02:3, eth3 (vrf Internet), weight 1, 00:46:13
+C&gt;* fe80::/64 is directly connected, eth1, 00:46:27
+</pre></div>
+</div>
+<p>Как видно, даже если у VRF LAN1 и LAN2 одинаковые import RT, мы можем выбирать, какие маршруты действительно импортируются и устанавливаются.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="lac-lns.html" class="btn btn-neutral float-left" title="PPPoE через L2TP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="dmvpn-dualhub-dualcloud.html" class="btn btn-neutral float-right" title="DMVPN с двумя HUB и двумя облаками" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The IPoE server provides managed IP connectivity to subscribers over Ethernet, authenticating them, assigning addresses, and enforcing per-subscriber bandwidth limits. " name="description" />
+<meta content="ipoe-server, ipoe, radius, dhcp, coa, prefix-delegation, vlan" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сервер IPoE &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/ipoe-server.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="LLDP" href="lldp.html" />
+    <link rel="prev" title="HTTP API" href="https.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Сервер IPoE</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Сервер IPoE</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/ipoe-server.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ipoe-server">
+<span id="id1"></span><h1>Сервер IPoE<a class="headerlink" href="#ipoe-server" title="Link to this heading"></a></h1>
+<p>Сервер <abbr title="IP over Ethernet">IPoE</abbr> обеспечивает управляемое IP-подключение абонентов, подключённых через сеть Ethernet. Провайдеры услуг используют его для аутентификации отдельных абонентов, назначения им IP-адресов, учёта их трафика и обеспечения ограничений полосы пропускания для каждого абонента. В отличие от PPPoE, IPoE не требует клиента сеанса на устройстве абонента. Абонент подключается к сети, получает IP-адрес от сервера через DHCP, и с этого момента соединением управляет сервер.</p>
+<p>Сервер IPoE настраивается в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">ipoe-server</span></code>. Он прослушивает настроенные интерфейсы и запускает сеансы в соответствии с параметром интерфейса <code class="docutils literal notranslate"><span class="pre">start-session</span></code>: при получении сообщения DHCPv4 Discover, при получении IP-пакета от неизвестного адреса источника (так называемого неклассифицированного пакета) или автоматически при поднятии интерфейса. Сеансы аутентифицируются одним из следующих способов: локально, через сервер <abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> или без аутентификации.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Большинство изменений конфигурации нельзя применить во время работы. Каждый commit, изменяющий конфигурацию <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">ipoe-server</span></code>, перезапускает сервер, что завершает все активные сеансы IPoE.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="interfaces">
+<h3>Интерфейсы<a class="headerlink" href="#interfaces" title="Link to this heading"></a></h3>
+<p>Используйте следующие команды, чтобы настроить интерфейсы, на которых сервер IPoE принимает клиентов, и способ запуска на них сеансов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface">
+set service ipoe-server interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, на котором сервер IPoE прослушивает запросы DHCPv4 или неклассифицированные пакеты.</strong></p>
+<p>Повторите команду, чтобы прослушивать несколько интерфейсов.</p>
+<p>Для сервера IPoE должен быть настроен хотя бы один интерфейс. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-mode-l2-l3">
+set service ipoe-server interface &lt;interface&gt; mode &lt;l2 | l3&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-mode-l2-l3" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте режим подключения клиентов для указанного интерфейса:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">l2</span></code>: клиенты находятся в той же подсети, что и интерфейс.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">l3</span></code>: клиенты находятся за промежуточным маршрутизатором, в другой подсети, отличной от подсети интерфейса.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">l2</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 mode l3
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-network-shared-vlan">
+set service ipoe-server interface &lt;interface&gt; network &lt;shared | vlan&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-network-shared-vlan" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Определите сетевую модель для клиентов IPoE на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">shared</span></code>: клиенты используют одну общую сеть.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vlan</span></code>: у каждого клиента отдельный VLAN.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">shared</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 network vlan
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-vlan-1-4094-start-end">
+set service ipoe-server interface &lt;interface&gt; vlan &lt;1-4094 | start-end&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-vlan-1-4094-start-end" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте идентификатор VLAN или диапазон VLAN, обслуживаемый на указанном интерфейсе.</strong></p>
+<p>Тогда сервер принимает клиентов на соответствующих VLAN-интерфейсах (например, <code class="docutils literal notranslate"><span class="pre">eth1.100</span></code>), а не на базовом интерфейсе (например, <code class="docutils literal notranslate"><span class="pre">eth1</span></code>).</p>
+<p>Повторите команду, чтобы добавить несколько идентификаторов или диапазонов VLAN.</p>
+<p>Этот параметр нельзя использовать вместе с <code class="docutils literal notranslate"><span class="pre">client-subnet</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 vlan 100
+set service ipoe-server interface eth1 vlan 200-300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-vlan-mon">
+set service ipoe-server interface &lt;interface&gt; vlan-mon</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-vlan-mon" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите автоматическое создание VLAN-интерфейсов, соответствующих <code class="docutils literal notranslate"><span class="pre">vlan</span></code>.</strong></p>
+<p>Требует, чтобы на том же интерфейсе был задан <code class="docutils literal notranslate"><span class="pre">vlan</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 vlan-mon
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-start-session-auto-dhcp-unclassified-packet">
+set service ipoe-server interface &lt;interface&gt; start-session &lt;auto | dhcp | unclassified-packet&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-start-session-auto-dhcp-unclassified-packet" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте событие, запускающее сеанс IPoE на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dhcp</span></code>: сеанс запускается при получении сообщения DHCPv4 Discover.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unclassified-packet</span></code>: сеанс запускается при получении неклассифицированного пакета.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto</span></code>: сеанс запускается автоматически, без ожидания сообщения DHCPv4 Discover или неклассифицированного пакета. Обычно используется вместе с <code class="docutils literal notranslate"><span class="pre">vlan</span></code> и <code class="docutils literal notranslate"><span class="pre">vlan-mon</span></code>.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">dhcp</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 start-session unclassified-packet
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-client-subnet-x-x-x-x-x">
+set service ipoe-server interface &lt;interface&gt; client-subnet &lt;x.x.x.x/x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-client-subnet-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальную подсеть IPv4, из которой сервер IPoE назначает адреса клиентам на указанном интерфейсе.</strong></p>
+<p>Первый адрес подсети используется как адрес маршрутизатора.</p>
+<p>Этот параметр нельзя использовать вместе с <code class="docutils literal notranslate"><span class="pre">vlan</span></code>. Для более гибкого назначения адресов используйте вместо него <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 client-subnet 192.0.2.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-external-dhcp-dhcp-relay-ipv4-address">
+set service ipoe-server interface &lt;interface&gt; external-dhcp dhcp-relay &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-external-dhcp-dhcp-relay-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Пересылать запросы DHCPv4, полученные на указанном интерфейсе, на указанный внешний сервер DHCP.</strong></p>
+<p>На интерфейсе также должен быть настроен <code class="docutils literal notranslate"><span class="pre">external-dhcp</span> <span class="pre">giaddr</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 external-dhcp dhcp-relay 198.51.100.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-external-dhcp-giaddr-ipv4-address">
+set service ipoe-server interface &lt;interface&gt; external-dhcp giaddr &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-external-dhcp-giaddr-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IP-адрес агента ретрансляции (giaddr), используемый при пересылке запросов DHCPv4 на внешний сервер DHCP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 external-dhcp giaddr 192.0.2.1
+</pre></div>
+</div>
+</section>
+<section id="authentication">
+<h3>Аутентификация<a class="headerlink" href="#authentication" title="Link to this heading"></a></h3>
+<p>Сервер IPoE аутентифицирует сеансы локально, через RADIUS или вообще без аутентификации. При локальной аутентификации клиент идентифицируется по совокупности интерфейса, на котором запускается сеанс (например, <code class="docutils literal notranslate"><span class="pre">eth1.100</span></code>), и MAC-адреса клиента. Оба значения сопоставляются с записями, настроенными с помощью <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">interface</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-mode-local-radius-noauth">
+set service ipoe-server authentication mode &lt;local | radius | noauth&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-mode-local-radius-noauth" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте режим аутентификации, используемый сервером IPoE для всех клиентских сеансов:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">local</span></code>: аутентифицирует сеансы по записям интерфейса и MAC-адреса, настроенным с помощью <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">interface</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: аутентифицирует сеансы на настроенных серверах RADIUS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">noauth</span></code>: принимает сеансы без аутентификации.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">local</span></code>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>В режимах <code class="docutils literal notranslate"><span class="pre">local</span></code> и <code class="docutils literal notranslate"><span class="pre">noauth</span></code> должен быть настроен источник адресов: <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>, <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>, <code class="docutils literal notranslate"><span class="pre">client-subnet</span></code> для интерфейса или внешняя ретрансляция DHCP. В противном случае commit завершается ошибкой.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication mode radius
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address">
+set service ipoe-server authentication interface &lt;interface&gt; mac &lt;mac-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Создайте локальную запись аутентификации IPoE для указанного интерфейса и MAC-адреса.</strong></p>
+<p>Повторите команду для каждого клиента.</p>
+<p>Если режим аутентификации — <code class="docutils literal notranslate"><span class="pre">local</span></code>, должна быть настроена хотя бы одна запись. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication interface eth1.100 mac 00:00:5e:00:53:01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-vlan-1-4094">
+set service ipoe-server authentication interface &lt;interface&gt; mac &lt;mac-address&gt; vlan &lt;1-4094&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-vlan-1-4094" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте запись интерфейса/MAC одним VLAN.</strong></p>
+<p>Тогда клиент авторизуется только на соответствующем VLAN-подинтерфейсе. Например, <code class="docutils literal notranslate"><span class="pre">interface</span> <span class="pre">eth1</span> <span class="pre">…</span> <span class="pre">vlan</span> <span class="pre">100</span></code> авторизует клиента только тогда, когда его трафик поступает на <code class="docutils literal notranslate"><span class="pre">eth1.100</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication interface eth1 mac 00:00:5e:00:53:01 vlan 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-ip-address-ipv4-address">
+set service ipoe-server authentication interface &lt;interface&gt; mac &lt;mac-address&gt; ip-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-ip-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Назначьте фиксированный адрес IPv4 клиенту с указанным MAC-адресом.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication interface eth1.100 mac 00:00:5e:00:53:01 ip-address 192.0.2.50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-rate-limit-download-1-4294967295">
+set service ipoe-server authentication interface &lt;interface&gt; mac &lt;mac-address&gt; rate-limit download &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-rate-limit-download-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте ограничение полосы пропускания на скачивание в кбит/с для клиента с указанным MAC-адресом.</strong></p>
+<p>Чтобы ограничение применялось, должны быть настроены и <code class="docutils literal notranslate"><span class="pre">download</span></code>, и <code class="docutils literal notranslate"><span class="pre">upload</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication interface eth1.100 mac 00:00:5e:00:53:01 rate-limit download 50000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-rate-limit-upload-1-4294967295">
+set service ipoe-server authentication interface &lt;interface&gt; mac &lt;mac-address&gt; rate-limit upload &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-interface-interface-mac-mac-address-rate-limit-upload-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте ограничение полосы пропускания на отдачу в кбит/с для клиента с указанным MAC-адресом.</strong></p>
+<p>Чтобы ограничение применялось, должны быть настроены и <code class="docutils literal notranslate"><span class="pre">download</span></code>, и <code class="docutils literal notranslate"><span class="pre">upload</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication interface eth1.100 mac 00:00:5e:00:53:01 rate-limit upload 10000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-lua-file-filename">
+set service ipoe-server lua-file &lt;filename&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-lua-file-filename" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте файл сценария Lua, используемый для формирования имён пользователей сеансов из DHCP-пакетов клиентов.</strong></p>
+<p>Файл должен находиться в каталоге <code class="docutils literal notranslate"><span class="pre">/config/scripts</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server lua-file /config/scripts/ipoe-username.lua
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-interface-interface-lua-username-function-name">
+set service ipoe-server interface &lt;interface&gt; lua-username &lt;function-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-interface-interface-lua-username-function-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя функции Lua, используемой для формирования имени пользователя сеанса для клиентов на указанном интерфейсе.</strong></p>
+<p>Требует, чтобы был задан <code class="docutils literal notranslate"><span class="pre">lua-file</span></code>, и доступен только при аутентификации через RADIUS. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server interface eth1 lua-username username_from_option82
+</pre></div>
+</div>
+</section>
+<section id="radius">
+<h3>RADIUS<a class="headerlink" href="#radius" title="Link to this heading"></a></h3>
+<p>Чтобы использовать аутентификацию RADIUS, установите режим аутентификации <code class="docutils literal notranslate"><span class="pre">radius</span></code> и настройте хотя бы один сервер RADIUS с его общим секретом. Записи, настроенные для локальной аутентификации, остаются в конфигурации, но в этом режиме не используются.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-key-secret">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сервер RADIUS с его общим секретом для аутентификации и учёта.</strong></p>
+<p>Общий секрет может содержать до 128 символов.</p>
+<p>Повторите команду, чтобы настроить несколько серверов. Запросы распределяются между серверами в соответствии с их приоритетом. Неотвечающий сервер пропускается на время, заданное параметром <code class="docutils literal notranslate"><span class="pre">fail-time</span></code>, а серверы, помеченные как <code class="docutils literal notranslate"><span class="pre">backup</span></code>, используются только когда все остальные серверы недоступны.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Серверы RADIUS обычно ограничивают, какие клиенты могут отправлять запросы. Убедитесь, что маршрутизатор VyOS (его адрес источника RADIUS) присутствует в списке клиентов сервера.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 key 'radius-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-port-1-65535">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте UDP-порт, используемый для запросов аутентификации к указанному серверу RADIUS.</strong></p>
+<p>По умолчанию — 1812.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 port 1645
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; acct-port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте UDP-порт, используемый для запросов учёта к указанному серверу RADIUS.</strong></p>
+<p>По умолчанию — 1813.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 acct-port 1646
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-disable">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите указанный сервер RADIUS, не удаляя его из конфигурации.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-disable-accounting">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; disable-accounting</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-disable-accounting" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите учёт RADIUS для указанного сервера.</strong></p>
+<p>Запросы аутентификации по-прежнему отправляются на сервер.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 disable-accounting
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-fail-time-0-600">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; fail-time &lt;0-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-fail-time-0-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Помечать указанный сервер RADIUS как недоступный на заданное время в секундах после того, как он не ответил.</strong></p>
+<p>По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 fail-time 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-priority-1-255">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; priority &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-priority-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте приоритет (вес) указанного сервера, используемый для распределения запросов при настройке нескольких серверов RADIUS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 priority 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-backup">
+set service ipoe-server authentication radius server &lt;ipv4-address&gt; backup</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-server-ipv4-address-backup" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте указанный сервер RADIUS как резервный, используемый только когда все остальные серверы RADIUS недоступны.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius server 198.51.100.9 backup
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-source-address-ipv4-address">
+set service ipoe-server authentication radius source-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-source-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес источника IPv4, используемый во всех запросах к серверам RADIUS.</strong></p>
+<p>Адрес должен существовать на маршрутизаторе. Обычно используется адрес loopback- или dummy-интерфейса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius source-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-timeout-1-60">
+set service ipoe-server authentication radius timeout &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-timeout-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время ожидания ответа на запросы Access-Request и Accounting-Request, отправленные серверу RADIUS, в секундах.</strong></p>
+<p>Если ответ не приходит за это время, запрос отправляется повторно. Количество попыток ограничено параметром <code class="docutils literal notranslate"><span class="pre">max-try</span></code>.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius timeout 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-max-try-1-20">
+set service ipoe-server authentication radius max-try &lt;1-20&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-max-try-1-20" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное количество попыток отправки запросов Access-Request и Accounting-Request серверу RADIUS.</strong></p>
+<p>После такого числа попыток без ответа сервер считается неотвечающим.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius max-try 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-acct-timeout-0-60">
+set service ipoe-server authentication radius acct-timeout &lt;0-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-acct-timeout-0-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время ожидания ответа на пакеты учёта Interim-Update перед завершением сеанса, в секундах.</strong></p>
+<p>Значение 0 сохраняет сеанс активным независимо от ответов учёта.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius acct-timeout 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-accounting-interim-interval-1-3600">
+set service ipoe-server authentication radius accounting-interim-interval &lt;1-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-accounting-interim-interval-1-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал отправки пакетов учёта Interim-Update серверу RADIUS в секундах.</strong></p>
+<p>Значение может быть переопределено атрибутом <code class="docutils literal notranslate"><span class="pre">Acct-Interim-Interval</span></code>, полученным от сервера RADIUS.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius accounting-interim-interval 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-acct-interim-jitter-1-60">
+set service ipoe-server authentication radius acct-interim-jitter &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-acct-interim-jitter-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальный джиттер в секундах, применяемый к <code class="docutils literal notranslate"><span class="pre">accounting-interim-interval</span></code>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius acct-interim-jitter 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-nas-identifier-identifier">
+set service ipoe-server authentication radius nas-identifier &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-nas-identifier-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте значение, которое сервер IPoE отправляет серверу RADIUS в атрибуте NAS-Identifier.</strong></p>
+<p>Сервер IPoE принимает входящие запросы <abbr title="Change of Authorization">CoA</abbr> и Disconnect от сервера RADIUS, только если они содержат совпадающее значение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius nas-identifier ipoe-gw01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-nas-ip-address-ipv4-address">
+set service ipoe-server authentication radius nas-ip-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-nas-ip-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес IPv4, который сервер IPoE отправляет серверу RADIUS в атрибуте NAS-IP-Address.</strong></p>
+<p>Сервер IPoE принимает входящие запросы CoA и Disconnect от сервера RADIUS, только если они содержат совпадающий адрес.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius nas-ip-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-message-authenticator-include-access-request">
+set service ipoe-server authentication radius message-authenticator include-access-request</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-message-authenticator-include-access-request" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включать атрибут RADIUS Message-Authenticator в пакеты Access-Request.</strong> Сервер RADIUS должен поддерживать этот атрибут в запросах. По умолчанию пакеты Access-Request не содержат этот атрибут.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-message-authenticator-require-access-response">
+set service ipoe-server authentication radius message-authenticator require-access-response</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-message-authenticator-require-access-response" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Требовать действительный атрибут Message-Authenticator в пакетах Access-Accept, Access-Reject и Access-Challenge.</strong> Настройте сервер RADIUS на включение этого атрибута в свои ответы.</p>
+<p>По умолчанию ответы без Message-Authenticator принимаются после обычной проверки Response Authenticator. Если Message-Authenticator присутствует, он проверяется независимо от того, включён ли <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code>. Если параметр включён, ответы без действительного Message-Authenticator отклоняются.</p>
+<p>Если <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code> включён без <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code>, выдаётся предупреждение, поскольку некоторые серверы RADIUS могут опускать этот атрибут в ответах.</p>
+<p>Для защиты от <a class="reference external" href="https://github.com/advisories/GHSA-3g8x-wqfp-q876">Blast-RADIUS</a> включите и <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code>, и <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code>. Также настройте сервер RADIUS на обязательную проверку Message-Authenticator в пакетах Access-Request и на включение действительного Message-Authenticator в ответы Access-Accept, Access-Reject и Access-Challenge.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-server-ipv4-address">
+set service ipoe-server authentication radius dynamic-author server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный адрес IPv4, на котором сервер <abbr title="Dynamic Authorization Extension">DAE</abbr> принимает запросы CoA и Disconnect от RADIUS.</strong></p>
+<p>Сервер DAE позволяет серверу RADIUS повторно авторизовать или отключать активные сеансы.</p>
+<p>Также должен быть настроен <code class="docutils literal notranslate"><span class="pre">dynamic-author</span> <span class="pre">key</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius dynamic-author server 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-port-1-65535">
+set service ipoe-server authentication radius dynamic-author port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте UDP-порт, на котором сервер DAE принимает запросы.</strong></p>
+<p>По умолчанию — 1700.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius dynamic-author port 3799
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-key-secret">
+set service ipoe-server authentication radius dynamic-author key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-dynamic-author-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте общий секрет для сервера DAE.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius dynamic-author key 'coa-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-enable">
+set service ipoe-server authentication radius rate-limit enable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите шейпинг полосы пропускания клиентских сеансов на основе информации о скорости, полученной от сервера RADIUS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius rate-limit enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-attribute-attribute">
+set service ipoe-server authentication radius rate-limit attribute &lt;attribute&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-attribute-attribute" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, какой атрибут RADIUS содержит информацию о скорости.</strong></p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">Filter-Id</span></code>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Пользовательский атрибут ограничения скорости должен быть определён в словарях RADIUS как сервера RADIUS, так и VyOS.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius rate-limit attribute Mikrotik-Rate-Limit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-vendor-vendor">
+set service ipoe-server authentication radius rate-limit vendor &lt;vendor&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-vendor-vendor" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте производителя RADIUS, чей атрибут, специфичный для производителя, содержит информацию о скорости.</strong></p>
+<p>Словарь производителя должен присутствовать в <code class="docutils literal notranslate"><span class="pre">/usr/share/accel-ppp/radius</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius rate-limit vendor Mikrotik
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-multiplier-0-001-1000">
+set service ipoe-server authentication radius rate-limit multiplier &lt;0.001-1000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-authentication-radius-rate-limit-multiplier-0-001-1000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте множитель, применяемый к значениям скорости, полученным от сервера RADIUS.</strong></p>
+<p>По умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server authentication radius rate-limit multiplier 0.001
+</pre></div>
+</div>
+<!--
+Excluded: set service ipoe-server authentication radius preallocate-vif
+This option only applies to PPP-based services and has no effect on the IPoE
+server, so it is intentionally left undocumented.
+-->
+</section>
+<section id="radius-attributes">
+<h3>Атрибуты RADIUS<a class="headerlink" href="#radius-attributes" title="Link to this heading"></a></h3>
+<p>При включении в ответ RADIUS перечисленные ниже атрибуты определяют назначение IP-адреса и префикса клиента и имеют приоритет над соответствующими локальными настройками. Если атрибут отсутствует, применяется локальная конфигурация.</p>
+<p>В следующей таблице описано поведение при выделении адресов для различных атрибутов RADIUS:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Атрибут RADIUS</p></th>
+<th class="head"><p>Поведение при выделении с атрибутом RADIUS</p></th>
+<th class="head"><p>Поведение при выделении без атрибута RADIUS</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-IP-Address</span></code></p></td>
+<td><p>Адрес IPv4, содержащийся в атрибуте, назначается клиенту напрямую. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.50</span></code></p></td>
+<td><p>Адрес IPv4 назначается из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> из <code class="docutils literal notranslate"><span class="pre">IPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-Pool</span></code></p></td>
+<td><p>Адрес IPv4 назначается из пула с именем, указанным значением атрибута, и определённого с помощью <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">198.51.100.20</span></code> из <code class="docutils literal notranslate"><span class="pre">PREMIUM-V4</span></code></p></td>
+<td><p>Адрес IPv4 назначается из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> из <code class="docutils literal notranslate"><span class="pre">IPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code></p></td>
+<td><p>Адрес IPv6 назначается из диапазонов префиксов пула с именем, указанным значением атрибута, и определённого с помощью <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa::20</span></code> из префикса <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa::/48</span></code> пула <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>Адрес IPv6 назначается из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:8002::5</span></code> из <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code></p></td>
+<td><p>Делегированный префикс назначается из диапазонов делегирования пула с именем, указанным значением атрибута, и определённого с помощью <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb:100::/56</span></code> из диапазона делегирования <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb::/48</span></code> пула <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>Делегированный префикс назначается из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:8003::/56</span></code> из <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code> и <code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code> определены в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6911">RFC 6911</a>. Если ваш сервер RADIUS ещё не определяет их, добавьте их в его словарь RADIUS, используя определения из <a class="reference external" href="https://github.com/accel-ppp/accel-ppp/blob/master/accel-pppd/radius/dict/dictionary.rfc6911">словаря RFC 6911 accel-ppp</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Сеанс можно поместить в <abbr title="Virtual Routing and Forwarding">VRF</abbr> с помощью пакета RADIUS Access-Accept или переместить в другой VRF с помощью запроса CoA, используя атрибут <code class="docutils literal notranslate"><span class="pre">Accel-VRF-Name</span></code>. Это специфичный для производителя атрибут ACCEL-PPP. Определите его на своём сервере RADIUS.</p>
+</div>
+</section>
+<section id="ipv4-address-assignment">
+<h3>Назначение адресов IPv4<a class="headerlink" href="#ipv4-address-assignment" title="Link to this heading"></a></h3>
+<p>Используйте следующие команды, чтобы настроить именованные пулы IPv4, из которых сервер IPoE назначает адреса клиентов, а также локальный адрес сервера, используемый для клиентских сеансов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x">
+set service ipoe-server client-ip-pool &lt;name&gt; range &lt;x.x.x.x/x | x.x.x.x-x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте диапазон адресов IPv4 как часть указанного клиентского пула.</strong></p>
+<p>Укажите диапазон либо как префикс IPv4, либо как диапазон адресов, конечные точки которого находятся в пределах общей сети /24. Повторите команду, чтобы добавить несколько диапазонов в один пул.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server client-ip-pool IPOE-POOL range 192.0.2.10-192.0.2.99
+set service ipoe-server client-ip-pool IPOE-POOL range 198.51.100.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-client-ip-pool-name-next-pool-name">
+set service ipoe-server client-ip-pool &lt;name&gt; next-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-client-ip-pool-name-next-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте следующий пул, из которого выделяются адреса клиентов после исчерпания указанного клиентского пула.</strong></p>
+<p>При фиксации конфигурации проверяются следующие требования:</p>
+<ul class="simple">
+<li><p>Указанный клиентский пул должен содержать <code class="docutils literal notranslate"><span class="pre">range</span></code>.</p></li>
+<li><p>Следующий пул должен быть определён.</p></li>
+<li><p>Циклические ссылки между пулами отклоняются.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server client-ip-pool IPOE-POOL next-pool IPOE-POOL2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-default-pool-name">
+set service ipoe-server default-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-default-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте пул IPv4, из которого адреса клиентов выделяются по умолчанию.</strong></p>
+<p>Пул должен быть определён на момент commit. Атрибут <code class="docutils literal notranslate"><span class="pre">Framed-Pool</span></code>, полученный от RADIUS, переопределяет этот выбор.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server default-pool IPOE-POOL
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-gateway-address-x-x-x-x-x">
+set service ipoe-server gateway-address &lt;x.x.x.x/x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-gateway-address-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес шлюза IPv4 с длиной префикса для клиентских сеансов IPoE.</strong></p>
+<p>Длина префикса передаётся клиентам как соответствующая маска подсети.</p>
+<p>Для каждой клиентской подсети можно определить отдельный шлюз. Каждый клиент получает шлюз, соответствующий его подсети.</p>
+<p>Если адрес шлюза не настроен, commit завершается успешно, но выдаётся предупреждение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server gateway-address 192.0.2.1/24
+set service ipoe-server gateway-address 198.51.100.1/24
+</pre></div>
+</div>
+</section>
+<section id="ipv6-address-assignment">
+<h3>Назначение адресов IPv6<a class="headerlink" href="#ipv6-address-assignment" title="Link to this heading"></a></h3>
+<p>Используйте следующие команды, чтобы настроить именованные пулы IPv6, из которых сервер IPoE назначает адреса клиентов и делегированные префиксы.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-client-ipv6-pool-name-prefix-h-h-h-h-h-h-h-h-h-mask-48-128">
+set service ipoe-server client-ipv6-pool &lt;name&gt; prefix &lt;h:h:h:h:h:h:h:h/h&gt; mask &lt;48-128&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-client-ipv6-pool-name-prefix-h-h-h-h-h-h-h-h-h-mask-48-128" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте префикс IPv6 с длиной маски как часть указанного клиентского пула.</strong></p>
+<p>Система делит этот префикс на более мелкие сети в соответствии с указанной длиной маски. Клиенты, использующие этот пул, получают отдельную сеть указанной длины маски.</p>
+<p>Маска по умолчанию — 64. Повторите команду, чтобы добавить несколько префиксов в один пул.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server client-ipv6-pool IPV6-POOL prefix 2001:db8:8002::/48 mask 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-client-ipv6-pool-name-delegate-h-h-h-h-h-h-h-h-h-delegation-prefix-32-64">
+set service ipoe-server client-ipv6-pool &lt;name&gt; delegate &lt;h:h:h:h:h:h:h:h/h&gt; delegation-prefix &lt;32-64&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-client-ipv6-pool-name-delegate-h-h-h-h-h-h-h-h-h-delegation-prefix-32-64" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте префикс IPv6 с длиной префикса делегирования как часть указанного клиентского пула.</strong></p>
+<p>Система делит этот префикс на более мелкие префиксы в соответствии с указанной длиной префикса делегирования. Клиентам, использующим этот пул, через делегирование префиксов DHCPv6 (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3633">RFC 3633</a>) делегируется отдельный префикс указанной длины.</p>
+<p>Повторите команду, чтобы добавить несколько префиксов в один пул.</p>
+<p>В том же пуле также должен быть настроен <code class="docutils literal notranslate"><span class="pre">prefix</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server client-ipv6-pool IPV6-POOL delegate 2001:db8:8003::/48 delegation-prefix 56
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-default-ipv6-pool-name">
+set service ipoe-server default-ipv6-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-default-ipv6-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте пул IPv6, используемый по умолчанию как для назначения адресов клиентов, так и для делегирования префиксов.</strong></p>
+<p>Атрибуты <code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code> и <code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code>, полученные от RADIUS, переопределяют этот выбор.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server default-ipv6-pool IPV6-POOL
+</pre></div>
+</div>
+</section>
+<section id="name-servers">
+<h3>Серверы имён<a class="headerlink" href="#name-servers" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-name-server-address">
+set service ipoe-server name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес DNS-сервера, объявляемый клиентам IPoE.</strong></p>
+<p>Повторите команду, чтобы настроить до двух серверов имён IPv4 и до трёх серверов имён IPv6.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server name-server 192.0.2.53
+set service ipoe-server name-server 2001:db8::53
+</pre></div>
+</div>
+</section>
+<section id="dhcp-lease">
+<h3>Аренда DHCP<a class="headerlink" href="#dhcp-lease" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если интерфейс пересылает DHCP-запросы с помощью <code class="docutils literal notranslate"><span class="pre">external-dhcp</span> <span class="pre">dhcp-relay</span></code>, сроки аренды, отправляемые внешним сервером DHCP, имеют приоритет над <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>, <code class="docutils literal notranslate"><span class="pre">renew-time</span></code> и <code class="docutils literal notranslate"><span class="pre">rebind-time</span></code>. Настроенные значения применяются только как резерв для параметров, которые не содержит ответ внешнего сервера. Commit выводит предупреждение, если один из них настроен в такой конфигурации.</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-lease-time-1-2147483647">
+set service ipoe-server lease-time &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-lease-time-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время аренды DHCP, предлагаемое клиентам IPoE, в секундах.</strong></p>
+<p>По умолчанию — 600.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server lease-time 3600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-max-lease-time-1-2147483647">
+set service ipoe-server max-lease-time &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-max-lease-time-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте серверный таймер истечения сеанса в секундах, применяемый, если клиент не продлевает аренду DHCP вовремя.</strong></p>
+<p>Это значение внутреннее для сервера; оно не передаётся клиенту и не ограничивает время аренды, которое может запросить клиент. Действующий таймер — это большее из этого значения и <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>, поэтому значение меньше <code class="docutils literal notranslate"><span class="pre">lease-time</span></code> не даёт эффекта.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">lease-time</span></code> плюс 10%.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server max-lease-time 4000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-renew-time-1-2147483647">
+set service ipoe-server renew-time &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-renew-time-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время продления DHCP (T1) в секундах, по истечении которого клиент пытается продлить свою аренду на сервере, выдавшем её.</strong></p>
+<p>Если параметр не задан или больше <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>, сервер вычисляет значение из <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>. Если оно также больше <code class="docutils literal notranslate"><span class="pre">rebind-time</span></code>, сервер вместо этого пересчитывает его как <code class="docutils literal notranslate"><span class="pre">rebind-time</span></code>, умноженное на 4/7.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server lease-time 3600
+set service ipoe-server renew-time 1800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-rebind-time-1-2147483647">
+set service ipoe-server rebind-time &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-rebind-time-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время перепривязки DHCP (T2) в секундах, по истечении которого клиент пытается перепривязать свою аренду к любому доступному серверу.</strong></p>
+<p>Если параметр не задан или больше <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>, сервер вычисляет значение из <code class="docutils literal notranslate"><span class="pre">lease-time</span></code>.</p>
+<p>Если это значение меньше времени продления, сервер снижает время продления до значения <code class="docutils literal notranslate"><span class="pre">rebind-time</span></code>, умноженного на 4/7, даже если <code class="docutils literal notranslate"><span class="pre">renew-time</span></code> не настроено. В этом случае при выполнении commit выводится предупреждение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server lease-time 3600
+set service ipoe-server rebind-time 3150
+</pre></div>
+</div>
+</section>
+<section id="session-and-connection-limits">
+<h3>Ограничения сессий и соединений<a class="headerlink" href="#session-and-connection-limits" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-idle-timeout-0-86400">
+set service ipoe-server idle-timeout &lt;0-86400&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-idle-timeout-0-86400" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время в секундах, по истечении которого сессии, не получающие пакетов от клиента, разрываются.</strong></p>
+<p>Обычно используется вместе с <code class="docutils literal notranslate"><span class="pre">mode</span> <span class="pre">l3</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server idle-timeout 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-max-concurrent-sessions-0-65535">
+set service ipoe-server max-concurrent-sessions &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-max-concurrent-sessions-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное количество попыток запуска сессий, которые сервер может обрабатывать одновременно.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server max-concurrent-sessions 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-limits-connection-limit-rate">
+set service ipoe-server limits connection-limit &lt;rate&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-limits-connection-limit-rate" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте допустимую скорость установления новых соединений из одного источника.</strong></p>
+<p>Укажите скорость как <code class="docutils literal notranslate"><span class="pre">&lt;count&gt;/min</span></code> или <code class="docutils literal notranslate"><span class="pre">&lt;count&gt;/sec</span></code>, где <code class="docutils literal notranslate"><span class="pre">&lt;count&gt;</span></code> — целое число.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server limits connection-limit 10/min
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-limits-burst-count">
+set service ipoe-server limits burst &lt;count&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-limits-burst-count" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте количество соединений из одного источника, принимаемых без ограничения скорости.</strong></p>
+<p>Последующие соединения из этого источника ограничиваются скоростью <code class="docutils literal notranslate"><span class="pre">connection-limit</span></code>.</p>
+<p>Счётчик сбрасывается после периода тайм-аута без соединений.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server limits burst 3
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-limits-timeout-seconds">
+set service ipoe-server limits timeout &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-limits-timeout-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте период в секундах без новых соединений, по истечении которого восстанавливается допустимый всплеск (burst) соединений для источника.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server limits timeout 60
+</pre></div>
+</div>
+</section>
+<section id="traffic-shaping">
+<h3>Шейпинг трафика<a class="headerlink" href="#traffic-shaping" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-shaper-fwmark-1-2147483647">
+set service ipoe-server shaper fwmark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-shaper-fwmark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключите трафик, помеченный указанным значением метки межсетевого экрана, из шейпинга полосы пропускания.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server shaper fwmark 223
+</pre></div>
+</div>
+</section>
+<section id="session-scripts">
+<h3>Сценарии сессий<a class="headerlink" href="#session-scripts" title="Link to this heading"></a></h3>
+<p>Сервер IPoE может запускать сценарии на разных этапах жизненного цикла сессии.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-extended-scripts-on-pre-up-path">
+set service ipoe-server extended-scripts on-pre-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-extended-scripts-on-pre-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сценарий, запускаемый до поднятия интерфейса сессии.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server extended-scripts on-pre-up /config/scripts/ipoe-pre-up.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-extended-scripts-on-up-path">
+set service ipoe-server extended-scripts on-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-extended-scripts-on-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сценарий, запускаемый после полной настройки и запуска интерфейса сессии.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server extended-scripts on-up /config/scripts/ipoe-up.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-extended-scripts-on-down-path">
+set service ipoe-server extended-scripts on-down &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-extended-scripts-on-down-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сценарий, запускаемый перед завершением интерфейса сессии.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server extended-scripts on-down /config/scripts/ipoe-down.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-extended-scripts-on-change-path">
+set service ipoe-server extended-scripts on-change &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-extended-scripts-on-change-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сценарий, запускаемый при изменении сессии в результате обработки RADIUS CoA.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server extended-scripts on-change /config/scripts/ipoe-change.sh
+</pre></div>
+</div>
+</section>
+<section id="miscellaneous">
+<h3>Прочее<a class="headerlink" href="#miscellaneous" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-description-description">
+set service ipoe-server description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте описание для конфигурации сервера IPoE.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server description 'IPoE access server'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-snmp-master-agent">
+set service ipoe-server snmp master-agent</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-snmp-master-agent" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите режим главного агента SNMP для сервера IPoE.</strong></p>
+<p>В этом случае модуль SNMP работает как самостоятельный главный агент SNMP, а не как субагент AgentX, что является режимом по умолчанию.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server snmp master-agent
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-thread-count-all-half-1-512">
+set service ipoe-server thread-count &lt;all | half | 1-512&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-thread-count-all-half-1-512" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте количество рабочих потоков, используемых процессом сервера IPoE:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: Использовать все доступные ядра CPU.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">half</span></code>: Использовать половину доступных ядер CPU.</p></li>
+<li><p>Число от 1 до 512: Использовать фиксированное количество потоков.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">all</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server thread-count 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-ipoe-server-log-level-0-5">
+set service ipoe-server log level &lt;0-5&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-ipoe-server-log-level-0-5" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте уровень важности журналирования для процесса сервера IPoE.</strong></p>
+<p>Уровень 0 отключает журналирование. Более высокие уровни добавляют предупреждающие, информационные сообщения и сообщения отладки.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service ipoe-server log level 5
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipoe-server-sessions">
+show ipoe-server sessions</span>
+<a class="cmdlink" href="#opcmd-show-ipoe-server-sessions" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать активные сессии сервера IPoE.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipoe-server-statistics">
+show ipoe-server statistics</span>
+<a class="cmdlink" href="#opcmd-show-ipoe-server-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать статистику сервера IPoE.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-ipoe-server">
+show log ipoe-server</span>
+<a class="cmdlink" href="#opcmd-show-log-ipoe-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать журнал сервера IPoE.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Сброс<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipoe-server-session-interface-interface">
+reset ipoe-server session interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipoe-server-session-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить сессию IPoE, работающую на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipoe-server-session-sid-session-id">
+reset ipoe-server session sid &lt;session-id&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipoe-server-session-sid-session-id" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить сессию IPoE с указанным идентификатором сессии.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipoe-server-session-username-username">
+reset ipoe-server session username &lt;username&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipoe-server-session-username-username" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить сессию IPoE с указанным именем пользователя.</strong></p>
+</div>
+</div>
+</section>
+<section id="restart">
+<h3>Перезапуск<a class="headerlink" href="#restart" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-ipoe-server">
+restart ipoe-server</span>
+<a class="cmdlink" href="#opcmd-restart-ipoe-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Перезапустить процесс сервера IPoE.</strong></p>
+<p>Все активные сессии IPoE завершаются.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующая конфигурация принимает клиентов IPoE на VLAN 100-200 интерфейса <code class="docutils literal notranslate"><span class="pre">eth1</span></code>, по одному VLAN на клиента. Два клиента авторизуются локально по их VLAN и MAC-адресу. Они получают адреса из пула <code class="docutils literal notranslate"><span class="pre">IPOE-POOL</span></code> со шлюзом <code class="docutils literal notranslate"><span class="pre">192.0.2.1/24</span></code>. Сообщения DHCPv4 Discover от клиентов, которые не настроены, игнорируются.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '192.0.2.1/24'
+set service ipoe-server authentication interface eth1.100 mac 00:00:5e:00:53:01
+set service ipoe-server authentication interface eth1.101 mac 00:00:5e:00:53:02
+set service ipoe-server authentication mode 'local'
+set service ipoe-server client-ip-pool IPOE-POOL range '192.0.2.2-192.0.2.254'
+set service ipoe-server default-pool 'IPOE-POOL'
+set service ipoe-server gateway-address '192.0.2.1/24'
+set service ipoe-server interface eth1 mode 'l2'
+set service ipoe-server interface eth1 network 'vlan'
+set service ipoe-server interface eth1 vlan '100-200'
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="https.html" class="btn btn-neutral float-left" title="HTTP API" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="lldp.html" class="btn btn-neutral float-right" title="LLDP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireGuard &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/interfaces/wireguard.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="PPPoE" href="pppoe.html" />
+    <link rel="prev" title="Между площадками" href="openvpn-examples.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Интерфейсы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bonding.html">Агрегация (bond)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bridge.html">Мост</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dummy.html">Dummy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ethernet.html">Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="geneve.html">Geneve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="l2tpv3.html">L2TPv3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="loopback.html">Loopback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="macsec.html">MACsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openvpn.html">OpenVPN</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">WireGuard</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#site-to-site-vpn">VPN между площадками</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#keypairs">Пары ключей</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#interface-configuration">Конфигурация интерфейса</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#firewall-exceptions">Исключения в фильтрации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#remote-access-road-warrior">Удалённый доступ (road warrior)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operational-commands">Операционные команды</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#remote-access-road-warrior-clients">Клиенты удалённого доступа (road warrior)</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe.html">PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pseudo-ethernet.html">MACVLAN (псевдо-Ethernet)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sstp-client.html">Клиент SSTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tunnel.html">Туннель</a></li>
+<li class="toctree-l3"><a class="reference internal" href="virtual-ethernet.html">Виртуальный Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vti.html">VTI (виртуальный туннельный интерфейс)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vxlan.html">VXLAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wireless.html">Беспроводная сеть LAN / Wi-Fi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wwan.html">WWAN</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Интерфейсы</a></li>
+      <li class="breadcrumb-item active">WireGuard</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/interfaces/wireguard.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wireguard">
+<span id="id1"></span><h1>WireGuard<a class="headerlink" href="#wireguard" title="Link to this heading"></a></h1>
+<p>WireGuard — предельно простой, быстрый и современный VPN, использующий современную криптографию. Дополнительные сведения см. на <a class="reference external" href="https://www.wireguard.com">https://www.wireguard.com</a>.</p>
+<section id="site-to-site-vpn">
+<h2>VPN между площадками<a class="headerlink" href="#site-to-site-vpn" title="Link to this heading"></a></h2>
+<p>На следующей схеме показана конфигурация VPN между площадками.</p>
+<figure class="align-default">
+<img alt="../../images/wireguard_site2site_diagram.webp" src="../../images/wireguard_site2site_diagram.webp" />
+</figure>
+</section>
+<section id="keypairs">
+<h2>Пары ключей<a class="headerlink" href="#keypairs" title="Link to this heading"></a></h2>
+<p>WireGuard требует пары ключей, которая включает <strong>закрытый</strong> ключ для расшифровки входящего трафика и <strong>открытый</strong> ключ, которым сосед(и) шифрует исходящий трафик.</p>
+<section id="generate-keypair">
+<h3>Генерация пары ключей<a class="headerlink" href="#generate-keypair" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-pki-wireguard-key-pair">
+generate pki wireguard key-pair</span>
+<a class="cmdlink" href="#opcmd-generate-pki-wireguard-key-pair" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Генерирует пару ключей: открытый и закрытый ключ.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда только выводит ключи в консоль. Она не сохраняет их в системе и не применяет их к системной конфигурации.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ generate pki wireguard key-pair
+Private key: iJJyEARGK52Ls1GYRCcFvPuTj7WyWYDo//BknoDU0XY=
+Public key: EKY0dxRrSD98QHjfHOK13mZ5PJ7hnddRZt5woB3szyw=
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-pki-wireguard-key-pair-install-interface-interface">
+generate pki wireguard key-pair install interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-generate-pki-wireguard-key-pair-install-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Генерирует пару ключей и выводит команду назначения закрытого ключа для указанного интерфейса.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ generate pki wireguard key-pair install interface wg10
+"generate" CLI command executed from operational level.
+Generated private key is not automatically added to the VyOS configuration, use the following configuration mode commands to install key:
+
+set interfaces wireguard wg10 private-key '4Krkv8h6NkAYMMaBWI957yYDJDMvj9URTHstdlOcDU0='
+
+Corresponding public-key to use on peer system is: 'UxDsYT6EnpTIOKUzvMlw2p0sNOKQvFxEdSVrnNrX1Ro='
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если вызвать эту команду из режима конфигурации с префиксом <code class="docutils literal notranslate"><span class="pre">run</span></code>, сгенерированный закрытый ключ автоматически назначается указанному интерфейсу.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# run generate pki wireguard key-pair install interface wg10
+"generate" CLI command executed from config session.
+Generated private-key was imported to CLI!
+
+Use the following command to verify: show interfaces wireguard wg10
+Corresponding public-key to use on peer system is: '7d9KwabjLhHpJiEJeIGd0CBlao/eTwFOh6xyCovTfG8='
+
+vyos@vyos# compare
+[edit interfaces]
++wireguard wg10 {
++    private-key CJweb8FC6BU3Loj4PC2pn5V82cDjIPs7G1saW0ZfLWc=
++}
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-interfaces-wireguard-interface-public-key">
+show interfaces wireguard &lt;interface&gt; public-key</span>
+<a class="cmdlink" href="#opcmd-show-interfaces-wireguard-interface-public-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает открытый ключ, назначенный интерфейсу.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show interfaces wireguard wg01 public-key
+EKY0dxRrSD98QHjfHOK13mZ5PJ7hnddRZt5woB3szyw=
+</pre></div>
+</div>
+</div>
+</div>
+<section id="optional">
+<h4>Необязательно<a class="headerlink" href="#optional" title="Link to this heading"></a></h4>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-pki-wireguard-preshared-key">
+generate pki wireguard preshared-key</span>
+<a class="cmdlink" href="#opcmd-generate-pki-wireguard-preshared-key" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Генерирует предварительно распределённый ключ.</p>
+<p>Предварительно распределённый ключ необязателен. Он добавляет дополнительный уровень симметричной криптографии поверх асимметричной.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ generate pki wireguard preshared-key
+Pre-shared key: OHH2EwZfMNK+1L6BXbYw3bKCtMrfjpR4mCAEeBlFnRs=
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-pki-wireguard-preshared-key-install-interface-interface-peer-peer">
+generate pki wireguard preshared-key install interface &lt;interface&gt; peer &lt;peer&gt;</span>
+<a class="cmdlink" href="#opcmd-generate-pki-wireguard-preshared-key-install-interface-interface-peer-peer" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Генерирует предварительно распределённый ключ и выводит команду назначения ключа для указанного соседа.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ generate pki wireguard preshared-key install interface wg10 peer foo
+"generate" CLI command executed from operational level.
+Generated preshared-key is not stored to CLI, use configure mode commands to install key:
+
+set interfaces wireguard wg10 peer foo preshared-key '32vQ1w1yFKTna8n7Gu7EimubSe2Y63m8bafz55EG3Ro='
+
+Pre-shared key: +LuaZ8W6DjsDFJFX3jJzoNqrsXHhvq08JztM9z8LHCs=
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если вызвать эту команду из режима конфигурации с префиксом run, сгенерированный ключ автоматически назначается указанному соседу.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="interface-configuration">
+<h2>Конфигурация интерфейса<a class="headerlink" href="#interface-configuration" title="Link to this heading"></a></h2>
+<p>Следующий шаг — настроить локальный интерфейс WireGuard и определить сети, которые нужно туннелировать (<code class="docutils literal notranslate"><span class="pre">allowed-ips</span></code>).</p>
+<p>Если ваша система только инициирует соединения, указывать порт прослушивания необязательно. Если ваша система принимает входящие соединения, необходимо задать порт, к которому будут подключаться соседи. В противном случае WireGuard выбирает случайный порт при каждой перезагрузке, и это может нарушить возможность подключения соседей, если этот порт не разрешён в ваших правилах фильтрации.</p>
+<p>Для настройки туннеля WireGuard также нужен открытый ключ вашего соседа.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Открытый ключ, указанный в блоке конфигурации соседа, — всегда открытый ключ <strong>удалённого</strong> соседа, никогда не ваш локальный.</p>
+</div>
+<p><strong>Конфигурация локальной стороны</strong></p>
+<p>Локальная сторона настраивается следующими параметрами:</p>
+<ul class="simple">
+<li><p>IP-адрес локального интерфейса WireGuard: <code class="docutils literal notranslate"><span class="pre">10.1.0.1/30</span></code></p></li>
+<li><p>Локальный порт прослушивания: <code class="docutils literal notranslate"><span class="pre">51820</span></code></p></li>
+<li><p>Имя удалённого соседа: <code class="docutils literal notranslate"><span class="pre">to-wg02</span></code></p></li>
+<li><p>Конечная точка удалённого соседа: <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code>, порт <code class="docutils literal notranslate"><span class="pre">51820</span></code></p></li>
+<li><p>Открытый ключ удалённого соседа: <code class="docutils literal notranslate"><span class="pre">XMrlPykaxhdAAiSjhtPlvi30NVkvLQliQuKP7AI7CyI=</span></code></p></li>
+<li><p>Разрешённые сети: <code class="docutils literal notranslate"><span class="pre">192.168.2.0/24</span></code></p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 address '10.1.0.1/30'
+set interfaces wireguard wg01 description 'VPN-to-wg02'
+set interfaces wireguard wg01 peer to-wg02 allowed-ips '192.168.2.0/24'
+set interfaces wireguard wg01 peer to-wg02 address '192.0.2.1'
+set interfaces wireguard wg01 peer to-wg02 port '51820'
+set interfaces wireguard wg01 peer to-wg02 public-key 'XMrlPykaxhdAAiSjhtPlvi30NVkvLQliQuKP7AI7CyI='
+set interfaces wireguard wg01 port '51820'
+
+set protocols static route 192.168.2.0/24 interface wg01
+</pre></div>
+</div>
+<p>Чтобы отправлять трафик, предназначенный для <code class="docutils literal notranslate"><span class="pre">192.168.2.0/24</span></code>, через интерфейс WireGuard (<code class="docutils literal notranslate"><span class="pre">wg01</span></code>), настройте статический маршрут. Можно определить и маршрутизировать несколько IP-адресов или сетей. Окончательная проверка выполняется по <code class="docutils literal notranslate"><span class="pre">allowed-ips</span></code>, которые либо разрешают, либо отбрасывают трафик.</p>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Нельзя назначить одни и те же <code class="docutils literal notranslate"><span class="pre">allowed-ips</span></code> нескольким соседям WireGuard. Это строгое ограничение дизайна. Дополнительные сведения см. в [списке рассылки WireGuard].</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-wireguard-interface-private-key-private-key">
+set interfaces wireguard &lt;interface&gt; private-key &lt;private-key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-wireguard-interface-private-key-private-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Назначает закрытый ключ указанному интерфейсу WireGuard.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 private-key 'iJJyEARGK52Ls1GYRCcFvPuTj7WyWYDo//BknoDU0XY='
+</pre></div>
+</div>
+<p>Чтобы сгенерировать закрытый ключ, используйте следующую команду: <code class="docutils literal notranslate"><span class="pre">generate</span> <span class="pre">pki</span> <span class="pre">wireguard</span> <span class="pre">key-pair</span></code>.</p>
+<p>Чтобы просмотреть открытый ключ, назначенный интерфейсу, и передать его соседу, используйте следующую команду: <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">interfaces</span> <span class="pre">wireguard</span> <span class="pre">wg01</span> <span class="pre">public-key</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-wireguard-interface-per-client-thread">
+set interfaces wireguard &lt;interface&gt; per-client-thread</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-wireguard-interface-per-client-thread" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает многопоточный режим для всех экземпляров NAPI указанного сетевого устройства.</strong></p>
+<p>Включение многопоточного режима не влияет на работу устройства и может выполняться, пока устройство активно.</p>
+<p>Этот режим по умолчанию отключён.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 per-client-thread
+</pre></div>
+</div>
+</div>
+</div>
+<p><strong>Конфигурация удалённой стороны</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 address '10.1.0.2/30'
+set interfaces wireguard wg01 description 'VPN-to-wg01'
+set interfaces wireguard wg01 peer to-wg01 allowed-ips '192.168.1.0/24'
+set interfaces wireguard wg01 peer to-wg01 address '192.0.2.2'
+set interfaces wireguard wg01 peer to-wg01 port '51820'
+set interfaces wireguard wg01 peer to-wg01 public-key 'EKY0dxRrSD98QHjfHOK13mZ5PJ7hnddRZt5woB3szyw='
+set interfaces wireguard wg01 port '51820'
+set interfaces wireguard wg01 private-key 'OLTQY3HuK5qWDgVs6fJR093SwPgOmCKkDI1+vJLGoFU='
+
+set protocols static route 192.168.1.0/24 interface wg01
+</pre></div>
+</div>
+</section>
+<section id="firewall-exceptions">
+<h2>Исключения в фильтрации<a class="headerlink" href="#firewall-exceptions" title="Link to this heading"></a></h2>
+<p>Чтобы разрешить прохождение трафика WireGuard через интерфейс WAN, создайте исключение в фильтрации:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 name OUTSIDE_LOCAL rule 10 action accept
+set firewall ipv4 name OUTSIDE_LOCAL rule 10 description 'Allow established/related'
+set firewall ipv4 name OUTSIDE_LOCAL rule 10 state established enable
+set firewall ipv4 name OUTSIDE_LOCAL rule 10 state related enable
+set firewall ipv4 name OUTSIDE_LOCAL rule 20 action accept
+set firewall ipv4 name OUTSIDE_LOCAL rule 20 description WireGuard_IN
+set firewall ipv4 name OUTSIDE_LOCAL rule 20 destination port 51820
+set firewall ipv4 name OUTSIDE_LOCAL rule 20 log enable
+set firewall ipv4 name OUTSIDE_LOCAL rule 20 protocol udp
+</pre></div>
+</div>
+<p>Убедитесь, что группа фильтрации OUTSIDE_LOCAL применена к интерфейсу WAN и к входному (локальному) направлению.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 input filter rule 10 action jump
+set firewall ipv4 input filter rule 10 jump-target 'OUTSIDE_LOCAL'
+set firewall ipv4 input filter rule 10 inbound-interface name 'eth0'
+</pre></div>
+</div>
+<p>Убедитесь, что ваши правила фильтрации разрешают трафик. Если это так, ваш VPN WireGuard должен работать.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>wg01# ping 192.168.1.1
+PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
+64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=1.16 ms
+64 bytes from 192.168.1.1: icmp_seq=2 ttl=64 time=1.77 ms
+
+wg02# ping 192.168.2.1
+PING 192.168.2.1 (192.168.2.1) 56(84) bytes of data.
+64 bytes from 192.168.2.1: icmp_seq=1 ttl=64 time=4.40 ms
+64 bytes from 192.168.2.1: icmp_seq=2 ttl=64 time=1.02 ms
+</pre></div>
+</div>
+<p>Поверх асимметричной криптографии можно использовать дополнительный уровень симметричной криптографии. Это необязательно.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ generate pki wireguard preshared-key
+Pre-shared key: rvVDOoc2IYEnV+k5p7TNAmHBMEGTHbPU8Qqg8c/sUqc=
+</pre></div>
+</div>
+<p>Скопируйте ключ, так как локально он не сохраняется. Поскольку это симметричный ключ, его содержимое должны знать только вы и ваш сосед. Передайте ключ по защищённому каналу.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>wg01# set interfaces wireguard wg01 peer to-wg02 preshared-key 'rvVDOoc2IYEnV+k5p7TNAmHBMEGTHbPU8Qqg8c/sUqc='
+wg02# set interfaces wireguard wg01 peer to-wg01 preshared-key 'rvVDOoc2IYEnV+k5p7TNAmHBMEGTHbPU8Qqg8c/sUqc='
+</pre></div>
+</div>
+</section>
+<section id="remote-access-road-warrior">
+<h2>Удалённый доступ (road warrior)<a class="headerlink" href="#remote-access-road-warrior" title="Link to this heading"></a></h2>
+<p>В WireGuard конфигурация VPN для удалённого доступа (road warrior) похожа на VPN между площадками. Она лишь опускает операторы <code class="docutils literal notranslate"><span class="pre">address</span></code> и <code class="docutils literal notranslate"><span class="pre">port</span></code>.</p>
+<p>В следующем примере IP-адреса удалённых клиентов определены в конфигурации каждого соседа. Это позволяет соседям обмениваться данными друг с другом.</p>
+<p>Кроме того, в этой схеме используется флаг <code class="docutils literal notranslate"><span class="pre">persistent-keepalive</span></code> со значением 15 секунд для поддержания соединения. Этот параметр важен главным образом тогда, когда сосед находится за NAT и недоступен при потере соединения. Для эффективной работы значение должно быть меньше тайм-аута UDP.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>wireguard wg01 {
+    address 10.172.24.1/24
+    address 2001:db8:470:22::1/64
+    description RoadWarrior
+    peer MacBook {
+        allowed-ips 10.172.24.30/32
+        allowed-ips 2001:db8:470:22::30/128
+        persistent-keepalive 15
+        pubkey F5MbW7ye7DsoxdOaixjdrudshjjxN5UdNV+pGFHqehc=
+    }
+    peer iPhone {
+        allowed-ips 10.172.24.20/32
+        allowed-ips 2001:db8:470:22::20/128
+        persistent-keepalive 15
+        pubkey BknHcLFo8nOo8Dwq2CjaC/TedchKQ0ebxC7GYn7Al00=
+    }
+    port 2224
+    private-key OLTQY3HuK5qWDgVs6fJR093SwPgOmCKkDI1+vJLGoFU=
+}
+</pre></div>
+</div>
+<p>Ниже приведена конфигурация для соседа iPhone. Шаблонное значение <code class="docutils literal notranslate"><span class="pre">AllowedIPs</span></code> направляет весь трафик IPv4 и IPv6 через VPN-соединение.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[Interface]
+PrivateKey = ARAKLSDJsadlkfjasdfiowqeruriowqeuasdf=
+Address = 10.172.24.20/24, 2001:db8:470:22::20/64
+DNS = 10.0.0.53, 10.0.0.54
+
+[Peer]
+PublicKey = RIbtUTCfgzNjnLNPQ/ulkGnnB2vMWHm7l2H/xUfbyjc=
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = 192.0.2.1:2224
+PersistentKeepalive = 15
+</pre></div>
+</div>
+<p>Чтобы включить раздельное туннелирование, укажите удалённые подсети. Это гарантирует, что через туннель будет передаваться только трафик, предназначенный для удалённой площадки, а весь остальной трафик останется без изменений.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[Interface]
+PrivateKey = 8Iasdfweirousd1EVGUk5XsT+wYFZ9mhPnQhmjzaJE6Go=
+Address = 10.172.24.30/24, 2001:db8:470:22::30/64
+
+[Peer]
+PublicKey = RIbtUTCfgzNjnLNPQ/ulkGnnB2vMWHm7l2H/xUfbyjc=
+AllowedIPs = 10.172.24.30/24, 2001:db8:470:22::/64
+Endpoint = 192.0.2.1:2224
+PersistentKeepalive = 15
+</pre></div>
+</div>
+</section>
+<section id="operational-commands">
+<h2>Операционные команды<a class="headerlink" href="#operational-commands" title="Link to this heading"></a></h2>
+<section id="status">
+<h3>Состояние<a class="headerlink" href="#status" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-interfaces-wireguard-wg01-summary">
+show interfaces wireguard wg01 summary</span>
+<a class="cmdlink" href="#opcmd-show-interfaces-wireguard-wg01-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает информацию о службе WireGuard, включая последнее рукопожатие.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show interfaces wireguard wg01 summary
+interface: wg01
+public key:
+private key: (hidden)
+listening port: 51820
+
+peer: &lt;peer pubkey&gt;
+endpoint: &lt;peer public IP&gt;
+allowed ips: 10.69.69.2/32
+latest handshake: 23 hours, 45 minutes, 26 seconds ago
+transfer: 1.26 MiB received, 6.47 MiB sent
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-interfaces-wireguard">
+show interfaces wireguard</span>
+<a class="cmdlink" href="#opcmd-show-interfaces-wireguard" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает список всех интерфейсов WireGuard.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+wg01             10.0.0.1/24                       u/u
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-interfaces-wireguard-interface">
+show interfaces wireguard &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-interfaces-wireguard-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает общие сведения о конкретном интерфейсе WireGuard.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show interfaces wireguard wg01
+interface: wg01
+address: 10.0.0.1/24
+public key: h1HkYlSuHdJN6Qv4Hz4bBzjGg5WUty+U1L7DJsZy1iE=
+private key: (hidden)
+listening port: 41751
+RX:  bytes  packets  errors  dropped  overrun       mcast
+0        0       0        0        0           0
+TX:  bytes  packets  errors  dropped  carrier  collisions
+0        0       0        0        0           0
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="remote-access-road-warrior-clients">
+<h2>Клиенты удалённого доступа (road warrior)<a class="headerlink" href="#remote-access-road-warrior-clients" title="Link to this heading"></a></h2>
+<p>Некоторые пользователи подключают мобильные устройства к маршрутизатору VyOS через WireGuard. Чтобы упростить развёртывание, создайте конфигурацию для каждого мобильного устройства из CLI VyOS.</p>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>С точки зрения безопасности не рекомендуется позволять третьей стороне создавать и передавать закрытый ключ для защищённого соединения. Закрытую часть следует создавать самостоятельно, а передавать только открытый ключ.</p>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-wireguard-client-config-name-interface-interface-server-ip-fqdn-address-client-ip">
+generate wireguard client-config &lt;name&gt; interface &lt;interface&gt; server &lt;ip|fqdn&gt; address &lt;client-ip&gt;</span>
+<a class="cmdlink" href="#opcmd-generate-wireguard-client-config-name-interface-interface-server-ip-fqdn-address-client-ip" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Создаёт файл конфигурации клиента, устанавливающий соединение с указанным интерфейсом.</strong></p>
+<p>Открытый ключ указанного интерфейса автоматически включается в файл конфигурации.</p>
+<p>Команда также создаёт фрагмент конфигурации, который можно скопировать в CLI VyOS. Указанное вами <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> будет использоваться как имя соседа во фрагменте.</p>
+<p>Также необходимо указать IP-адрес или FQDN сервера, к которому подключается клиент. Параметр address можно использовать дважды, чтобы назначить клиенту как адрес IPv4 (/32), так и адрес IPv6 (/128).</p>
+<figure class="align-default">
+<img alt="QR-код клиента WireGuard" src="../../images/wireguard_qrcode.webp" />
+</figure>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="openvpn-examples.html" class="btn btn-neutral float-left" title="Между площадками" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="pppoe.html" class="btn btn-neutral float-right" title="PPPoE" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

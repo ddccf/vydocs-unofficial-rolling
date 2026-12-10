@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Firewall global options are firewall settings that apply system-wide, covering ICMP handling, directed broadcast forwarding, source routing, martian packet logging, source validation, TCP behavior, bridged traffic, the global state policy, connection tracking timeouts, and the GeoIP databases. " name="description" />
+<meta content="firewall, global options, state policy, connection tracking" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Глобальные параметры межсетевого экрана &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/firewall/global-options.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Группы межсетевого экрана" href="groups.html" />
+    <link rel="prev" title="Межсетевой экран" href="index.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Межсетевой экран</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#packet-flow">Поток пакетов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#zone-based-firewall">Зонная фильтрация</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#firewall-configuration">Конфигурация межсетевого экрана</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Глобальные параметры межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="groups.html">Группы межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Уровень моста</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv4.html">Уровень IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv6.html">Уровень IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="flowtables.html">Flowtables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zone.html">Зонная фильтрация</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Межсетевой экран</a></li>
+      <li class="breadcrumb-item active">Глобальные параметры межсетевого экрана</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/firewall/global-options.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="firewall-global-options">
+<span id="id1"></span><h1>Глобальные параметры межсетевого экрана<a class="headerlink" href="#firewall-global-options" title="Link to this heading"></a></h1>
+<p>Глобальные параметры межсетевого экрана — это настройки межсетевого экрана, действующие для всей системы. Они позволяют настраивать обработку эхо-запросов и перенаправлений ICMP, продвижение направленных широковещательных пакетов, маршрутизацию от источника, журналирование «марсианских» пакетов, проверку источника, поведение TCP, обработку трафика моста, глобальную политику состояний, тайм-ауты отслеживания соединений, разрешение доменных имён и базы данных GeoIP.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="icmp-echo-requests">
+<h3>Эхо-запросы ICMP<a class="headerlink" href="#icmp-echo-requests" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-all-ping-enable-disable">
+set firewall global-options all-ping &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-all-ping-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, отвечает ли маршрутизатор на отправленные ему эхо-запросы IPv4 ICMP.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор игнорирует все эхо-запросы IPv4 ICMP, даже если межсетевой экран их принимает.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор отвечает на одноадресные эхо-запросы IPv4 ICMP, если только межсетевой экран не отбросит или не отклонит их раньше. Маршрутизатор отвечает на эхо-запросы, отправленные ему через широковещательный или групповой адрес, только если <code class="docutils literal notranslate"><span class="pre">broadcast-ping</span></code> также <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p></li>
+</ul>
+<p>Продвигаемые эхо-запросы и эхо-запросы ICMPv6 не затрагиваются.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options all-ping disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-broadcast-ping-enable-disable">
+set firewall global-options broadcast-ping &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-broadcast-ping-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, отвечает ли маршрутизатор на отправленные ему эхо-запросы и запросы отметок времени IPv4 ICMP через широковещательный или групповой адрес.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор игнорирует эхо-запросы и запросы отметок времени, даже если межсетевой экран их принимает.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор отвечает на запросы отметок времени, если только межсетевой экран не отбросит или не отклонит их раньше. Маршрутизатор отвечает на эхо-запросы только если <code class="docutils literal notranslate"><span class="pre">all-ping</span></code> также <code class="docutils literal notranslate"><span class="pre">enable</span></code> и межсетевой экран не отбросит или не отклонит их раньше.</p></li>
+</ul>
+<p>Одноадресные запросы, продвигаемые запросы и запросы ICMPv6 не затрагиваются.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options broadcast-ping enable
+</pre></div>
+</div>
+</section>
+<section id="directed-broadcast">
+<h3>Направленный широковещательный трафик<a class="headerlink" href="#directed-broadcast" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-directed-broadcast-enable-disable">
+set firewall global-options directed-broadcast &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-directed-broadcast-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, продвигает ли маршрутизатор направленные широковещательные пакеты IPv4.</strong></p>
+<p>Направленный широковещательный пакет — это пакет IPv4, адресованный всем хостам конкретной сети (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2644">RFC 2644</a>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор не продвигает направленные широковещательные пакеты, даже если на интерфейсе, на котором он их получает, задано <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">enable-directed-broadcast</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор продвигает направленные широковещательные пакеты, только если на интерфейсе, на котором он их получает, задано <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">enable-directed-broadcast</span></code>.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options directed-broadcast enable
+</pre></div>
+</div>
+</section>
+<section id="bridged-traffic">
+<h3>Трафик моста<a class="headerlink" href="#bridged-traffic" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-ipv4">
+set firewall global-options apply-to-bridged-traffic ipv4</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-ipv4" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Проверять пакеты IPv4, которые мост продвигает между своими интерфейсами-членами, по правилам, применяемым к маршрутизируемому трафику IPv4.</strong></p>
+<p>Эти правила включают правила <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">ipv4</span> <span class="pre">prerouting</span></code> и <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">ipv4</span> <span class="pre">forward</span></code>, а также правила NAT, маршрутизации по политике и отслеживания соединений. Если параметр не задан, межсетевой экран не проверяет эти пакеты по этим правилам.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options apply-to-bridged-traffic ipv4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-ipv6">
+set firewall global-options apply-to-bridged-traffic ipv6</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-ipv6" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Проверять пакеты IPv6, которые мост продвигает между своими интерфейсами-членами, по правилам, применяемым к маршрутизируемому трафику IPv6.</strong></p>
+<p>Эти правила включают правила <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">ipv6</span> <span class="pre">prerouting</span></code> и <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">ipv6</span> <span class="pre">forward</span></code>, а также правила NAT66, маршрутизации по политике (route6) и отслеживания соединений. Если параметр не задан, межсетевой экран не проверяет эти пакеты по этим правилам.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options apply-to-bridged-traffic ipv6
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-accept-invalid-ethernet-type-arp-dhcp-pppoe-802-1q-802-1ad-pppoe-discovery-wol">
+set firewall global-options apply-to-bridged-traffic accept-invalid ethernet-type &lt;arp | dhcp | pppoe | 802.1q | 802.1ad | pppoe-discovery | wol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-apply-to-bridged-traffic-accept-invalid-ethernet-type-arp-dhcp-pppoe-802-1q-802-1ad-pppoe-discovery-wol" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Принимать пакеты указанного типа, которые маршрутизатор отправляет через мост, даже если механизм отслеживания соединений классифицирует их как недопустимые.</strong></p>
+<p>Принятые пакеты не проверяются глобальной политикой состояний или правилами <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">bridge</span> <span class="pre">output</span></code>.</p>
+<p>Повторите команду, чтобы принимать несколько типов пакетов.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">arp</span></code>: пакеты <abbr title="Address Resolution Protocol">ARP</abbr> (тип Ethernet 0x0806).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dhcp</span></code>: Пакеты DHCP, для которых совпадают UDP-порт источника 67 и порт назначения 68.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pppoe</span></code>: пакеты сеанса <abbr title="Point-to-Point Protocol over Ethernet">PPPoE</abbr> (тип Ethernet 0x8864).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pppoe-discovery</span></code>: Пакеты обнаружения PPPoE (тип Ethernet 0x8863).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">802.1q</span></code>: пакеты с типом Ethernet 0x8100.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">802.1ad</span></code>: пакеты с типом Ethernet 0x88A8.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wol</span></code>: Пакеты Wake-on-LAN (тип Ethernet 0x0842).</p></li>
+</ul>
+<p>Пакеты, которые мост получает или продвигает, не затрагиваются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options apply-to-bridged-traffic accept-invalid ethernet-type arp
+set firewall global-options apply-to-bridged-traffic accept-invalid ethernet-type dhcp
+</pre></div>
+</div>
+</section>
+<section id="source-routing">
+<h3>Маршрутизация от источника<a class="headerlink" href="#source-routing" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-ip-src-route-enable-disable">
+set firewall global-options ip-src-route &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-ip-src-route-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, принимает ли маршрутизатор пакеты IPv4, содержащие опцию маршрутизации от источника.</strong></p>
+<p>Опции маршрутизации от источника (Loose и Strict Source and Record Route) определены в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc791#section-3.1">RFC 791, §3.1</a>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор отбрасывает пакеты IPv4, содержащие опцию маршрутизации от источника.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор принимает эти пакеты и обрабатывает опцию маршрутизации от источника.</p></li>
+</ul>
+<p>Если <code class="docutils literal notranslate"><span class="pre">log-martians</span></code> также <code class="docutils literal notranslate"><span class="pre">enable</span></code>, маршрутизатор записывает отброшенные пакеты в журнал в пределах своего лимита журналирования (см. <code class="docutils literal notranslate"><span class="pre">log-martians</span></code>).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options ip-src-route enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-ipv6-src-route-enable-disable">
+set firewall global-options ipv6-src-route &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-ipv6-src-route-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, принимает ли маршрутизатор пакеты IPv6, содержащие заголовок маршрутизации типа 2.</strong></p>
+<p>Заголовок маршрутизации типа 2 используется в Mobile IPv6 (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6275#section-6.4">RFC 6275, §6.4</a>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор отклоняет эти пакеты.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор принимает эти пакеты и обрабатывает заголовок.</p></li>
+</ul>
+<p>Это применяется к пакетам, адресованным маршрутизатору. Пакеты IPv6 с другими типами заголовка маршрутизации не затрагиваются.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options ipv6-src-route enable
+</pre></div>
+</div>
+</section>
+<section id="icmp-redirects">
+<h3>Перенаправления ICMP<a class="headerlink" href="#icmp-redirects" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-receive-redirects-enable-disable">
+set firewall global-options receive-redirects &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-receive-redirects-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, принимает ли маршрутизатор сообщения ICMP Redirect для IPv4.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор игнорирует сообщения ICMP Redirect.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор принимает корректные сообщения ICMP Redirect и использует шлюз, указанный в сообщении, как следующий переход к месту назначения.</p></li>
+</ul>
+<p>Если <code class="docutils literal notranslate"><span class="pre">log-martians</span></code> также <code class="docutils literal notranslate"><span class="pre">enable</span></code>, маршрутизатор записывает отклонённые сообщения ICMP Redirect в журнал в пределах своего лимита журналирования (см. <code class="docutils literal notranslate"><span class="pre">log-martians</span></code>).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options receive-redirects enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-ipv6-receive-redirects-enable-disable">
+set firewall global-options ipv6-receive-redirects &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-ipv6-receive-redirects-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, принимает ли маршрутизатор сообщения ICMPv6 Redirect.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор игнорирует сообщения ICMPv6 Redirect.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор принимает корректные сообщения ICMPv6 Redirect только на интерфейсах, где отключено продвижение IPv6, и использует цель, указанную в сообщении, как следующий переход к месту назначения.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options ipv6-receive-redirects enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-send-redirects-enable-disable">
+set firewall global-options send-redirects &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-send-redirects-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, отправляет ли маршрутизатор сообщения ICMP Redirect для IPv4.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор не отправляет сообщения ICMP Redirect.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор отправляет отправителю пакета сообщение ICMP Redirect, когда маршрутизирует пакет обратно через интерфейс получения к следующему переходу в подсети отправителя.</p></li>
+</ul>
+<p>Маршрутизатор прекращает отправлять сообщения ICMP Redirect отправителю, который продолжает их игнорировать. Если <code class="docutils literal notranslate"><span class="pre">log-martians</span></code> также <code class="docutils literal notranslate"><span class="pre">enable</span></code>, маршрутизатор записывает сообщение в журнал, когда прекращает (см. <code class="docutils literal notranslate"><span class="pre">log-martians</span></code>).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options send-redirects disable
+</pre></div>
+</div>
+</section>
+<section id="martian-packets">
+<h3>«Марсианские» пакеты<a class="headerlink" href="#martian-packets" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-log-martians-enable-disable">
+set firewall global-options log-martians &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-log-martians-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, записывает ли маршрутизатор в журнал пакеты IPv4 с невозможным адресом источника или назначения («марсианские» пакеты) и связанные с ними события.</strong></p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор не записывает эти события в журнал.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор записывает сообщение для каждого из следующих событий:</p>
+<ul class="simple">
+<li><p>Пакет имеет невозможный адрес источника или назначения IPv4.</p></li>
+<li><p>Пакет содержит опцию маршрутизации от источника, и маршрутизатор его отбрасывает (см. <code class="docutils literal notranslate"><span class="pre">ip-src-route</span></code>).</p></li>
+<li><p>Приходит сообщение ICMP Redirect, и маршрутизатор его отклоняет (см. <code class="docutils literal notranslate"><span class="pre">receive-redirects</span></code>).</p></li>
+<li><p>Хост продолжает игнорировать сообщения ICMP Redirect, которые отправляет маршрутизатор (см. <code class="docutils literal notranslate"><span class="pre">send-redirects</span></code>).</p></li>
+</ul>
+<p>Если события происходят быстрее лимита журналирования маршрутизатора, избыточные сообщения отбрасываются.</p>
+</li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options log-martians disable
+</pre></div>
+</div>
+</section>
+<section id="source-validation">
+<h3>Проверка источника<a class="headerlink" href="#source-validation" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-source-validation-strict-loose-disable">
+set firewall global-options source-validation &lt;strict | loose | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-source-validation-strict-loose-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, отбрасывает ли межсетевой экран пакеты IPv4, адрес источника которых не проходит проверку <abbr title="Reverse Path Forwarding">RPF</abbr>, как описано в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704">RFC 3704</a>.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code>: Строгая RPF (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704#section-2.2">RFC 3704, §2.2</a>). Межсетевой экран отбрасывает пакет, если маршрут к его адресу источника не указывает из интерфейса, на котором пакет прибыл.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loose</span></code>: Нестрогая RPF (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704#section-2.4">RFC 3704, §2.4</a>). Межсетевой экран отбрасывает пакет, если маршрут к его адресу источника отсутствует. Маршрут по умолчанию считается маршрутом.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Межсетевой экран не проверяет адреса источника.</p></li>
+</ul>
+<p>В режимах <code class="docutils literal notranslate"><span class="pre">strict</span></code> и <code class="docutils literal notranslate"><span class="pre">loose</span></code> межсетевой экран не проверяет:</p>
+<ul class="simple">
+<li><p>Пакеты, прибывающие на интерфейс обратной петли.</p></li>
+<li><p>Пакеты с адресом источника 0.0.0.0 и адресом назначения либо 255.255.255.255, либо групповым адресом от 224.0.0.0 до 224.0.0.255.</p></li>
+</ul>
+<p>Для пакетов, прибывающих на интерфейс, на котором <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">source-validation</span></code> равен <code class="docutils literal notranslate"><span class="pre">strict</span></code> или <code class="docutils literal notranslate"><span class="pre">loose</span></code>, межсетевой экран вместо этого использует этот режим.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options source-validation strict
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-ipv6-source-validation-strict-loose-disable">
+set firewall global-options ipv6-source-validation &lt;strict | loose | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-ipv6-source-validation-strict-loose-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, отбрасывает ли межсетевой экран пакеты IPv6, адрес источника которых не проходит проверку RPF, как описано в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704">RFC 3704</a>.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code>: Строгая RPF (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704#section-2.2">RFC 3704, §2.2</a>). Межсетевой экран отбрасывает пакет, если маршрут к его адресу источника не указывает из интерфейса, на котором пакет прибыл.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loose</span></code>: Нестрогая RPF (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3704#section-2.4">RFC 3704, §2.4</a>). Межсетевой экран отбрасывает пакет, если маршрут к его адресу источника отсутствует. Маршрут по умолчанию считается маршрутом.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Межсетевой экран не проверяет адреса источника.</p></li>
+</ul>
+<p>В режимах <code class="docutils literal notranslate"><span class="pre">strict</span></code> и <code class="docutils literal notranslate"><span class="pre">loose</span></code> межсетевой экран не проверяет:</p>
+<ul class="simple">
+<li><p>Пакеты, прибывающие на интерфейс обратной петли.</p></li>
+<li><p>Пакеты ICMPv6 с адресом источника :: и адресом назначения либо одноадресным адресом link-local, либо групповым адресом с областью link-local.</p></li>
+</ul>
+<p>Для пакетов, прибывающих на интерфейс, на котором <code class="docutils literal notranslate"><span class="pre">ipv6</span> <span class="pre">source-validation</span></code> равен <code class="docutils literal notranslate"><span class="pre">strict</span></code> или <code class="docutils literal notranslate"><span class="pre">loose</span></code>, межсетевой экран вместо этого использует этот режим.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options ipv6-source-validation strict
+</pre></div>
+</div>
+</section>
+<section id="tcp">
+<h3>TCP<a class="headerlink" href="#tcp" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-syn-cookies-enable-disable">
+set firewall global-options syn-cookies &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-syn-cookies-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, как маршрутизатор обрабатывает запросы на TCP-соединение, которые приходят, когда очередь ожидающих запросов службы, прослушивающей маршрутизатор, заполнена.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор отвечает на такие запросы SYN-cookie и не хранит для них состояние.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор отбрасывает такие запросы.</p></li>
+</ul>
+<p>Эта опция применяется к запросам на соединение как по IPv4, так и по IPv6.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options syn-cookies disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-twa-hazards-protection-enable-disable">
+set firewall global-options twa-hazards-protection &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-twa-hazards-protection-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает защиту от <abbr title="TIME-WAIT Assassination">TWA</abbr> — преждевременного завершения состояния TIME-WAIT TCP-соединения сегментом RST, как описано в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1337#section-1">RFC 1337, §1</a>.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Маршрутизатор игнорирует сегмент RST, прибывающий для соединения в состоянии TIME-WAIT.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Маршрутизатор завершает состояние TIME-WAIT соединения, когда прибывает такой сегмент RST.</p></li>
+</ul>
+<p>Маршрутизатор реагирует только на сегмент RST, порядковый номер которого является следующим ожидаемым, и в обоих случаях игнорирует другие сегменты RST. Это применяется к TCP как по IPv4, так и по IPv6.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">disable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options twa-hazards-protection enable
+</pre></div>
+</div>
+</section>
+<section id="global-state-policy">
+<h3>Глобальная политика состояний<a class="headerlink" href="#global-state-policy" title="Link to this heading"></a></h3>
+<p>Межсетевой экран применяет глобальную политику состояний в точках обработки input, forward и output уровня IP и уровня моста, а также в точках обработки input, forward и output зонной фильтрации — до правил этих точек обработки. Пакет, соответствующий состоянию с действием <code class="docutils literal notranslate"><span class="pre">accept</span></code>, <code class="docutils literal notranslate"><span class="pre">drop</span></code> или <code class="docutils literal notranslate"><span class="pre">reject</span></code>, не проверяется правилами этой точки обработки.</p>
+<p>Если отслеживание соединений отключено с помощью <code class="docutils literal notranslate"><span class="pre">disable-conntrack</span></code>, пока существует глобальная политика состояний, коммит выдаёт предупреждение.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-action-accept-drop-reject">
+set firewall global-options state-policy &lt;established | invalid | related&gt; action &lt;accept | drop | reject&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-action-accept-drop-reject" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает действие, которое глобальная политика состояний применяет к пакетам в указанном состоянии отслеживания соединений.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">accept</span></code>: Межсетевой экран принимает такие пакеты.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drop</span></code>: Межсетевой экран отбрасывает такие пакеты.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reject</span></code>: Межсетевой экран отклоняет такие пакеты. На уровне моста межсетевой экран вместо этого их отбрасывает.</p></li>
+</ul>
+<p>Состояния:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">established</span></code>: Пакеты установленного соединения в любом направлении.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">related</span></code>: Пакеты, начинающие соединение, связанное с существующим соединением, и сообщения об ошибках ICMP, касающиеся соединения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">invalid</span></code>: Пакеты, которые механизм отслеживания соединений не может связать с соединением.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options state-policy established action accept
+set firewall global-options state-policy related action accept
+set firewall global-options state-policy invalid action drop
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-log">
+set firewall global-options state-policy &lt;established | invalid | related&gt; log</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-log" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает межсетевой экран записывать в журнал пакеты в указанном состоянии отслеживания соединений, которые обрабатывает глобальная политика состояний.</strong></p>
+<p>Межсетевой экран записывает сообщение для каждого такого пакета. Сообщение начинается с префикса <code class="docutils literal notranslate"><span class="pre">[STATE-POLICY-&lt;state&gt;-&lt;action&gt;]</span></code>, где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;state&gt;</span></code> — это <code class="docutils literal notranslate"><span class="pre">EST</span></code> для <code class="docutils literal notranslate"><span class="pre">established</span></code>, <code class="docutils literal notranslate"><span class="pre">INV</span></code> для <code class="docutils literal notranslate"><span class="pre">invalid</span></code> или <code class="docutils literal notranslate"><span class="pre">REL</span></code> для <code class="docutils literal notranslate"><span class="pre">related</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;action&gt;</span></code> — это <code class="docutils literal notranslate"><span class="pre">A</span></code> для <code class="docutils literal notranslate"><span class="pre">accept</span></code>, <code class="docutils literal notranslate"><span class="pre">D</span></code> для <code class="docutils literal notranslate"><span class="pre">drop</span></code> или <code class="docutils literal notranslate"><span class="pre">R</span></code> для <code class="docutils literal notranslate"><span class="pre">reject</span></code>. На уровне моста межсетевой экран записывает <code class="docutils literal notranslate"><span class="pre">reject</span></code> как <code class="docutils literal notranslate"><span class="pre">D</span></code>.</p></li>
+</ul>
+<p>Если для состояния не настроено действие, межсетевой экран записывает в журнал <code class="docutils literal notranslate"><span class="pre">A</span></code> как <code class="docutils literal notranslate"><span class="pre">&lt;action&gt;</span></code>, но не применяет к пакету никакого действия и продолжает его обработку.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options state-policy invalid action drop
+set firewall global-options state-policy invalid log
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-log-level-emerg-alert-crit-err-warn-notice-info-debug">
+set firewall global-options state-policy &lt;established | invalid | related&gt; log-level &lt;emerg | alert | crit | err | warn | notice | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-state-policy-established-invalid-related-log-level-emerg-alert-crit-err-warn-notice-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает уровень важности сообщений журнала, которые межсетевой экран записывает для пакетов в указанном состоянии отслеживания соединений.</strong></p>
+<p>Эта опция действует, только если для этого состояния также настроен <code class="docutils literal notranslate"><span class="pre">log</span></code>. Если уровень не задан, межсетевой экран записывает сообщения с уровнем <code class="docutils literal notranslate"><span class="pre">warn</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options state-policy invalid action drop
+set firewall global-options state-policy invalid log
+set firewall global-options state-policy invalid log-level notice
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-state-policy-offload-offload-target-name">
+set firewall global-options state-policy offload offload-target &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-state-policy-offload-offload-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает flowtable, в который межсетевой экран выгружает продвигаемые соединения.</strong></p>
+<p>Когда <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> настроен, межсетевой экран выгружает продвигаемое соединение в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code> уровня IP — до правил глобальной политики состояний, как только механизм отслеживания соединений классифицирует соединение как установленное.</p>
+<p>После того как соединение выгружено, межсетевой экран не обрабатывает последующие пакеты этого соединения ни в одной точке обработки уровня IP.</p>
+<p>Flowtable должен быть определён с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">flowtable</span> <span class="pre">&lt;name&gt;</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface eth0
+set firewall flowtable FT01 interface eth1
+set firewall global-options state-policy offload offload-target FT01
+</pre></div>
+</div>
+</section>
+<section id="connection-tracking-timeouts">
+<h3>Тайм-ауты отслеживания соединений<a class="headerlink" href="#connection-tracking-timeouts" title="Link to this heading"></a></h3>
+<p>Отслеживание соединений отслеживает состояние каждого соединения, которое маршрутизатор получает, продвигает или генерирует, что позволяет межсетевому экрану сопоставлять пакеты по текущему состоянию соединения. Соединение отслеживается до истечения тайм-аута после последнего получения или генерации маршрутизатором пакета этого соединения в любом направлении.</p>
+<p>Маршрутизатор применяет отдельный тайм-аут к каждому протоколу. Для TCP и UDP он также применяет отдельный тайм-аут к каждому отслеживаемому состоянию соединения.</p>
+<p>Следующие команды настраивают тайм-ауты отслеживания соединений в секундах.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-icmp-1-21474836">
+set firewall global-options timeout icmp &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-icmp-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для соединений IPv4 ICMP.</strong></p>
+<p>Этот тайм-аут не применяется к соединениям ICMPv6.</p>
+<p>По умолчанию — 30.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout icmp 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-other-1-21474836">
+set firewall global-options timeout other &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-other-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для соединений протоколов, у которых нет собственного тайм-аута.</strong></p>
+<p>По умолчанию — 600.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout other 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-close-1-21474836">
+set firewall global-options timeout tcp close &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-close-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии CLOSE.</strong></p>
+<p>По умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp close 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-close-wait-1-21474836">
+set firewall global-options timeout tcp close-wait &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-close-wait-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии CLOSE-WAIT.</strong></p>
+<p>По умолчанию — 60.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp close-wait 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-established-1-21474836">
+set firewall global-options timeout tcp established &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-established-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии ESTABLISHED.</strong></p>
+<p>По умолчанию — 432000 (5 дней).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp established 86400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-fin-wait-1-21474836">
+set firewall global-options timeout tcp fin-wait &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-fin-wait-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии FIN-WAIT.</strong></p>
+<p>По умолчанию — 120.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp fin-wait 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-last-ack-1-21474836">
+set firewall global-options timeout tcp last-ack &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-last-ack-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии LAST-ACK.</strong></p>
+<p>По умолчанию — 30.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp last-ack 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-syn-recv-1-21474836">
+set firewall global-options timeout tcp syn-recv &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-syn-recv-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии SYN-RECV.</strong></p>
+<p>По умолчанию — 60.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp syn-recv 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-syn-sent-1-21474836">
+set firewall global-options timeout tcp syn-sent &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-syn-sent-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии SYN-SENT.</strong></p>
+<p>По умолчанию — 120.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp syn-sent 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-tcp-time-wait-1-21474836">
+set firewall global-options timeout tcp time-wait &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-tcp-time-wait-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для TCP-соединений в состоянии TIME-WAIT.</strong></p>
+<p>По умолчанию — 120.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout tcp time-wait 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-udp-other-1-21474836">
+set firewall global-options timeout udp other &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-udp-other-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для UDP-соединений с трафиком только в одном направлении.</strong></p>
+<p>Этот тайм-аут также применяется к соединению с трафиком в обоих направлениях в течение первых двух секунд соединения.</p>
+<p>По умолчанию — 30.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout udp other 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-timeout-udp-stream-1-21474836">
+set firewall global-options timeout udp stream &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-timeout-udp-stream-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тайм-аут отслеживания соединений для UDP-соединений с трафиком в обоих направлениях.</strong></p>
+<p>Этот тайм-аут применяется после того, как такое соединение активно более двух секунд. До этого применяется <code class="docutils literal notranslate"><span class="pre">timeout</span> <span class="pre">udp</span> <span class="pre">other</span></code>.</p>
+<p>По умолчанию — 180.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options timeout udp stream 300
+</pre></div>
+</div>
+</section>
+<section id="domain-name-resolution">
+<h3>Разрешение доменных имён<a class="headerlink" href="#domain-name-resolution" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-resolver-interval-10-3600">
+set firewall global-options resolver-interval &lt;10-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-resolver-interval-10-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает интервал в секундах, с которым маршрутизатор обновляет IP-адреса доменных имён, используемых в правилах межсетевого экрана, доменных группах межсетевого экрана и правилах <abbr title="Network Address Translation">NAT</abbr>.</strong></p>
+<p>Маршрутизатор также использует этот интервал для обновления списка адресов удалённой группы межсетевого экрана, если у группы не настроен собственный <code class="docutils literal notranslate"><span class="pre">interval</span></code>. По умолчанию — 300.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options resolver-interval 600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-resolver-cache">
+set firewall global-options resolver-cache</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-resolver-cache" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Сохранять последние успешно разрешённые адреса доменного имени, если последующая попытка разрешить это доменное имя завершается неудачей.</strong></p>
+<p>Последние успешно разрешённые адреса каждого доменного имени хранятся до перезапуска маршрутизатора или применения конфигурации межсетевого экрана или NAT. Эта опция применяется к доменным именам, используемым в правилах межсетевого экрана, доменных группах межсетевого экрана и правилах NAT. Без этой опции маршрутизатор удаляет адреса доменного имени, которое не удаётся разрешить, из правил и групп, где они используются, до тех пор, пока имя не разрешится снова.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options resolver-cache
+</pre></div>
+</div>
+</section>
+<section id="geoip-database">
+<h3>База данных GeoIP<a class="headerlink" href="#geoip-database" title="Link to this heading"></a></h3>
+<p>Базы данных GeoIP сопоставляют диапазоны IP-адресов с кодами стран и <abbr title="Autonomous System Numbers">ASN</abbr> для сопоставлений GeoIP. Маршрутизатор загружает базы данных каждый понедельник в 04:30 и при выполнении <code class="docutils literal notranslate"><span class="pre">update</span> <span class="pre">geoip</span></code>. Загрузка не удастся, если не настроен DNS-сервер с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">system</span> <span class="pre">name-server</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-provider-db-ip-maxmind">
+set firewall global-options geoip provider &lt;db-ip | maxmind&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-provider-db-ip-maxmind" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает поставщика базы данных GeoIP, который предоставляет диапазоны IP-адресов для сопоставления кодов стран и ASN GeoIP межсетевого экрана.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">db-ip</span></code>: Использует базы данных DB-IP Lite и не требует учётных данных.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxmind</span></code>: Использует базы данных MaxMind и требует одновременно <code class="docutils literal notranslate"><span class="pre">maxmind-account-id</span></code> и <code class="docutils literal notranslate"><span class="pre">maxmind-license-key</span></code>. В противном случае коммит завершится с ошибкой.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">db-ip</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip provider maxmind
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-maxmind-account-id-id">
+set firewall global-options geoip maxmind-account-id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-maxmind-account-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает идентификатор учётной записи MaxMind, который маршрутизатор использует для аутентификации при загрузке баз данных MaxMind.</strong></p>
+<p>Требуется, когда <code class="docutils literal notranslate"><span class="pre">provider</span></code> — <code class="docutils literal notranslate"><span class="pre">maxmind</span></code>. Необходимо настроить одновременно <code class="docutils literal notranslate"><span class="pre">maxmind-account-id</span></code> и <code class="docutils literal notranslate"><span class="pre">maxmind-license-key</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip maxmind-account-id 123456
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-maxmind-license-key-key">
+set firewall global-options geoip maxmind-license-key &lt;key&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-maxmind-license-key-key" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает лицензионный ключ MaxMind, используемый для аутентификации при загрузке баз данных MaxMind.</strong></p>
+<p>Требуется, когда <code class="docutils literal notranslate"><span class="pre">provider</span></code> — <code class="docutils literal notranslate"><span class="pre">maxmind</span></code>. Необходимо настроить одновременно <code class="docutils literal notranslate"><span class="pre">maxmind-account-id</span></code> и <code class="docutils literal notranslate"><span class="pre">maxmind-license-key</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip maxmind-license-key YOUR_LICENSE_KEY
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-maxmind-lite">
+set firewall global-options geoip maxmind-lite</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-maxmind-lite" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Выбирает базы данных MaxMind GeoLite2 вместо баз данных GeoIP2 в качестве источника данных GeoIP.</strong></p>
+<p>По умолчанию маршрутизатор загружает базы данных GeoIP2.</p>
+<p>Команда применяется, только когда <code class="docutils literal notranslate"><span class="pre">provider</span></code> — <code class="docutils literal notranslate"><span class="pre">maxmind</span></code>. GeoLite2 по-прежнему требует <code class="docutils literal notranslate"><span class="pre">maxmind-account-id</span></code> и <code class="docutils literal notranslate"><span class="pre">maxmind-license-key</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip maxmind-lite
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-source-address-address">
+set firewall global-options geoip source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает адрес источника, который маршрутизатор использует для подключения к поставщику базы данных GeoIP при загрузке баз данных GeoIP.</strong></p>
+<p>Адрес может быть IPv4 или IPv6 и должен быть назначен интерфейсу маршрутизатора. В противном случае загрузка не удастся.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip source-address 192.0.2.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-global-options-geoip-vrf-name">
+set firewall global-options geoip vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-global-options-geoip-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает <abbr title="Virtual Routing and Forwarding">VRF</abbr>, через которую маршрутизатор загружает базы данных GeoIP.</strong></p>
+<p>VRF должна быть настроена. В противном случае загрузка не удастся.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options geoip vrf MGMT
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="Межсетевой экран" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="groups.html" class="btn btn-neutral float-right" title="Группы межсетевого экрана" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

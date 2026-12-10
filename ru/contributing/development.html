@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Разработка &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/contributing/development.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Соглашение с контрибьютором (CLA)" href="cla.html" />
+    <link rel="prev" title="Сборка VyOS" href="build-vyos.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Участие в проекте</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="build-vyos.html">Сборка VyOS</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Разработка</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#architecture-overview">Обзор архитектуры</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#contributing-code">Внесение кода</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#determining-package-ownership">Определение принадлежности пакета</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#submitting-your-code">Отправка кода</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#commit-messages">Сообщения коммитов</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#writing-good-commit-messages">Как писать хорошие сообщения коммитов</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#coding-guidelines">Рекомендации по написанию кода</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#formatting">Форматирование</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#text-generation">Генерация текста</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#python-code">Код Python</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#other-considerations-vyos-configd">Другие аспекты: <code class="docutils literal notranslate"><span class="pre">vyos-configd</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#xml-for-cli-definitions">XML для описания CLI</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#template-processors">Обработчики шаблонов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#command-definition-guidelines">Рекомендации по описанию команд</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#c-backend-code">Код бэкенда на C++</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="cla.html">Соглашение с контрибьютором (CLA)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="issues-features.html">Проблемы и запросы функций</a></li>
+<li class="toctree-l2"><a class="reference internal" href="upstream-packages.html">Вышестоящие пакеты</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugging.html">Отладка</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html">Тестирование</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Участие в проекте</a></li>
+      <li class="breadcrumb-item active">Разработка</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/contributing/development.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="development">
+<span id="id1"></span><h1>Разработка<a class="headerlink" href="#development" title="Link to this heading"></a></h1>
+<p>Узнайте, как внести вклад в VyOS.</p>
+<section id="architecture-overview">
+<span id="id2"></span><h2>Обзор архитектуры<a class="headerlink" href="#architecture-overview" title="Link to this heading"></a></h2>
+<p>Исходный код VyOS размещён на GitHub в организации VyOS: <a class="reference external" href="https://github.com/vyos">https://github.com/vyos</a></p>
+<p>VyOS состоит из множества модулей, распределённых по разным репозиториям. Некоторые модули содержат форки вышестоящих пакетов и периодически синхронизируются. VyOS объединяет большинство пакетов в репозитории <a class="reference external" href="https://github.com/vyos/vyos-1x">vyos-1x</a>, сохраняя единообразную структуру. Базовый код переписывается с Perl и Bash на Python с использованием описания интерфейса CLI на основе XML.</p>
+<p>Скрипты сборки ISO-образа VyOS размещены в репозитории <a class="reference external" href="https://github.com/vyos/vyos-build">vyos-build</a>. Дополнительные сведения о сборке ISO-образов VyOS см. в <a class="reference external" href="https://github.com/vyos/vyos-build/blob/current/README.md">файле README.md</a> репозитория <code class="docutils literal notranslate"><span class="pre">vyos-build</span></code>.</p>
+</section>
+<section id="contributing-code">
+<h2>Внесение кода<a class="headerlink" href="#contributing-code" title="Link to this heading"></a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Чтобы ваши изменения были приняты, вы должны подписать <a class="reference internal" href="cla.html"><span class="doc">Соглашение с контрибьютором</span></a>.</p>
+</div>
+<p>VyOS — проект с открытым исходным кодом, который приветствует патчи. Все отправляемые изменения должны соответствовать следующим правилам:</p>
+<ul class="simple">
+<li><p>Каждый коммит решает одну проблему или реализует одну функцию.</p></li>
+<li><p>Сообщение каждого коммита ссылается на идентификатор задачи <a class="reference external" href="https://vyos.dev/">Phabricator</a> (например, <code class="docutils literal notranslate"><span class="pre">T1234</span></code>).</p></li>
+<li><p>С каждым коммитом связаны имя пользователя и адрес электронной почты для идентификации автора (см. <a class="reference internal" href="#configure-your-git-identity"><span class="std std-ref">Настройка вашей учётной записи Git</span></a>).</p></li>
+<li><p>Отправляйте исправления ошибок только для пакетов, отличных от <a class="reference external" href="https://github.com/vyos/vyos-1x">https://github.com/vyos/vyos-1x</a>.</p></li>
+<li><p>Коммиты следуют <a class="reference internal" href="#coding-guidelines"><span class="xref myst">рекомендациям по написанию кода</span></a>, изложенным ниже.</p></li>
+</ul>
+<section id="determining-package-ownership">
+<h3>Определение принадлежности пакета<a class="headerlink" href="#determining-package-ownership" title="Link to this heading"></a></h3>
+<p>Чтобы определить, какой пакет VyOS содержит файл, который вы хотите изменить, используйте команду Debian <code class="docutils literal notranslate"><span class="pre">dpkg</span> <span class="pre">-S</span></code> в вашей работающей установке VyOS.</p>
+</section>
+<section id="submitting-your-code">
+<h3>Отправка кода<a class="headerlink" href="#submitting-your-code" title="Link to this heading"></a></h3>
+<p>Сделайте форк репозитория и отправьте pull request на GitHub. Это предпочтительный способ внесения изменений в VyOS.</p>
+<p>Чтобы сделать форк репозитория VyOS:</p>
+<ol class="arabic simple">
+<li><p>Добавьте <code class="docutils literal notranslate"><span class="pre">/fork</span></code> к URL репозитория на GitHub. Например, чтобы сделать форк <code class="docutils literal notranslate"><span class="pre">vyos-1x</span></code>, используйте: <a class="reference external" href="https://github.com/vyos/vyos-1x/fork">https://github.com/vyos/vyos-1x/fork</a></p></li>
+<li><p>Склонируйте свой форк или добавьте его как remote в локальный репозиторий:</p>
+<ul class="simple">
+<li><p>Клонирование: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span> <span class="pre">https://github.com/&lt;user&gt;/vyos-1x.git</span></code></p></li>
+<li><p>Добавление remote: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">remote</span> <span class="pre">add</span> <span class="pre">myfork</span> <span class="pre">https://github.com/&lt;user&gt;/vyos-1x.git</span></code></p></li>
+</ul>
+</li>
+</ol>
+<ol class="arabic" id="configure-your-git-identity" start="3">
+<li><p>Настройте свою учётную запись Git:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>git config --global user.name "J. Random Hacker"
+git config --global user.email "jrhacker@example.net"
+</pre></div>
+</div>
+</li>
+<li><p>Внесите изменения и добавьте файлы в индекс Git:</p>
+<ul class="simple">
+<li><p>Один файл: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">myfile</span></code></p></li>
+<li><p>Каталог: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">somedir/*</span></code></p></li>
+</ul>
+</li>
+<li><p>Закоммитьте изменения с осмысленным заголовком и ссылкой на <a class="reference external" href="https://vyos.dev/">Phabricator</a>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">commit</span></code></p>
+</li>
+<li><p>Отправьте изменения в свой форк и создайте pull request на GitHub:</p>
+<p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">push</span></code></p>
+</li>
+</ol>
+<p>Как вариант, можно экспортировать коммиты в виде патчей и отправить их на <a class="reference external" href="mailto:maintainers&#37;&#52;&#48;vyos&#46;net">maintainers<span>&#64;</span>vyos<span>&#46;</span>net</a> или прикрепить их напрямую к задаче в <a class="reference external" href="https://vyos.dev/">Phabricator</a>:</p>
+<ul class="simple">
+<li><p>Экспорт последнего коммита: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">format-patch</span></code></p></li>
+<li><p>Экспорт двух последних коммитов: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">format-patch</span> <span class="pre">-2</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="commit-messages">
+<h2>Сообщения коммитов<a class="headerlink" href="#commit-messages" title="Link to this heading"></a></h2>
+<p>Чтобы получить представление о написании сообщений коммитов, просмотрите историю файла командой <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">log</span> <span class="pre">path/to/file.txt</span></code>.</p>
+<p>Каждое изменение должно быть связано с номером задачи (с префиксом <strong>T</strong>) и компонентом. Если для ваших изменений нет отчёта об ошибке или запроса функции, сначала создайте задачу в <a class="reference external" href="https://vyos.dev/">Phabricator</a>. Укажите идентификатор задачи в сообщении коммита:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ddclient:</span> <span class="pre">T1030:</span> <span class="pre">auto</span> <span class="pre">create</span> <span class="pre">runtime</span> <span class="pre">directories</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Jenkins:</span> <span class="pre">add</span> <span class="pre">current</span> <span class="pre">Git</span> <span class="pre">commit</span> <span class="pre">ID</span> <span class="pre">to</span> <span class="pre">build</span> <span class="pre">description</span></code></p></li>
+</ul>
+<p>Если в вашем pull request нет ссылки на <a class="reference external" href="https://vyos.dev/">Phabricator</a>, сопровождающие попросят вас исправить сообщение коммита.</p>
+<section id="writing-good-commit-messages">
+<h3>Как писать хорошие сообщения коммитов<a class="headerlink" href="#writing-good-commit-messages" title="Link to this heading"></a></h3>
+<p>Следуйте формату, описанному в <a class="reference external" href="https://git-scm.com/book/ch5-2.html">документации Git</a> и <a class="reference external" href="https://chris.beams.io/posts/git-commit/">руководстве Криса Бимса</a>.</p>
+<p>Формат сообщения коммита:</p>
+<ol class="arabic simple">
+<li><p><strong>Строка сводки</strong> (рекомендуется 50 символов, максимум 80): укажите префикс компонента и ссылку на <a class="reference external" href="https://vyos.dev/">Phabricator</a> (например, <code class="docutils literal notranslate"><span class="pre">snmp:</span> <span class="pre">T1111:</span></code> или <code class="docutils literal notranslate"><span class="pre">ethernet:</span> <span class="pre">T2222:</span></code>). Несколько компонентов объединяйте через двоеточие (например, <code class="docutils literal notranslate"><span class="pre">snmp:</span> <span class="pre">ethernet:</span> <span class="pre">T3333</span></code>).</p></li>
+<li><p><strong>Пустая строка</strong>: отделяет сводку от тела. Эта пустая строка критически важна.</p></li>
+</ol>
+<ol class="arabic" start="4">
+<li><p><strong>Тело сообщения</strong> с подробностями:</p>
+<ul class="simple">
+<li><p>Опишите, что изменилось, почему и как. Это помогает при использовании <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">bisect</span></code>.</p></li>
+<li><p>Переносите текст по 72 символам для удобочитаемости при использовании <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">log</span></code> в терминале 80x25.</p></li>
+<li><p>Ссылайтесь на предыдущие коммиты, когда это уместно: <code class="docutils literal notranslate"><span class="pre">After</span> <span class="pre">commit</span> <span class="pre">abcd12ef</span> <span class="pre">(&quot;snmp:</span> <span class="pre">this</span> <span class="pre">is</span> <span class="pre">a</span> <span class="pre">headline&quot;)</span> <span class="pre">a</span> <span class="pre">Python</span> <span class="pre">import</span> <span class="pre">statement</span> <span class="pre">is</span> <span class="pre">missing,</span> <span class="pre">throwing</span> <span class="pre">the</span> <span class="pre">following</span> <span class="pre">exception:</span> <span class="pre">ABCDEF</span></code></p></li>
+</ul>
+</li>
+<li><p><strong>Параметр cherry-pick</strong>: всегда используйте параметр <code class="docutils literal notranslate"><span class="pre">-x</span></code> при обратном или прямом переносе коммитов:</p>
+<p><code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">cherry-pick</span> <span class="pre">-x</span> <span class="pre">&lt;commit&gt;</span></code></p>
+<p>Это добавляет <code class="docutils literal notranslate"><span class="pre">(cherry</span> <span class="pre">picked</span> <span class="pre">from</span> <span class="pre">commit</span> <span class="pre">&lt;ID&gt;)</span></code> к сообщению коммита, упрощая bisect.</p>
+</li>
+<li><p><strong>Единая ответственность</strong>: каждый коммит должен быть самодостаточным. Не исправляйте несколько ошибок в одном коммите. Используйте <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">--patch</span></code>, чтобы подготовить только части, относящиеся к одной проблеме.</p></li>
+</ol>
+<p>Ограничения:</p>
+<ul class="simple">
+<li><p>Исправления ошибок принимаются только для пакетов, отличных от <a class="reference external" href="https://github.com/vyos/vyos-1x">https://github.com/vyos/vyos-1x</a>. Новая функциональность должна использовать новый интерфейс XML/Python, а не шаблоны старого стиля (файлы <code class="docutils literal notranslate"><span class="pre">node.def</span></code> и код Perl/Bash).</p></li>
+</ul>
+</section>
+</section>
+<section id="coding-guidelines">
+<h2>Рекомендации по написанию кода<a class="headerlink" href="#coding-guidelines" title="Link to this heading"></a></h2>
+<p>VyOS поддерживает единообразные стандарты кодирования, помогающие контрибьюторам ориентироваться в кодовой базе и понимать её логику.</p>
+<section id="formatting">
+<h3>Форматирование<a class="headerlink" href="#formatting" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Python</strong>: используйте 4 пробела на уровень отступа. Табуляцию <strong>использовать нельзя</strong>.</p></li>
+<li><p><strong>XML</strong>: используйте 2 пробела на уровень отступа. Табуляцию <strong>использовать нельзя</strong>.</p></li>
+</ul>
+<p>Используйте инструменты вроде расширений VIM (xmllint), чтобы обеспечить правильные отступы. Добавьте это в файл <code class="docutils literal notranslate"><span class="pre">.vimrc</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>au FileType xml setlocal equalprg=xmllint\ --format\ --recover\ -\ 2&gt;/dev/null
+</pre></div>
+</div>
+<p>Затем выполните <code class="docutils literal notranslate"><span class="pre">gg=G</span></code> в командном режиме, чтобы запустить линтер.</p>
+</section>
+<section id="text-generation">
+<h3>Генерация текста<a class="headerlink" href="#text-generation" title="Link to this heading"></a></h3>
+<p>Используйте обработчик шаблонов для генерации файлов конфигурации:</p>
+<ul class="simple">
+<li><p><strong>Jinja2</strong> — обработчик шаблонов по умолчанию для кода VyOS.</p></li>
+<li><p>Встроенное форматирование строк <strong>может</strong> использоваться для простых построчных форматов (например, правил iptables), где каждая строка самодостаточна.</p></li>
+<li><p>Обработчики шаблонов <strong>должны</strong> использоваться для структурированных многострочных форматов (например, конфигурации ISC DHCPd).</p></li>
+</ul>
+</section>
+<section id="python-code">
+<h3>Код Python<a class="headerlink" href="#python-code" title="Link to this heading"></a></h3>
+<p>Скрипты конфигурации и скрипты режима эксплуатации, написанные на Python3, должны соответствовать следующим рекомендациям:</p>
+<ul class="simple">
+<li><p>Переносите строки по 80 символам. Это улучшает читаемость при просмотре GitHub на мобильных устройствах и хорошо выглядит в боковых diff-ах.</p></li>
+</ul>
+<p>Структурируйте скрипты с помощью следующих функций:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1">#</span>
+<span class="c1"># Copyright (C) 2020 VyOS maintainers and contributors</span>
+<span class="c1">#</span>
+<span class="c1"># This program is free software; you can redistribute it and/or modify</span>
+<span class="c1"># it under the terms of the GNU General Public License version 2 or later as</span>
+<span class="c1"># published by the Free Software Foundation.</span>
+<span class="c1">#</span>
+<span class="c1"># This program is distributed in the hope that it will be useful,</span>
+<span class="c1"># but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="c1"># MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the</span>
+<span class="c1"># GNU General Public License for more details.</span>
+<span class="c1">#</span>
+<span class="c1"># You should have received a copy of the GNU General Public License</span>
+<span class="c1"># along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">vyos.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">Config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vyos</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">config</span><span class="p">:</span>
+        <span class="n">conf</span> <span class="o">=</span> <span class="n">config</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">conf</span> <span class="o">=</span> <span class="n">Config</span><span class="p">()</span>
+
+    <span class="c1"># Base path to CLI nodes</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'...'</span><span class="p">,</span> <span class="s1">'...'</span><span class="p">]</span>
+    <span class="c1"># Convert the VyOS config to an abstract internal representation</span>
+    <span class="n">config_data</span> <span class="o">=</span> <span class="n">conf</span><span class="o">.</span><span class="n">get_config_dict</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">key_mangling</span><span class="o">=</span><span class="p">(</span><span class="s1">'-'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">),</span> <span class="n">get_first_key</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">config_data</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+    <span class="c1"># Verify that configuration is valid</span>
+    <span class="k">if</span> <span class="n">invalid</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="s2">"Descriptive message"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+    <span class="c1"># Generate daemon configs</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">config</span><span class="p">):</span>
+    <span class="c1"># Apply the generated configs to the live system</span>
+    <span class="k">pass</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">get_config</span><span class="p">()</span>
+    <span class="n">verify</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="n">generate</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="n">apply</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">ConfigError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">get_config()</span></code>: эта функция преобразует объект конфигурации VyOS в абстрактное внутреннее представление. Никакая другая функция не может обращаться к объекту <code class="docutils literal notranslate"><span class="pre">vyos.config.Config</span></code> напрямую. Ограничение чтения конфигурации одной функцией упрощает изменение синтаксиса конфигурации в будущем. Кроме того, такой дизайн повышает тестируемость, поскольку можно вручную построить внутреннее представление вместо мокирования всей подсистемы конфигурации.</p>
+<p><code class="docutils literal notranslate"><span class="pre">verify()</span></code>: эта функция проверяет внутреннее представление. Она должна вызывать <code class="docutils literal notranslate"><span class="pre">ConfigError</span></code> с описательным сообщением, если конфигурация недопустима. Она <strong>не должна</strong> вносить какие-либо изменения в систему. Такой дизайн позволяет реализовать будущие функции, например пробный коммит («commit test» как в JunOS), когда система может прервать коммит до внесения изменений.</p>
+<p><code class="docutils literal notranslate"><span class="pre">generate()</span></code>: эта функция генерирует файлы конфигурации для компонентов системы.</p>
+<p><code class="docutils literal notranslate"><span class="pre">apply()</span></code>: эта функция применяет сгенерированную конфигурацию к работающей системе. Когда это возможно, предпочитайте перезагрузку без прерывания работы. Прерывающие операции, такие как перезапуск демонов, допустимы только в случаях, когда:</p>
+<ul class="simple">
+<li><p>компонент не поддерживает перезагрузку без прерывания работы, или</p></li>
+<li><p>ожидаемое ухудшение качества обслуживания минимально (например, для вспомогательных служб, таких как LLDPd)</p></li>
+</ul>
+<p>Для служб с высоким влиянием (демоны VPN, протоколы маршрутизации) приложите усилия, чтобы определить, можно ли применить изменения без прерывания работы, прежде чем прибегать к перезапуску.</p>
+<p>Никогда не изменяйте активную конфигурацию напрямую, если это не абсолютно необходимо. Вместо этого генерируйте файлы конфигурации и применяйте их одной командой, например перезагрузкой службы через systemd. Например, сохраните правила iptables в файл и загрузите их с помощью <code class="docutils literal notranslate"><span class="pre">iptables-restore</span></code>, а не выполняйте команды iptables по одной.</p>
+<p>Функции <code class="docutils literal notranslate"><span class="pre">apply()</span></code> и <code class="docutils literal notranslate"><span class="pre">generate()</span></code> могут вызывать <code class="docutils literal notranslate"><span class="pre">ConfigError</span></code>, если демон не запускается с обновлённой конфигурацией. Однако это не заменяет надлежащую проверку конфигурации в функции <code class="docutils literal notranslate"><span class="pre">verify()</span></code>. Приложите разумные усилия, чтобы убедиться, что сгенерированная конфигурация корректна и будет принята демоном, включая при необходимости перекрёстные проверки с другими поддеревьями конфигурации VyOS.</p>
+<p>Исключения вроде <code class="docutils literal notranslate"><span class="pre">VyOSError</span></code> (вызываемые <code class="docutils literal notranslate"><span class="pre">vyos.config.Config</span></code> при некорректных операциях) не следует подавлять или перехватывать. Хотя это может давать менее отполированный вывод ошибок для пользователей, это создаёт более качественные отчёты об ошибках и помогает сопровождающим отлаживать проблемы.</p>
+<p>Эталонные реализации см. в <code class="docutils literal notranslate"><span class="pre">ntp.py</span></code> или <code class="docutils literal notranslate"><span class="pre">interfaces-bonding.py</span></code> (для теговых узлов) в репозитории <a class="reference external" href="https://github.com/vyos/vyos-1x">vyos-1x</a>.</p>
+</section>
+<section id="other-considerations-vyos-configd">
+<h3>Другие аспекты: <code class="docutils literal notranslate"><span class="pre">vyos-configd</span></code><a class="headerlink" href="#other-considerations-vyos-configd" title="Link to this heading"></a></h3>
+<p>Все скрипты теперь выполняются под демоном конфигурации и должны соответствовать следующим требованиям:</p>
+<ol class="arabic simple">
+<li><p>Сигнатура и первые четыре строки <code class="docutils literal notranslate"><span class="pre">get_config(...)</span></code> <strong>должны</strong> быть такими, как указано выше.</p></li>
+<li><p>Каждая из функций <code class="docutils literal notranslate"><span class="pre">get_config</span></code>, <code class="docutils literal notranslate"><span class="pre">verify</span></code>, <code class="docutils literal notranslate"><span class="pre">apply</span></code> и <code class="docutils literal notranslate"><span class="pre">generate</span></code> <strong>должна</strong> присутствовать с правильными сигнатурами, даже если она ничего не делает.</p></li>
+<li><p>Объекты <code class="docutils literal notranslate"><span class="pre">Config</span></code>, отличные от используемых в <code class="docutils literal notranslate"><span class="pre">get_config</span></code>, <strong>не должны</strong> появляться.</p></li>
+<li><p>Устаревшая функция <code class="docutils literal notranslate"><span class="pre">my_set</span></code> <strong>не должна</strong> появляться. Изменения активной конфигурации <strong>не должны</strong> встречаться в новом коде (при крайней необходимости можно использовать альтернативные механизмы).</p></li>
+</ol>
+</section>
+</section>
+<section id="xml-for-cli-definitions">
+<h2>XML для описания CLI<a class="headerlink" href="#xml-for-cli-definitions" title="Link to this heading"></a></h2>
+<p>Описания интерфейсов XML определяют структуру CLI VyOS. До VyOS <code class="docutils literal notranslate"><span class="pre">1.2</span></code> (crux) эти файлы создавались вручную. После переработки шаблоны нового стиля автоматически генерируются из входных файлов XML.</p>
+<p>Описания интерфейсов VyOS поставляются со схемой RelaxNG, расположенной в репозитории <a class="reference external" href="https://github.com/vyos/vyos-1x/tree/current/schema">vyos-1x</a>. Эта схема является изменённой версией из <code class="docutils literal notranslate"><span class="pre">VyConf</span></code> (VyOS <code class="docutils literal notranslate"><span class="pre">2.0</span></code>). Описания интерфейсов VyOS <code class="docutils literal notranslate"><span class="pre">1.2.x</span></code> могут повторно использоваться в будущих версиях VyOS с минимальными изменениями.</p>
+<p>Схемы дают два преимущества:</p>
+<ul class="simple">
+<li><p>Полная проверка грамматики</p></li>
+<li><p>Автоматическая проверка по схеме</p></li>
+</ul>
+<p>Скрипт <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/scripts/build-command-templates">build-command-templates</a> преобразует описания XML в шаблоны старого стиля и проверяет их по схеме. Некорректное описание приводит к сбою сборки пакета. Хотя формат XML многословен, никакой другой формат не обеспечивает такой уровень проверки. Специализированные редакторы XML помогают справляться с многословностью.</p>
+<p>Пример описания интерфейса XML:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="cp">&lt;?xml version="1.0"?&gt;</span>
+<span class="cm">&lt;!-- Cron configuration --&gt;</span>
+<span class="nt">&lt;interfaceDefinition&gt;</span>
+<span class="w">  </span><span class="nt">&lt;node</span><span class="w"> </span><span class="na">name=</span><span class="s">"system"</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;children&gt;</span>
+<span class="w">      </span><span class="nt">&lt;node</span><span class="w"> </span><span class="na">name=</span><span class="s">"task-scheduler"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">          </span><span class="nt">&lt;help&gt;</span>Task<span class="w"> </span>scheduler<span class="w"> </span>settings<span class="nt">&lt;/help&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">        </span><span class="nt">&lt;children&gt;</span>
+<span class="w">          </span><span class="nt">&lt;tagNode</span><span class="w"> </span><span class="na">name=</span><span class="s">"task"</span><span class="w"> </span><span class="na">owner=</span><span class="s">"${vyos_conf_scripts_dir}/task_scheduler.py"</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">              </span><span class="nt">&lt;help&gt;</span>Scheduled<span class="w"> </span>task<span class="nt">&lt;/help&gt;</span>
+<span class="w">              </span><span class="nt">&lt;valueHelp&gt;</span>
+<span class="w">                </span><span class="nt">&lt;format&gt;</span><span class="ni">&amp;lt;</span>string<span class="ni">&amp;gt;</span><span class="nt">&lt;/format&gt;</span>
+<span class="w">                </span><span class="nt">&lt;description&gt;</span>Task<span class="w"> </span>name<span class="nt">&lt;/description&gt;</span>
+<span class="w">              </span><span class="nt">&lt;/valueHelp&gt;</span>
+<span class="w">              </span><span class="nt">&lt;priority&gt;</span>999<span class="nt">&lt;/priority&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">            </span><span class="nt">&lt;children&gt;</span>
+<span class="w">              </span><span class="nt">&lt;leafNode</span><span class="w"> </span><span class="na">name=</span><span class="s">"crontab-spec"</span><span class="nt">&gt;</span>
+<span class="w">                </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;help&gt;</span>UNIX<span class="w"> </span>crontab<span class="w"> </span>time<span class="w"> </span>specification<span class="w"> </span>string<span class="nt">&lt;/help&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">              </span><span class="nt">&lt;/leafNode&gt;</span>
+<span class="w">              </span><span class="nt">&lt;leafNode</span><span class="w"> </span><span class="na">name=</span><span class="s">"interval"</span><span class="nt">&gt;</span>
+<span class="w">                </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;help&gt;</span>Execution<span class="w"> </span>interval<span class="nt">&lt;/help&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;valueHelp&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;format&gt;</span><span class="ni">&amp;lt;</span>minutes<span class="ni">&amp;gt;</span><span class="nt">&lt;/format&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;description&gt;</span>Execution<span class="w"> </span>interval<span class="w"> </span>in<span class="w"> </span>minutes<span class="nt">&lt;/description&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/valueHelp&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;valueHelp&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;format&gt;</span><span class="ni">&amp;lt;</span>minutes<span class="ni">&amp;gt;</span>m<span class="nt">&lt;/format&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;description&gt;</span>Execution<span class="w"> </span>interval<span class="w"> </span>in<span class="w"> </span>minutes<span class="nt">&lt;/description&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/valueHelp&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;valueHelp&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;format&gt;</span><span class="ni">&amp;lt;</span>hours<span class="ni">&amp;gt;</span>h<span class="nt">&lt;/format&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;description&gt;</span>Execution<span class="w"> </span>interval<span class="w"> </span>in<span class="w"> </span>hours<span class="nt">&lt;/description&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/valueHelp&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;valueHelp&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;format&gt;</span><span class="ni">&amp;lt;</span>days<span class="ni">&amp;gt;</span>d<span class="nt">&lt;/format&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;description&gt;</span>Execution<span class="w"> </span>interval<span class="w"> </span>in<span class="w"> </span>days<span class="nt">&lt;/description&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/valueHelp&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;constraint&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;regex&gt;</span>[1-9]([0-9]*)([mhd]{0,1})<span class="nt">&lt;/regex&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/constraint&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">              </span><span class="nt">&lt;/leafNode&gt;</span>
+<span class="w">              </span><span class="nt">&lt;node</span><span class="w"> </span><span class="na">name=</span><span class="s">"executable"</span><span class="nt">&gt;</span>
+<span class="w">                </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;help&gt;</span>Executable<span class="w"> </span>path<span class="w"> </span>and<span class="w"> </span>arguments<span class="nt">&lt;/help&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">                </span><span class="nt">&lt;children&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;leafNode</span><span class="w"> </span><span class="na">name=</span><span class="s">"path"</span><span class="nt">&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">                      </span><span class="nt">&lt;help&gt;</span>Path<span class="w"> </span>to<span class="w"> </span>executable<span class="nt">&lt;/help&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/leafNode&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;leafNode</span><span class="w"> </span><span class="na">name=</span><span class="s">"arguments"</span><span class="nt">&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;properties&gt;</span>
+<span class="w">                      </span><span class="nt">&lt;help&gt;</span>Arguments<span class="w"> </span>passed<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>executable<span class="nt">&lt;/help&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;/properties&gt;</span>
+<span class="w">                  </span><span class="nt">&lt;/leafNode&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/children&gt;</span>
+<span class="w">              </span><span class="nt">&lt;/node&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/children&gt;</span>
+<span class="w">          </span><span class="nt">&lt;/tagNode&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/children&gt;</span>
+<span class="w">      </span><span class="nt">&lt;/node&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/children&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/node&gt;</span>
+<span class="nt">&lt;/interfaceDefinition&gt;</span>
+</pre></div>
+</div>
+<p>Описания XML чисто декларативны и не содержат логики. Вся логика генерации файлов конфигурации, перезапуска служб и связанных задач реализована в скриптах конфигурации.</p>
+<section id="template-processors">
+<h3>Обработчики шаблонов<a class="headerlink" href="#template-processors" title="Link to this heading"></a></h3>
+<p>Файлы описания интерфейсов XML используют расширение <code class="docutils literal notranslate"><span class="pre">.xml.in</span></code> (реализовано в <a class="reference external" href="https://vyos.dev/T1843">T1843</a>). Эти файлы используют препроцессор GCC для уменьшения дублирования кода в общих областях:</p>
+<ul class="simple">
+<li><p>VIF (включая VIF-S и VIF-C)</p></li>
+<li><p>Настройка адресов</p></li>
+<li><p>Описание</p></li>
+<li><p>Состояние включения/выключения</p></li>
+</ul>
+<p>Вместо повторения узлов XML используйте включаемые файлы с предопределёнными возможностями:</p>
+<ul class="simple">
+<li><p>Назначение адресов <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/interface-definitions/include/interface/address-ipv4-ipv6-dhcp.xml.i">IPv4, IPv6 и DHCP(v6)</a>.</p></li>
+<li><p>Назначение адресов <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/interface-definitions/include/interface/address-ipv4-ipv6.xml.i">IPv4 и IPv6</a>.</p></li>
+<li><p>Описание <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/interface-definitions/include/accel-ppp/vlan.xml.i">VLAN (VIF)</a>.</p></li>
+<li><p>Назначение <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/interface-definitions/include/firewall/mac-address.xml.i">MAC-адреса</a>.</p></li>
+</ul>
+<p>Файлы <code class="docutils literal notranslate"><span class="pre">.in</span></code> подвергаются предварительной обработке и сохраняются в папке <a class="reference external" href="https://github.com/vyos/vyos-1x/tree/current/interface-definitions">interface-definitions</a>. Затем скрипт <a class="reference external" href="https://github.com/vyos/vyos-1x/blob/current/scripts/build-command-templates">scripts/build-command-templates</a> обрабатывает эту папку, чтобы сгенерировать все необходимые узлы CLI.</p>
+<p>Пример вывода препроцессора:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ make interface_definitions
+install -d -m 0755 build/interface-definitions
+install -d -m 0755 build/op-mode-definitions
+Generating build/interface-definitions/intel_qat.xml from interface-definitions/intel_qat.xml.in
+Generating build/interface-definitions/interfaces-bonding.xml from interface-definitions/interfaces-bonding.xml.in
+Generating build/interface-definitions/cron.xml from interface-definitions/cron.xml.in
+Generating build/interface-definitions/pppoe-server.xml from interface-definitions/pppoe-server.xml.in
+Generating build/interface-definitions/mdns-repeater.xml from interface-definitions/mdns-repeater.xml.in
+Generating build/interface-definitions/tftp-server.xml from interface-definitions/tftp-server.xml.in
+[...]
+</pre></div>
+</div>
+</section>
+<section id="command-definition-guidelines">
+<h3>Рекомендации по описанию команд<a class="headerlink" href="#command-definition-guidelines" title="Link to this heading"></a></h3>
+<section id="use-of-numbers">
+<h4>Использование чисел<a class="headerlink" href="#use-of-numbers" title="Link to this heading"></a></h4>
+<p>Избегайте использования чисел в именах команд, если только число не является частью названия протокола или аналогичного. Например, <code class="docutils literal notranslate"><span class="pre">protocols</span> <span class="pre">ospfv3</span></code> уместно, а <code class="docutils literal notranslate"><span class="pre">server-1</span></code> сомнительно.</p>
+</section>
+<section id="help-strings">
+<h4>Строки справки<a class="headerlink" href="#help-strings" title="Link to this heading"></a></h4>
+<p>Следуйте этим рекомендациям для согласованных и читаемых строк справки:</p>
+<section id="capitalization-and-punctuation">
+<h5>Заглавные буквы и пунктуация<a class="headerlink" href="#capitalization-and-punctuation" title="Link to this heading"></a></h5>
+<ul class="simple">
+<li><p>Пишите первое слово каждой строки справки с заглавной буквы.</p></li>
+<li><p>Не ставьте точку в конце строк справки.</p></li>
+</ul>
+<p>Этот стандарт повторяет CLI сетевых устройств и улучшает внешний вид.</p>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: «Frobnication algorithm»</p></li>
+<li><p>Плохо: «frobnication algorithm»</p></li>
+<li><p>Плохо: «Frobnication algorithm.»</p></li>
+<li><p>Неверно: «frobnication algorithm.»</p></li>
+</ul>
+</section>
+<section id="abbreviations-and-acronyms">
+<h5>Сокращения и аббревиатуры<a class="headerlink" href="#abbreviations-and-acronyms" title="Link to this heading"></a></h5>
+<ul class="simple">
+<li><p>Пишите все сокращения и аббревиатуры заглавными буквами.</p></li>
+</ul>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: «TCP connection timeout»</p></li>
+<li><p>Плохо: «tcp connection timeout»</p></li>
+<li><p>Плохо: «Tcp connection timeout»</p></li>
+<li><p>Пишите аббревиатуры заглавными буквами, чтобы отличать их от обычных слов.</p></li>
+</ul>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: RADIUS (remote authentication for dial-in user services)</p></li>
+<li><p>Плохо: radius (если только не имеется в виду радиальное расстояние)</p></li>
+<li><p>Следуйте общепринятым правилам написания сокращений со смешанным регистром. Если в них есть «over» или «version», используйте нижний регистр. Если существуют написания по RFC или стандарту, следуйте им.</p></li>
+</ul>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: PPPoE, IPsec</p></li>
+<li><p>Плохо: PPPOE, IPSEC</p></li>
+<li><p>Плохо: pppoe, ipsec</p></li>
+</ul>
+</section>
+<section id="verbs">
+<h5>Глаголы<a class="headerlink" href="#verbs" title="Link to this heading"></a></h5>
+<ul class="simple">
+<li><p>Избегайте глаголов. Если глагол можно опустить, опустите его.</p></li>
+</ul>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: «TCP connection timeout»</p></li>
+<li><p>Плохо: «Set TCP connection timeout»</p></li>
+<li><p>Когда глагол необходим, используйте его. Например: «Disable IPv6 forwarding on all interfaces» для <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">system</span> <span class="pre">ipv6</span> <span class="pre">disable-forwarding</span></code>.</p></li>
+<li><p>Используйте инфинитив для необходимых глаголов.</p></li>
+</ul>
+<p>Примеры:</p>
+<ul class="simple">
+<li><p>Хорошо: «Disable IPv6 forwarding»</p></li>
+<li><p>Плохо: «Disables IPv6 forwarding»</p></li>
+</ul>
+</section>
+</section>
+</section>
+</section>
+<section id="c-backend-code">
+<h2>Код бэкенда на C++<a class="headerlink" href="#c-backend-code" title="Link to this heading"></a></h2>
+<p>Парсер CLI VyOS объединяет bash, помощники bash-completion и библиотеку бэкенда на C++ <a class="reference external" href="https://github.com/vyos/vyatta-cfg">vyatta-cfg</a>. В этом разделе упоминаются распространённые команды CLI и их точки входа C/C++:</p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span></code>:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/cstore/cstore.cpp#L352">https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/cstore/cstore.cpp#L352</a></p></li>
+<li><p><a class="reference external" href="https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/cstore/cstore.cpp#L2549">https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/cstore/cstore.cpp#L2549</a></p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">commit</span></code>:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/commit/commit-algorithm.cpp#L1252">https://github.com/vyos/vyatta-cfg/blob/0f42786a0b3/src/commit/commit-algorithm.cpp#L1252</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="build-vyos.html" class="btn btn-neutral float-left" title="Сборка VyOS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="cla.html" class="btn btn-neutral float-right" title="Соглашение с контрибьютором (CLA)" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

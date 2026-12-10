@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Flowtables are firewall objects that speed up selected connections by letting the router forward their packets directly to the outgoing interface. " name="description" />
+<meta content="firewall, flowtable, fast path, offload" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowtables &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/firewall/flowtables.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="Zone-Based Firewall" href="zone.html" />
+    <link rel="prev" title="IPv6 layer" href="ipv6.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Firewall</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#packet-flow">Packet flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#zone-based-firewall">Zone-based firewall</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#firewall-configuration">Firewall configuration</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="global-options.html">Firewall global options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="groups.html">Firewall groups</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Bridge layer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv4.html">IPv4 layer</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv6.html">IPv6 layer</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Flowtables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zone.html">Zone-Based Firewall</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Protocols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Firewall</a></li>
+      <li class="breadcrumb-item active">Flowtables</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/firewall/flowtables.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="flowtables">
+<span id="firewall-flowtables-configuration"></span><h1>Flowtables<a class="headerlink" href="#flowtables" title="Link to this heading"></a></h1>
+<p>A <strong>flowtable</strong> speeds up selected connections by letting the router forward
+their packets directly to the outgoing interface, bypassing firewall processing.</p>
+<p>Flowtables apply to forwarded IPv4 and IPv6 traffic at the IP layer.</p>
+<section id="packet-flow">
+<h2>Packet flow<a class="headerlink" href="#packet-flow" title="Link to this heading"></a></h2>
+<p>The firewall processes the packets of a new connection through the IP layer.
+After the router has forwarded a packet of the connection, the firewall can
+record the connection in a flowtable when a later packet reaches the <code class="docutils literal notranslate"><span class="pre">forward</span></code>
+processing point. Once the firewall records the connection, the router forwards
+the subsequent packets of that connection directly to the outgoing interface,
+bypassing firewall processing. This route is called the <strong>fast path</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/firewall-flowtable-packet-flow.webp" src="../../images/firewall-flowtable-packet-flow.webp" />
+</figure>
+<section id="connection-recording">
+<h3>Connection recording<a class="headerlink" href="#connection-recording" title="Link to this heading"></a></h3>
+<p>The firewall records a connection in a flowtable in one of two ways:</p>
+<ul class="simple">
+<li><p>A rule at the <code class="docutils literal notranslate"><span class="pre">forward</span></code> processing point has the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action, and a
+packet of the connection meets the criteria of the rule. The <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>
+option of the rule selects the flowtable.</p></li>
+<li><p>The global state policy applies to all forwarded traffic. Configure it under
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">state-policy</span> <span class="pre">offload</span> <span class="pre">offload-target</span> <span class="pre">&lt;flowtable&gt;</span></code>.</p></li>
+</ul>
+<p>While a connection is recorded in a flowtable, the router decreases the
+<abbr title="Time to Live">TTL</abbr> (IPv4) or the hop limit (IPv6) of each packet by one
+and keeps the connection tracked. The router removes the connection from the
+flowtable when no packet of the connection passes through the flowtable for 30
+seconds by default. The connection stays tracked after the removal. When another
+packet of the connection arrives, the firewall processes the packet through the
+IP layer as usual and can record the connection again.</p>
+</section>
+<section id="connection-requirements">
+<h3>Connection requirements<a class="headerlink" href="#connection-requirements" title="Link to this heading"></a></h3>
+<p>When a packet meets the criteria of a rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action, or the
+firewall applies the global state policy with an offload target to the packet,
+the firewall records the connection in the flowtable if the connection fulfills
+the following requirements:</p>
+<ul class="simple">
+<li><p>The connection uses TCP or UDP, or GRE version 0 without
+<abbr title="Network Address Translation">NAT</abbr>.</p></li>
+<li><p>A TCP connection has completed the handshake, and the packet has neither the
+FIN nor the RST flag set.</p></li>
+<li><p>The router has already forwarded at least one packet of the connection.</p></li>
+<li><p>The connection does not use a connection tracking helper.</p></li>
+<li><p>The router has not decapsulated the packet from IPsec.</p></li>
+<li><p>An IPv4 packet carries no IP options.</p></li>
+</ul>
+<p>A connection that does not meet these requirements stays outside the flowtable,
+and the firewall processes its packets through the IP layer as usual.</p>
+<p>The firewall also processes fragmented packets, IPv4 packets with options, and
+packets larger than the <abbr title="Maximum Transmission Unit">MTU</abbr> of the outgoing
+interface through the IP layer as usual, even when the connection is recorded.</p>
+</section>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="define-a-flowtable">
+<h3>Define a flowtable<a class="headerlink" href="#define-a-flowtable" title="Link to this heading"></a></h3>
+<p>A flowtable has a name, one or more interfaces, and an offload type. The name
+must begin with a letter or a digit and can contain letters, digits,
+underscores, hyphens, and dots.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-description-text">
+set firewall flowtable &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a description for the specified flowtable.</strong></p>
+<p>The description can contain up to 255 characters. Descriptions that contain
+spaces can be entered in single or double quotes.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 description 'Forwarded traffic between LAN and WAN'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-interface-interface">
+set firewall flowtable &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an interface for the specified flowtable.</strong></p>
+<p>The router forwards the packets of a recorded connection along the fast path
+only when it receives them on an interface that you configure with this command.
+Otherwise, the router processes the packets through the IP layer as usual.</p>
+<p>Repeat the command to add more interfaces. To use the fast path in both
+directions of a connection, add every interface on which the router receives its
+packets.</p>
+<p>To offload connections whose packets the router receives on a bond, a
+<abbr title="Virtual Local Area Network">VLAN</abbr> sub-interface, a bridge, a tunnel, or
+a PPPoE session, add the interface as follows:</p>
+<ul class="simple">
+<li><p>A bond: Use the bond interface (<code class="docutils literal notranslate"><span class="pre">bond0</span></code>).</p></li>
+<li><p>VLAN sub-interfaces: Use the parent interface (<code class="docutils literal notranslate"><span class="pre">bond1</span></code>) to offload the
+connections of all its VLAN sub-interfaces. Use a sub-interface (<code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>)
+to offload only that VLAN’s connections.</p></li>
+<li><p>A bridge: Use the bridge interface (<code class="docutils literal notranslate"><span class="pre">br0</span></code>).</p></li>
+<li><p>A tunnel or a WireGuard interface: Use the tunnel interface (<code class="docutils literal notranslate"><span class="pre">tun0</span></code>, <code class="docutils literal notranslate"><span class="pre">wg0</span></code>).</p></li>
+<li><p>PPPoE: Use the Ethernet interface that carries the session (<code class="docutils literal notranslate"><span class="pre">eth1</span></code>).</p></li>
+</ul>
+<p>To find the interfaces to add, enable <code class="docutils literal notranslate"><span class="pre">log</span></code> on a rule at the <code class="docutils literal notranslate"><span class="pre">forward</span></code>
+processing point whose action is not <code class="docutils literal notranslate"><span class="pre">offload</span></code>. The <code class="docutils literal notranslate"><span class="pre">IN</span></code> and <code class="docutils literal notranslate"><span class="pre">OUT</span></code> fields in
+the output of <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">log</span> <span class="pre">firewall</span></code> name the interfaces on which the router
+receives and forwards the packets. For PPPoE, the fields name the PPPoE
+interface, not the Ethernet interface to add.</p>
+<p>A flowtable requires at least one interface, and every interface must exist. An
+interface must belong to only one flowtable. Otherwise, the commit fails. If you
+delete an Ethernet interface, or one of its VLAN sub-interfaces, while a
+flowtable references it, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface eth0
+set firewall flowtable FT01 interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-offload-hardware-software">
+set firewall flowtable &lt;name&gt; offload [hardware | software]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-offload-hardware-software" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the offload type of the specified flowtable.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">software</span></code>: The <abbr title="Central Processing Unit">CPU</abbr> forwards the packets of
+a recorded connection along the fast path.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hardware</span></code>: The network interface controller forwards the packets of a
+recorded connection without involving the CPU. If the controller does not
+support an action that the connection requires, such as NAT or VLAN tagging,
+the CPU forwards the packets of that connection along the fast path.</p></li>
+</ul>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">software</span></code>.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">hardware</span></code>, every interface of the flowtable must support hardware offload
+and have it enabled with
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">ethernet</span> <span class="pre">&lt;interface&gt;</span> <span class="pre">offload</span> <span class="pre">hw-tc-offload</span></code>. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 offload hardware
+</pre></div>
+</div>
+</section>
+<section id="add-connections-to-a-flowtable">
+<h3>Add connections to a flowtable<a class="headerlink" href="#add-connections-to-a-flowtable" title="Link to this heading"></a></h3>
+<p>To add connections to a flowtable, use a rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action or the
+global state policy. Configure the global state policy with
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">state-policy</span> <span class="pre">offload</span> <span class="pre">offload-target</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A packet that the global state policy accepts does not reach an <code class="docutils literal notranslate"><span class="pre">offload</span></code> rule,
+because the firewall applies the policy before the rules. To offload the
+connection that such a packet belongs to, use the global state policy.</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-action-offload">
+set firewall [ipv4 | ipv6] forward filter rule &lt;1-999999&gt; action offload</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-action-offload" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-action-offload">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; action offload</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-action-offload" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the rule’s action to record the connection of a packet in a
+flowtable.</strong></p>
+<p>A rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action requires <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>, and the flowtable
+must exist. Otherwise, the commit fails.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">offload</span></code> action does not accept the packet. The firewall continues with the
+next rule, so a later rule can still drop the packet that triggers the offload.
+The connection stays offloaded, and the router forwards its subsequent packets
+without applying the later rules. Follow the <code class="docutils literal notranslate"><span class="pre">offload</span></code> rule with a rule that
+accepts the packets of the connection.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 action offload
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-offload-target-name">
+set firewall [ipv4 | ipv6] forward filter rule &lt;1-999999&gt; offload-target &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-offload-target-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-offload-target-name">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; offload-target &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-offload-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the flowtable to which the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action adds the connection.</strong></p>
+<p>A rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action requires <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>, and the flowtable
+must exist. Otherwise, the commit fails. If a rule has <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> but not
+the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action, the commit prints a warning.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 offload-target FT01
+</pre></div>
+</div>
+</section>
+<section id="zone-based-firewall">
+<h3>Zone-based firewall<a class="headerlink" href="#zone-based-firewall" title="Link to this heading"></a></h3>
+<p>In the zone-based firewall, a flowtable speeds up selected connections whose
+packets the router forwards between zones or within a zone. For example, the
+host <code class="docutils literal notranslate"><span class="pre">192.0.2.10</span></code> in the zone <code class="docutils literal notranslate"><span class="pre">LAN</span></code> opens a TCP connection to the server
+<code class="docutils literal notranslate"><span class="pre">198.51.100.10</span></code> in the zone <code class="docutils literal notranslate"><span class="pre">WAN</span></code>. The router receives the packets of the host
+on <code class="docutils literal notranslate"><span class="pre">eth1</span></code>, which belongs to <code class="docutils literal notranslate"><span class="pre">LAN</span></code>, and forwards them out of <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, which
+belongs to <code class="docutils literal notranslate"><span class="pre">WAN</span></code>. The router receives the packets of the server on <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and
+forwards them out of <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p>
+<p>Traffic from a zone to the local zone, and from the local zone to a zone, stays
+outside flowtables. After the firewall offloads a connection, the router
+forwards the packets of that connection directly to the outgoing interface,
+bypassing firewall processing, including zone rules.</p>
+<p>To offload connections whose packets the router forwards between zones, add a
+rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action and the <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> option to the rule set
+that the firewall applies to traffic from the source zone to the destination
+zone.</p>
+<p>To offload connections whose packets the router forwards within a zone, add a
+rule with the <code class="docutils literal notranslate"><span class="pre">offload</span></code> action and the <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> option to the rule set
+that the firewall applies to traffic between interfaces of that zone.</p>
+<p>The rule set must meet the following requirements:</p>
+<ul class="simple">
+<li><p>No zone uses the rule set for traffic to or from the local zone.</p></li>
+<li><p>No zone uses the rule set as its <code class="docutils literal notranslate"><span class="pre">default-firewall</span></code>.</p></li>
+</ul>
+<p>Otherwise, the commit fails.</p>
+<p>The global state policy offloads connections in the zone-based firewall in the
+same way as without zones, before the firewall applies the zone rules. The
+<a class="reference internal" href="global-options.html"><span class="doc">Global options</span></a> page describes
+the global state policy.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="offload-client-server-tcp-connections">
+<h3>Offload client-server TCP connections<a class="headerlink" href="#offload-client-server-tcp-connections" title="Link to this heading"></a></h3>
+<p>The following example offloads the TCP connections that clients behind <code class="docutils literal notranslate"><span class="pre">eth0</span></code>
+open to port 1122 of the server <code class="docutils literal notranslate"><span class="pre">192.0.2.100</span></code>. The router reaches the server
+through <code class="docutils literal notranslate"><span class="pre">eth1</span></code> and forwards the packets of these connections between <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and
+<code class="docutils literal notranslate"><span class="pre">eth1</span></code> in both directions.</p>
+<p>The flowtable <code class="docutils literal notranslate"><span class="pre">FT01</span></code> uses <code class="docutils literal notranslate"><span class="pre">eth0</span></code> and <code class="docutils literal notranslate"><span class="pre">eth1</span></code>. The rule set at the <code class="docutils literal notranslate"><span class="pre">forward</span></code>
+processing point accepts new TCP connections from <code class="docutils literal notranslate"><span class="pre">eth0</span></code> to port 1122 of the
+server, accepts the packets of established and related connections, and offloads
+established connections to <code class="docutils literal notranslate"><span class="pre">FT01</span></code>. The firewall drops all other forwarded
+traffic.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface eth0
+set firewall flowtable FT01 interface eth1
+set firewall ipv4 forward filter default-action drop
+set firewall ipv4 forward filter rule 10 action offload
+set firewall ipv4 forward filter rule 10 offload-target FT01
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 20 action accept
+set firewall ipv4 forward filter rule 20 state established
+set firewall ipv4 forward filter rule 20 state related
+set firewall ipv4 forward filter rule 110 action accept
+set firewall ipv4 forward filter rule 110 destination address 192.0.2.100
+set firewall ipv4 forward filter rule 110 destination port 1122
+set firewall ipv4 forward filter rule 110 inbound-interface name eth0
+set firewall ipv4 forward filter rule 110 protocol tcp
+</pre></div>
+</div>
+<p>The firewall processes the packets of such a connection in the following order:</p>
+<ol class="arabic simple">
+<li><p>The router receives the connection request from the client on <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. The
+connection state is <code class="docutils literal notranslate"><span class="pre">new</span></code>, so the packet does not meet the criteria of rules
+10 and 20. Rule 110 accepts the packet.</p></li>
+<li><p>The router receives the reply from the server on <code class="docutils literal notranslate"><span class="pre">eth1</span></code>. The connection state
+is now <code class="docutils literal notranslate"><span class="pre">established</span></code>, so the packet meets the criteria of rule 10, but the
+TCP handshake is not complete yet, and the firewall does not offload the
+connection. Rule 20 accepts the packet.</p></li>
+<li><p>The router receives the packet from the client that completes the handshake.
+Rule 10 offloads the connection to <code class="docutils literal notranslate"><span class="pre">FT01</span></code>, and the firewall continues with
+rule 20, which accepts the packet.</p></li>
+<li><p>From then on, the router forwards the subsequent packets of the connection
+along the fast path in both directions.</p></li>
+</ol>
+</section>
+<section id="offload-vlan-to-vlan-connections">
+<h3>Offload VLAN-to-VLAN connections<a class="headerlink" href="#offload-vlan-to-vlan-connections" title="Link to this heading"></a></h3>
+<p>The following example offloads the connections that clients in VLAN 10 on
+<code class="docutils literal notranslate"><span class="pre">bond1</span></code> open to servers in VLAN 20 on <code class="docutils literal notranslate"><span class="pre">bond2</span></code>. The flowtable <code class="docutils literal notranslate"><span class="pre">FT01</span></code> uses the
+parent interface <code class="docutils literal notranslate"><span class="pre">bond1</span></code>, which covers all its VLAN sub-interfaces, and the
+sub-interface <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code>, which covers only VLAN 20. Rule 200 accepts the
+packets that arrive on <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>, leave through <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code>, and do not meet the
+criteria of rules 10 and 20. The firewall drops all other forwarded traffic.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface bond1
+set firewall flowtable FT01 interface bond2.20
+set firewall ipv4 forward filter default-action drop
+set firewall ipv4 forward filter rule 10 action offload
+set firewall ipv4 forward filter rule 10 offload-target FT01
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 20 action accept
+set firewall ipv4 forward filter rule 20 state established
+set firewall ipv4 forward filter rule 20 state related
+set firewall ipv4 forward filter rule 200 action accept
+set firewall ipv4 forward filter rule 200 inbound-interface name bond1.10
+set firewall ipv4 forward filter rule 200 outbound-interface name bond2.20
+</pre></div>
+</div>
+<p>The firewall processes the packets of such a connection in the following order:</p>
+<ol class="arabic simple">
+<li><p>The router receives the connection request from the client on <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>. The
+connection state is <code class="docutils literal notranslate"><span class="pre">new</span></code>, so the packet does not meet the criteria of rules
+10 and 20. Rule 200 accepts the packet.</p></li>
+<li><p>The router receives the reply from the server on <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code>. The connection
+state is now <code class="docutils literal notranslate"><span class="pre">established</span></code>, so the packet meets the criteria of rule 10, but
+the TCP handshake is not complete yet, and the firewall does not offload the
+connection. Rule 20 accepts the packet.</p></li>
+<li><p>The router receives the packet from the client that completes the handshake
+on <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>. Rule 10 offloads the connection to <code class="docutils literal notranslate"><span class="pre">FT01</span></code>, and the firewall
+continues with rule 20, which accepts the packet.</p></li>
+<li><p>From then on, the router forwards the subsequent packets of the connection
+along the fast path in both directions.</p></li>
+</ol>
+</section>
+</section>
+<section id="verification">
+<h2>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<p>To verify that the firewall offloads a connection, generate traffic for the
+connection and check the rule counters and the connection tracking table.</p>
+<p>Run the following command to show the rule counters:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@FlowTables:~$ show firewall ipv4 forward filter
+</pre></div>
+</div>
+<p>After the firewall offloads a connection, the counters of the rules stop
+increasing for the packets of that connection, because the router forwards them
+without applying the rules.</p>
+<p>Run the following command to show the connection tracking table:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@FlowTables:~$ show conntrack table ipv4
+</pre></div>
+</div>
+<p>The entry of an offloaded connection has <code class="docutils literal notranslate"><span class="pre">n/a</span></code> in the <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> column and an
+empty <code class="docutils literal notranslate"><span class="pre">State</span></code> column. When the router stops forwarding the connection along the
+fast path, the entry shows the timeout and the state of connection tracking
+again.</p>
+<p>For IPv6, run <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span> <span class="pre">ipv6</span> <span class="pre">forward</span> <span class="pre">filter</span></code> and
+<code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">conntrack</span> <span class="pre">table</span> <span class="pre">ipv6</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ipv6.html" class="btn btn-neutral float-left" title="IPv6 layer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="zone.html" class="btn btn-neutral float-right" title="Zone-Based Firewall" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

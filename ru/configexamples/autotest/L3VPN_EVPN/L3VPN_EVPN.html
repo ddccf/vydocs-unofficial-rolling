@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L3VPN EVPN на VyOS &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/autotest/L3VPN_EVPN/L3VPN_EVPN.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="WireGuard" href="../Wireguard/Wireguard.html" />
+    <link rel="prev" title="Tunnelbroker.net (IPv6)" href="../tunnelbroker/tunnelbroker.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../firewall.html">Примеры фильтрации</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ha.html">Практическое руководство по высокой доступности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../wan-load-balancing.html">Примеры балансировщика нагрузки WAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pppoe-ipv6-basic.html">Базовая настройка PPPoE IPv6 для домашней сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../inter-vrf-routing-vrf-lite.html">Маршрутизация между VRF через VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../DHCPRelay_through_GRE/DHCPRelay_through_GRE.html">Ретрансляция DHCP через GRE-мост</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tunnelbroker/tunnelbroker.html">Tunnelbroker.net (IPv6)</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">L3VPN EVPN на VyOS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#management-vrf">VRF управления</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#topology">Топология</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#core-network">Базовая сеть</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tenant-networks-vrfs">Сети арендаторов (VRF)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#testing-and-debugging">Тестирование и отладка</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../Wireguard/Wireguard.html">WireGuard</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../OpenVPN_with_LDAP/OpenVPN_with_LDAP.html">OpenVPN с LDAP</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Шаблоны конфигураций</a></li>
+      <li class="breadcrumb-item active">L3VPN EVPN на VyOS</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/autotest/L3VPN_EVPN/L3VPN_EVPN.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="l3vpn-evpn-with-vyos">
+<h1>L3VPN EVPN на VyOS<a class="headerlink" href="#l3vpn-evpn-with-vyos" title="Link to this heading"></a></h1>
+<div class="line-block">
+<div class="line">Дата теста: 2023-05-11</div>
+<div class="line">Версия: 1.4-rolling-202305100734</div>
+</div>
+<p>Я поднял новую лабораторию в EVE-NG, которая представляет её как «Foo Bar - Service Provider Inc.» с 3 точками присутствия (PoP) в произвольных дата-центрах/площадках с именами PE1, PE2 и PE3. Каждая PoP агрегирует как минимум двух клиентов.</p>
+<p>Клиентов я назвал blue, red и green — это обычная практика в сценариях документации по VRF (Virtual Routing and Forwarding).</p>
+<ul class="simple">
+<li><p>PE1 расположен в промышленном районе с несколькими офисными зданиями. У всех клиентов есть площадка в этом районе.</p></li>
+<li><p>PE2 расположен в меньшем районе, где по совпадению два клиента (blue и red) делят одно офисное здание.</p></li>
+<li><p>PE3 расположен в меньшем районе, где по совпадению находятся два клиента (blue и green).</p></li>
+</ul>
+<section id="management-vrf">
+<h2>VRF управления<a class="headerlink" href="#management-vrf" title="Link to this heading"></a></h2>
+<p>Краткое отступление о VRF: это был один из самых давних запросов функций VyOS (уходящий корнями в 2016 год), который можно описать как «VLAN для уровня 2 — это VRF для уровня 3». С VRF маршрутизатор/система может содержать несколько изолированных таблиц маршрутизации на одной системе. Если вам интересно, чем это отличается от нескольких таблиц, которые люди издавна использовали для маршрутизации на основе политик, то VRF изолирует и подключённые маршруты, а не только статические и динамически изученные, поэтому сетевые карты в разных VRF могут использовать пересекающиеся диапазоны сетей без проблем.</p>
+<p>VyOS 1.3 добавил начальную поддержку VRF (включая статическую маршрутизацию IPv4/IPv6), а VyOS 1.4 теперь обеспечивает полную поддержку протоколов динамической маршрутизации OSPF, IS-IS и BGP для отдельных VRF.</p>
+<p>В построенной мной лаборатории используется VRF (под названием <strong>mgmt</strong>) для предоставления внеполосного доступа по SSH к маршрутизаторам PE (Provider Edge).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system host-name PE1
+set interfaces ethernet eth0 address 'dhcp'
+set interfaces ethernet eth0 description 'out-of-band management'
+set interfaces ethernet eth0 vrf 'mgmt'
+set service ssh vrf 'mgmt'
+set vrf name mgmt table '1000'
+</pre></div>
+</div>
+</section>
+<section id="topology">
+<h2>Топология<a class="headerlink" href="#topology" title="Link to this heading"></a></h2>
+<p>В этом примере мы используем следующую топологию сети:</p>
+<img alt="Изображение топологии L3VPN EVPN на VyOS" src="../../../images/topology1.webp" />
+</section>
+<section id="core-network">
+<h2>Базовая сеть<a class="headerlink" href="#core-network" title="Link to this heading"></a></h2>
+<p>Я выбрал OSPF в качестве IGP (Interior Gateway Protocol). Все необходимые сессии BGP устанавливаются через dummy-интерфейсы (аналогичные loopback, но в Linux может быть только один loopback, а dummy-интерфейсов может быть много) на маршрутизаторах PE. При отказе канала трафик перенаправляется в другом направлении в этой треугольной схеме, и сессии BGP не разрываются. На каналах можно даже включить BFD (Bidirectional Forwarding Detection) для более быстрого переключения при отказе и повышения устойчивости сети.</p>
+<p>Обычные пользователи VyOS заметят, что синтаксис BGP в VyOS 1.4 изменился даже по сравнению с предыдущим материалом на эту тему. Это связано с T1711, где в итоге решили избавиться от избыточного указания ASN (Autonomous System Number) BGP в CLI и перенести его в один листовой узел (set protocols bgp local-as).</p>
+<p>Важно отметить, что все ваши существующие конфигурации будут автоматически мигрированы при обновлении образа. С вашей стороны ничего делать не нужно.</p>
+<p>PE1</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '172.29.255.1/32'
+
+set interfaces ethernet eth1 address '172.29.0.2/31'
+set interfaces ethernet eth1 description 'link to pe2'
+set interfaces ethernet eth1 mtu '1600'
+set interfaces ethernet eth3 address '172.29.0.6/31'
+set interfaces ethernet eth3 description 'link to pe3'
+set interfaces ethernet eth3 mtu '1600'
+
+set protocols ospf area 0 network '172.29.0.2/31'
+set protocols ospf area 0 network '172.29.0.6/31'
+set protocols ospf interface eth1 network 'point-to-point'
+set protocols ospf interface eth3 network 'point-to-point'
+set protocols ospf interface eth1 passive disable
+set protocols ospf interface eth3 passive disable
+set protocols ospf log-adjacency-changes detail
+set protocols ospf parameters abr-type 'cisco'
+set protocols ospf parameters router-id '172.29.255.1'
+set protocols ospf passive-interface 'default'
+set protocols ospf redistribute connected
+
+set protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set protocols bgp address-family l2vpn-evpn advertise-all-vni
+set protocols bgp system-as '100'
+set protocols bgp neighbor 172.29.255.2 peer-group 'ibgp'
+set protocols bgp neighbor 172.29.255.3 peer-group 'ibgp'
+set protocols bgp parameters log-neighbor-changes
+set protocols bgp parameters router-id '172.29.255.1'
+set protocols bgp peer-group ibgp address-family l2vpn-evpn
+set protocols bgp peer-group ibgp remote-as '100'
+set protocols bgp peer-group ibgp update-source 'dum0'
+</pre></div>
+</div>
+<p>PE2</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '172.29.255.2/32'
+
+set interfaces ethernet eth1 address '172.29.0.3/31'
+set interfaces ethernet eth1 description 'link to pe1'
+set interfaces ethernet eth1 mtu '1600'
+set interfaces ethernet eth2 address '172.29.0.4/31'
+set interfaces ethernet eth2 description 'link to pe3'
+set interfaces ethernet eth2 mtu '1600'
+
+set protocols ospf area 0 network '172.29.0.2/31'
+set protocols ospf area 0 network '172.29.0.4/31'
+set protocols ospf interface eth1 network 'point-to-point'
+set protocols ospf interface eth2 network 'point-to-point'
+set protocols ospf interface eth1 passive disable
+set protocols ospf interface eth2 passive disable
+set protocols ospf log-adjacency-changes detail
+set protocols ospf parameters abr-type 'cisco'
+set protocols ospf parameters router-id '172.29.255.2'
+set protocols ospf passive-interface 'default'
+set protocols ospf redistribute connected
+
+set protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set protocols bgp address-family l2vpn-evpn advertise-all-vni
+set protocols bgp system-as '100'
+set protocols bgp neighbor 172.29.255.1 peer-group 'ibgp'
+set protocols bgp neighbor 172.29.255.3 peer-group 'ibgp'
+set protocols bgp parameters log-neighbor-changes
+set protocols bgp parameters router-id '172.29.255.2'
+set protocols bgp peer-group ibgp address-family l2vpn-evpn
+set protocols bgp peer-group ibgp remote-as '100'
+set protocols bgp peer-group ibgp update-source 'dum0'
+</pre></div>
+</div>
+<p>PE3</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '172.29.255.3/32'
+
+set interfaces ethernet eth2 address '172.29.0.5/31'
+set interfaces ethernet eth2 description 'link to pe2'
+set interfaces ethernet eth2 mtu '1600'
+set interfaces ethernet eth3 address '172.29.0.7/31'
+set interfaces ethernet eth3 description 'link to pe1'
+set interfaces ethernet eth3 mtu '1600'
+
+set protocols ospf area 0 network '172.29.0.4/31'
+set protocols ospf area 0 network '172.29.0.6/31'
+set protocols ospf interface eth2 network 'point-to-point'
+set protocols ospf interface eth3 network 'point-to-point'
+set protocols ospf interface eth2 passive disable
+set protocols ospf interface eth3 passive disable
+set protocols ospf log-adjacency-changes detail
+set protocols ospf parameters abr-type 'cisco'
+set protocols ospf parameters router-id '172.29.255.3'
+set protocols ospf passive-interface 'default'
+set protocols ospf redistribute connected
+
+set protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set protocols bgp address-family l2vpn-evpn advertise-all-vni
+set protocols bgp system-as '100'
+set protocols bgp neighbor 172.29.255.1 peer-group 'ibgp'
+set protocols bgp neighbor 172.29.255.2 peer-group 'ibgp'
+set protocols bgp parameters log-neighbor-changes
+set protocols bgp parameters router-id '172.29.255.3'
+set protocols bgp peer-group ibgp address-family l2vpn-evpn
+set protocols bgp peer-group ibgp remote-as '100'
+set protocols bgp peer-group ibgp update-source 'dum0'
+</pre></div>
+</div>
+</section>
+<section id="tenant-networks-vrfs">
+<h2>Сети арендаторов (VRF)<a class="headerlink" href="#tenant-networks-vrfs" title="Link to this heading"></a></h2>
+<p>Когда все маршрутизаторы можно безопасно администрировать удалённо и базовая сеть работает, можно настраивать сети арендаторов.</p>
+<p>Каждому арендатору назначается отдельный VRF, который поддерживал бы пересекающиеся диапазоны адресов для клиентов blue, red и green. В нашем примере мы не используем пересекающиеся диапазоны, чтобы упростить демонстрацию команд отладки.</p>
+<p>Так что вы легко сопоставите его с одним из устройств/сетей ниже.</p>
+<p>Каждый маршрутизатор, предоставляющий доступ к сети клиента, должен иметь настроенную сеть клиента (VRF + VNI). Чтобы упростить себе жизнь, мы используем одинаковые id таблицы VRF (номер локальной таблицы маршрутизации) и VNI (Virtual Network Identifier) для каждого арендатора на всех наших маршрутизаторах.</p>
+<ul class="simple">
+<li><p>blue использует id локальной таблицы маршрутизации и VNI 2000</p></li>
+<li><p>red использует id локальной таблицы маршрутизации и VNI 3000</p></li>
+<li><p>green использует id локальной таблицы маршрутизации и VNI 4000</p></li>
+</ul>
+<p>PE1</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vxlan vxlan2000 mtu '1500'
+set interfaces vxlan vxlan2000 parameters nolearning
+set interfaces vxlan vxlan2000 port '4789'
+set interfaces vxlan vxlan2000 source-address '172.29.255.1'
+set interfaces vxlan vxlan2000 vni '2000'
+
+set vrf name blue protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name blue protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name blue table '2000'
+set vrf name blue vni '2000'
+
+set interfaces vxlan vxlan3000 mtu '1500'
+set interfaces vxlan vxlan3000 parameters nolearning
+set interfaces vxlan vxlan3000 port '4789'
+set interfaces vxlan vxlan3000 source-address '172.29.255.1'
+set interfaces vxlan vxlan3000 vni '3000'
+
+set vrf name red protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name red protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name red table '3000'
+set vrf name red vni '3000'
+
+set interfaces vxlan vxlan4000 mtu '1500'
+set interfaces vxlan vxlan4000 parameters nolearning
+set interfaces vxlan vxlan4000 port '4789'
+set interfaces vxlan vxlan4000 source-address '172.29.255.1'
+set interfaces vxlan vxlan4000 vni '4000'
+
+set vrf name green protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name green protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name green table '4000'
+set vrf name green vni '4000'
+
+set interfaces bridge br2000 address '10.1.1.1/24'
+set interfaces bridge br2000 description 'customer blue'
+set interfaces bridge br2000 member interface eth4
+set interfaces bridge br2000 member interface vxlan2000
+set interfaces bridge br2000 vrf 'blue'
+
+set interfaces bridge br3000 address '10.2.1.1/24'
+set interfaces bridge br3000 description 'customer red'
+set interfaces bridge br3000 member interface eth5
+set interfaces bridge br3000 member interface vxlan3000
+set interfaces bridge br3000 vrf 'red'
+
+set interfaces bridge br4000 address '10.3.1.1/24'
+set interfaces bridge br4000 description 'customer green'
+set interfaces bridge br4000 member interface eth6
+set interfaces bridge br4000 member interface vxlan4000
+set interfaces bridge br4000 vrf 'green'
+
+set interfaces ethernet eth4 description 'customer blue'
+set interfaces ethernet eth5 description 'customer red'
+set interfaces ethernet eth6 description 'customer green'
+</pre></div>
+</div>
+<p>PE2</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vxlan vxlan2000 mtu '1500'
+set interfaces vxlan vxlan2000 parameters nolearning
+set interfaces vxlan vxlan2000 port '4789'
+set interfaces vxlan vxlan2000 source-address '172.29.255.2'
+set interfaces vxlan vxlan2000 vni '2000'
+
+set vrf name blue protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name blue protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name blue table '2000'
+set vrf name blue vni '2000'
+
+set interfaces vxlan vxlan3000 mtu '1500'
+set interfaces vxlan vxlan3000 parameters nolearning
+set interfaces vxlan vxlan3000 port '4789'
+set interfaces vxlan vxlan3000 source-address '172.29.255.2'
+set interfaces vxlan vxlan3000 vni '3000'
+
+set vrf name red protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name red protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name red table '3000'
+set vrf name red vni '3000'
+
+set interfaces vxlan vxlan4000 mtu '1500'
+set interfaces vxlan vxlan4000 parameters nolearning
+set interfaces vxlan vxlan4000 port '4789'
+set interfaces vxlan vxlan4000 source-address '172.29.255.2'
+set interfaces vxlan vxlan4000 vni '4000'
+
+set vrf name green protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name green protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name green table '4000'
+set vrf name green vni '4000'
+
+set interfaces bridge br2000 address '10.1.2.1/24'
+set interfaces bridge br2000 description 'customer blue'
+set interfaces bridge br2000 member interface eth4
+set interfaces bridge br2000 member interface vxlan2000
+set interfaces bridge br2000 vrf 'blue'
+
+set interfaces bridge br3000 address '10.2.2.1/24'
+set interfaces bridge br3000 description 'customer red'
+set interfaces bridge br3000 member interface eth5
+set interfaces bridge br3000 member interface vxlan3000
+set interfaces bridge br3000 vrf 'red'
+
+set interfaces ethernet eth4 description 'customer blue'
+set interfaces ethernet eth5 description 'customer red'
+</pre></div>
+</div>
+<p>PE3</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vxlan vxlan2000 mtu '1500'
+set interfaces vxlan vxlan2000 parameters nolearning
+set interfaces vxlan vxlan2000 port '4789'
+set interfaces vxlan vxlan2000 source-address '172.29.255.3'
+set interfaces vxlan vxlan2000 vni '2000'
+
+set vrf name blue protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name blue protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name blue table '2000'
+set vrf name blue vni '2000'
+
+set interfaces vxlan vxlan3000 mtu '1500'
+set interfaces vxlan vxlan3000 parameters nolearning
+set interfaces vxlan vxlan3000 port '4789'
+set interfaces vxlan vxlan3000 source-address '172.29.255.3'
+set interfaces vxlan vxlan3000 vni '3000'
+
+set vrf name red protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name red protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name red table '3000'
+set vrf name red vni '3000'
+
+set interfaces vxlan vxlan4000 mtu '1500'
+set interfaces vxlan vxlan4000 parameters nolearning
+set interfaces vxlan vxlan4000 port '4789'
+set interfaces vxlan vxlan4000 source-address '172.29.255.3'
+set interfaces vxlan vxlan4000 vni '4000'
+
+set vrf name green protocols bgp address-family ipv4-unicast redistribute connected
+set vrf name green protocols bgp address-family l2vpn-evpn advertise ipv4 unicast
+set vrf name green table '4000'
+set vrf name green vni '4000'
+
+set interfaces bridge br2000 address '10.1.3.1/24'
+set interfaces bridge br2000 description 'customer blue'
+set interfaces bridge br2000 member interface eth4
+set interfaces bridge br2000 member interface vxlan2000
+set interfaces bridge br2000 vrf 'blue'
+
+set interfaces bridge br4000 address '10.3.3.1/24'
+set interfaces bridge br4000 description 'customer green'
+set interfaces bridge br4000 member interface eth6
+set interfaces bridge br4000 member interface vxlan4000
+set interfaces bridge br4000 vrf 'green'
+
+set interfaces ethernet eth4 description 'customer blue'
+set interfaces ethernet eth6 description 'customer green'
+</pre></div>
+</div>
+</section>
+<section id="testing-and-debugging">
+<h2>Тестирование и отладка<a class="headerlink" href="#testing-and-debugging" title="Link to this heading"></a></h2>
+<p>Вы добрались до этого места — теперь посмотрим сеть и таблицы маршрутизации в действии.</p>
+<p>Показать маршруты для всех VRF</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@PE1:~$ show ip route vrf all
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+VRF blue:
+C&gt;* 10.1.1.0/24 is directly connected, br2000, 00:01:13
+B&gt;* 10.1.2.0/24 [200/0] via 172.29.255.2, br2000 onlink, weight 1, 00:00:49
+B&gt;* 10.1.3.0/24 [200/0] via 172.29.255.3, br2000 onlink, weight 1, 00:00:49
+
+VRF default:
+O   172.29.0.2/31 [110/1] is directly connected, eth1, weight 1, 00:01:09
+C&gt;* 172.29.0.2/31 is directly connected, eth1, 00:01:12
+O&gt;* 172.29.0.4/31 [110/2] via 172.29.0.3, eth1, weight 1, 00:00:46
+  *                       via 172.29.0.7, eth3, weight 1, 00:00:46
+O   172.29.0.6/31 [110/1] is directly connected, eth3, weight 1, 00:01:09
+C&gt;* 172.29.0.6/31 is directly connected, eth3, 00:01:12
+C&gt;* 172.29.255.1/32 is directly connected, dum0, 00:01:14
+O&gt;* 172.29.255.2/32 [110/20] via 172.29.0.3, eth1, weight 1, 00:00:50
+O&gt;* 172.29.255.3/32 [110/20] via 172.29.0.7, eth3, weight 1, 00:00:45
+
+VRF green:
+C&gt;* 10.3.1.0/24 is directly connected, br4000, 00:01:13
+B&gt;* 10.3.3.0/24 [200/0] via 172.29.255.3, br4000 onlink, weight 1, 00:00:49
+
+VRF mgmt:
+S&gt;* 0.0.0.0/0 [210/0] via 10.100.0.1, eth0, weight 1, 00:01:45
+C&gt;* 10.100.0.0/24 is directly connected, eth0, 00:01:45
+
+VRF red:
+C&gt;* 10.2.1.0/24 is directly connected, br3000, 00:01:13
+B&gt;* 10.2.2.0/24 [200/0] via 172.29.255.2, br3000 onlink, weight 1, 00:00:49
+</pre></div>
+</div>
+<p>Информация о сетях Ethernet Virtual Private Network</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@PE1:~$ show bgp l2vpn evpn
+BGP table version is 1, local router ID is 172.29.255.1
+Status codes: s suppressed, d damped, h history, * valid, &gt; best, i - internal
+Origin codes: i - IGP, e - EGP, ? - incomplete
+EVPN type-1 prefix: [1]:[EthTag]:[ESI]:[IPlen]:[VTEP-IP]:[Frag-id]
+EVPN type-2 prefix: [2]:[EthTag]:[MAClen]:[MAC]:[IPlen]:[IP]
+EVPN type-3 prefix: [3]:[EthTag]:[IPlen]:[OrigIP]
+EVPN type-4 prefix: [4]:[ESI]:[IPlen]:[OrigIP]
+EVPN type-5 prefix: [5]:[EthTag]:[IPlen]:[IP]
+
+   Network          Next Hop            Metric LocPrf Weight Path
+Route Distinguisher: 10.1.1.1:5
+*&gt; [5]:[0]:[24]:[10.1.1.0]
+                    172.29.255.1             0         32768 ?
+                    ET:8 RT:100:2000 Rmac:4e:bb:3c:ba:bd:a6
+Route Distinguisher: 10.1.2.1:4
+*&gt;i[5]:[0]:[24]:[10.1.2.0]
+                    172.29.255.2             0    100      0 ?
+                    RT:100:2000 ET:8 Rmac:26:07:da:eb:fc:ea
+Route Distinguisher: 10.1.3.1:4
+*&gt;i[5]:[0]:[24]:[10.1.3.0]
+                    172.29.255.3             0    100      0 ?
+                    RT:100:2000 ET:8 Rmac:26:98:28:24:6e:54
+Route Distinguisher: 10.2.1.1:6
+*&gt; [5]:[0]:[24]:[10.2.1.0]
+                    172.29.255.1             0         32768 ?
+                    ET:8 RT:100:3000 Rmac:50:00:00:01:00:05
+Route Distinguisher: 10.2.2.1:5
+*&gt;i[5]:[0]:[24]:[10.2.2.0]
+                    172.29.255.2             0    100      0 ?
+                    RT:100:3000 ET:8 Rmac:50:00:00:02:00:05
+Route Distinguisher: 10.3.1.1:7
+*&gt; [5]:[0]:[24]:[10.3.1.0]
+                    172.29.255.1             0         32768 ?
+                    ET:8 RT:100:4000 Rmac:50:00:00:01:00:06
+Route Distinguisher: 10.3.3.1:6
+*&gt;i[5]:[0]:[24]:[10.3.3.0]
+                    172.29.255.3             0    100      0 ?
+                    RT:100:4000 ET:8 Rmac:06:32:9d:22:55:8a
+
+Displayed 7 out of 7 total prefixes
+</pre></div>
+</div>
+<p>Если нужно получить информацию о конкретном хосте/сети внутри сети EVPN, выполните</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@PE2:~$ show bgp l2vpn evpn 10.3.1.10
+BGP routing table entry for 10.3.1.1:7:[5]:[0]:[24]:[10.3.1.0]
+Paths: (1 available, best #1)
+  Not advertised to any peer
+  Route [5]:[0]:[24]:[10.3.1.0] VNI 4000
+  Local
+    172.29.255.1 (metric 20) from 172.29.255.1 (172.29.255.1)
+      Origin incomplete, metric 0, localpref 100, valid, internal, best (First path received)
+      Extended Community: RT:100:4000 ET:8 Rmac:50:00:00:01:00:06
+      Last update: Thu May 11 13:31:13 2023
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="../tunnelbroker/tunnelbroker.html" class="btn btn-neutral float-left" title="Tunnelbroker.net (IPv6)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../Wireguard/Wireguard.html" class="btn btn-neutral float-right" title="WireGuard" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

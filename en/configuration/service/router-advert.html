@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Router Advertisements are network messages sent by IPv6 routers to announce their presence and provide configuration parameters for Stateless Address Autoconfiguration and related settings. " name="description" />
+<meta content="router-advert, ra, ipv6, slaac, dhcpv6-pd, rdnss, nat64" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Router Advertisements &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/router-advert.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="SNMP" href="snmp.html" />
+    <link rel="prev" title="PPPoE server" href="pppoe-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Protocols</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Service</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Console server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">DHCP relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">DHCP Server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Dynamic DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Event handler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">IPoE server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">mDNS repeater</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">PPPoE server</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Router Advertisements</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Example</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">TFTP server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Webproxy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Service</a></li>
+      <li class="breadcrumb-item active">Router Advertisements</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/router-advert.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="router-advertisements">
+<span id="router-advert"></span><h1>Router Advertisements<a class="headerlink" href="#router-advertisements" title="Link to this heading"></a></h1>
+<p>Router Advertisements (<abbr title="Router Advertisements">RAs</abbr>) are network
+messages sent by IPv6 routers to hosts.</p>
+<p>Each RA announces the router’s presence and provides configuration
+parameters for
+<abbr title="Stateless Address Autoconfiguration">SLAAC</abbr> and related
+settings. Routers send RAs periodically and in response to Router
+Solicitations from hosts.</p>
+<p>RAs can be enabled on any IPv6-capable interface.</p>
+<p>RAs are defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc4861#section-4.2">RFC 4861, §4.2</a>.</p>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="interface-parameters">
+<h3>Interface parameters<a class="headerlink" href="#interface-parameters" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-hop-limit-0-255">
+set service router-advert interface &lt;interface&gt; hop-limit &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-hop-limit-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Cur Hop Limit advertised in RAs on the specified
+interface.</strong></p>
+<p>Hosts receiving the RA use this value as the default Hop Limit for
+packets they send. A value of 0 means unspecified by the router,
+leaving hosts to use their own default.</p>
+<p>The default is 64, matching the IANA-recommended value.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 hop-limit 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-default-lifetime-0-4-9000">
+set service router-advert interface &lt;interface&gt; default-lifetime &lt;0 | 4-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-default-lifetime-0-4-9000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Router Lifetime, in seconds, advertised in RAs on the
+specified interface.</strong></p>
+<p>This value controls how long hosts keep this router in their default
+router list.</p>
+<p>A value of 0 indicates that the router is not to be used as a default
+router by receiving hosts. A non-zero value must be greater than or
+equal to the maximum unsolicited RA interval (<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>, default
+600). Otherwise, RAs will not be sent on the interface.</p>
+<p>If unset, the value is set as three times the maximum unsolicited RA
+interval.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 default-lifetime 1800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-default-preference-low-medium-high">
+set service router-advert interface &lt;interface&gt; default-preference &lt;low | medium | high&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-default-preference-low-medium-high" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Default Router Preference advertised in the RA on the
+specified interface.</strong></p>
+<p>Hosts use this preference to choose among multiple default routers if
+available. Higher preference wins.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">medium</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 default-preference high
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-managed-flag">
+set service router-advert interface &lt;interface&gt; managed-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-managed-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Set the Managed Address Configuration (M) flag in RAs on the
+specified interface.</strong></p>
+<p>When set, the flag indicates to hosts that IPv6 addresses are
+available via DHCPv6, in addition to any addresses configured via
+SLAAC (which is driven independently by the A flag on advertised
+prefixes).</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 managed-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-other-config-flag">
+set service router-advert interface &lt;interface&gt; other-config-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-other-config-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Set the Other Configuration (O) flag in RAs on the specified
+interface.</strong></p>
+<p>When set, the flag indicates to hosts that non-address configuration
+information, such as DNS servers or other network parameters, is
+available via DHCPv6.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">managed-flag</span></code> is also set, the O flag is redundant, as DHCPv6
+provides all available configuration information regardless.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 other-config-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-link-mtu-1280-9000">
+set service router-advert interface &lt;interface&gt; link-mtu &lt;1280-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-link-mtu-1280-9000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the <abbr title="Maximum Transmission Unit">MTU</abbr> value
+advertised in RAs on the specified interface.</strong></p>
+<p>Hosts receiving the RA set their interface’s IPv6 MTU to the
+advertised value so they don’t send packets the router drops.</p>
+<p>If unset, the MTU option is omitted from the RA.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 link-mtu 1500
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-reachable-time-0-3600000">
+set service router-advert interface &lt;interface&gt; reachable-time &lt;0-3600000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-reachable-time-0-3600000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Reachable Time, in milliseconds, advertised in RAs on
+the specified interface.</strong></p>
+<p>This is the time a host assumes a neighbor (any other IPv6 device it
+can reach directly) is still reachable after a positive reachability
+confirmation.</p>
+<p>A value of 0 means unspecified by the router, so hosts fall back to
+their own default.</p>
+<p>The default is 0.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 reachable-time 30000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-retrans-timer-0-4294967295">
+set service router-advert interface &lt;interface&gt; retrans-timer &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-retrans-timer-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Retrans Timer, in milliseconds, advertised in RAs on
+the specified interface
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc4861#section-4.2">RFC 4861, §4.2</a>).</strong></p>
+<p>This is the time hosts must wait before resending unanswered Neighbor
+Solicitation messages.</p>
+<p>A value of 0 means unspecified by this router, so hosts fall back to
+their own default.</p>
+<p>The default is 0.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 retrans-timer 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-source-address-ipv6-address">
+set service router-advert interface &lt;interface&gt; source-address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-source-address-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the IPv6 source address used when sending RAs on the
+specified interface.</strong></p>
+<p>The address must be a link-local address (<code class="docutils literal notranslate"><span class="pre">fe80::/10</span></code>) configured on
+the interface. Hosts drop RAs sourced from any non-link-local address.</p>
+<p>Repeat the command to configure multiple source addresses.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 source-address fe80::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-remove-on-exit">
+set service router-advert interface &lt;interface&gt; no-remove-on-exit</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-remove-on-exit" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>On service shutdown, do not send a final RA with a Router Lifetime
+of 0 on the specified interface.</strong></p>
+<p>By default, a final RA with a zero Router Lifetime is sent on shutdown
+so that receiving hosts remove the router from their default router
+lists immediately.</p>
+<p>When routers in a VRRP group send RAs from a shared <code class="docutils literal notranslate"><span class="pre">source-address</span></code>,
+that final RA makes hosts drop their default route until the router
+taking over sends its next RA. Set this option on every router in the
+group to avoid the gap. See <a class="reference internal" href="#router-advert-vrrp"><span class="std std-ref">Redundant routers with VRRP</span></a>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-remove-on-exit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-captive-portal-url">
+set service router-advert interface &lt;interface&gt; captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Advertise the captive-portal API URL in RAs on the specified
+interface.</strong></p>
+<p>The URL must point to a Captive Portal API endpoint.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 captive-portal https://captive.example.com/capport-api
+</pre></div>
+</div>
+</section>
+<section id="advertisement-interval">
+<h3>Advertisement interval<a class="headerlink" href="#advertisement-interval" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-interval-max-4-1800">
+set service router-advert interface &lt;interface&gt; interval max &lt;4-1800&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-interval-max-4-1800" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum interval, in seconds, between unsolicited
+multicast RAs on the specified interface.</strong></p>
+<p>Each successive unsolicited RA is sent after a random delay between
+<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">min</span></code> and <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>.</p>
+<p>The default is 600.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 interval max 800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-interval-min-3-1350">
+set service router-advert interface &lt;interface&gt; interval min &lt;3-1350&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-interval-min-3-1350" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the minimum interval, in seconds, between unsolicited
+multicast RAs on the specified interface.</strong></p>
+<p>Each successive unsolicited RA is sent after a random delay between
+<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">min</span></code> and <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>.</p>
+<p>Must be at most 0.75 × <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. Otherwise, RAs will not be
+sent on the interface.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 interval min 200
+</pre></div>
+</div>
+</section>
+<section id="dns-options">
+<h3>DNS options<a class="headerlink" href="#dns-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-name-server-ipv6-address">
+set service router-advert interface &lt;interface&gt; name-server &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-name-server-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Advertise the address of an IPv6 recursive DNS server in RAs on the
+specified interface.</strong></p>
+<p>Repeat the command to advertise multiple servers, up to a maximum of
+three.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 name-server 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-name-server-lifetime-0-1-7200">
+set service router-advert interface &lt;interface&gt; name-server-lifetime &lt;0 | 1-7200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-name-server-lifetime-0-1-7200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Advertise the <abbr title="Recursive DNS Server">RDNSS</abbr> Lifetime, in
+seconds, in RAs on the specified interface.</strong></p>
+<p>If non-zero, the value must be at least <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 name-server-lifetime 1200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-flush-name-server">
+set service router-advert interface &lt;interface&gt; no-flush-name-server</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-flush-name-server" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>On service shutdown, do not advertise the configured name servers
+with an RDNSS Lifetime of 0 on the specified interface.</strong></p>
+<p>By default, the name servers are advertised with a zero lifetime on
+shutdown so that receiving hosts remove them from their resolver
+lists. As with <code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code>, this is useful when routers in a
+VRRP group share a <code class="docutils literal notranslate"><span class="pre">source-address</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-flush-name-server
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-dnssl-domain">
+set service router-advert interface &lt;interface&gt; dnssl &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-dnssl-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Advertise a <abbr title="DNS Search List">DNSSL</abbr> domain in RAs on the
+specified interface.</strong></p>
+<p>Repeat the command to advertise multiple domains.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 dnssl example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-flush-dnssl">
+set service router-advert interface &lt;interface&gt; no-flush-dnssl</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-flush-dnssl" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>On service shutdown, do not advertise the configured DNSSL domains
+with a lifetime of 0 on the specified interface.</strong></p>
+<p>By default, the domains are advertised with a zero lifetime on
+shutdown so that receiving hosts remove them from their DNS search
+lists. As with <code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code>, this is useful when routers in a
+VRRP group share a <code class="docutils literal notranslate"><span class="pre">source-address</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-flush-dnssl
+</pre></div>
+</div>
+</section>
+<section id="advertising-a-prefix">
+<h3>Advertising a prefix<a class="headerlink" href="#advertising-a-prefix" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an IPv6 prefix advertised in RAs on the specified
+interface.</strong></p>
+<p>Hosts use this prefix for SLAAC and treat destinations within it as
+directly reachable. The prefix length must be <code class="docutils literal notranslate"><span class="pre">/64</span></code> for SLAAC.</p>
+<p>Repeat the command to advertise multiple prefixes.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The special value <code class="docutils literal notranslate"><span class="pre">::/64</span></code> is a wildcard used when the prefix is not
+known in advance (for example, when learned dynamically from
+<abbr title="DHCPv6 Prefix Delegation">DHCPv6-PD</abbr>). RAs then advertise
+whatever prefixes are configured on this interface, or on another
+interface if <code class="docutils literal notranslate"><span class="pre">base-interface</span></code> is set.</p>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-valid-lifetime-1-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; valid-lifetime &lt;1-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-valid-lifetime-1-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Valid Lifetime, in seconds, advertised in RAs for the
+specified prefix.</strong></p>
+<p>Hosts treat addresses configured from this prefix via SLAAC as valid
+for this duration. After it expires, the addresses are removed. The
+<code class="docutils literal notranslate"><span class="pre">infinity</span></code> value disables expiry.</p>
+<p>Must be greater than or equal to <code class="docutils literal notranslate"><span class="pre">preferred-lifetime</span></code>. Otherwise, the
+commit fails.</p>
+<p>The default is 2592000 (30 days).</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 valid-lifetime 2592000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-preferred-lifetime-0-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; preferred-lifetime &lt;0-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-preferred-lifetime-0-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Preferred Lifetime, in seconds, advertised in RAs for
+the specified prefix.</strong></p>
+<p>Hosts treat addresses configured from this prefix via SLAAC as
+preferred for this duration (used for new and existing connections).
+After it expires, the addresses are deprecated (still used for
+existing connections, but not chosen for new ones). The <code class="docutils literal notranslate"><span class="pre">infinity</span></code>
+value disables the transition to deprecated.</p>
+<p>Must be less than or equal to <code class="docutils literal notranslate"><span class="pre">valid-lifetime</span></code>. Otherwise, the commit
+fails.</p>
+<p>The default is 14400 (4 hours).</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 preferred-lifetime 14400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-autonomous-flag">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; no-autonomous-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-autonomous-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Clear the Autonomous Address Configuration (A) flag in RAs for the
+specified prefix.</strong></p>
+<p>Hosts do not use this prefix for SLAAC.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 no-autonomous-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-on-link-flag">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; no-on-link-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-on-link-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Clear the On-Link (L) flag in RAs for the specified prefix.</strong></p>
+<p>Hosts do not treat destinations within this prefix as directly
+reachable and route them through the default router instead.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 no-on-link-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-decrement-lifetime">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; decrement-lifetime</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-decrement-lifetime" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Advertise the specified prefix with <code class="docutils literal notranslate"><span class="pre">valid-lifetime</span></code> and
+<code class="docutils literal notranslate"><span class="pre">preferred-lifetime</span></code> counting down in real time.</strong></p>
+<p>Each RA carries the time remaining until the prefix expires rather
+than the fixed configured value (computed as the configured lifetime
+minus the time already elapsed).</p>
+<p>Intended for use with DHCPv6-PD prefixes, so the advertised lifetimes
+stay in sync with the delegated lease.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 decrement-lifetime
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-deprecate-prefix">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; deprecate-prefix</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-deprecate-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>On service shutdown, advertise the specified prefix with a Preferred
+Lifetime of 0.</strong></p>
+<p>Receiving hosts deprecate any addresses configured from this prefix.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 deprecate-prefix
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-64-base-interface-interface">
+set service router-advert interface &lt;interface&gt; prefix ::/64 base-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-64-base-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a base interface to take the prefix from when the
+advertised prefix is defined with the <code class="docutils literal notranslate"><span class="pre">::/64</span></code> wildcard.</strong></p>
+<p>If not defined, the prefix is taken from the interface on which RAs
+are sent.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix ::/64 base-interface pppoe0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-auto-ignore-ipv6net">
+set service router-advert interface &lt;interface&gt; auto-ignore &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-auto-ignore-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Exclude the specified IPv6 prefix from RAs when the advertised
+prefix is defined with the <code class="docutils literal notranslate"><span class="pre">::/64</span></code> wildcard.</strong></p>
+<p>Repeat the command to exclude multiple prefixes.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 auto-ignore 2001:db8:200::/64
+</pre></div>
+</div>
+</section>
+<section id="advertising-more-specific-routes">
+<h3>Advertising more-specific routes<a class="headerlink" href="#advertising-more-specific-routes" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an IPv6 route advertised in RAs on the specified
+interface.</strong></p>
+<p>Hosts add the route to their routing table with the advertising
+router as the next hop.</p>
+<p>Repeat the command to advertise multiple routes.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-valid-lifetime-1-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; valid-lifetime &lt;1-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-valid-lifetime-1-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Valid Lifetime, in seconds, advertised in RAs for the
+specified route.</strong></p>
+<p>Hosts keep the route in their routing table for this duration. After
+it expires, the route is removed. The <code class="docutils literal notranslate"><span class="pre">infinity</span></code> value disables
+expiry.</p>
+<p>The default is 1800 (30 minutes).</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 valid-lifetime 1800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-route-preference-low-medium-high">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; route-preference &lt;low | medium | high&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-route-preference-low-medium-high" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the preference advertised in RAs for the specified
+route.</strong></p>
+<p>Hosts use this preference to choose among multiple routes to the same
+destination if available. Higher preference wins.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">medium</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 route-preference high
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-no-remove-route">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; no-remove-route</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-no-remove-route" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>On service shutdown, do not advertise the specified route with a
+Valid Lifetime of 0.</strong></p>
+<p>By default, the route is advertised with a zero Valid Lifetime on
+shutdown so that receiving hosts remove it from their routing tables.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 no-remove-route
+</pre></div>
+</div>
+</section>
+<section id="advertising-a-nat64-prefix">
+<h3>Advertising a NAT64 prefix<a class="headerlink" href="#advertising-a-nat64-prefix" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net">
+set service router-advert interface &lt;interface&gt; nat64prefix &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a NAT64 prefix advertised in RAs on the specified
+interface.</strong></p>
+<p>Hosts use the prefix to reach IPv4 destinations over an IPv6-only
+network via NAT64.</p>
+<p>The prefix length must be one of <code class="docutils literal notranslate"><span class="pre">/32</span></code>, <code class="docutils literal notranslate"><span class="pre">/40</span></code>, <code class="docutils literal notranslate"><span class="pre">/48</span></code>, <code class="docutils literal notranslate"><span class="pre">/56</span></code>, <code class="docutils literal notranslate"><span class="pre">/64</span></code>,
+or <code class="docutils literal notranslate"><span class="pre">/96</span></code>. Otherwise, the commit fails.</p>
+<p>Repeat the command to advertise multiple NAT64 prefixes.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 nat64prefix 64:ff9b::/96
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net-valid-lifetime-4-65528">
+set service router-advert interface &lt;interface&gt; nat64prefix &lt;ipv6net&gt; valid-lifetime &lt;4-65528&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net-valid-lifetime-4-65528" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the Valid Lifetime, in seconds, advertised in RAs for the
+specified NAT64 prefix.</strong></p>
+<p>Hosts use the prefix to reach IPv4 destinations for this duration.
+After it expires, the prefix is no longer used.</p>
+<p>Must be greater than or equal to <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. Otherwise, the
+commit fails.</p>
+<p>The default is 65528.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 nat64prefix 64:ff9b::/96 valid-lifetime 65528
+</pre></div>
+</div>
+</section>
+<section id="disabling-advertisements">
+<h3>Disabling advertisements<a class="headerlink" href="#disabling-advertisements" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-send-advert">
+set service router-advert interface &lt;interface&gt; no-send-advert</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-send-advert" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Suppress RAs (both unsolicited transmissions and responses to Router
+Solicitations) on the specified interface.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-send-advert
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-send-interval">
+set service router-advert interface &lt;interface&gt; no-send-interval</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-send-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Exclude the Advertisement Interval option from RAs on the specified
+interface.</strong></p>
+<p>The option is included by default and is only relevant to Mobile
+IPv6 hosts.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-send-interval
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>The LAN attached to <code class="docutils literal notranslate"><span class="pre">eth0</span></code> uses the prefix <code class="docutils literal notranslate"><span class="pre">2001:db8:100::/64</span></code>, with
+the router at <code class="docutils literal notranslate"><span class="pre">2001:db8:100::1</span></code>. The following configuration enables
+RAs on the interface with a basic set of options for host
+autoconfiguration.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '2001:db8:100::1/64'
+
+set service router-advert interface eth0 prefix '2001:db8:100::/64'
+set service router-advert interface eth0 default-preference 'high'
+set service router-advert interface eth0 name-server '2001:db8::1'
+set service router-advert interface eth0 name-server '2001:db8::2'
+set service router-advert interface eth0 other-config-flag
+</pre></div>
+</div>
+<section id="redundant-routers-with-vrrp">
+<span id="router-advert-vrrp"></span><h3>Redundant routers with VRRP<a class="headerlink" href="#redundant-routers-with-vrrp" title="Link to this heading"></a></h3>
+<p>Two routers share the LAN attached to <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. A VRRP group moves the
+gateway address <code class="docutils literal notranslate"><span class="pre">2001:db8:100::1</span></code> and the link-local address <code class="docutils literal notranslate"><span class="pre">fe80::1</span></code>
+between them, and both routers send RAs from <code class="docutils literal notranslate"><span class="pre">fe80::1</span></code>. RAs are only
+sent while the router holds that address, so hosts see one default
+router that stays the same across a failover.</p>
+<p><code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code> and <code class="docutils literal notranslate"><span class="pre">no-flush-name-server</span></code> stop the router that is
+shutting down from telling hosts to drop that default router and its
+name server while the other router takes over.</p>
+<p>Configuration of the primary router:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '2001:db8:100::2/64'
+
+set high-availability vrrp group LANv6 interface 'eth0'
+set high-availability vrrp group LANv6 vrid '10'
+set high-availability vrrp group LANv6 priority '200'
+set high-availability vrrp group LANv6 address '2001:db8:100::1/64'
+set high-availability vrrp group LANv6 address 'fe80::1/64'
+
+set service router-advert interface eth0 prefix '2001:db8:100::/64'
+set service router-advert interface eth0 name-server '2001:db8::1'
+set service router-advert interface eth0 source-address 'fe80::1'
+set service router-advert interface eth0 no-remove-on-exit
+set service router-advert interface eth0 no-flush-name-server
+</pre></div>
+</div>
+<p>The backup router uses the same configuration with its own interface
+address, for example <code class="docutils literal notranslate"><span class="pre">2001:db8:100::3/64</span></code>, and a lower <code class="docutils literal notranslate"><span class="pre">priority</span></code>.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pppoe-server.html" class="btn btn-neutral float-left" title="PPPoE server" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="snmp.html" class="btn btn-neutral float-right" title="SNMP" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

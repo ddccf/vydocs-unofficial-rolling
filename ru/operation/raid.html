@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAID 1 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/operation/raid.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Автоматизация VyOS" href="../automation/index.html" />
+    <link rel="prev" title="Восстановление пароля" href="password-recovery.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Режим эксплуатации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="information.html">Сведения о системе</a></li>
+<li class="toctree-l2"><a class="reference internal" href="information.html#hardware">Оборудование</a></li>
+<li class="toctree-l2"><a class="reference internal" href="information.html#version">Версия</a></li>
+<li class="toctree-l2"><a class="reference internal" href="boot-options.html">Параметры загрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="upgrade-recovery.html">Восстановление после неудачного обновления</a></li>
+<li class="toctree-l2"><a class="reference internal" href="password-recovery.html">Восстановление пароля</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">RAID 1</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#installation-implications">Особенности установки</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">Конфигурация</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#standard-installation-on-a-single-disk">Стандартная установка на один диск</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#empty-2-disk">Два и более пустых диска</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#preexisting-raid-1-configuration">Ранее существовавшая конфигурация RAID 1</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#detecting-and-replacing-a-failed-raid-1-disk">Обнаружение и замена отказавшего диска RAID 1</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Режим эксплуатации</a></li>
+      <li class="breadcrumb-item active">RAID 1</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/operation/raid.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="raid-1">
+<span id="raid"></span><h1>RAID 1<a class="headerlink" href="#raid-1" title="Link to this heading"></a></h1>
+<p>Избыточный массив независимых дисков (RAID) использует два или более жёстких диска, чтобы повысить скорость дисковых операций, увеличить объём хранения и/или обеспечить отказоустойчивость. В массиве RAID возможны несколько схем хранения, каждая из которых предлагает своё сочетание объёма, надёжности и производительности. VyOS поддерживает развёртывания <strong>RAID 1</strong>. RAID 1 использует два или более диска, которые зеркалируют друг друга, обеспечивая отказоустойчивость системы. В конфигурации RAID 1 каждый сектор одного диска дублируется в каждом секторе всех дисков массива. Пока хотя бы один диск набора RAID 1 работоспособен, система продолжает работать, в том числе при замене диска (если оборудование поддерживает замену дисков без остановки). RAID 1 можно реализовать как аппаратно, так и программно. VyOS поддерживает программный RAID 1 на двух дисках. Реализация RAID 1 в VyOS обладает следующими возможностями:</p>
+<ul class="simple">
+<li><p>Обнаружение и оповещение об отказе диска.</p></li>
+<li><p>Сохранение работы системы при отказе одного диска.</p></li>
+<li><p>Загрузка системы с одним отказавшим диском.</p></li>
+<li><p>Замена отказавшего диска и запуск повторного зеркалирования.</p></li>
+<li><p>Контроль состояния повторного зеркалирования.</p></li>
+</ul>
+<section id="installation-implications">
+<span id="raid-installation"></span><h2>Особенности установки<a class="headerlink" href="#installation-implications" title="Link to this heading"></a></h2>
+<p>Средство установки VyOS предоставляет несколько вариантов установки на набор RAID 1. Вы можете:</p>
+<ul class="simple">
+<li><p>Использовать систему установки для создания набора RAID 1.</p></li>
+<li><p>Создать набор RAID 1 встроенными командами Linux до запуска команды системы установки.</p></li>
+<li><p>Использовать ранее созданный набор RAID 1.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Перед постоянной установкой VyOS выполняет установку в режиме live.</p>
+</div>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="standard-installation-on-a-single-disk">
+<h3>Стандартная установка на один диск<a class="headerlink" href="#standard-installation-on-a-single-disk" title="Link to this heading"></a></h3>
+<p>При установке VyOS автоматически обнаруживает два или более дисков, которые пока не входят в массив RAID. Средство установки VyOS автоматически предлагает настроить зеркалирование RAID 1 для подходящих дисков следующим запросом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like to configure RAID 1 mirroring on them?
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>Если зеркалирование RAID 1 не требуется, введите <strong>No</strong> в ответ на запрос.</p></li>
+</ul>
+</section>
+<section id="empty-2-disk">
+<h3>Два и более пустых диска<a class="headerlink" href="#empty-2-disk" title="Link to this heading"></a></h3>
+<p>Если VyOS обнаруживает два одинаковых диска, которые пока не входят в набор RAID 1, средство установки VyOS автоматически предлагает настроить зеркалирование RAID 1 для этих дисков следующим запросом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like to configure RAID 1 mirroring on them?
+</pre></div>
+</div>
+<p>1. Чтобы создать новый массив RAID 1, введите <strong>Yes</strong> в ответ на запрос. Если VyOS обнаружит файловую систему на разделах, используемых для RAID 1, она запросит подтверждение продолжения создания массива RAID 1.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Continue creating array?
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Чтобы перезаписать старую файловую систему, введите <strong>Yes</strong>.</p></li>
+</ol>
+<p>3. Система сообщит, что все данные на обоих дисках будут стёрты. Подтвердите, что хотите продолжить.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Are you sure you want to do this?
+</pre></div>
+</div>
+<p>4. Введите <strong>Yes</strong> в ответ на запрос, чтобы сохранить текущую конфигурацию VyOS. Введите <strong>No</strong>, чтобы удалить текущую конфигурацию VyOS.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like me to save the data on it before I delete it?
+</pre></div>
+</div>
+<p>5. Введите <strong>Yes</strong> в ответ на запрос, чтобы сохранить текущую конфигурацию VyOS. Введите <strong>No</strong>, чтобы удалить текущую конфигурацию VyOS.</p>
+<ol class="arabic simple" start="6">
+<li><p>Продолжите установку VyOS.</p></li>
+</ol>
+</section>
+<section id="preexisting-raid-1-configuration">
+<h3>Ранее существовавшая конфигурация RAID 1<a class="headerlink" href="#preexisting-raid-1-configuration" title="Link to this heading"></a></h3>
+<p>Когда VyOS обнаруживает ранее настроенный набор RAID 1, средство установки выводит следующий запрос:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like to use this one? 
+</pre></div>
+</div>
+<p>1. Чтобы разобрать текущий набор RAID 1, введите <strong>No</strong> в ответ на запрос. Средство установки определит наличие двух одинаковых дисков и предложит настроить зеркалирование RAID 1 следующим запросом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like to configure RAID 1 mirroring on them?
+</pre></div>
+</div>
+<p>2. Чтобы отказаться от создания новой конфигурации RAID 1 на дисках, введите <strong>No</strong> в ответ на запрос. VyOS запросит, на какой раздел следует установить систему.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Which partition should I install the root on? [sda1]: 
+</pre></div>
+</div>
+<p>3. Введите раздел, на который следует установить систему. Затем система запросит, сохранять ли старые данные конфигурации. Это текущая конфигурация VyOS.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Would you like me to save the data on it before I delete it?
+</pre></div>
+</div>
+<p>4. Введите <strong>Yes</strong> в ответ на запрос, чтобы сохранить текущую конфигурацию VyOS после завершения установки. Введите <strong>No</strong>, чтобы удалить текущую конфигурацию VyOS.</p>
+<ol class="arabic simple" start="5">
+<li><p>Продолжите установку VyOS.</p></li>
+</ol>
+</section>
+<section id="detecting-and-replacing-a-failed-raid-1-disk">
+<h3>Обнаружение и замена отказавшего диска RAID 1<a class="headerlink" href="#detecting-and-replacing-a-failed-raid-1-disk" title="Link to this heading"></a></h3>
+<p>Система VyOS обнаруживает отказы дисков в наборе RAID 1 и сообщает о них на системную консоль. Убедиться в отказе можно командой <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">raid</span></code>.</p>
+<p>Чтобы заменить неисправный диск в наборе RAID 1:</p>
+<ol class="arabic">
+<li><p>Удалите отказавший диск из набора RAID 1:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-delete-raid-raid1device-member-diskpartition">
+delete raid &lt;RAID‐1‐device&gt; member &lt;disk‐partition&gt;</span>
+<a class="cmdlink" href="#opcmd-delete-raid-raid1device-member-diskpartition" title="Permalink to this Command"></a></div></div>
+<p>где <code class="docutils literal notranslate"><span class="pre">RAID-1-device</span></code> — имя устройства RAID 1, например <code class="docutils literal notranslate"><span class="pre">md0</span></code>, а <code class="docutils literal notranslate"><span class="pre">disk-partition</span></code> — имя раздела отказавшего диска, например <code class="docutils literal notranslate"><span class="pre">sdb2</span></code>.</p>
+</li>
+<li><p>Физически извлеките отказавший диск из системы. Если диски не поддерживают горячую замену, перед извлечением диска систему необходимо выключить.</p></li>
+<li><p>Замените отказавший диск диском того же или большего размера.</p></li>
+<li><p>Отформатируйте новый диск для RAID 1, выполнив следующую команду:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-format-disk-diskdevice1-like-diskdevice2">
+format disk &lt;disk‐device1&gt; like &lt;disk‐device2&gt;</span>
+<a class="cmdlink" href="#opcmd-format-disk-diskdevice1-like-diskdevice2" title="Permalink to this Command"></a></div></div>
+<p>где <code class="docutils literal notranslate"><span class="pre">disk-device1</span></code> — диск для замены, например <code class="docutils literal notranslate"><span class="pre">sdb</span></code>, а <code class="docutils literal notranslate"><span class="pre">disk-device2</span></code> — существующий исправный диск, например <code class="docutils literal notranslate"><span class="pre">sda</span></code>.</p>
+</li>
+<li><p>Добавьте диск для замены в набор RAID 1, выполнив следующую команду:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-add-raid-raid1device-member-diskpartition">
+add raid &lt;RAID‐1‐device&gt; member &lt;disk‐partition&gt;</span>
+<a class="cmdlink" href="#opcmd-add-raid-raid1device-member-diskpartition" title="Permalink to this Command"></a></div></div>
+<p>где <code class="docutils literal notranslate"><span class="pre">RAID-1-device</span></code> — имя устройства RAID 1, например <code class="docutils literal notranslate"><span class="pre">md0</span></code>, а <code class="docutils literal notranslate"><span class="pre">disk-partition</span></code> — имя раздела диска для замены, например <code class="docutils literal notranslate"><span class="pre">sdb2</span></code>.</p>
+</li>
+</ol>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<p>Узнайте, как добавить раздел диска в набор RAID 1, запустить синхронизацию зеркала, а также проверить и отобразить сведения.</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-add-raid-raid1device-member-diskpartition">
+add raid &lt;RAID‐1‐device&gt; member &lt;disk‐partition&gt;</span>
+<a class="cmdlink" href="#opcmd-add-raid-raid1device-member-diskpartition" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда добавляет раздел диска в набор RAID 1. Добавление раздела в набор RAID 1 запускает синхронизацию зеркала, при которой все данные существующего раздела копируются в новый раздел.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-format-disk-diskdevice1-like-diskdevice2">
+format disk &lt;disk‐device1&gt; like &lt;disk‐device2&gt;</span>
+<a class="cmdlink" href="#opcmd-format-disk-diskdevice1-like-diskdevice2" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда обычно используется для подготовки диска к добавлению в существующий набор RAID 1 (в котором <code class="docutils literal notranslate"><span class="pre">disk-device2</span></code> уже является участником).</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-raid-raid1device">
+show raid &lt;RAID‐1‐device&gt;</span>
+<a class="cmdlink" href="#opcmd-show-raid-raid1device" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>показывает вывод <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">raid</span> <span class="pre">md0</span></code>, когда <code class="docutils literal notranslate"><span class="pre">sdb1</span></code> добавляется в набор RAID 1 и находится в процессе повторной синхронизации.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show raid md0
+/dev/md0:
+      Version : 00.90
+Creation Time : Wed Oct 29 09:19:09 2008
+   Raid Level : raid1
+   Array Size : 1044800 (1020.48 MiB 1069.88 MB)
+Used Dev Size : 1044800 (1020.48 MiB 1069.88 MB)
+ Raid Devices : 2
+Total Devices : 2
+Preferred Minor : 0
+Persistence : Superblock is persistent
+Update Time : Wed Oct 29 19:34:23 2008
+        State : active, degraded, recovering
+Active Devices : 1
+Working Devices : 2
+Failed Devices : 0
+Spare Devices : 1
+Rebuild Status : 17% complete
+         UUID : 981abd77:9f8c8dd8:fdbf4de4:3436c70f
+       Events : 0.103
+Number   Major   Minor   RaidDevice State
+     0       8        1        0      active sync   /dev/sda1
+     2       8       17        1      spare rebuilding   /dev/sdb1
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-disk-sda-format">
+show disk sda format</span>
+<a class="cmdlink" href="#opcmd-show-disk-sda-format" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда показывает разметку жёсткого диска.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show disk sda format
+Disk /dev/sda: 1073 MB, 1073741824 bytes
+85 heads, 9 sectors/track, 2741 cylinders
+Units = cylinders of 765 * 512 = 391680 bytes
+Disk identifier: 0x000b7179
+Device Boot      Start         End      Blocks   Id  System
+/dev/sda1               6        2737     1044922+  fd  Linux raid autodetect
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="password-recovery.html" class="btn btn-neutral float-left" title="Восстановление пароля" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../automation/index.html" class="btn btn-neutral float-right" title="Автоматизация VyOS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

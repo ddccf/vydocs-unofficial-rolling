@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPP Bonding Configuration &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/interfaces/bonding.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../../copyright.html" />
+    <link rel="next" title="VPP Bridge Configuration" href="bridge.html" />
+    <link rel="prev" title="VPP Interfaces Configuration" href="index.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Configuration Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">VPP Dataplane</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../description.html">VPP Dataplane Description</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../requirements.html">VPP Dataplane Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../limitations.html">VPP Dataplane Limitations</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">VPP Configuration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../dataplane/index.html">VPP Dataplane Core Configuration</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">VPP Interfaces Configuration</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">VPP Bonding Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">VPP Bridge Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="gre.html">VPP GRE Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipip.html">VPP IPIP Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="loopback.html">VPP Loopback Interface Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="vxlan.html">VPP VXLAN Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="xconnect.html">VPP XConnect Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#why-vpp-interfaces">Why VPP Interfaces?</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../acl.html">VPP ACL Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipfix.html">VPP IPFIX Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipsec.html">VPP IPsec Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nat/index.html">VPP NAT Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sflow.html">VPP sFlow Configuration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#vpp-initialization">VPP Initialization</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../troubleshooting.html">VPP Dataplane Troubleshooting</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">VPP Dataplane</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">VPP Configuration</a></li>
+          <li class="breadcrumb-item"><a href="index.html">VPP Interfaces Configuration</a></li>
+      <li class="breadcrumb-item active">VPP Bonding Configuration</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/interfaces/bonding.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-interfaces-bonding">
+<p class="admonition-title">Call for Contributions</p>
+<p>Help improve this section with additional content, examples, and explanations.</p>
+<p>For contribution guidelines, see <a class="reference internal" href="../../../documentation.html#documentation"><span class="std std-ref">Write Documentation</span></a>.</p>
+</div>
+<section id="vpp-bonding-configuration">
+<h1>VPP Bonding Configuration<a class="headerlink" href="#vpp-bonding-configuration" title="Link to this heading"></a></h1>
+<p>VPP bonding interfaces provide link aggregation capabilities by combining
+multiple physical interfaces into a single logical interface for increased
+bandwidth and redundancy. VPP bonding offers high-performance packet
+processing compared to traditional Linux bonding.</p>
+<section id="basic-configuration">
+<h2>Basic Configuration<a class="headerlink" href="#basic-configuration" title="Link to this heading"></a></h2>
+<section id="creating-a-bonding-interface">
+<h3>Creating a Bonding Interface<a class="headerlink" href="#creating-a-bonding-interface" title="Link to this heading"></a></h3>
+<p>To create a VPP bonding interface:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn">
+set interfaces vpp bonding &lt;vppbondN&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a bonding interface where <code class="docutils literal notranslate"><span class="pre">&lt;vppbondN&gt;</span></code> follows the naming
+convention <code class="docutils literal notranslate"><span class="pre">vppbond0</span></code>, <code class="docutils literal notranslate"><span class="pre">vppbond1</span></code>, and so on. A kernel pair interface is
+automatically created for the VPP bonding interface. This allows
+standard Linux networking tools and services to interact with the VPP
+bond.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0
+</pre></div>
+</div>
+</section>
+<section id="interface-description">
+<h3>Interface Description<a class="headerlink" href="#interface-description" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-description-description">
+set interfaces vpp bonding &lt;vppbondN&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set a descriptive name for the bonding interface.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0 description "Primary uplink bond"
+</pre></div>
+</div>
+</section>
+<section id="administrative-control">
+<h3>Administrative Control<a class="headerlink" href="#administrative-control" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-disable">
+set interfaces vpp bonding &lt;vppbondN&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Administratively disable the bonding interface. By default, interfaces
+are enabled.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="member-interface-configuration">
+<h2>Member Interface Configuration<a class="headerlink" href="#member-interface-configuration" title="Link to this heading"></a></h2>
+<section id="adding-member-interfaces">
+<h3>Adding Member Interfaces<a class="headerlink" href="#adding-member-interfaces" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-member-interface-interface-name">
+set interfaces vpp bonding &lt;vppbondN&gt; member interface &lt;interface-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-member-interface-interface-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Add physical interfaces as members of the bond. You can add multiple
+interfaces to the same bond.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0 member interface eth0
+set interfaces vpp bonding vppbond0 member interface eth1
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Member interfaces must have the same speed and duplex for optimal
+performance. They must already be attached to VPP.</p>
+</div>
+</section>
+</section>
+<section id="bonding-modes">
+<h2>Bonding Modes<a class="headerlink" href="#bonding-modes" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-mode-mode">
+set interfaces vpp bonding &lt;vppbondN&gt; mode &lt;mode&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-mode-mode" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Configure the bonding mode. Available modes:</p>
+<ul class="simple">
+<li><p><strong>802.3ad</strong>: IEEE 802.3ad Dynamic Link Aggregation (LACP) - Default</p></li>
+<li><p><strong>active-backup</strong>: Fault tolerant, only one slave interface active</p></li>
+<li><p><strong>broadcast</strong>: Transmits everything on all slave interfaces</p></li>
+<li><p><strong>round-robin</strong>: Load balance by transmitting packets in sequential order</p></li>
+<li><p><strong>xor-hash</strong>: Distribute based on hash policy</p></li>
+</ul>
+</div>
+</div>
+<p><strong>Examples:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Use LACP (recommended for switch environments)
+set interfaces vpp bonding vppbond0 mode 802.3ad
+
+# Use active-backup for simple failover
+set interfaces vpp bonding vppbond0 mode active-backup
+</pre></div>
+</div>
+</section>
+<section id="hash-policies">
+<h2>Hash Policies<a class="headerlink" href="#hash-policies" title="Link to this heading"></a></h2>
+<p>For load balancing modes, configure how the system distributes traffic
+across member interfaces:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-hash-policy-policy">
+set interfaces vpp bonding &lt;vppbondN&gt; hash-policy &lt;policy&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-hash-policy-policy" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set the transmit hash policy:</p>
+<ul class="simple">
+<li><p><strong>layer2</strong>: Use MAC addresses to generate hash (default)</p></li>
+<li><p><strong>layer2+3</strong>: Combine MAC addresses and IP addresses</p></li>
+<li><p><strong>layer3+4</strong>: Combine IP addresses and port numbers</p></li>
+</ul>
+</div>
+</div>
+<p><strong>Examples:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Layer 2 hashing (default)
+set interfaces vpp bonding vppbond0 hash-policy layer2
+
+# Layer 3+4 for better distribution with multiple flows
+set interfaces vpp bonding vppbond0 hash-policy layer3+4
+</pre></div>
+</div>
+</section>
+<section id="mac-address-configuration">
+<h2>MAC Address Configuration<a class="headerlink" href="#mac-address-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-mac-mac-address">
+set interfaces vpp bonding &lt;vppbondN&gt; mac &lt;mac-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-mac-mac-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set a specific MAC address for the bonding interface.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0 mac 00:11:22:33:44:55
+</pre></div>
+</div>
+</section>
+<section id="ip-address-configuration">
+<h2>IP Address Configuration<a class="headerlink" href="#ip-address-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-address-ip-address-prefix">
+set interfaces vpp bonding &lt;vppbondN&gt; address &lt;ip-address/prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-address-ip-address-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Configure IPv4 or IPv6 addresses on the kernel interface. You can
+assign multiple addresses.</p>
+</div>
+</div>
+<p><strong>Examples:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># IPv4 address
+set interfaces vpp bonding vppbond0 address 192.168.1.10/24
+
+# IPv6 address
+set interfaces vpp bonding vppbond0 address 2001:db8::10/64
+
+# Multiple addresses
+set interfaces vpp bonding vppbond0 address 192.168.1.10/24
+set interfaces vpp bonding vppbond0 address 10.0.0.10/8
+</pre></div>
+</div>
+</section>
+<section id="mtu-configuration">
+<h2>MTU Configuration<a class="headerlink" href="#mtu-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-mtu-size">
+set interfaces vpp bonding &lt;vppbondN&gt; mtu &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-mtu-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Set the Maximum Transmission Unit (MTU) for the kernel interface. The
+MTU must be compatible with the connected VPP interface.</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0 mtu 9000
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The MTU setting must match or be smaller than the MTU supported by the
+associated VPP interface.</p>
+</div>
+</section>
+<section id="vlan-configuration">
+<h2>VLAN Configuration<a class="headerlink" href="#vlan-configuration" title="Link to this heading"></a></h2>
+<p>VPP kernel interfaces support VLAN (Virtual LAN) sub-interfaces for
+network segmentation.</p>
+<section id="creating-vlan-sub-interfaces">
+<h3>Creating VLAN Sub-interfaces<a class="headerlink" href="#creating-vlan-sub-interfaces" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id">
+set interfaces vpp bonding &lt;vppbondN&gt; vif &lt;vlan-id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Create a VLAN sub-interface with the specified VLAN ID (0-4094).</p>
+</div>
+</div>
+<p><strong>Example:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp bonding vppbond0 vif 100
+</pre></div>
+</div>
+</section>
+<section id="vlan-sub-interface-configuration">
+<h3>VLAN Sub-interface Configuration<a class="headerlink" href="#vlan-sub-interface-configuration" title="Link to this heading"></a></h3>
+<p>VLAN sub-interfaces support the same configuration options as the parent
+interface:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-address-ip-address-prefix">
+set interfaces vpp bonding &lt;vppbondN&gt; vif &lt;vlan-id&gt; address &lt;ip-address/prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-address-ip-address-prefix" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-description-description">
+set interfaces vpp bonding &lt;vppbondN&gt; vif &lt;vlan-id&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-description-description" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-disable">
+set interfaces vpp bonding &lt;vppbondN&gt; vif &lt;vlan-id&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-disable" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-mtu-size">
+set interfaces vpp bonding &lt;vppbondN&gt; vif &lt;vlan-id&gt; mtu &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-bonding-vppbondn-vif-vlan-id-mtu-size" title="Permalink to this Command"></a></div></div>
+<p><strong>Examples:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Configure VLAN 100
+set interfaces vpp bonding vppbond0 vif 100 address 192.168.100.1/24
+set interfaces vpp bonding vppbond0 vif 100 description "Management VLAN"
+set interfaces vpp bonding vppbond0 vif 100 mtu 1500
+
+# Configure VLAN 200
+set interfaces vpp bonding vppbond0 vif 200 address 192.168.200.1/24
+set interfaces vpp bonding vppbond0 vif 200 description "Guest VLAN"
+</pre></div>
+</div>
+</section>
+</section>
+<section id="complete-configuration-example">
+<h2>Complete Configuration Example<a class="headerlink" href="#complete-configuration-example" title="Link to this heading"></a></h2>
+<p>Here’s a complete example configuring a bonding interface with LACP:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create bonding interface
+set interfaces vpp bonding vppbond0
+set interfaces vpp bonding vppbond0 description "Server uplink bond"
+
+# Configure bonding parameters
+set interfaces vpp bonding vppbond0 mode 802.3ad
+set interfaces vpp bonding vppbond0 hash-policy layer3+4
+
+# Add member interfaces
+set interfaces vpp bonding vppbond0 member interface eth0
+set interfaces vpp bonding vppbond0 member interface eth1
+
+# Configure IP on kernel interface
+set interfaces vpp bonding vppbond0 address 192.168.1.10/24
+</pre></div>
+</div>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Use <strong>802.3ad mode</strong> with LACP-capable switches for best performance
+and standards compliance.</p></li>
+<li><p>Configure <strong>layer3+4 hash policy</strong> for environments with multiple
+traffic flows.</p></li>
+<li><p>Ensure member interfaces have identical settings (speed, duplex,
+MTU).</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="VPP Interfaces Configuration" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bridge.html" class="btn btn-neutral float-right" title="VPP Bridge Configuration" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAproxy &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/loadbalancing/haproxy.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="NAT" href="../nat/index.html" />
+    <link rel="prev" title="Балансировка нагрузки WAN" href="wan.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Балансировка нагрузки</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="wan.html">Балансировка нагрузки WAN</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">HAproxy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#health-checks">Проверки работоспособности</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#redirect-http-to-https">Перенаправление HTTP на HTTPS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Балансировка нагрузки</a></li>
+      <li class="breadcrumb-item active">HAproxy</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/loadbalancing/haproxy.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="haproxy">
+<h1>HAproxy<a class="headerlink" href="#haproxy" title="Link to this heading"></a></h1>
+<div class="error admonition">
+<p class="admonition-title">Призыв к участию</p>
+<p>Помогите улучшить этот раздел дополнительным содержанием, примерами и пояснениями.</p>
+<p>Рекомендации по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<p>HAProxy — это балансировщик нагрузки и прокси-сервер, обеспечивающий высокую доступность, балансировку нагрузки и проксирование для TCP-приложений (уровень 4) и приложений на основе HTTP (уровень 7).</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>Конфигурация службы задаёт порт для привязки. Конфигурация бэкенда определяет метод балансировки нагрузки и задаёт серверы бэкенда.</p>
+<section id="service">
+<h3>Служба<a class="headerlink" href="#service" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-listen-address-address">
+set load-balancing haproxy service &lt;name&gt; listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт IP-адрес, к которому привязывается служба. По умолчанию служба прослушивает все адреса IPv4 и IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-port-port">
+set load-balancing haproxy service &lt;name&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создаёт службу <em><name></em>, прослушивающую &lt;port&gt;</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-mode-tcp-http">
+set load-balancing haproxy service &lt;name&gt; mode &lt;tcp|http&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-mode-tcp-http" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает режим TCP или HTTP для службы <em><name></em></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-backend-name">
+set load-balancing haproxy service &lt;name&gt; backend &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-backend-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает службу <em><name></em> на использование бэкенда &lt;name&gt;</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-ssl-certificate-name">
+set load-balancing haproxy service &lt;name&gt; ssl certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-ssl-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт SSL-сертификат &lt;name&gt; для службы &lt;name&gt;. Можно определить несколько сертификатов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-http-response-headers-header-name-value-header-value">
+set load-balancing haproxy service &lt;name&gt; http-response-headers &lt;header-name&gt; value &lt;header-value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-http-response-headers-header-name-value-header-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт пользовательские заголовки HTTP, включаемые во все ответы.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-logging-facility-facility-level-level">
+set load-balancing haproxy service &lt;name&gt; logging facility &lt;facility&gt; level &lt;level&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-logging-facility-facility-level-level" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает категорию (facility) и уровень журналирования. Пояснения к <a class="reference internal" href="../system/syslog.html#syslog-facilities"><span class="std std-ref">Facility syslog</span></a> и <a class="reference internal" href="../system/syslog.html#syslog-severity-level"><span class="std std-ref">Уровни серьёзности</span></a> см. в таблицах раздела настройки syslog.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-timeout-client-seconds">
+set load-balancing haproxy service &lt;name&gt; timeout client &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-timeout-client-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время неактивности на стороне клиента для этой службы. Диапазон значений — 1–3600 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-http-compression-algorithm-gzip-deflate-identity-raw-deflate">
+set load-balancing haproxy service &lt;name&gt; http-compression algorithm &lt;gzip | deflate | identity | raw-deflate&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-http-compression-algorithm-gzip-deflate-identity-raw-deflate" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт алгоритм сжатия, используемый при сжатии ответов HTTP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-http-compression-mime-type-mime-type">
+set load-balancing haproxy service &lt;name&gt; http-compression mime-type &lt;mime-type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-http-compression-mime-type-mime-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт список MIME-типов ответов HTTP, которые haproxy будет пытаться сжать, если они получены от сервера бэкенда в несжатом виде.</p>
+</div>
+</div>
+<section id="rules">
+<h4>Правила<a class="headerlink" href="#rules" title="Link to this heading"></a></h4>
+<p>Правила управляют входящим трафиком и направляют его в определённые бэкенды на основе заранее заданных условий. Правила определяют критерии сопоставления и задают выполняемые действия.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-domain-name-name">
+set load-balancing haproxy service &lt;name&gt; rule &lt;rule&gt; domain-name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-domain-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставление доменного имени</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-ssl-sni">
+set load-balancing haproxy service &lt;name&gt; rule &lt;rule&gt; ssl &lt;sni&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-ssl-sni" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<dl>
+<dt>Параметр SSL-сопоставления Server Name Indication (SNI):</dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">req-ssl-sni</span></code> Сопоставление запроса SSL Server Name Indication (SNI)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ssl-fc-sni</span></code> Сопоставление Server Name Indication при подключении к фронтенду SSL</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ssl-fc-sni-end</span></code> Сопоставление в конце соединения с фронтендом SSL Server Name</p>
+<blockquote>
+<div><p>Indication</p>
+</div></blockquote>
+</li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-url-path-match-url">
+set load-balancing haproxy service &lt;name&gt; rule &lt;rule&gt; url-path &lt;match&gt; &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-url-path-match-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Определяет правила сопоставления пути URL для конкретной службы. Используйте эту команду, чтобы указать, как сопоставлять путь URL с входящими запросами.</p>
+<dl class="simple">
+<dt>Доступные параметры для <match>:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">begin</span></code> Сопоставление с началом пути URL</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">end</span></code> Сопоставление с концом пути URL.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exact</span></code> Точное сопоставление с путём URL.</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-set-backend-name">
+set load-balancing haproxy service &lt;name&gt; rule &lt;rule&gt; set backend &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-set-backend-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Назначает правилу конкретный бэкенд</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-redirect-location-url">
+set load-balancing haproxy service &lt;name&gt; rule &lt;rule&gt; redirect-location &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-service-name-rule-rule-redirect-location-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Перенаправляет URL на новое расположение.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="backend">
+<h3>Бэкенд<a class="headerlink" href="#backend" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-balance-balance">
+set load-balancing haproxy backend &lt;name&gt; balance &lt;balance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-balance-balance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает алгоритм балансировки нагрузки для распределения запросов между доступными серверами.</p>
+<dl class="simple">
+<dt>Алгоритмы балансировки:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">source-address</span></code> Распределяет запросы на основе IP-адреса источника клиента.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">round-robin</span></code> Распределяет запросы по кругу, последовательно отправляя каждый запрос следующему серверу в очереди.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">least-connection</span></code> Направляет запросы на сервер с наименьшим числом активных соединений.</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-mode-mode">
+set load-balancing haproxy backend &lt;name&gt; mode &lt;mode&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-mode-mode" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает режим TCP или HTTP для бэкенда <em><name></em>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-server-close">
+set load-balancing haproxy backend &lt;name&gt; http-server-close</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-server-close" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Закрывает соединение с серверами бэкенда после каждого ответа, сохраняя при этом keep-alive и конвейеризацию HTTP на стороне клиента. Это обеспечивает минимальную задержку для клиентов в медленных сетях и быстро освобождает ресурсы сервера.</p>
+<p>Некоторые серверы неверно обрабатывают заголовок запроса <code class="docutils literal notranslate"><span class="pre">Connection:</span> <span class="pre">close</span></code>. В таком случае keep-alive для них не используется.</p>
+<p>Бэкенд должен работать в режиме <code class="docutils literal notranslate"><span class="pre">http</span></code>, иначе коммит завершится ошибкой.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-address-x-x-x-x">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; address &lt;x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-address-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт адрес сервера бэкенда, принимающего входящий трафик.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-port-port">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт адрес порта бэкенда.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-check">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; check</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-check" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Активная проверка работоспособности сервера бэкенда.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-check-port-port">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; check port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-check-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт альтернативный номер порта для проверок работоспособности. Переопределяет порт сервера по умолчанию, используемый для проверок TCP/HTTP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-send-proxy">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; send-proxy</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-send-proxy" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отправляет заголовок Proxy Protocol версии 1 (текстовый формат).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-server-name-send-proxy-v2">
+set load-balancing haproxy backend &lt;name&gt; server &lt;name&gt; send-proxy-v2</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-server-name-send-proxy-v2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отправляет заголовок Proxy Protocol версии 2 (двоичный формат).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-ssl-ca-certificate-ca-certificate">
+set load-balancing haproxy backend &lt;name&gt; ssl ca-certificate &lt;ca-certificate&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-ssl-ca-certificate-ca-certificate" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использует SSL-шифрование для запросов к бэкенду и аутентифицирует бэкенд по <code class="docutils literal notranslate"><span class="pre">&lt;ca-certificate&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-ssl-no-verify">
+set load-balancing haproxy backend &lt;name&gt; ssl no-verify</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-ssl-no-verify" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использует SSL-шифрование для запросов к бэкенду без проверки сертификата сервера.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-ssl-checks-only">
+set load-balancing haproxy backend &lt;name&gt; ssl checks-only</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-ssl-checks-only" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использует SSL только для проверок работоспособности, а перенаправляемый трафик передаётся без изменений. Требует <code class="docutils literal notranslate"><span class="pre">no-verify</span></code> или <code class="docutils literal notranslate"><span class="pre">ca-certificate</span></code>, а также <code class="docutils literal notranslate"><span class="pre">check</span></code> хотя бы на одном сервере.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-response-headers-header-name-value-header-value">
+set load-balancing haproxy backend &lt;name&gt; http-response-headers &lt;header-name&gt; value &lt;header-value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-response-headers-header-name-value-header-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт пользовательские заголовки HTTP, включаемые во все ответы от бэкенда.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-logging-facility-facility-level-level">
+set load-balancing haproxy backend &lt;name&gt; logging facility &lt;facility&gt; level &lt;level&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-logging-facility-facility-level-level" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает категорию (facility) и уровень журналирования. Пояснения к <a class="reference internal" href="../system/syslog.html#syslog-facilities"><span class="std std-ref">Facility syslog</span></a> и <a class="reference internal" href="../system/syslog.html#syslog-severity-level"><span class="std std-ref">Уровни серьёзности</span></a> см. в таблицах раздела настройки syslog.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-timeout-check-seconds">
+set load-balancing haproxy backend &lt;name&gt; timeout check &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-timeout-check-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт тайм-аут в секундах для установленных соединений. Диапазон значений — 1–3600 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-timeout-connect-seconds">
+set load-balancing haproxy backend &lt;name&gt; timeout connect &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-timeout-connect-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время ожидания успешной попытки подключения к серверу. Диапазон значений — 1–3600 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-timeout-server-seconds">
+set load-balancing haproxy backend &lt;name&gt; timeout server &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-timeout-server-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время неактивности на стороне сервера. Диапазон значений — 1–3600 секунд.</p>
+</div>
+</div>
+</section>
+<section id="global">
+<h3>Глобальные<a class="headerlink" href="#global" title="Link to this heading"></a></h3>
+<p>Глобальные параметры конфигурации:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-global-parameters-max-connections-num">
+set load-balancing haproxy global-parameters max-connections &lt;num&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-global-parameters-max-connections-num" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Ограничивает максимальное число соединений</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-global-parameters-ssl-bind-ciphers-ciphers">
+set load-balancing haproxy global-parameters ssl-bind-ciphers &lt;ciphers&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-global-parameters-ssl-bind-ciphers-ciphers" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Ограничивает набор алгоритмов шифрования, разрешённых при рукопожатии SSL/TLS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-global-parameters-tls-version-min-version">
+set load-balancing haproxy global-parameters tls-version-min &lt;version&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-global-parameters-tls-version-min-version" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает минимальную требуемую версию TLS — 1.2 или 1.3</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-global-parameters-logging-facility-facility-level-level">
+set load-balancing haproxy global-parameters logging facility &lt;facility&gt; level &lt;level&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-global-parameters-logging-facility-facility-level-level" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает категорию (facility) и уровень журналирования. Пояснения к <a class="reference internal" href="../system/syslog.html#syslog-facilities"><span class="std std-ref">Facility syslog</span></a> и <a class="reference internal" href="../system/syslog.html#syslog-severity-level"><span class="std std-ref">Уровни серьёзности</span></a> см. в таблицах раздела настройки syslog.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-timeout-check-seconds">
+set load-balancing haproxy timeout check &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-timeout-check-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт тайм-аут в секундах для установленных соединений. Диапазон значений — 1–3600 секунд. По умолчанию — 5 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-timeout-client-seconds">
+set load-balancing haproxy timeout client &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-timeout-client-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время неактивности на стороне клиента. Диапазон значений — 1–3600 секунд. По умолчанию — 50 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-timeout-connect-seconds">
+set load-balancing haproxy timeout connect &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-timeout-connect-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время ожидания успешной попытки подключения к серверу. Диапазон значений — 1–3600 секунд. По умолчанию — 10 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-timeout-server-seconds">
+set load-balancing haproxy timeout server &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-timeout-server-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт максимальное время неактивности на стороне сервера. Диапазон значений — 1–3600 секунд. По умолчанию — 50 секунд.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="health-checks">
+<h2>Проверки работоспособности<a class="headerlink" href="#health-checks" title="Link to this heading"></a></h2>
+<section id="http-checks">
+<h3>Проверки HTTP<a class="headerlink" href="#http-checks" title="Link to this heading"></a></h3>
+<p>Используйте проверки работоспособности HTTP для мониторинга веб-приложений, которые предоставляют сведения о состоянии и позволяют определить их доступность.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-check">
+set load-balancing haproxy backend &lt;name&gt; http-check</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-check" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включает проверки работоспособности HTTP с помощью HTTP-запросов OPTION к „/“ и ожидает успешный код ответа в диапазоне 200–399.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-check-method-method">
+set load-balancing haproxy backend &lt;name&gt; http-check method &lt;method&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-check-method-method" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт метод HTTP: <code class="docutils literal notranslate"><span class="pre">OPTION</span></code>, <code class="docutils literal notranslate"><span class="pre">GET</span></code>, <code class="docutils literal notranslate"><span class="pre">POST</span></code> или <code class="docutils literal notranslate"><span class="pre">PUT</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-check-uri-path">
+set load-balancing haproxy backend &lt;name&gt; http-check uri &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-check-uri-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт конечную точку, используемую для проверок работоспособности.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-http-check-expect-condition">
+set load-balancing haproxy backend &lt;name&gt; http-check expect &lt;condition&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-http-check-expect-condition" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт условие ожидаемого результата, при котором сервер считается работоспособным.</p>
+<dl class="simple">
+<dt>Некоторые возможные примеры:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">200</span></code> Ожидается код ответа 200</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">200-399</span></code> Ожидается код ответа без ошибки</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">success</span></code> Ожидается строка success в теле ответа</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+</section>
+<section id="tcp-checks">
+<h3>Проверки TCP<a class="headerlink" href="#tcp-checks" title="Link to this heading"></a></h3>
+<p>Настройка проверок работоспособности для бэкендов в режиме TCP. Для ряда протоколов уровня 7 можно настроить проверки с учётом протокола:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-load-balancing-haproxy-backend-name-health-check-protocol">
+set load-balancing haproxy backend &lt;name&gt; health-check &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-load-balancing-haproxy-backend-name-health-check-protocol" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<dl class="simple">
+<dt>Доступные протоколы проверки работоспособности:</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ldap</span></code> Проверка протокола LDAP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">redis</span></code> Проверка протокола Redis.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mysql</span></code> Проверка протокола MySQL.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pgsql</span></code> Проверка протокола PostgreSQL.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">smtp</span></code> Проверка протокола SMTP.</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если вы указываете сервер для проверки, но не настраиваете протокол, HAProxy выполняет базовую проверку работоспособности TCP. Сервер считается доступным, если он отвечает на попытку подключения корректным пакетом <code class="docutils literal notranslate"><span class="pre">SYN/ACK</span></code>.</p>
+</div>
+</section>
+</section>
+<section id="redirect-http-to-https">
+<h2>Перенаправление HTTP на HTTPS<a class="headerlink" href="#redirect-http-to-https" title="Link to this heading"></a></h2>
+<p>Настройка службы HAProxy для HTTP, прослушивающей порт 80 и перенаправляющей входящие запросы на HTTPS:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service http port '80'
+set load-balancing haproxy service http redirect-http-to-https
+</pre></div>
+</div>
+<p>Можно использовать другое имя службы; в этом примере <code class="docutils literal notranslate"><span class="pre">http</span></code> выбрано просто для удобства.</p>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="level-4-balancing">
+<h3>Балансировка уровня 4<a class="headerlink" href="#level-4-balancing" title="Link to this heading"></a></h3>
+<p>Эта конфигурация включает обратный прокси TCP для службы <code class="docutils literal notranslate"><span class="pre">my-tcp-api</span></code>. Входящие TCP-соединения на порту 8888 балансируются между серверами бэкенда (srv01 и srv02) по алгоритму балансировки round-robin.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service my-tcp-api backend 'bk-01'
+set load-balancing haproxy service my-tcp-api mode 'tcp'
+set load-balancing haproxy service my-tcp-api port '8888'
+
+set load-balancing haproxy backend bk-01 balance 'round-robin'
+set load-balancing haproxy backend bk-01 mode 'tcp'
+
+set load-balancing haproxy backend bk-01 server srv01 address '192.0.2.11'
+set load-balancing haproxy backend bk-01 server srv01 port '8881'
+set load-balancing haproxy backend bk-01 server srv02 address '192.0.2.12'
+set load-balancing haproxy backend bk-01 server srv02 port '8882'
+</pre></div>
+</div>
+</section>
+<section id="balancing-based-on-domain-name">
+<h3>Балансировка на основе доменного имени<a class="headerlink" href="#balancing-based-on-domain-name" title="Link to this heading"></a></h3>
+<p>Следующая конфигурация демонстрирует, как с помощью VyOS выполнить балансировку нагрузки на основе доменного имени:</p>
+<p>Служба HTTP прослушивает TCP-порт 80.</p>
+<p>Правило 10 сопоставляет запросы с доменным именем <code class="docutils literal notranslate"><span class="pre">node1.example.com</span></code> и перенаправляет их в бэкенд <code class="docutils literal notranslate"><span class="pre">bk-api-01</span></code>.</p>
+<p>Правило 20 сопоставляет запросы с доменным именем <code class="docutils literal notranslate"><span class="pre">node2.example.com</span></code> и перенаправляет их в бэкенд <code class="docutils literal notranslate"><span class="pre">bk-api-02</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service http description 'bind app listen on 443 port'
+set load-balancing haproxy service http mode 'tcp'
+set load-balancing haproxy service http port '80'
+
+set load-balancing haproxy service http rule 10 domain-name 'node1.example.com'
+set load-balancing haproxy service http rule 10 set backend 'bk-api-01'
+set load-balancing haproxy service http rule 20 domain-name 'node2.example.com'
+set load-balancing haproxy service http rule 20 set backend 'bk-api-02'
+
+set load-balancing haproxy backend bk-api-01 description 'My API-1'
+set load-balancing haproxy backend bk-api-01 mode 'tcp'
+set load-balancing haproxy backend bk-api-01 server api01 address '127.0.0.1'
+set load-balancing haproxy backend bk-api-01 server api01 port '4431'
+set load-balancing haproxy backend bk-api-02 description 'My API-2'
+set load-balancing haproxy backend bk-api-02 mode 'tcp'
+set load-balancing haproxy backend bk-api-02 server api01 address '127.0.0.2'
+set load-balancing haproxy backend bk-api-02 server api01 port '4432'
+</pre></div>
+</div>
+</section>
+<section id="terminate-ssl">
+<h3>Завершение SSL<a class="headerlink" href="#terminate-ssl" title="Link to this heading"></a></h3>
+<p>Следующая конфигурация завершает SSL на маршрутизаторе.</p>
+<p>Служба <code class="docutils literal notranslate"><span class="pre">http</span></code> прослушивает порт 80 и перенаправляет запросы HTTP на HTTPS.</p>
+<p>Служба <code class="docutils literal notranslate"><span class="pre">https</span></code> прослушивает порт 443 с бэкендом <code class="docutils literal notranslate"><span class="pre">bk-default</span></code> и обрабатывает трафик HTTPS, используя сертификат <code class="docutils literal notranslate"><span class="pre">cert</span></code> для завершения SSL. Заголовок HSTS задаётся со сроком действия 1 год, чтобы браузеры всегда использовали SSL для сайта.</p>
+<p>Правило 10 сопоставляет запросы с точным путём URL <code class="docutils literal notranslate"><span class="pre">/.well-known/xxx</span></code> и перенаправляет их на <code class="docutils literal notranslate"><span class="pre">/certs/</span></code>.</p>
+<p>Правило 20 сопоставляет запросы с путями URL, заканчивающимися на <code class="docutils literal notranslate"><span class="pre">/mail</span></code>, или с точным путём <code class="docutils literal notranslate"><span class="pre">/email/bar</span></code>, и перенаправляет их на <code class="docutils literal notranslate"><span class="pre">/postfix/</span></code>.</p>
+<p>Глобальные параметры включают максимальный предел соединений 4000 и минимальную версию TLS 1.3.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service http description 'Force redirect to HTTPS'
+set load-balancing haproxy service http port '80'
+set load-balancing haproxy service http redirect-http-to-https
+
+set load-balancing haproxy service https backend 'bk-default'
+set load-balancing haproxy service https description 'listen on 443 port'
+set load-balancing haproxy service https mode 'http'
+set load-balancing haproxy service https port '443'
+set load-balancing haproxy service https ssl certificate 'cert'
+set load-balancing haproxy service https http-response-headers Strict-Transport-Security value 'max-age=31536000'
+
+set load-balancing haproxy service https rule 10 url-path exact '/.well-known/xxx'
+set load-balancing haproxy service https rule 10 set redirect-location '/certs/'
+set load-balancing haproxy service https rule 20 url-path end '/mail'
+set load-balancing haproxy service https rule 20 url-path exact '/email/bar'
+set load-balancing haproxy service https rule 20 set redirect-location '/postfix/'
+
+set load-balancing haproxy backend bk-default description 'Default backend'
+set load-balancing haproxy backend bk-default mode 'http'
+set load-balancing haproxy backend bk-default server sr01 address '192.0.2.23'
+set load-balancing haproxy backend bk-default server sr01 port '80'
+
+set load-balancing haproxy global-parameters max-connections '4000'
+set load-balancing haproxy global-parameters tls-version-min '1.3'
+</pre></div>
+</div>
+</section>
+<section id="ssl-bridging">
+<h3>Мостовое SSL-соединение (SSL Bridging)<a class="headerlink" href="#ssl-bridging" title="Link to this heading"></a></h3>
+<p>Следующая конфигурация завершает входящий трафик HTTPS на маршрутизаторе, затем повторно шифрует трафик и отправляет его на сервер бэкенда через HTTPS. Используйте это, когда шифрование требуется на обоих участках, но вы не хотите устанавливать публично доверенные сертификаты на каждый сервер бэкенда.</p>
+<p>Сертификаты службы бэкенда проверяются по указанному в конфигурации удостоверяющему центру, который может быть внутренним CA.</p>
+<p>Служба <code class="docutils literal notranslate"><span class="pre">https</span></code> прослушивает порт 443 с бэкендом <code class="docutils literal notranslate"><span class="pre">bk-bridge-ssl</span></code> для обработки трафика HTTPS. Она использует сертификат с именем <code class="docutils literal notranslate"><span class="pre">cert</span></code> для завершения SSL.</p>
+<p>Бэкенд <code class="docutils literal notranslate"><span class="pre">bk-bridge-ssl</span></code> подключается к серверу <code class="docutils literal notranslate"><span class="pre">sr01</span></code> на порту 443 через HTTPS и проверяет, что сервер бэкенда имеет действительный сертификат, доверенный CA <code class="docutils literal notranslate"><span class="pre">cacert</span></code></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service https backend 'bk-bridge-ssl'
+set load-balancing haproxy service https description 'listen on 443 port'
+set load-balancing haproxy service https mode 'http'
+set load-balancing haproxy service https port '443'
+set load-balancing haproxy service https ssl certificate 'cert'
+
+set load-balancing haproxy backend bk-bridge-ssl description 'SSL backend'
+set load-balancing haproxy backend bk-bridge-ssl mode 'http'
+set load-balancing haproxy backend bk-bridge-ssl ssl ca-certificate 'cacert'
+set load-balancing haproxy backend bk-bridge-ssl server sr01 address '192.0.2.23'
+set load-balancing haproxy backend bk-bridge-ssl server sr01 port '443'
+</pre></div>
+</div>
+</section>
+<section id="balancing-with-http-health-checks">
+<h3>Балансировка с проверками работоспособности HTTP<a class="headerlink" href="#balancing-with-http-health-checks" title="Link to this heading"></a></h3>
+<p>Эта конфигурация включает проверки работоспособности HTTP для серверов бэкенда.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing haproxy service my-tcp-api backend 'bk-01'
+set load-balancing haproxy service my-tcp-api mode 'tcp'
+set load-balancing haproxy service my-tcp-api port '8888'
+
+set load-balancing haproxy backend bk-01 balance 'round-robin'
+set load-balancing haproxy backend bk-01 mode 'tcp'
+
+set load-balancing haproxy backend bk-01 http-check method 'get'
+set load-balancing haproxy backend bk-01 http-check uri '/health'
+set load-balancing haproxy backend bk-01 http-check expect 'status 200'
+
+set load-balancing haproxy backend bk-01 server srv01 address '192.0.2.11'
+set load-balancing haproxy backend bk-01 server srv01 port '8881'
+set load-balancing haproxy backend bk-01 server srv01 check
+set load-balancing haproxy backend bk-01 server srv02 address '192.0.2.12'
+set load-balancing haproxy backend bk-01 server srv02 port '8882'
+set load-balancing haproxy backend bk-01 server srv02 check port '8892'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="wan.html" class="btn btn-neutral float-left" title="Балансировка нагрузки WAN" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../nat/index.html" class="btn btn-neutral float-right" title="NAT" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

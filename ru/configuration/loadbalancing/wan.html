@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Балансировка нагрузки WAN &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/loadbalancing/wan.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="HAproxy" href="haproxy.html" />
+    <link rel="prev" title="Балансировка нагрузки" href="index.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Балансировка нагрузки</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Балансировка нагрузки WAN</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#load-balancing-rules">Правила балансировки нагрузки</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#health-checks">Проверки работоспособности</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#source-nat-rules">Правила NAT источника</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sticky-connections">Привязка соединений</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#failover">Отказоустойчивость</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#script-execution">Выполнение сценариев</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#handling-and-monitoring">Управление и мониторинг</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="haproxy.html">HAproxy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Балансировка нагрузки</a></li>
+      <li class="breadcrumb-item active">Балансировка нагрузки WAN</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/loadbalancing/wan.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="wan-load-balancing">
+<h1>Балансировка нагрузки WAN<a class="headerlink" href="#wan-load-balancing" title="Link to this heading"></a></h1>
+<div class="admonition-todo admonition" id="id1">
+<p class="admonition-title">План</p>
+<p>Преобразовать блоки необработанных команд в этом файле в директивы cfgcmd/opcmd для отслеживания покрытия команд.</p>
+</div>
+<p>Балансировщик нагрузки распределяет исходящий трафик между двумя или более интерфейсами. Если путь выходит из строя, балансировщик распределяет трафик между оставшимися работоспособными путями. Когда путь восстанавливается, он автоматически возвращается в таблицу маршрутизации. Балансировщик добавляет маршруты для каждого пути и распределяет трафик исходя из работоспособности и веса интерфейса.</p>
+<p>В минимальной конфигурации необходимо указать следующее:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Интерфейс с <code class="docutils literal notranslate"><span class="pre">nexthop</span></code>.</p></li>
+<li><p>Одно правило с LAN (inbound-interface) и WAN (interface).</p></li>
+</ul>
+</div></blockquote>
+<p>В следующих примерах используются два интерфейса WAN с DHCP и один интерфейс LAN (<code class="docutils literal notranslate"><span class="pre">eth2</span></code>):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan interface-health eth0 nexthop 'dhcp'
+set load-balancing wan interface-health eth1 nexthop 'dhcp'
+set load-balancing wan rule 1 inbound-interface 'eth2'
+set load-balancing wan rule 1 interface eth0
+set load-balancing wan rule 1 interface eth1
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Не используйте балансировку нагрузки WAN вместе с протоколами динамической маршрутизации. Эта функция создаёт собственные таблицы маршрутизации и правила фильтрации, несовместимые с протоколами маршрутизации.</p>
+</div>
+<section id="load-balancing-rules">
+<h2>Правила балансировки нагрузки<a class="headerlink" href="#load-balancing-rules" title="Link to this heading"></a></h2>
+<p>Интерфейсы, их вес и тип балансируемого трафика задаются в пронумерованных наборах правил. Балансировщик применяет правила к исходящим пакетам в порядке номеров. Когда пакет соответствует правилу, он отправляется через указанный интерфейс. Пакеты, не соответствующие ни одному правилу, используют системную таблицу маршрутизации. Номера правил изменить нельзя.</p>
+<p>Создаёт правило балансировки нагрузки; это может быть число от 1 до 9999:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# set load-balancing wan rule 1
+Possible completions:
+description             Description for this rule
+&gt; destination           Destination
+exclude                 Exclude packets matching this rule from wan load balance
+failover                Enable failover for packets matching this rule from wan load balance
+inbound-interface       Inbound interface name (e.g., "eth0") [REQUIRED]
++&gt; interface            Interface name [REQUIRED]
+&gt; limit                 Enable packet limit for this rule
+per-packet-balancing    Option to match traffic per-packet instead of the default, per-flow
+protocol                Protocol to match
+&gt; source                Source information
+</pre></div>
+</div>
+<section id="interface-weight">
+<h3>Вес интерфейса<a class="headerlink" href="#interface-weight" title="Link to this heading"></a></h3>
+<p>По умолчанию балансировщик распределяет исходящий трафик случайным образом между доступными интерфейсами. Интерфейсам можно назначить веса, влияющие на распределение. Если пропускная способность <code class="docutils literal notranslate"><span class="pre">eth0</span></code> выше, чем у <code class="docutils literal notranslate"><span class="pre">eth1</span></code>, можно назначить <code class="docutils literal notranslate"><span class="pre">eth0</span></code> больший вес, чтобы направлять через него больше трафика:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule 1 interface eth0 weight 2
+set load-balancing wan rule 1 interface eth1 weight 1
+</pre></div>
+</div>
+<p>В этом примере ``eth0`` получает 66 % трафика, а <code class="docutils literal notranslate"><span class="pre">eth1</span></code> — 33 % трафика.</p>
+</section>
+<section id="rate-limit">
+<h3>Ограничение скорости<a class="headerlink" href="#rate-limit" title="Link to this heading"></a></h3>
+<p>Задаёт ограничение скорости пакетов для правила, применяемое к трафику выше или ниже указанного порога. Для настройки ограничения скорости используйте:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule &lt;rule&gt; limit &lt;parameter&gt;
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">burst</span></code>: число пакетов, на которое разрешено превышать лимит в течение <code class="docutils literal notranslate"><span class="pre">period</span></code>. По умолчанию 5.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">period</span></code>: временное окно для расчёта скорости. Возможные значения: <code class="docutils literal notranslate"><span class="pre">second</span></code> (одна секунда), <code class="docutils literal notranslate"><span class="pre">minute</span></code> (одна минута), <code class="docutils literal notranslate"><span class="pre">hour</span></code> (один час). По умолчанию — <code class="docutils literal notranslate"><span class="pre">second</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rate</span></code>: число пакетов. По умолчанию: <code class="docutils literal notranslate"><span class="pre">5</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span></code>: <code class="docutils literal notranslate"><span class="pre">below</span></code> (ниже) или <code class="docutils literal notranslate"><span class="pre">above</span></code> (выше) указанного лимита скорости.</p></li>
+</ul>
+</section>
+<section id="flow-and-packet-based-balancing">
+<h3>Балансировка по потокам и по пакетам<a class="headerlink" href="#flow-and-packet-based-balancing" title="Link to this heading"></a></h3>
+<p>Балансировщик балансирует исходящий трафик по потокам. Таблица отслеживания соединений отслеживает потоки по адресу источника, адресу назначения и порту. Каждый поток привязывается к интерфейсу на основе правил балансировки, и последующие пакеты используют тот же интерфейс. Это гарантирует, что пакеты приходят по порядку, когда каналы имеют разную скорость.</p>
+<p>Балансировка по пакетам может улучшить распределение между интерфейсами, когда порядок пакетов не критичен. Включает попакетную балансировку для правила с помощью:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule &lt;rule&gt; per-packet-balancing
+</pre></div>
+</div>
+</section>
+<section id="exclude-traffic">
+<h3>Исключение трафика<a class="headerlink" href="#exclude-traffic" title="Link to this heading"></a></h3>
+<p>Чтобы исключить трафик из балансировки нагрузки, трафик, соответствующий правилу исключения, обходит балансировку и вместо этого использует системную таблицу маршрутизации:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule &lt;rule&gt; exclude
+</pre></div>
+</div>
+</section>
+</section>
+<section id="health-checks">
+<h2>Проверки работоспособности<a class="headerlink" href="#health-checks" title="Link to this heading"></a></h2>
+<p>Балансировщик периодически проверяет работоспособность интерфейсов и путей, отправляя пакеты ICMP (ping) на удалённые адресаты, выполняя проверки TTL или запуская определяемый пользователем сценарий. Если интерфейс не проходит проверку работоспособности, балансировщик исключает его из своего пула интерфейсов. Чтобы включить проверку работоспособности для интерфейса:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# set load-balancing wan interface-health &lt;interface&gt;
+Possible completions:
+failure-count    Failure count
+nexthop          Outbound interface nexthop address. Can be 'dhcp or ip address' [REQUIRED]
+success-count    Success count
++&gt; test          Rule number
+</pre></div>
+</div>
+<p>Указывает следующий узел (nexthop) на пути к адресату. Значением <code class="docutils literal notranslate"><span class="pre">ipv4-address</span></code> можно задать <code class="docutils literal notranslate"><span class="pre">dhcp</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan interface-health &lt;interface&gt; nexthop &lt;ipv4-address&gt;
+</pre></div>
+</div>
+<p>Задаёт число неудачных проверок работоспособности до того, как балансировщик пометит интерфейс как недоступный (диапазон 1–10, по умолчанию 1). Либо задаёт число успешных проверок работоспособности до возвращения интерфейса в пул (диапазон 1–10, по умолчанию 1).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan interface-health &lt;interface&gt; failure-count &lt;number&gt;
+set load-balancing wan interface-health &lt;interface&gt; success-count &lt;number&gt;
+</pre></div>
+</div>
+<p>Каждая проверка работоспособности настраивается в отдельном тесте. Тесты пронумерованы и обрабатываются в порядке номеров. Можно определить несколько тестов для проверки работоспособности по нескольким целям:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# set load-balancing wan interface-health eth1 test 0
+Possible completions:
+resp-time    Ping response time (seconds)
+target       Health target address
+test-script  Path to user defined script
+ttl-limit    Ttl limit (hop count)
+type         WLB test type
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">resp-time</span></code>: максимальное время отклика на ping в секундах. Диапазон 1–30, по умолчанию <code class="docutils literal notranslate"><span class="pre">5</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">target</span></code>: адресат, получающий пакеты ICMP. Адрес может быть адресом IPv4 или именем хоста.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">test-script</span></code>: определяемый пользователем сценарий должен вернуть 0 при успехе и ненулевое значение при сбое. Сценарии находятся в <code class="docutils literal notranslate"><span class="pre">/config/scripts</span></code>. Для других расположений укажите полный путь. При запуске сценария VyOS устанавливает переменную <code class="docutils literal notranslate"><span class="pre">WLB_INTERFACE_NAME</span></code> в имя проверяемого интерфейса. То же значение доступно как <code class="docutils literal notranslate"><span class="pre">WLB_SCRIPT_IFACE</span></code> для обратной совместимости.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ttl-limit</span></code>: для проверки предела TTL по UDP задаёт предельное число переходов. Предел должен быть меньше длины пути. Проверка завершается успешно при получении сообщения ICMP об истечении времени. По умолчанию <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code>: тип проверки — <code class="docutils literal notranslate"><span class="pre">ping</span></code>, <code class="docutils literal notranslate"><span class="pre">ttl</span></code> или определяемый пользователем сценарий.</p></li>
+</ul>
+</section>
+<section id="source-nat-rules">
+<h2>Правила NAT источника<a class="headerlink" href="#source-nat-rules" title="Link to this heading"></a></h2>
+<p>По умолчанию интерфейсы пула балансировки нагрузки заменяют IP-адрес источника каждого исходящего пакета своим адресом, чтобы ответы приходили на тот же интерфейс. Балансировщик делает это с помощью автоматически создаваемых правил NAT источника (SNAT), применяемых только к балансируемому трафику. Чтобы отключить автоматическое создание правил SNAT, когда такое поведение не требуется, используйте:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan disable-source-nat
+</pre></div>
+</div>
+</section>
+<section id="sticky-connections">
+<h2>Привязка соединений<a class="headerlink" href="#sticky-connections" title="Link to this heading"></a></h2>
+<p>Входящие соединения на интерфейс WAN могут обрабатываться некорректно, когда ответы отправляются обратно клиенту.</p>
+<a class="reference internal image-reference" href="../../images/sticky-connections.webp"><img alt="../../images/sticky-connections.webp" class="align-center" src="../../images/sticky-connections.webp" style="width: 80%;" /></a>
+<p>Отвечая на входящий пакет, вы можете захотеть, чтобы ответ уходил через тот же интерфейс, через который пришёл входящий пакет. Для этого включите привязку соединений в балансировщике:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan sticky-connections inbound
+</pre></div>
+</div>
+</section>
+<section id="failover">
+<h2>Отказоустойчивость<a class="headerlink" href="#failover" title="Link to this heading"></a></h2>
+<p>В режиме отказоустойчивости один интерфейс является основным, а другие — резервными. Балансировщик использует только основной интерфейс. При его отказе его роль берёт на себя резервный интерфейс из доступного пула. Основной интерфейс выбирается по его весу и работоспособности. Остальные интерфейсы становятся резервными. Резервные интерфейсы выбираются по их весу и работоспособности. Роли интерфейсов можно также определять по порядку правил, включив интерфейсы в правила балансировки и упорядочив эти правила соответствующим образом. Чтобы включить режим отказоустойчивости, создайте правило отказоустойчивости:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan rule &lt;number&gt; failover
+</pre></div>
+</div>
+<p>Существующие сеансы не переключаются автоматически на новый путь. Чтобы включить отказоустойчивость, сбрасывайте таблицу сеансов при каждом изменении состояния соединения:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan flush-connections
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Сброс таблицы сеансов приводит к тому, что другие соединения переходят с балансировки по потокам на балансировку по пакетам, пока каждый поток не будет восстановлен.</p>
+</div>
+</section>
+<section id="script-execution">
+<h2>Выполнение сценариев<a class="headerlink" href="#script-execution" title="Link to this heading"></a></h2>
+<p>Запускает сценарий при изменении состояния интерфейса. Сценарии запускаются из каталога <code class="docutils literal notranslate"><span class="pre">/config/scripts</span></code>. Чтобы использовать сценарий в другом расположении, укажите полный путь:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set load-balancing wan hook script-name
+</pre></div>
+</div>
+<p>Доступны две переменные окружения:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">WLB_INTERFACE_NAME=[interfacename]</span></code>: интерфейс, за которым ведётся наблюдение</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">WLB_INTERFACE_STATE=[ACTIVE|FAILED]</span></code>: состояние интерфейса</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Блокирующий вызов без тайм-аута: если сценарий не завершится, VyOS перестанет отвечать.</p>
+</div>
+</section>
+<section id="handling-and-monitoring">
+<h2>Управление и мониторинг<a class="headerlink" href="#handling-and-monitoring" title="Link to this heading"></a></h2>
+<p>Следующая команда показывает информацию о балансировщике нагрузки WAN, включая типы и цели проверок. Символ в начале каждой строки указывает на состояние проверки:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">+</span></code> — успешно.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-</span></code> — сбой.</p></li>
+<li><p>Пробел означает, что проверка не выполнялась.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show wan-load-balance
+Interface:  eth0
+Status:  failed
+Last Status Change:  Tue Jun 11 20:12:19 2019
+-Test:  ping  Target:
+    Last Interface Success:  55s
+    Last Interface Failure:  0s
+    # Interface Failure(s):  5
+
+Interface:  eth1
+Status:  active
+Last Status Change:  Tue Jun 11 20:06:42 2019
++Test:  ping  Target:
+    Last Interface Success:  0s
+    Last Interface Failure:  6m26s
+    # Interface Failure(s):  0
+</pre></div>
+</div>
+<p>Показывает данные о соединениях балансируемого трафика:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show wan-load-balance connection
+conntrack v1.4.2 (conntrack-tools): 3 flow entries have been shown.
+Type    State           Src                     Dst                     Packets Bytes
+tcp     TIME_WAIT       10.1.1.13:38040         203.0.113.2:80          203.0.113.2  192.168.188.71
+udp                     10.1.1.13:41891         198.51.100.3:53         198.51.100.3 192.168.188.71
+udp                     10.1.1.13:55437         198.51.100.3:53         198.51.100.3 192.168.188.71
+</pre></div>
+</div>
+<section id="restart">
+<h3>Перезапуск<a class="headerlink" href="#restart" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>restart wan-load-balance
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="Балансировка нагрузки" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="haproxy.html" class="btn btn-neutral float-right" title="HAproxy" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

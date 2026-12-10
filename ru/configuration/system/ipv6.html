@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The `system ipv6` subtree provides IPv6 settings that apply to the whole router, such as packet forwarding, the neighbor cache, Duplicate Address Detection, and ECMP multipath hashing. It also controls route installation filtering and next hop tracking. " name="description" />
+<meta content="ipv6, neighbor cache, dad, ecmp, multipath, next hop tracking" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPv6 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/ipv6.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Системный дисплей (LCD)" href="lcd.html" />
+    <link rel="prev" title="IP" href="ip.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Система</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="acceleration.html">Ускорение</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack.html">Conntrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Последовательная консоль</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Учёт потоков</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Информация об узле</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ip.html">IP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IPv6</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">Системный дисплей (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Управление входом и пользователями</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">Системный DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Параметр</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">Системный прокси</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">sFlow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Планировщик задач</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Часовой пояс</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Обновления</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Сторожевой таймер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Шлюз/маршрут по умолчанию</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Система</a></li>
+      <li class="breadcrumb-item active">IPv6</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/ipv6.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ipv6">
+<span id="id1"></span><h1>IPv6<a class="headerlink" href="#ipv6" title="Link to this heading"></a></h1>
+<p>Поддерево <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">ipv6</span></code> предоставляет параметры IPv6, применимые ко всему маршрутизатору.</p>
+<p>Чтобы настроить параметры IPv6 для отдельного интерфейса, используйте <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ipv6</span></code>.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="forwarding">
+<h3>Пересылка<a class="headerlink" href="#forwarding" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-disable-forwarding">
+set system ipv6 disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключить пересылку IPv6 между интерфейсами маршрутизатора.</strong></p>
+<p>По умолчанию маршрутизатор пересылает пакеты IPv6 между интерфейсами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 disable-forwarding
+</pre></div>
+</div>
+</section>
+<section id="neighbor-cache">
+<h3>Кэш соседей<a class="headerlink" href="#neighbor-cache" title="Link to this heading"></a></h3>
+<p>Кэш соседей хранит сопоставления между IPv6-адресами и адресами канального уровня каждого соседа вместе с состоянием достижимости соседа. Маршрутизатор изучает эти записи динамически по мере обмена данными с соседями.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-neighbor-table-size-1024-2048-4096-8192-16384-32768">
+set system ipv6 neighbor table-size &lt;1024 | 2048 | 4096 | 8192 | 16384 | 32768&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-neighbor-table-size-1024-2048-4096-8192-16384-32768" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить максимальное число динамически изученных записей в кэше соседей.</strong></p>
+<p>По умолчанию — 8192.</p>
+<p>Это ограничение учитывает только записи, которые маршрутизатор изучает динамически. Оно не учитывает записи, добавленные вручную как постоянные, а также записи, устанавливаемые и поддерживаемые другой подсистемой.</p>
+<p>Из этого числа маршрутизатор выводит ещё два порога. Как только кэш соседей достигает половины этого числа, маршрутизатор удаляет записи старше 5 секунд. Пока кэш соседей содержит меньше одной восьмой этого числа, маршрутизатор не удаляет записи для освобождения места.</p>
+<p>Команда также задаёт следующие параметры ядра:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv6.neigh.default.gc_thresh3</span></code>: принимает значение настроенного максимального числа.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv6.neigh.default.gc_thresh2</span></code>: принимает половину этого числа.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv6.neigh.default.gc_thresh1</span></code>: принимает одну восьмую этого числа.</p></li>
+</ul>
+<p>Если какой-либо из этих параметров задаётся через <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span> <span class="pre">parameter</span></code>, значения <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span></code> имеют приоритет.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 neighbor table-size 16384
+</pre></div>
+</div>
+</section>
+<section id="duplicate-address-detection">
+<h3>Обнаружение дублирующихся адресов<a class="headerlink" href="#duplicate-address-detection" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-strict-dad">
+set system ipv6 strict-dad</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-strict-dad" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключить IPv6 на любом интерфейсе, где <abbr title="Duplicate Address Detection">DAD</abbr> обнаруживает дубликат link-local адреса интерфейса на основе MAC.</strong></p>
+<p>Без этой команды дублирующийся link-local адрес на основе MAC не отключает IPv6 на интерфейсе.</p>
+<p>Когда маршрутизатор отключает IPv6 на интерфейсе таким образом, он не включает IPv6 на этом интерфейсе снова автоматически.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 strict-dad
+</pre></div>
+</div>
+</section>
+<section id="multipath-routing">
+<h3>Многопутевая маршрутизация<a class="headerlink" href="#multipath-routing" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-multipath-layer4-hashing">
+set system ipv6 multipath layer4-hashing</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-multipath-layer4-hashing" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить информацию уровня 4 в хеш <abbr title="Equal-Cost Multi-Path">ECMP</abbr>.</strong></p>
+<p>По умолчанию маршрутизатор хеширует адреса источника и назначения, номер протокола и метку потока.</p>
+<p>С помощью этой команды маршрутизатор вместо этого хеширует адреса источника и назначения, номер протокола, а также номера портов источника и назначения, поэтому он распределяет потоки между двумя узлами по порту, а не по метке потока.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 multipath layer4-hashing
+</pre></div>
+</div>
+</section>
+<section id="route-installation-filtering">
+<h3>Фильтрация установки маршрутов<a class="headerlink" href="#route-installation-filtering" title="Link to this heading"></a></h3>
+<p>Маршрутизатор может применять <code class="docutils literal notranslate"><span class="pre">route-map</span></code> для фильтрации маршрутов протокола маршрутизации перед их установкой в <abbr title="Forwarding Information Base">FIB</abbr> маршрутизатора.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-protocol-any-babel-bgp-isis-ospfv3-ripng-static-route-map-name">
+set system ipv6 protocol &lt;any | babel | bgp | isis | ospfv3 | ripng | static&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-protocol-any-babel-bgp-isis-ospfv3-ripng-static-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтровать маршруты указанного протокола перед тем, как маршрутизатор установит их в FIB.</strong></p>
+<p>Маршрутизатор вычисляет <code class="docutils literal notranslate"><span class="pre">route-map</span></code> для каждого следующего перехода маршрута и не устанавливает следующий переход, который <code class="docutils literal notranslate"><span class="pre">route-map</span></code> запрещает.</p>
+<p><code class="docutils literal notranslate"><span class="pre">route-map</span></code>, настроенный для конкретного протокола, применяется к этому протоколу вместо <code class="docutils literal notranslate"><span class="pre">route-map</span></code>, настроенного в <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">any</span></code>. Маршрутизатор никогда не применяет оба.</p>
+<p>Эта команда применяется к <abbr title="Virtual Routing and Forwarding">VRF</abbr> по умолчанию. Для другого VRF используйте <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ipv6</span> <span class="pre">protocol</span> <span class="pre">&lt;protocol&gt;</span> <span class="pre">route-map</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">route-map</span></code> должен существовать в <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route-map</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 protocol ospfv3 route-map OSPFV3-SRC
+</pre></div>
+</div>
+</section>
+<section id="next-hop-tracking">
+<h3>Отслеживание следующего перехода<a class="headerlink" href="#next-hop-tracking" title="Link to this heading"></a></h3>
+<p>Отслеживание следующего узла позволяет протоколу маршрутизации, например BGP, узнать, достижим ли следующий узел маршрута через <abbr title="Routing Information Base">RIB</abbr> маршрутизатора.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ipv6-nht-no-resolve-via-default">
+set system ipv6 nht no-resolve-via-default</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ipv6-nht-no-resolve-via-default" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запретить отслеживанию следующего узла IPv6 определять следующие узлы через маршрут по умолчанию.</strong></p>
+<p>По умолчанию отслеживание следующего перехода считает следующий переход достижимым, если его покрывает только маршрут по умолчанию. Эта команда требует для отслеживания следующего перехода более конкретного маршрута.</p>
+<p>Значение по умолчанию применяется к профилю <code class="docutils literal notranslate"><span class="pre">traditional</span></code> из <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">frr</span> <span class="pre">profile</span></code>, который является профилем по умолчанию. В профиле <code class="docutils literal notranslate"><span class="pre">datacenter</span></code> отслеживание следующего перехода не разрешает следующие переходы через маршрут по умолчанию, поэтому эта команда не действует в этом профиле.</p>
+<p>Эта команда применяется к VRF по умолчанию. Для другого VRF используйте <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ipv6</span> <span class="pre">nht</span> <span class="pre">no-resolve-via-default</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ipv6 nht no-resolve-via-default
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-forwarding">
+show ipv6 forwarding</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать состояние переадресации IPv6 на маршрутизаторе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-groups">
+show ipv6 groups</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-groups" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать активные сетевые соединения IPv6 маршрутизатора и его членство в группах многоадресной рассылки IPv6 для каждого интерфейса.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-multicast-group">
+show ipv6 multicast group</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-multicast-group" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать членство интерфейсов маршрутизатора в группах многоадресной рассылки IPv6 в виде таблицы, отсортированной по интерфейсу.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-multicast-group-interface-interface">
+show ipv6 multicast group interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-multicast-group-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать членство указанного интерфейса в группах многоадресной рассылки IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-neighbors">
+show ipv6 neighbors</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-neighbors" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать кеш соседей маршрутизатора.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-neighbors-interface-interface">
+show ipv6 neighbors interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-neighbors-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи кеша соседей на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-neighbors-state-reachable-stale-failed-permanent">
+show ipv6 neighbors state &lt;reachable | stale | failed | permanent&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-neighbors-state-reachable-stale-failed-permanent" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи кеша соседей в указанном состоянии.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-nht">
+show ipv6 nht</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-nht" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать таблицу отслеживания следующего узла IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-nht-vrf-name-default-all">
+show ipv6 nht vrf &lt;name | default | all&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-nht-vrf-name-default-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать таблицу отслеживания следующего узла IPv6 для указанного VRF или для всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route">
+show ipv6 route</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в RIB маршрутизатора.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-kernel-connected-static-ripng-ospfv3-isis-bgp-openfabric">
+show ipv6 route &lt;kernel | connected | static | ripng | ospfv3 | isis | bgp | openfabric&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-kernel-connected-static-ripng-ospfv3-isis-bgp-openfabric" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать только маршруты IPv6 из заданного источника.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-address-prefix">
+show ipv6 route &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-address-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в RIB для указанного адреса или префикса.</strong></p>
+<p>Для адреса маршрутизатор показывает маршруты для наиболее конкретного префикса, охватывающего этот адрес. Для префикса маршрутизатор показывает только маршруты для именно этого префикса.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-prefix-longer-prefixes">
+show ipv6 route &lt;prefix&gt; longer-prefixes</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-prefix-longer-prefixes" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 для указанного префикса и для всех более конкретных префиксов внутри него.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-forward">
+show ipv6 route forward</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-forward" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в основной таблице маршрутизации ядра.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-forward-address-prefix">
+show ipv6 route forward &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-forward-address-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в основной таблице маршрутизации ядра, точно соответствующие указанному адресу или префиксу.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-summary">
+show ipv6 route summary</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать количество маршрутов IPv6 из каждого источника.</strong></p>
+<p>Для каждого источника вывод показывает количество маршрутов в RIB и количество тех из них, что установлены в FIB. Маршруты BGP подсчитываются отдельно для eBGP и iBGP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-summary-table-tableid">
+show ipv6 route summary table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-summary-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать количество маршрутов IPv6 из каждого источника в указанной таблице маршрутизации.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-table-tableid">
+show ipv6 route table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в указанной таблице маршрутизации.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-tag-tag">
+show ipv6 route tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-tag-tag" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 с указанной меткой.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all">
+show ipv6 route vrf &lt;name | all&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 в RIB указанного VRF или всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all-connected-static-kernel-bgp-ospfv3-ripng-isis">
+show ipv6 route vrf &lt;name | all&gt; &lt;connected | static | kernel | bgp | ospfv3 | ripng | isis&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all-connected-static-kernel-bgp-ospfv3-ripng-isis" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 из заданного источника в указанном VRF или во всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all-address-prefix">
+show ipv6 route vrf &lt;name | all&gt; &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all-address-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 для заданного адреса или префикса в указанном VRF или во всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all-prefix-longer-prefixes">
+show ipv6 route vrf &lt;name | all&gt; &lt;prefix&gt; longer-prefixes</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all-prefix-longer-prefixes" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 для указанного префикса и для всех более конкретных префиксов внутри него в указанном VRF или во всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all-summary">
+show ipv6 route vrf &lt;name | all&gt; summary</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать количество маршрутов IPv6 из каждого источника в указанном VRF или во всех VRF.</strong></p>
+<p>Для каждого источника вывод показывает количество маршрутов в RIB и количество тех из них, что установлены в FIB. Маршруты BGP подсчитываются отдельно для eBGP и iBGP.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-route-vrf-name-all-tag-tag">
+show ipv6 route vrf &lt;name | all&gt; tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-route-vrf-name-all-tag-tag" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv6 с указанной меткой в указанном VRF или во всех VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list">
+show ipv6 prefix-list</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать все списки префиксов IPv6, настроенные на маршрутизаторе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-name">
+show ipv6 prefix-list &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать указанный список префиксов IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-detail">
+show ipv6 prefix-list detail</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать все списки префиксов IPv6, настроенные на маршрутизаторе, с подробностями для каждого списка и каждой записи.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-detail-name">
+show ipv6 prefix-list detail &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-detail-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать указанный список префиксов IPv6 с подробностями о списке и каждой записи.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-summary">
+show ipv6 prefix-list summary</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать все списки префиксов IPv6, настроенные на маршрутизаторе, с количеством записей и диапазоном последовательностей каждого списка, но без самих записей.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-summary-name">
+show ipv6 prefix-list summary &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-summary-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать указанный список префиксов IPv6 с количеством записей и диапазоном последовательностей, но без самих записей.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-name-prefix">
+show ipv6 prefix-list &lt;name&gt; &lt;prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-name-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать запись указанного списка префиксов IPv6, соответствующую указанному префиксу.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-name-prefix-first-match">
+show ipv6 prefix-list &lt;name&gt; &lt;prefix&gt; first-match</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-name-prefix-first-match" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать первую запись указанного списка префиксов IPv6, соответствующую указанному префиксу.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-name-prefix-longer">
+show ipv6 prefix-list &lt;name&gt; &lt;prefix&gt; longer</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-name-prefix-longer" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи указанного списка префиксов IPv6, префикс которых равен указанному префиксу или более конкретен, чем он.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-prefix-list-name-seq-number">
+show ipv6 prefix-list &lt;name&gt; seq &lt;number&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-prefix-list-name-seq-number" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать запись с заданным номером последовательности в указанном списке префиксов IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-access-list">
+show ipv6 access-list</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-access-list" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать все списки доступа IPv6, настроенные на маршрутизаторе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-access-list-name">
+show ipv6 access-list &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-access-list-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать указанный список доступа IPv6.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Сброс<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipv6-neighbors-address-address">
+reset ipv6 neighbors address &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipv6-neighbors-address-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить запись кеша соседей для указанного адреса IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipv6-neighbors-interface-interface">
+reset ipv6 neighbors interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipv6-neighbors-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить записи кеша соседей на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipv6-route-cache">
+reset ipv6 route cache</span>
+<a class="cmdlink" href="#opcmd-reset-ipv6-route-cache" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить весь кеш маршрутов IPv6 ядра.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ipv6-route-cache-address-prefix">
+reset ipv6 route cache &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ipv6-route-cache-address-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить записи кеша маршрутов IPv6 ядра для указанного адреса или префикса.</strong></p>
+</div>
+</div>
+</section>
+<section id="clear">
+<h3>Очистить<a class="headerlink" href="#clear" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-clear-ipv6-prefix-list">
+clear ipv6 prefix-list</span>
+<a class="cmdlink" href="#opcmd-clear-ipv6-prefix-list" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить счётчики попаданий всех записей во всех списках префиксов IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-clear-ipv6-prefix-list-name">
+clear ipv6 prefix-list &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-clear-ipv6-prefix-list-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить счётчики попаданий всех записей в указанном списке префиксов IPv6.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-clear-ipv6-prefix-list-name-prefix">
+clear ipv6 prefix-list &lt;name&gt; &lt;prefix&gt;</span>
+<a class="cmdlink" href="#opcmd-clear-ipv6-prefix-list-name-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить счётчики попаданий записей в указанном списке префиксов IPv6, префикс которых равен указанному префиксу или менее конкретен, чем он.</strong></p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ip.html" class="btn btn-neutral float-left" title="IP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="lcd.html" class="btn btn-neutral float-right" title="Системный дисплей (LCD)" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

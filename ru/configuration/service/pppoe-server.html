@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The PPPoE server terminates PPPoE sessions from subscribers, authenticates them locally or via RADIUS, assigns IPv4 and IPv6 addresses, and enforces per-subscriber bandwidth limits. " name="description" />
+<meta content="pppoe-server, pppoe, radius, ppp, coa, prefix-delegation, vlan" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сервер PPPoE &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/pppoe-server.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Объявления маршрутизатора" href="router-advert.html" />
+    <link rel="prev" title="NTP" href="ntp.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Сервер PPPoE</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#radius-authentication">Аутентификация RADIUS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#automatic-vlan-creation">Автоматическое создание VLAN</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bandwidth-shaping">Ограничение полосы пропускания</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#load-balancing">Балансировка нагрузки</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-address-assignment">Назначение адресов IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripting">Сценарии</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id3">Дополнительные параметры</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Сервер PPPoE</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/pppoe-server.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pppoe-server">
+<span id="id1"></span><h1>Сервер PPPoE<a class="headerlink" href="#pppoe-server" title="Link to this heading"></a></h1>
+<p>Определённый в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2516">RFC 2516</a>, сервер <abbr title="Point-to-Point Protocol over Ethernet">PPPoE</abbr> принимает сеансы PPPoE от абонентов, подключённых через сеть Ethernet, и выступает в роли оконечной точки каждой сессии со стороны провайдера. Провайдеры услуг используют сервер PPPoE для аутентификации отдельных абонентов, назначения им адресов IPv4 и IPv6, учёта их трафика и применения ограничений пропускной способности для каждого абонента.</p>
+<p>Сервер PPPoE настраивается в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">pppoe-server</span></code>. Сеансы PPPoE аутентифицируются одним из следующих способов: локально, через сервер <abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> согласно <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865">RFC 2865</a> или без аутентификации.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Commit, изменяющие <code class="docutils literal notranslate"><span class="pre">interface</span></code>, <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>, <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">mode</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">protocols</span></code>, любую опцию в <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">radius</span></code>, <code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">ipv6-peer-interface-id</span></code> или <code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">ipv6-peer-interface-id-secret</span></code>, перезапускают сервер PPPoE и завершают все активные сеансы. Добавление или удаление интерфейса в <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">settings</span> <span class="pre">interface</span></code> или <code class="docutils literal notranslate"><span class="pre">interfaces</span> <span class="pre">vpp</span> <span class="pre">bonding</span></code> даёт тот же эффект, когда сервер PPPoE прослушивает этот интерфейс или один из его VLAN. Все остальные изменения сохраняют активные сеансы.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-access-concentrator-name">
+set service pppoe-server access-concentrator &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-access-concentrator-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить имя концентратора доступа, которое сервер PPPoE объявляет клиентам во время обнаружения PPPoE.</strong></p>
+<p>Имя может содержать буквы, цифры, дефисы и символы подчёркивания.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">vyos-ac</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator PPPoE-AC-01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-mode-local-radius-noauth">
+set service pppoe-server authentication mode &lt;local | radius | noauth&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-mode-local-radius-noauth" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как сервер PPPoE аутентифицирует клиентов:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">local</span></code>: клиенты аутентифицируются по локально настроенным именам пользователей и паролям.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: клиенты аутентифицируются настроенными серверами RADIUS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">noauth</span></code>: для подключения аутентификация не требуется.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">local</span></code>.</p>
+<p>В режимах <code class="docutils literal notranslate"><span class="pre">local</span></code> и <code class="docutils literal notranslate"><span class="pre">noauth</span></code> должен быть настроен хотя бы один <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code> или <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication mode radius
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-password-password">
+set service pppoe-server authentication local-users username &lt;name&gt; password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Создать локально аутентифицируемого пользователя PPPoE с заданным паролем.</strong></p>
+<p>В режиме аутентификации <code class="docutils literal notranslate"><span class="pre">local</span></code> должен быть настроен хотя бы один локальный пользователь, и каждому пользователю нужен пароль. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 password secret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x">
+set service pppoe-server client-ip-pool &lt;name&gt; range &lt;x.x.x.x/x | x.x.x.x-x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить диапазон IPv4-адресов как часть именованного пула клиентов.</strong></p>
+<p>Укажите диапазон либо как префикс IPv4, либо как диапазон адресов, конечные точки которого находятся в пределах общей сети /24. Повторите команду, чтобы добавить несколько диапазонов в один пул.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ip-pool PPPOE-POOL range 192.0.2.10-192.0.2.99
+set service pppoe-server client-ip-pool PPPOE-POOL range 198.51.100.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-default-pool-name">
+set service pppoe-server default-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-default-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить пул клиентов, из которого по умолчанию назначаются IPv4-адреса.</strong></p>
+<p>Адрес или пул, предоставленные RADIUS, при наличии имеют приоритет.</p>
+<p>Пул клиентов с таким именем должен быть настроен в <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>. В противном случае commit завершится ошибкой.</p>
+<p>В режимах аутентификации <code class="docutils literal notranslate"><span class="pre">local</span></code> и <code class="docutils literal notranslate"><span class="pre">noauth</span></code>, если настроен хотя бы один <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>, но <code class="docutils literal notranslate"><span class="pre">default-pool</span></code> не задан, commit завершается успешно с предупреждением.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server default-pool PPPOE-POOL
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface">
+set service pppoe-server interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить интерфейс, на котором сервер PPPoE прослушивает клиентов PPPoE.</strong></p>
+<p>Повторите команду, чтобы прослушивать несколько интерфейсов.</p>
+<p>Должен быть настроен хотя бы один интерфейс прослушивания. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-gateway-address-ipv4-address">
+set service pppoe-server gateway-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-gateway-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный IPv4-адрес интерфейсов PPP, создаваемых для сеансов клиентов.</strong></p>
+<p>Для каждого сеанса сервер PPPoE создаёт на маршрутизаторе интерфейс PPP, и <code class="docutils literal notranslate"><span class="pre">gateway-address</span></code> становится его локальным адресом. Этот адрес также передаётся клиентам как их шлюз по умолчанию.</p>
+<p>Если <code class="docutils literal notranslate"><span class="pre">gateway-address</span></code> не задан, commit завершается успешно с предупреждением, и сеансы IPv4 не могут быть установлены.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server gateway-address 192.0.2.254
+</pre></div>
+</div>
+</section>
+<section id="radius-authentication">
+<h2>Аутентификация RADIUS<a class="headerlink" href="#radius-authentication" title="Link to this heading"></a></h2>
+<p>Чтобы включить аутентификацию на основе RADIUS, режим аутентификации нужно изменить на <code class="docutils literal notranslate"><span class="pre">radius</span></code>. Существующие настройки, например локальные пользователи, остаются в конфигурации, но не используются, пока режим — <code class="docutils literal notranslate"><span class="pre">radius</span></code>. Когда режим возвращается к <code class="docutils literal notranslate"><span class="pre">local</span></code>, сервер PPPoE снова использует локальных пользователей.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-key-secret">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить сервер RADIUS по его IPv4-адресу и общему секрету.</strong></p>
+<p>Общий секрет аутентифицирует обмен запросами и ответами между маршрутизатором и сервером RADIUS (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865">RFC 2865</a>). Тот же секрет должен быть настроен на сервере RADIUS.</p>
+<p>Единственный сервер RADIUS — это единая точка отказа. Повторите команду, чтобы настроить несколько серверов для резервирования.</p>
+<p>В режиме аутентификации <code class="docutils literal notranslate"><span class="pre">radius</span></code> должен быть настроен хотя бы один сервер, и каждому серверу нужен общий секрет. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Некоторые серверы RADIUS используют список контроля доступа, который разрешает или запрещает запросы. Обязательно добавьте свой маршрутизатор VyOS в список разрешённых клиентов.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 key 'first-radius-secret'
+set service pppoe-server authentication radius server 198.51.100.10 key 'second-radius-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-priority-1-255">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; priority &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-priority-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить вес указанного сервера RADIUS при распределении маршрутизатором запросов между несколькими серверами.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 priority 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-backup">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; backup</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-backup" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить указанный сервер RADIUS как резервный, используемый только когда все остальные серверы отказали.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.10 backup
+</pre></div>
+</div>
+<section id="source-address">
+<h3>Адрес источника<a class="headerlink" href="#source-address" title="Link to this heading"></a></h3>
+<p>По умолчанию маршрутизатор выбирает адрес источника каждого запроса RADIUS на основе маршрута к этому серверу. Этот адрес может измениться при изменении маршрутизации. Следующая команда настраивает единый адрес источника для всех запросов RADIUS.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-source-address-ipv4-address">
+set service pppoe-server authentication radius source-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-source-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес источника IPv4, используемый во всех запросах к серверам RADIUS.</strong></p>
+<p>Используйте адрес, настроенный на одном из интерфейсов маршрутизатора. Обычно это адрес интерфейса loopback или dummy.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius source-address 192.0.2.1
+</pre></div>
+</div>
+</section>
+<section id="advanced-options">
+<h3>Дополнительные параметры<a class="headerlink" href="#advanced-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-port-1-65535">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить UDP-порт, который маршрутизатор использует для отправки запросов аутентификации клиентов на указанный сервер RADIUS.</strong></p>
+<p>По умолчанию — 1812.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 port 1645
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; acct-port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить UDP-порт, на который маршрутизатор отправляет запросы учёта для указанного сервера RADIUS.</strong></p>
+<p>По умолчанию — 1813.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 acct-port 1646
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable-accounting">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; disable-accounting</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable-accounting" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Прекратить отправку запросов учёта на указанный сервер RADIUS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 disable-accounting
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-fail-time-0-600">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; fail-time &lt;0-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-fail-time-0-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Помечать указанный сервер RADIUS как недоступный на заданное время в секундах после того, как он не ответил.</strong></p>
+<p>По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 fail-time 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите указанный сервер RADIUS, не удаляя его из конфигурации.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-acct-timeout-0-60">
+set service pppoe-server authentication radius acct-timeout &lt;0-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-acct-timeout-0-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время ожидания ответа на пакеты учёта Interim-Update перед завершением сеанса, в секундах.</strong></p>
+<p>Значение 0 сохраняет сеанс активным независимо от ответов учёта.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius acct-timeout 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-accounting-interim-interval-1-3600">
+set service pppoe-server authentication radius accounting-interim-interval &lt;1-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-accounting-interim-interval-1-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах, с которым маршрутизатор отправляет обновления учёта для активных сеансов.</strong></p>
+<p>Сервер RADIUS может переопределить этот интервал атрибутом Acct-Interim-Interval.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius accounting-interim-interval 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-acct-interim-jitter-1-60">
+set service pppoe-server authentication radius acct-interim-jitter &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-acct-interim-jitter-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте наибольшее случайное смещение в секундах, применяемое к интервалу обновления учёта.</strong></p>
+<p>Распределение обновлений не позволяет сеансам отправлять их все одновременно.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius acct-interim-jitter 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-server-ipv4-address">
+set service pppoe-server authentication radius dynamic-author server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный IPv4-адрес, на котором маршрутизатор принимает запросы <abbr title="Change of Authorization">CoA</abbr> и Disconnect от сервера RADIUS.</strong></p>
+<p>Запрос Disconnect завершает активный сеанс. Запрос CoA изменяет атрибуты авторизации активного сеанса. Оба определены в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5176">RFC 5176</a>, Dynamic Authorization Extensions to RADIUS.</p>
+<p>Также должен быть настроен <code class="docutils literal notranslate"><span class="pre">dynamic-author</span> <span class="pre">key</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author server 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-port-1-65535">
+set service pppoe-server authentication radius dynamic-author port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте UDP-порт, на котором маршрутизатор принимает запросы CoA и Disconnect.</strong></p>
+<p>По умолчанию — 1700.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author port 3799
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-key-secret">
+set service pppoe-server authentication radius dynamic-author key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте общий секрет, который аутентифицирует входящие запросы CoA и Disconnect.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author key 'coa-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-max-try-1-20">
+set service pppoe-server authentication radius max-try &lt;1-20&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-max-try-1-20" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное количество попыток отправки запросов Access-Request и Accounting-Request серверу RADIUS.</strong></p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius max-try 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-timeout-1-60">
+set service pppoe-server authentication radius timeout &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-timeout-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время ожидания в секундах ответа от сервера RADIUS.</strong></p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius timeout 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-nas-identifier-identifier">
+set service pppoe-server authentication radius nas-identifier &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-nas-identifier-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте значение, которое маршрутизатор отправляет серверам RADIUS в атрибуте NAS-Identifier.</strong></p>
+<p>В RADIUS маршрутизатор выступает в роли <abbr title="Network Access Server">NAS</abbr> — устройства, через которое клиенты получают доступ к сети. Сервер RADIUS использует значение NAS-Identifier, чтобы определить, какой NAS отправил запрос. Атрибут определён в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865#section-5.32">RFC 2865 section 5.32</a>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius nas-identifier pppoe-gw01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-nas-ip-address-ipv4-address">
+set service pppoe-server authentication radius nas-ip-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-nas-ip-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv4-адрес, который маршрутизатор отправляет серверам RADIUS в атрибуте NAS-IP-Address.</strong></p>
+<p>NAS-IP-Address идентифицирует маршрутизатор для сервера RADIUS по IPv4-адресу, а NAS-Identifier — по имени. Атрибут определён в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865#section-5.4">RFC 2865 section 5.4</a>. Атрибут не меняет адрес источника запросов RADIUS.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius nas-ip-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-include-access-request">
+set service pppoe-server authentication radius message-authenticator include-access-request</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-include-access-request" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включать атрибут RADIUS Message-Authenticator в пакеты Access-Request.</strong> Сервер RADIUS должен поддерживать этот атрибут в запросах. По умолчанию пакеты Access-Request не содержат этот атрибут.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-require-access-response">
+set service pppoe-server authentication radius message-authenticator require-access-response</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-require-access-response" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Требовать действительный атрибут Message-Authenticator в пакетах Access-Accept, Access-Reject и Access-Challenge.</strong> Настройте сервер RADIUS на включение этого атрибута в свои ответы.</p>
+<p>По умолчанию ответы без Message-Authenticator принимаются после обычной проверки Response Authenticator. Если Message-Authenticator присутствует, он проверяется независимо от того, включён ли <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code>. Если параметр включён, ответы без действительного Message-Authenticator отклоняются.</p>
+<p>Если <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code> включён без <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code>, выдаётся предупреждение, поскольку некоторые серверы RADIUS могут опускать этот атрибут в ответах.</p>
+<p>Для защиты от <a class="reference external" href="https://github.com/advisories/GHSA-3g8x-wqfp-q876">Blast-RADIUS</a> включите и <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code>, и <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code>. Также настройте сервер RADIUS на обязательную проверку Message-Authenticator в пакетах Access-Request и на включение действительного Message-Authenticator в ответы Access-Accept, Access-Reject и Access-Challenge.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-preallocate-vif">
+set service pppoe-server authentication radius preallocate-vif</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-preallocate-vif" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Создавайте PPP-интерфейс сеанса до аутентификации, чтобы маршрутизатор мог отправить NAS-Port-Id в Access-Request.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius preallocate-vif
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-called-sid-format-ifname-ifname-mac">
+set service pppoe-server authentication radius called-sid-format &lt;ifname | ifname:mac&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-called-sid-format-ifname-ifname-mac" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте формат атрибута Called-Station-Id, который маршрутизатор отправляет серверам RADIUS:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ifname</span></code>: имя интерфейса, принявшего запрос, например <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ifname:mac</span></code>: имя интерфейса и его MAC-адрес, например <code class="docutils literal notranslate"><span class="pre">eth1:00:00:00:00:00:00</span></code>.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius called-sid-format ifname:mac
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-attribute-attribute">
+set service pppoe-server authentication radius rate-limit attribute &lt;attribute&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-attribute-attribute" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, какой атрибут RADIUS содержит информацию о скорости.</strong></p>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">Filter-Id</span></code>. При использовании пользовательского атрибута определите его в словарях RADIUS как на сервере RADIUS, так и на маршрутизаторе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit attribute Mikrotik-Rate-Limit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-enable">
+set service pppoe-server authentication radius rate-limit enable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите шейпинг полосы пропускания клиентских сеансов на основе информации о скорости, полученной от сервера RADIUS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-vendor-vendor">
+set service pppoe-server authentication radius rate-limit vendor &lt;vendor&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-vendor-vendor" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте производителя RADIUS, чей атрибут, специфичный для производителя, содержит информацию о скорости.</strong></p>
+<p>Используйте имя производителя, которое присутствует в словарях RADIUS в <code class="docutils literal notranslate"><span class="pre">/usr/share/accel-ppp/radius</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit vendor Mikrotik
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-multiplier-0-001-1000">
+set service pppoe-server authentication radius rate-limit multiplier &lt;0.001-1000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-multiplier-0-001-1000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте коэффициент, на который маршрутизатор умножает скорость, полученную от сервера RADIUS.</strong></p>
+<p>Используйте этот параметр, если сервер RADIUS передаёт скорости в единицах, отличных от kbit/s.</p>
+<p>По умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit multiplier 0.001
+</pre></div>
+</div>
+</section>
+<section id="radius-attributes">
+<h3>Атрибуты RADIUS<a class="headerlink" href="#radius-attributes" title="Link to this heading"></a></h3>
+<p>При наличии в ответе RADIUS перечисленные ниже атрибуты определяют назначение IP-адреса и префикса клиенту и имеют приоритет над соответствующей конфигурацией CLI. Если атрибут отсутствует, применяется конфигурация CLI.</p>
+<p>В следующей таблице описано поведение при выделении адресов для различных атрибутов RADIUS:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Атрибут RADIUS</p></th>
+<th class="head"><p>Поведение при выделении с атрибутом RADIUS</p></th>
+<th class="head"><p>Поведение при выделении без атрибута RADIUS</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-IP-Address</span></code></p></td>
+<td><p>Адрес IPv4, содержащийся в атрибуте, назначается клиенту напрямую. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.50</span></code></p></td>
+<td><p>IPv4-адрес, назначаемый из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> из <code class="docutils literal notranslate"><span class="pre">PPPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-Pool</span></code></p></td>
+<td><p>Адрес IPv4 назначается из пула с именем, указанным значением атрибута, и определённого с помощью <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">198.51.100.20</span></code> из <code class="docutils literal notranslate"><span class="pre">PREMIUM-V4</span></code></p></td>
+<td><p>IPv4-адрес, назначаемый из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> из <code class="docutils literal notranslate"><span class="pre">PPPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code></p></td>
+<td><p>IPv6-сеть, назначаемая из диапазонов префиксов пула, имя которого задано значением атрибута и который определён с помощью <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa:20::/64</span></code> из префикса <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa::/48</span></code> пула <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>IPv6-сеть, назначаемая из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:8002:20::/64</span></code> из <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code></p></td>
+<td><p>Делегированный префикс назначается из диапазонов делегирования пула с именем, указанным значением атрибута, и определённого с помощью <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb:100::/56</span></code> из диапазона делегирования <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb::/48</span></code> пула <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>Делегированный префикс назначается из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Пример: <code class="docutils literal notranslate"><span class="pre">2001:db8:8003::/56</span></code> из <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code> и <code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code> определены в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6911">RFC 6911</a>. Если ваш сервер RADIUS ещё не определяет их, добавьте их в его словарь RADIUS, используя определения из <a class="reference external" href="https://github.com/accel-ppp/accel-ppp/blob/master/accel-pppd/radius/dict/dictionary.rfc6911">словаря RFC 6911 accel-ppp</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Сеанс можно поместить в <abbr title="Virtual Routing and Forwarding">VRF</abbr> с помощью пакета RADIUS Access-Accept или переместить в другой VRF с помощью запроса CoA, используя атрибут <code class="docutils literal notranslate"><span class="pre">Accel-VRF-Name</span></code>. Это специфичный для производителя атрибут ACCEL-PPP. Определите его на своём сервере RADIUS.</p>
+</div>
+</section>
+<section id="rename-client-s-session-interfaces">
+<h3>Переименование интерфейсов сеансов клиента<a class="headerlink" href="#rename-client-s-session-interfaces" title="Link to this heading"></a></h3>
+<p>Если сервер RADIUS отправляет атрибут <code class="docutils literal notranslate"><span class="pre">NAS-Port-Id</span></code>, маршрутизатор переименовывает интерфейс сеанса клиента в значение этого атрибута.</p>
+<p>Значение атрибута <code class="docutils literal notranslate"><span class="pre">NAS-Port-Id</span></code> должно содержать менее 16 символов. Если оно содержит 16 символов или больше, маршрутизатор не может переименовать интерфейс и завершает сеанс.</p>
+</section>
+</section>
+<section id="automatic-vlan-creation">
+<h2>Автоматическое создание VLAN<a class="headerlink" href="#automatic-vlan-creation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-vlan-1-4094-start-end">
+set service pppoe-server interface &lt;interface&gt; vlan &lt;1-4094 | start-end&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-vlan-1-4094-start-end" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте VLAN указанного интерфейса, на которых сервер PPPoE обслуживает клиентов.</strong></p>
+<p>Укажите либо один VLAN ID, либо диапазон в виде <code class="docutils literal notranslate"><span class="pre">start-end</span></code>, например <code class="docutils literal notranslate"><span class="pre">500-1000</span></code>. Повторите команду, чтобы объединить несколько идентификаторов и диапазонов на одном интерфейсе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan 500-1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-combined">
+set service pppoe-server interface &lt;interface&gt; combined</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-combined" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Обслуживайте клиентов на базовом интерфейсе в дополнение к VLAN, настроенным с помощью <code class="docutils literal notranslate"><span class="pre">vlan</span></code>.</strong></p>
+<p>Без этого параметра интерфейс с <code class="docutils literal notranslate"><span class="pre">vlan</span></code> обслуживает клиентов только на этих VLAN.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 combined
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-vlan-mon">
+set service pppoe-server interface &lt;interface&gt; vlan-mon</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-vlan-mon" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Автоматически создавайте VLAN-интерфейсы на указанном интерфейсе, когда трафик поступает на VLAN, настроенные с помощью <code class="docutils literal notranslate"><span class="pre">vlan</span></code>.</strong></p>
+<p>Сервер PPPoE удаляет созданный VLAN-интерфейс через 60 секунд без трафика.</p>
+<p><code class="docutils literal notranslate"><span class="pre">vlan</span></code> должен быть настроен на том же интерфейсе. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan-mon
+</pre></div>
+</div>
+</section>
+<section id="bandwidth-shaping">
+<h2>Ограничение полосы пропускания<a class="headerlink" href="#bandwidth-shaping" title="Link to this heading"></a></h2>
+<p>Ограничения скорости полосы пропускания можно задать для локальных пользователей или через атрибуты RADIUS.</p>
+<section id="local-rate-limits">
+<h3>Локальные ограничения скорости<a class="headerlink" href="#local-rate-limits" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-download-1-10000000">
+set service pppoe-server authentication local-users username &lt;name&gt; rate-limit download &lt;1-10000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-download-1-10000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте ширину полосы загрузки указанного пользователя в kbit/s.</strong></p>
+<p>Должны быть настроены оба параметра: <code class="docutils literal notranslate"><span class="pre">download</span></code> и <code class="docutils literal notranslate"><span class="pre">upload</span></code>. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 rate-limit download 20480
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-upload-1-10000000">
+set service pppoe-server authentication local-users username &lt;name&gt; rate-limit upload &lt;1-10000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-upload-1-10000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте ширину полосы отдачи указанного пользователя в kbit/s.</strong></p>
+<p>Должны быть настроены оба параметра: <code class="docutils literal notranslate"><span class="pre">download</span></code> и <code class="docutils literal notranslate"><span class="pre">upload</span></code>. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 rate-limit upload 10240
+</pre></div>
+</div>
+</section>
+<section id="radius-rate-limits">
+<h3>Ограничения скорости RADIUS<a class="headerlink" href="#radius-rate-limits" title="Link to this heading"></a></h3>
+<p>По умолчанию информация о скорости берётся из атрибута <code class="docutils literal notranslate"><span class="pre">Filter-Id</span></code>. Настройте его на сервере RADIUS в виде <code class="docutils literal notranslate"><span class="pre">Filter-Id=2000/3000</span></code>, где 2000 — скорость нисходящего потока, а 3000 — скорость восходящего потока, обе в kbit/s.</p>
+<p>Следующая команда включает ограничение полосы пропускания на основе информации о скорости, полученной от сервера RADIUS:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit enable
+</pre></div>
+</div>
+</section>
+</section>
+<section id="load-balancing">
+<h2>Балансировка нагрузки<a class="headerlink" href="#load-balancing" title="Link to this heading"></a></h2>
+<p>Задержка ответов <abbr title="PPPoE Active Discovery Offer">PADO</abbr> распределяет сеансы между серверами PPPoE. Клиенты обычно подключаются к серверу, который отвечает первым, поэтому большая задержка направляет новых клиентов к другим серверам.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-pado-delay-1-999999">
+set service pppoe-server pado-delay &lt;1-999999&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-pado-delay-1-999999" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задерживайте ответы PADO на заданное число миллисекунд, пока число активных сеансов остаётся ниже каждого значения, настроенного с помощью <code class="docutils literal notranslate"><span class="pre">sessions</span></code>.</strong></p>
+<p>По умолчанию ответы PADO не задерживаются. Без <code class="docutils literal notranslate"><span class="pre">sessions</span></code> можно настроить только одну задержку, и её значение не может быть <code class="docutils literal notranslate"><span class="pre">disable</span></code>. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-pado-delay-1-999999-disable-sessions-1-999999">
+set service pppoe-server pado-delay &lt;1-999999 | disable&gt; sessions &lt;1-999999&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-pado-delay-1-999999-disable-sessions-1-999999" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задерживайте ответы PADO на заданное число миллисекунд, когда число активных сеансов достигает заданного значения.</strong></p>
+<p>Значение <code class="docutils literal notranslate"><span class="pre">disable</span></code> не позволяет серверу PPPoE принимать новые подключения при таком числе сеансов.</p>
+<p>Повторите команду с другой задержкой, чтобы настроить несколько пороговых значений.</p>
+<p>Если используется <code class="docutils literal notranslate"><span class="pre">disable</span></code>, он должен быть настроен для наибольшего числа сеансов среди всех задержек. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 50 sessions 500
+set service pppoe-server pado-delay disable sessions 1000
+</pre></div>
+</div>
+</section>
+<section id="ipv6-address-assignment">
+<h2>Назначение адресов IPv6<a class="headerlink" href="#ipv6-address-assignment" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-require-prefer-allow-deny">
+set service pppoe-server ppp-options ipv6 &lt;require | prefer | allow | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-require-prefer-allow-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, согласует ли сервер PPPoE IPv6 с клиентами:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: требует согласования IPv6.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: запрашивает у клиента согласование IPv6. Не завершается ошибкой, если клиент отказывается.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow</span></code>: согласует IPv6 только если клиент его запрашивает.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: не согласует IPv6.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">deny</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6 allow
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-prefix-ipv6net-mask-48-128">
+set service pppoe-server client-ipv6-pool &lt;name&gt; prefix &lt;ipv6net&gt; mask &lt;48-128&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-prefix-ipv6net-mask-48-128" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-префикс в составе именованного пула клиентов.</strong></p>
+<p>Из этого префикса каждому клиенту назначается отдельная сеть длиной, заданной параметром <code class="docutils literal notranslate"><span class="pre">mask</span></code>. Клиент формирует свой адрес внутри этой сети.</p>
+<p>Повторите команду, чтобы добавить несколько префиксов в один пул.</p>
+<p>Маска по умолчанию — 64.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ipv6-pool IPV6-POOL prefix 2001:db8:8002::/48 mask 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-delegate-ipv6net-delegation-prefix-32-64">
+set service pppoe-server client-ipv6-pool &lt;name&gt; delegate &lt;ipv6net&gt; delegation-prefix &lt;32-64&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-delegate-ipv6net-delegation-prefix-32-64" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-префикс, из которого именованный пул делегирует клиентам префиксы заданной длины <code class="docutils literal notranslate"><span class="pre">delegation-prefix</span></code> через делегирование префиксов DHCPv6 (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3633">RFC 3633</a>).</strong></p>
+<p>Повторите команду, чтобы добавить несколько префиксов в один пул.</p>
+<p>В том же пуле также должен быть настроен <code class="docutils literal notranslate"><span class="pre">prefix</span></code> с помощью <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span> <span class="pre">&lt;name&gt;</span> <span class="pre">prefix</span></code>. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ipv6-pool IPV6-POOL prefix 2001:db8:8002::/48 mask 64
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate 2001:db8:8003::/48 delegation-prefix 56
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-default-ipv6-pool-name">
+set service pppoe-server default-ipv6-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-default-ipv6-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте пул клиентов, из которого по умолчанию назначаются IPv6-адреса и делегированные префиксы.</strong></p>
+<p>Пул, предоставленный RADIUS, при наличии имеет приоритет.</p>
+<p>В режимах аутентификации <code class="docutils literal notranslate"><span class="pre">local</span></code> и <code class="docutils literal notranslate"><span class="pre">noauth</span></code>, если настроен хотя бы один <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>, но <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code> не задан, commit завершается успешно с предупреждением.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server default-ipv6-pool IPV6-POOL
+</pre></div>
+</div>
+<section id="id2">
+<h3>Дополнительные параметры<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-accept-peer-interface-id">
+set service pppoe-server ppp-options ipv6-accept-peer-interface-id</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-accept-peer-interface-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Принимайте идентификатор интерфейса, который клиент предлагает для своей стороны сеанса при согласовании IPv6 (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5072">RFC 5072</a>).</strong></p>
+<p>По умолчанию маршрутизатор его не принимает и вместо этого использует идентификатор из <code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-accept-peer-interface-id
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-interface-id-x-x-x-x-random">
+set service pppoe-server ppp-options ipv6-interface-id &lt;x:x:x:x | random&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-interface-id-x-x-x-x-random" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте идентификатор интерфейса, используемый на стороне маршрутизатора в сеансах клиентов:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x:x:x:x</span></code>: использует заданный фиксированный идентификатор интерфейса.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span></code>: использует случайный идентификатор интерфейса.</p></li>
+</ul>
+<p>По умолчанию используется фиксированный идентификатор интерфейса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-interface-id random
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-x-x-x-x-random-ipv4-addr-calling-sid">
+set service pppoe-server ppp-options ipv6-peer-interface-id &lt;x:x:x:x | random | ipv4-addr | calling-sid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-x-x-x-x-random-ipv4-addr-calling-sid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте идентификатор интерфейса, используемый на стороне клиента в сеансах:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x:x:x:x</span></code>: использует заданный фиксированный идентификатор интерфейса.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span></code>: использует случайный идентификатор интерфейса.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv4-addr</span></code>: получает идентификатор интерфейса из IPv4-адреса клиента, например <code class="docutils literal notranslate"><span class="pre">192:168:0:1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">calling-sid</span></code>: получает идентификатор интерфейса из идентификатора вызывающей станции клиента. При использовании <code class="docutils literal notranslate"><span class="pre">calling-sid</span></code> также должен быть настроен <code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id-secret</span></code>. В противном случае commit завершится ошибкой.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-peer-interface-id calling-sid
+set service pppoe-server ppp-options ipv6-peer-interface-id-secret 'ChangeMeToARandomKey1234'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-secret-secret">
+set service pppoe-server ppp-options ipv6-peer-interface-id-secret &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-secret-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте секретный ключ, используемый для получения идентификаторов интерфейсов клиентов, когда <code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id</span></code> имеет значение <code class="docutils literal notranslate"><span class="pre">calling-sid</span></code>.</strong></p>
+<p>Секрет должен содержать от 16 до 128 символов. Он может содержать буквы ASCII, цифры и символы, но не пробелы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-peer-interface-id-secret 'ChangeMeToARandomKey1234'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scripting">
+<h2>Сценарии<a class="headerlink" href="#scripting" title="Link to this heading"></a></h2>
+<p>Храните скрипты в <code class="docutils literal notranslate"><span class="pre">/config</span></code>, чтобы они переносились в новый образ при обновлении системы.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-change-path">
+set service pppoe-server extended-scripts on-change &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-change-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте скрипт, запускаемый, когда маршрутизатор изменяет интерфейс сеанса по запросу CoA от RADIUS.</strong></p>
+<p>Файл скрипта должен существовать и быть исполняемым. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-change /config/scripts/pppoe-change.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-down-path">
+set service pppoe-server extended-scripts on-down &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-down-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте скрипт, запускаемый перед завершением сеанса клиента.</strong></p>
+<p>Файл скрипта должен существовать и быть исполняемым. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-down /config/scripts/pppoe-down.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-pre-up-path">
+set service pppoe-server extended-scripts on-pre-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-pre-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте скрипт, запускаемый до поднятия PPP-интерфейса сеанса клиента.</strong></p>
+<p>Файл скрипта должен существовать и быть исполняемым. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-pre-up /config/scripts/pppoe-pre-up.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-up-path">
+set service pppoe-server extended-scripts on-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте скрипт, запускаемый после полной настройки и запуска PPP-интерфейса сеанса клиента.</strong></p>
+<p>Файл скрипта должен существовать и быть исполняемым. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-up /config/scripts/pppoe-up.sh
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>Дополнительные параметры<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<section id="authentication">
+<h3>Аутентификация<a class="headerlink" href="#authentication" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-disable">
+set service pppoe-server authentication local-users username &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите указанную учётную запись пользователя, не удаляя её из конфигурации.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-static-ip-ipv4-address">
+set service pppoe-server authentication local-users username &lt;name&gt; static-ip &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-static-ip-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Назначьте указанному пользователю фиксированный IPv4-адрес.</strong></p>
+<p>Без этого параметра адрес пользователя выделяется из пула, заданного как <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 static-ip 192.0.2.50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-protocols-pap-chap-mschap-mschap-v2">
+set service pppoe-server authentication protocols &lt;pap | chap | mschap | mschap-v2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-protocols-pap-chap-mschap-mschap-v2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте протоколы аутентификации, которые сервер PPPoE принимает от клиентов:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pap</span></code>: Password Authentication Protocol
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1334">RFC 1334</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chap</span></code>: Challenge Handshake Authentication Protocol
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1994">RFC 1994</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mschap</span></code>: Microsoft CHAP
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2433">RFC 2433</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mschap-v2</span></code>: Microsoft CHAP version 2
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2759">RFC 2759</a>)</p></li>
+</ul>
+<p>Повторите команду, чтобы принимать несколько протоколов.</p>
+<p>По умолчанию принимаются все четыре протокола.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication protocols mschap-v2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-any-login">
+set service pppoe-server authentication any-login</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-any-login" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Принимайте любое имя пользователя при аутентификации PAP, CHAP и MS-CHAPv1.</strong></p>
+<p>Пароль при этом всё равно проверяется. MS-CHAPv2 этим параметром не охватывается.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication any-login
+</pre></div>
+</div>
+</section>
+<section id="client-ip-pool">
+<h3>Пул IP-адресов клиентов<a class="headerlink" href="#client-ip-pool" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ip-pool-name-next-pool-name">
+set service pppoe-server client-ip-pool &lt;name&gt; next-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ip-pool-name-next-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте следующий пул, из которого выделяются адреса клиентов после исчерпания указанного клиентского пула.</strong></p>
+<p>При фиксации конфигурации проверяются следующие требования:</p>
+<ul class="simple">
+<li><p>Указанный пул клиентов должен иметь <code class="docutils literal notranslate"><span class="pre">range</span></code>.</p></li>
+<li><p>Пул, указанный в <code class="docutils literal notranslate"><span class="pre">next-pool</span></code>, должен быть настроен в разделе <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>.</p></li>
+<li><p>Цепочка пулов не должна образовывать петлю.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ip-pool PPPOE-POOL range 192.0.2.10-192.0.2.99
+set service pppoe-server client-ip-pool OVERFLOW-POOL range 198.51.100.10-198.51.100.99
+set service pppoe-server client-ip-pool PPPOE-POOL next-pool OVERFLOW-POOL
+</pre></div>
+</div>
+</section>
+<section id="ppp">
+<h3>PPP<a class="headerlink" href="#ppp" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-disable-ccp">
+set service pppoe-server ppp-options disable-ccp</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-disable-ccp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите согласование <abbr title="Compression Control Protocol">CCP</abbr> с клиентами.</strong></p>
+<p>CCP (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1962">RFC 1962</a>) — это часть PPP, в которой две стороны сеанса договариваются о сжатии трафика сеанса. По умолчанию сервер PPPoE согласует CCP.</p>
+<p><abbr title="Microsoft Point-to-Point Encryption">MPPE</abbr> согласуется в составе CCP, поэтому <code class="docutils literal notranslate"><span class="pre">disable-ccp</span></code> также отключает MPPE, независимо от значения <code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">mppe</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options disable-ccp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-interface-cache-1-256000">
+set service pppoe-server ppp-options interface-cache &lt;1-256000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-interface-cache-1-256000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте количество PPP-интерфейсов, сохраняемых в кэше после завершения их сеансов, для повторного использования новыми сеансами.</strong></p>
+<p>Повторное использование кэшированных интерфейсов снижает частоту создания и удаления интерфейсов ядром.</p>
+<p>По умолчанию интерфейсы не кэшируются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options interface-cache 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv4-require-prefer-allow-deny">
+set service pppoe-server ppp-options ipv4 &lt;require | prefer | allow | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv4-require-prefer-allow-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, согласует ли сервер PPPoE IPv4 с клиентами:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: требует согласования IPv4.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: запрашивает у клиента согласование IPv4. Не завершается ошибкой, если клиент отказывается.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow</span></code>: согласует IPv4 только если клиент его запрашивает.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: не согласует IPv4.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv4 require
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-failure-number">
+set service pppoe-server ppp-options lcp-echo-failure &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-failure-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное число пакетов Echo-Request <abbr title="Link Control Protocol">LCP</abbr>, которые сервер PPPoE может отправить, не получив корректного ответа.</strong></p>
+<p>При превышении лимита сеанс завершается. Значение должно быть положительным целым числом.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-failure 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-interval-interval">
+set service pppoe-server ppp-options lcp-echo-interval &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-interval-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах между пакетами LCP Echo-Request, отправляемыми клиенту.</strong></p>
+<p>Значение должно быть положительным целым числом.</p>
+<p>По умолчанию — 30.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-interval 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-timeout-timeout">
+set service pppoe-server ppp-options lcp-echo-timeout &lt;timeout&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-timeout-timeout" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время ожидания в секундах любой активности клиента.</strong></p>
+<p>Установка этого параметра включает адаптивный LCP echo, и тогда <code class="docutils literal notranslate"><span class="pre">lcp-echo-failure</span></code> не используется. Значение должно быть положительным целым числом.</p>
+<p>По умолчанию значение равно 0, что оставляет адаптивный LCP echo выключенным.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-timeout 120
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-min-mtu-68-65535">
+set service pppoe-server ppp-options min-mtu &lt;68-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-min-mtu-68-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте наименьшее значение <abbr title="Maximum Transmission Unit">MTU</abbr> в байтах, которое сервер PPPoE принимает от клиентов.</strong></p>
+<p>Если клиент пытается согласовать меньший MTU, сервер PPPoE отклоняет это значение и предлагает приемлемое. Если клиент также отклоняет больший MTU, сервер PPPoE отключает его.</p>
+<p>По умолчанию — 1280.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options min-mtu 1400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-mppe-require-prefer-deny">
+set service pppoe-server ppp-options mppe &lt;require | prefer | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-mppe-require-prefer-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте согласование MPPE с клиентами:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: запрашивает у клиента MPPE. Если клиент отказывается, соединение разрывается.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: запрашивает у клиента MPPE. Если клиент отказывается, продолжает без MPPE.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: не использует MPPE.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">prefer</span></code>.</p>
+<p>Сервер RADIUS может переопределить этот параметр атрибутом MS-MPPE-Encryption-Policy.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options mppe require
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-mru-68-65535">
+set service pppoe-server ppp-options mru &lt;68-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-mru-68-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте предпочтительный <abbr title="Maximum Receive Unit">MRU</abbr> в байтах, который сервер PPPoE объявляет клиентам.</strong></p>
+<p>По умолчанию предпочтительный MRU не настроен.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options mru 1492
+</pre></div>
+</div>
+</section>
+<section id="global">
+<h3>Глобальные<a class="headerlink" href="#global" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-description-description">
+set service pppoe-server description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задайте описание для конфигурации сервера PPPoE.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server description 'PPPoE access for example.com subscribers'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-burst-value">
+set service pppoe-server limits burst &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-burst-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, сколько запросов обнаружения PPPoE сервер PPPoE принимает от одного клиента, прежде чем применять скорость, заданную с помощью <code class="docutils literal notranslate"><span class="pre">limits</span> <span class="pre">connection-limit</span></code>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits burst 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-connection-limit-n-min-n-sec">
+set service pppoe-server limits connection-limit &lt;n/min | n/sec&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-connection-limit-n-min-n-sec" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте скорость запросов обнаружения PPPoE, которые сервер PPPoE принимает от одного клиента, например <code class="docutils literal notranslate"><span class="pre">10/min</span></code> или <code class="docutils literal notranslate"><span class="pre">60/sec</span></code>.</strong></p>
+<p>Запросы, превышающие эту скорость, игнорируются, поэтому клиент не получает ответа.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits connection-limit 10/min
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-timeout-value">
+set service pppoe-server limits timeout &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-timeout-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, сколько секунд один клиент должен не отправлять запросы, чтобы его счётчик запросов сбросился.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits timeout 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-log-level-0-5">
+set service pppoe-server log level &lt;0-5&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-log-level-0-5" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте уровень детализации, с которым сервер PPPoE записывает сведения в системный журнал:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>: Ничего.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>: Ошибки.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">2</span></code>: Ошибки и предупреждения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">3</span></code>: Ошибки, предупреждения и основная информация.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">4</span></code>: Ошибки, предупреждения и полная информация.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">5</span></code>: Всё, включая отладочные сообщения.</p></li>
+</ul>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server log level 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-mtu-128-16384">
+set service pppoe-server mtu &lt;128-16384&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-mtu-128-16384" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте MTU для сеансов клиентов в байтах.</strong></p>
+<p>По умолчанию — 1492.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server mtu 1460
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-max-concurrent-sessions-0-65535">
+set service pppoe-server max-concurrent-sessions &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-max-concurrent-sessions-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничивает число сеансов клиентов, которые могут запускаться одновременно.</strong></p>
+<p>Значение 0 означает отсутствие ограничения. По умолчанию число одновременно запускаемых сеансов не ограничено.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server max-concurrent-sessions 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-name-server-address">
+set service pppoe-server name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес DNS-сервера, который должны использовать клиенты.</strong></p>
+<p>Повторите команду, чтобы настроить несколько адресов. Принимаются как IPv4-, так и IPv6-адреса. Можно настроить не более двух серверов имён IPv4 и трёх IPv6. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server name-server 192.0.2.53
+set service pppoe-server name-server 2001:db8::53
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-service-name-name">
+set service pppoe-server service-name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-service-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте Service-Name, на который сервер PPPoE отвечает при обнаружении PPPoE (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2516">RFC 2516</a>).</strong></p>
+<p>Имя может содержать до 100 символов и может включать буквы, цифры и дефисы.</p>
+<p>Повторите команду, чтобы настроить несколько имён служб.</p>
+<p>Если имя службы не настроено, сервер PPPoE принимает любой Service-Name и возвращает клиенту его Service-Name.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server service-name internet
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-accept-any-service">
+set service pppoe-server accept-any-service</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-accept-any-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Принимайте любой Service-Name в запросе PADR, продолжая объявлять имена, настроенные с помощью <code class="docutils literal notranslate"><span class="pre">service-name</span></code>.</strong></p>
+<p>Используйте этот параметр, когда клиенты выбирают сервер PPPoE по Service-Name, который видят в ответах PADO.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server accept-any-service
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-accept-blank-service">
+set service pppoe-server accept-blank-service</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-accept-blank-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Принимайте пустой Service-Name, даже если настроен <code class="docutils literal notranslate"><span class="pre">service-name</span></code>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server accept-blank-service
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-session-control-deny-disable-replace">
+set service pppoe-server session-control &lt;deny | disable | replace&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-session-control-deny-disable-replace" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, что происходит, когда пользователь, у которого уже есть активный сеанс, авторизуется для второго сеанса:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: отклоняет второй сеанс.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: отключает контроль сеансов. Пользователи могут иметь несколько сеансов одновременно.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">replace</span></code>: завершает первый сеанс, когда авторизуется второй.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">replace</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server session-control deny
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-shaper-fwmark-1-2147483647">
+set service pppoe-server shaper fwmark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-shaper-fwmark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключите трафик с заданной меткой межсетевого экрана из ограничения полосы пропускания.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server shaper fwmark 223
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-snmp-master-agent">
+set service pppoe-server snmp master-agent</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-snmp-master-agent" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте сервер PPPoE на обработку запросов <abbr title="Simple Network Management Protocol">SNMP</abbr> для своей собственной статистики.</strong></p>
+<p>По умолчанию сервер PPPoE сам не обрабатывает эти запросы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server snmp master-agent
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-thread-count-all-half-1-512">
+set service pppoe-server thread-count &lt;all | half | 1-512&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-thread-count-all-half-1-512" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, сколько рабочих потоков запускает сервер PPPoE:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: один поток на ядро CPU.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">half</span></code>: один поток на два ядра CPU.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1-512</span></code>: Заданное число потоков.</p></li>
+</ul>
+<p>Изменение этого параметра вступает в силу при перезапуске сервера PPPoE.</p>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">all</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server thread-count half
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-wins-server-ipv4-address">
+set service pppoe-server wins-server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-wins-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес сервера <abbr title="Windows Internet Name Service">WINS</abbr>, передаваемый клиентам.</strong></p>
+<p>Повторите команду, чтобы настроить второй адрес.</p>
+<p>Можно настроить не более двух серверов WINS. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server wins-server 192.0.2.11
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-sessions">
+show pppoe-server sessions</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-sessions" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать активные сеансы сервера PPPoE.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-statistics">
+show pppoe-server statistics</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать статистику сервера PPPoE.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-interfaces">
+show pppoe-server interfaces</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-interfaces" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать интерфейсы, на которых прослушивает сервер PPPoE.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Сброс<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-all">
+reset pppoe-server all</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить все сеансы PPPoE.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-interface-interface">
+reset pppoe-server interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить сеанс PPPoE, работающий на указанном PPP-интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-username-username">
+reset pppoe-server username &lt;username&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-username-username" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Завершить сеансы PPPoE указанного пользователя.</strong></p>
+</div>
+</div>
+</section>
+<section id="restart">
+<h3>Перезапуск<a class="headerlink" href="#restart" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-pppoe-server">
+restart pppoe-server</span>
+<a class="cmdlink" href="#opcmd-restart-pppoe-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Перезапустить сервер PPPoE.</strong></p>
+<p>Все активные сеансы PPPoE завершаются.</p>
+</div>
+</div>
+</section>
+<section id="maintenance-mode">
+<h3>Режим обслуживания<a class="headerlink" href="#maintenance-mode" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-set-pppoe-server-maintenance-mode-enable">
+set pppoe-server maintenance-mode enable</span>
+<a class="cmdlink" href="#opcmd-set-pppoe-server-maintenance-mode-enable" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Прекратите принимать новые сеансы PPPoE и выключите сервер PPPoE после завершения последнего активного сеанса.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-set-pppoe-server-maintenance-mode-cancel">
+set pppoe-server maintenance-mode cancel</span>
+<a class="cmdlink" href="#opcmd-set-pppoe-server-maintenance-mode-cancel" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Возобновите приём новых сеансов PPPoE.</strong></p>
+</div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="configure-pppoe-server">
+<h3>Настройка сервера PPPoE<a class="headerlink" href="#configure-pppoe-server" title="Link to this heading"></a></h3>
+<p>В следующем примере настраивается минимальный сервер PPPoE с локальной аутентификацией:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator PPPoE-Server
+set service pppoe-server authentication mode local
+set service pppoe-server authentication local-users username test password 'test'
+set service pppoe-server client-ip-pool PPPOE-POOL range 192.168.255.2-192.168.255.254
+set service pppoe-server default-pool 'PPPOE-POOL'
+set service pppoe-server gateway-address 192.168.255.1
+set service pppoe-server interface eth0
+</pre></div>
+</div>
+</section>
+<section id="ipv4">
+<h3>IPv4<a class="headerlink" href="#ipv4" title="Link to this heading"></a></h3>
+<p>В следующем примере в качестве имени концентратора доступа используется ACN, адреса клиентов назначаются из диапазона 10.1.1.100-10.1.1.111, в качестве локального адреса PPP-интерфейсов используется 10.1.1.2, а клиенты обслуживаются только на eth1.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator 'ACN'
+set service pppoe-server authentication local-users username foo password 'bar'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '10.1.1.100-10.1.1.111'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server interface eth1
+set service pppoe-server gateway-address '10.1.1.2'
+set service pppoe-server name-server '10.100.100.1'
+set service pppoe-server name-server '10.100.200.1'
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>Автоматическое создание VLAN<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan 200
+set service pppoe-server interface eth3 vlan 500-1000
+set service pppoe-server interface eth3 vlan 2000-3000
+</pre></div>
+</div>
+</section>
+<section id="bandwidth-shaping-for-a-local-user">
+<h3>Ограничение полосы пропускания для локального пользователя<a class="headerlink" href="#bandwidth-shaping-for-a-local-user" title="Link to this heading"></a></h3>
+<p>В следующем примере настраивается локальный пользователь с ограничением загрузки 20480 kbit/s и ограничением отдачи 10240 kbit/s.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator 'ACN'
+set service pppoe-server authentication local-users username foo password 'bar'
+set service pppoe-server authentication local-users username foo rate-limit download '20480'
+set service pppoe-server authentication local-users username foo rate-limit upload '10240'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '10.1.1.100/24'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server name-server '10.100.100.1'
+set service pppoe-server name-server '10.100.200.1'
+set service pppoe-server interface 'eth1'
+set service pppoe-server gateway-address '10.1.1.2'
+</pre></div>
+</div>
+<p>После подключения пользователя его сеанс использует заданные ограничения, и его можно отобразить с помощью <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">pppoe-server</span> <span class="pre">sessions</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show pppoe-server sessions
+
+% stop_vyoslinter
+ifname | username |     ip     |    calling-sid    | rate-limit  | state  |  uptime  | rx-bytes | tx-bytes
+-------+----------+------------+-------------------+-------------+--------+----------+----------+----------
+ppp0   | foo      | 10.1.1.100 | 00:53:00:ba:db:15 | 20480/10240 | active | 00:00:11 | 214 B    | 76 B
+</pre></div>
+</div>
+</section>
+<section id="load-balancing-with-pado-delays">
+<h3>Балансировка нагрузки с помощью задержек PADO<a class="headerlink" href="#load-balancing-with-pado-delays" title="Link to this heading"></a></h3>
+<p>В следующем примере ответы PADO задерживаются на 20 мс, пока активно менее 500 сеансов, на 50 мс начиная с 500 активных сеансов, на 100 мс — с 1000 и на 300 мс — с 3000. Ни одна из этих задержек не ограничивает число сеансов.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 20
+set service pppoe-server pado-delay 50 sessions '500'
+set service pppoe-server pado-delay 100 sessions '1000'
+set service pppoe-server pado-delay 300 sessions '3000'
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>Назначение адресов IPv6<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<p>В следующем примере включается IPv6 для сеансов клиентов и настраивается пул, который назначает каждому клиенту сеть /64 и делегирует префикс /56 для использования в собственной сети клиента.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6 allow
+set service pppoe-server client-ipv6-pool IPV6-POOL prefix '2001:db8:8002::/48' mask '64'
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate '2001:db8:8003::/48' delegation-prefix '56'
+set service pppoe-server default-ipv6-pool IPV6-POOL
+</pre></div>
+</div>
+</section>
+<section id="dual-stack-ipv4-ipv6-provisioning-with-prefix-delegation">
+<h3>Предоставление IPv4/IPv6 в режиме двойного стека с делегированием префиксов<a class="headerlink" href="#dual-stack-ipv4-ipv6-provisioning-with-prefix-delegation" title="Link to this heading"></a></h3>
+<p>В следующем примере обслуживаются как IPv4, так и IPv6. Каждый клиент получает IPv4-адрес, IPv6-сеть для клиентской стороны сеанса и делегированный префикс для собственной сети клиента.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username test password 'test'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '192.168.0.1/24'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server client-ipv6-pool IPV6-POOL prefix '2001:db8:8002::/48' mask '64'
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate '2001:db8:8003::/48' delegation-prefix '56'
+set service pppoe-server default-ipv6-pool IPV6-POOL
+set service pppoe-server ppp-options ipv6 allow
+set service pppoe-server name-server '10.1.1.1'
+set service pppoe-server name-server '2001:db8:4860::8888'
+set service pppoe-server interface 'eth2'
+set service pppoe-server gateway-address '10.100.100.1'
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@pppoe-server:~$ show pppoe-server sessions
+
+% stop_vyoslinter
+ifname | username |     ip      |            ip6           |       ip6-dp        |    calling-sid    | rate-limit | state  |  uptime  | rx-bytes | tx-bytes
+-------+----------+-------------+--------------------------+---------------------+-------------------+------------+--------+----------+----------+----------
+ppp0   | test     | 192.168.0.1 | 2001:db8:8002:0:200::/64 | 2001:db8:8003::1/56 | 00:53:00:12:42:eb |            | active | 00:00:49 | 875 B    | 2.1 KiB
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ntp.html" class="btn btn-neutral float-left" title="NTP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="router-advert.html" class="btn btn-neutral float-right" title="Объявления маршрутизатора" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

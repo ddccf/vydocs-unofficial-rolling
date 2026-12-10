@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stunnel &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/stunnel.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Suricata" href="suricata.html" />
+    <link rel="prev" title="SSH" href="ssh.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Stunnel</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Stunnel</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/stunnel.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="stunnel">
+<span id="id1"></span><h1>Stunnel<a class="headerlink" href="#stunnel" title="Link to this heading"></a></h1>
+<p><strong>stunnel</strong> оборачивает TCP-соединения в <abbr title="Transport Layer Security">TLS</abbr> и аутентифицирует соседей с помощью сертификатов X.509, предварительно разделяемого ключа или того и другого. Обычно он используется для защиты протоколов, не имеющих встроенной поддержки TLS, таких как простые IMAP, POP3 или SMTP. Вы также можете использовать его для построения туннелей с шифрованием TLS для других служб, например прокси-сервера SOCKS.</p>
+<p>Каждая именованная служба (<code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">stunnel</span> <span class="pre">client|server</span> <span class="pre">&lt;name&gt;</span></code>) работает в одном из следующих режимов:</p>
+<ul class="simple">
+<li><p><strong>Клиент:</strong> принимает локальные соединения в открытом виде и пересылает их зашифрованными на удалённую конечную точку TLS.</p></li>
+<li><p><strong>Сервер:</strong> принимает соединения TLS и пересылает их расшифрованными локальной службе, работающей в открытом виде.</p></li>
+</ul>
+<p>В следующих разделах описано, как настроить службу в каждом из режимов.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="connection-endpoints">
+<h3>Конечные точки соединений<a class="headerlink" href="#connection-endpoints" title="Link to this heading"></a></h3>
+<p>Следующие команды определяют, где служба принимает соединения и куда их пересылает. Они одинаковы для режимов клиента и сервера.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-listen-address-address">
+set service stunnel &lt;client | server&gt; &lt;name&gt; listen address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный адрес, на котором указанная служба принимает входящие соединения.</strong></p>
+<p>Значение может быть IPv4-адресом, IPv6-адресом или <abbr title="Fully Qualified Domain Name">FQDN</abbr>.</p>
+<p>Если не задано, служба принимает соединения на всех локальных IPv4-адресах, и порт прослушивания должен быть свободен на каждом локальном IPv4-адресе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 listen address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-listen-port-1-65535">
+set service stunnel &lt;client | server&gt; &lt;name&gt; listen port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-listen-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить TCP-порт, на котором указанная служба принимает входящие соединения.</strong></p>
+<p>Для каждой именованной службы обязателен порт прослушивания.</p>
+<p>Сочетание адреса прослушивания и порта не должно уже использоваться на маршрутизаторе — ни другой службой stunnel, ни любым другим локальным процессом. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 listen port 443
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-connect-address-address">
+set service stunnel &lt;client | server&gt; &lt;name&gt; connect address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-connect-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить адрес назначения, на который указанная служба пересылает принятые соединения.</strong></p>
+<p>Значение может быть IPv4-адресом, IPv6-адресом или FQDN.</p>
+<p>В режиме клиента назначением обычно является удалённый сервер TLS, а в режиме сервера — обычно служба, работающая в открытом виде.</p>
+<p>Если не задано, служба использует локальный узел в качестве назначения.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 connect address 203.0.113.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-connect-port-1-65535">
+set service stunnel &lt;client | server&gt; &lt;name&gt; connect port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-connect-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить TCP-порт назначения, на который указанная служба пересылает принятые соединения.</strong></p>
+<p>Порт подключения обязателен для каждой именованной службы, кроме службы в режиме сервера, использующей протокол <code class="docutils literal notranslate"><span class="pre">socks</span></code>, где <code class="docutils literal notranslate"><span class="pre">connect</span></code> не должен настраиваться вовсе. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 connect port 443
+</pre></div>
+</div>
+</section>
+<section id="tls-certificates">
+<h3>Сертификаты TLS<a class="headerlink" href="#tls-certificates" title="Link to this heading"></a></h3>
+<p>Следующие команды настраивают аутентификацию на основе сертификатов для службы.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-ssl-certificate-name">
+set service stunnel &lt;client | server&gt; &lt;name&gt; ssl certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-ssl-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привязать сертификат TLS и его закрытый ключ из  <a class="reference internal" href="../pki/index.html"><span class="doc">подсистемы PKI</span></a> к указанной службе.</strong></p>
+<p>Пара должна быть уже определена в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">certificate</span> <span class="pre">&lt;cert-name&gt;</span></code>.</p>
+<p>Служба предъявляет этот сертификат для аутентификации себя перед удалённым соседом во время рукопожатия TLS.</p>
+<p>Служба в режиме сервера требует либо сертификат TLS из подсистемы PKI, либо хотя бы один предварительно разделяемый ключ. В противном случае commit завершается ошибкой.</p>
+<p>Для службы в режиме клиента сертификат TLS необязателен.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 ssl certificate srv-cert
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-ssl-ca-certificate-name">
+set service stunnel &lt;client | server&gt; &lt;name&gt; ssl ca-certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-ssl-ca-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавить сертификат CA из подсистемы PKI в хранилище доверенных CA указанной службы.</strong></p>
+<p>Сертификат CA должен быть уже определён в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">ca</span> <span class="pre">&lt;ca-name&gt;</span></code>.</p>
+<p>Повторите команду, чтобы добавить несколько сертификатов CA.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Настройка сертификата CA загружает его в хранилище доверенных CA службы, но не заставляет службу проверять сертификат, который предъявляет сосед. Проверку сертификата соседа в настоящее время нельзя включить из CLI, поэтому рукопожатие завершается, даже если сертификат соседа не подписан ни одним CA из хранилища.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 ssl ca-certificate my-ca
+</pre></div>
+</div>
+</section>
+<section id="pre-shared-keys">
+<h3>Предварительно разделяемые ключи<a class="headerlink" href="#pre-shared-keys" title="Link to this heading"></a></h3>
+<p>В качестве альтернативы сертификатам TLS или в дополнение к ним служба может аутентифицировать своих соседей с помощью предварительно разделяемых ключей TLS. Каждая запись PSK связывает идентификатор с секретным ключом, и клиент и сервер должны быть настроены с совпадающими идентификатором и секретом.</p>
+<p>Во время рукопожатия TLS служба в режиме сервера принимает любого соседа, идентификатор которого совпадает с одной из настроенных пар PSK. Служба в режиме клиента предъявляет только один идентификатор. Если на клиенте определено несколько записей PSK, используется только одна, поэтому настройте ровно одну.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-psk-name-id-id">
+set service stunnel &lt;client | server&gt; &lt;name&gt; psk &lt;name&gt; id &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-psk-name-id-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить идентификатор для указанной записи PSK.</strong></p>
+<p>Имя записи PSK — это лишь локальная метка конфигурации. Значение <code class="docutils literal notranslate"><span class="pre">id</span></code> — это идентификатор, которым обмениваются с соседом.</p>
+<p>Для каждой записи PSK должны быть настроены и идентификатор, и секрет.</p>
+<p>Чтобы настроить дополнительные идентификаторы, определите отдельные записи PSK (<code class="docutils literal notranslate"><span class="pre">psk</span> <span class="pre">&lt;name&gt;</span></code>), каждую со своим <code class="docutils literal notranslate"><span class="pre">id</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 psk key1 id client1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-psk-name-secret-secret">
+set service stunnel &lt;client | server&gt; &lt;name&gt; psk &lt;name&gt; secret &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-psk-name-secret-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить предварительно разделяемый секретный ключ в виде шестнадцатеричной строки для указанной записи PSK.</strong></p>
+<p>Длина ключа должна быть не менее 16 байт, что означает не менее 32 шестнадцатеричных символов. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Используйте операционную команду <code class="docutils literal notranslate"><span class="pre">generate</span> <span class="pre">psk</span> <span class="pre">random</span> <span class="pre">size</span> <span class="pre">&lt;32-512&gt;</span></code> для генерации допустимого случайного секрета. Размер <code class="docutils literal notranslate"><span class="pre">&lt;32-512&gt;</span></code> указывается в байтах.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 psk key1 secret 1234567890abcdef1234567890abcdef
+</pre></div>
+</div>
+</section>
+<section id="protocol-negotiation">
+<h3>Согласование протокола<a class="headerlink" href="#protocol-negotiation" title="Link to this heading"></a></h3>
+<p>По умолчанию служба шифрует или расшифровывает всё TCP-соединение. Для приложений, которые переводят соединение в открытом виде на TLS (в стиле STARTTLS), и для других обменов, специфичных для протокола, таких как SOCKS или рукопожатия прокси, необходимо объявить прикладной протокол, чтобы stunnel выполнил это согласование перед запуском TLS.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-server-name-protocol-cifs-connect-imap-nntp-pgsql-pop3-proxy-smtp-socks">
+set service stunnel &lt;client | server&gt; &lt;name&gt; protocol &lt;cifs | connect | imap | nntp | pgsql | pop3 | proxy | smtp | socks&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-server-name-protocol-cifs-connect-imap-nntp-pgsql-pop3-proxy-smtp-socks" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить прикладной протокол, используемый для начального согласования, специфичного для протокола, которое предшествует шифрованию TLS.</strong></p>
+<p>Этот параметр не следует использовать, когда TLS работает на собственном выделенном порту.</p>
+<p>Протоколы <code class="docutils literal notranslate"><span class="pre">connect</span></code> и <code class="docutils literal notranslate"><span class="pre">nntp</span></code> доступны только в режиме клиента.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 protocol connect
+</pre></div>
+</div>
+</section>
+<section id="protocol-options">
+<h3>Параметры протокола<a class="headerlink" href="#protocol-options" title="Link to this heading"></a></h3>
+<p>Следующие команды настраивают согласование протокола для службы в режиме клиента. Они могут быть зафиксированы только когда протокол службы — <code class="docutils literal notranslate"><span class="pre">connect</span></code> или <code class="docutils literal notranslate"><span class="pre">smtp</span></code>. С протоколом <code class="docutils literal notranslate"><span class="pre">smtp</span></code> параметры <code class="docutils literal notranslate"><span class="pre">domain</span></code> и <code class="docutils literal notranslate"><span class="pre">host</span></code> недоступны.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-authentication-basic-ntlm-plain-login">
+set service stunnel client &lt;name&gt; options authentication &lt;basic | ntlm | plain | login&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-authentication-basic-ntlm-plain-login" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить тип аутентификации для согласования протокола.</strong></p>
+<p>Протокол <code class="docutils literal notranslate"><span class="pre">connect</span></code> поддерживает аутентификацию <code class="docutils literal notranslate"><span class="pre">basic</span></code> или <code class="docutils literal notranslate"><span class="pre">ntlm</span></code>; по умолчанию — <code class="docutils literal notranslate"><span class="pre">basic</span></code>. Протокол <code class="docutils literal notranslate"><span class="pre">smtp</span></code> поддерживает аутентификацию <code class="docutils literal notranslate"><span class="pre">plain</span></code> или <code class="docutils literal notranslate"><span class="pre">login</span></code>; по умолчанию — <code class="docutils literal notranslate"><span class="pre">plain</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options authentication ntlm
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-domain-domain">
+set service stunnel client &lt;name&gt; options domain &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-domain-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить домен, используемый для согласования протокола connect.</strong></p>
+<p>Значение должно быть FQDN.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options domain example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-host-address-address">
+set service stunnel client &lt;name&gt; options host address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-host-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить адрес конечного назначения, к которому подключается промежуточный прокси во время согласования протокола connect.</strong></p>
+<p>Сам промежуточный прокси является <code class="docutils literal notranslate"><span class="pre">connect</span></code>-назначением службы.</p>
+<p>Требуются и <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">address</span></code>, и <code class="docutils literal notranslate"><span class="pre">host</span> <span class="pre">port</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options host address 198.51.100.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-host-port-1-65535">
+set service stunnel client &lt;name&gt; options host port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-host-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить TCP-порт конечного назначения, к которому подключается промежуточный прокси во время согласования протокола connect.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options host port 443
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-username-username">
+set service stunnel client &lt;name&gt; options username &lt;username&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-username-username" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить имя пользователя, используемое для согласования протокола.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options username stunnel-user
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-client-name-options-password-password">
+set service stunnel client &lt;name&gt; options password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-client-name-options-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить пароль, используемый для согласования протокола.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 options password mysecretpassword
+</pre></div>
+</div>
+</section>
+<section id="logging">
+<h3>Журналирование<a class="headerlink" href="#logging" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-stunnel-log-level-emerg-alert-crit-err-warning-notice-info-debug">
+set service stunnel log level &lt;emerg | alert | crit | err | warning | notice | info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-stunnel-log-level-emerg-alert-crit-err-warning-notice-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить порог важности для журналирования stunnel.</strong></p>
+<p>Уровни соответствуют уровням важности syslog. Записываются сообщения настроенного уровня и всех более важных уровней.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">notice</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel log level info
+</pre></div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="tls-wrapper-for-a-plaintext-service">
+<h3>Обёртка TLS для службы, работающей в открытом виде<a class="headerlink" href="#tls-wrapper-for-a-plaintext-service" title="Link to this heading"></a></h3>
+<p>Следующий пример демонстрирует, как два маршрутизатора VyOS защищают устаревшее приложение, работающее в открытом виде, в недоверенной сети, защищая его трафик с помощью TLS без изменения приложения.</p>
+<p>На маршрутизаторе <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code> stunnel работает в режиме сервера: он завершает TLS и пересылает соединение локальному приложению на порту 8080. На маршрутизаторе <code class="docutils literal notranslate"><span class="pre">192.0.2.2</span></code> stunnel работает в режиме клиента: он оборачивает соединение приложения в TLS и пересылает его на сервер.</p>
+<p>На <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code> (режим сервера):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server app1 listen address 192.0.2.1
+set service stunnel server app1 listen port 443
+set service stunnel server app1 connect address 127.0.0.1
+set service stunnel server app1 connect port 8080
+set service stunnel server app1 ssl certificate srv-cert
+</pre></div>
+</div>
+<p>На <code class="docutils literal notranslate"><span class="pre">192.0.2.2</span></code> (режим клиента):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app1 listen address 127.0.0.1
+set service stunnel client app1 listen port 8080
+set service stunnel client app1 connect address 192.0.2.1
+set service stunnel client app1 connect port 443
+</pre></div>
+</div>
+</section>
+<section id="tls-secured-socks-proxy">
+<h3>SOCKS-прокси с защитой TLS<a class="headerlink" href="#tls-secured-socks-proxy" title="Link to this heading"></a></h3>
+<p>Чтобы построить SOCKS-прокси с защитой TLS, настройте службу <strong>сервера</strong> с <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">socks</span></code> — обратите внимание, что на стороне сервера не задаётся цель <code class="docutils literal notranslate"><span class="pre">connect</span></code>, поскольку SOCKS сам согласует назначение, — и соответствующую службу <strong>клиента</strong>, которая предоставляет локальный слушатель SOCKS:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel server srv-one listen port 9001
+set service stunnel server srv-one protocol 'socks'
+set service stunnel server srv-one psk sock_proxy id 'cli-one'
+set service stunnel server srv-one psk sock_proxy secret '1234567890ABCDEF1234567890ABCDEF'
+
+set service stunnel client cli-one listen port 9000
+set service stunnel client cli-one connect port 9001
+set service stunnel client cli-one psk sock_proxy id 'cli-one'
+set service stunnel client cli-one psk sock_proxy secret '1234567890ABCDEF1234567890ABCDEF'
+</pre></div>
+</div>
+</section>
+<section id="tls-via-an-http-connect-proxy">
+<h3>TLS через HTTP CONNECT-прокси<a class="headerlink" href="#tls-via-an-http-connect-proxy" title="Link to this heading"></a></h3>
+<p>Чтобы создать туннель для сеанса HTTP CONNECT-прокси с аутентификацией:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service stunnel client app2 listen address '127.0.0.1'
+set service stunnel client app2 listen port 83
+set service stunnel client app2 connect address '192.168.0.10'
+set service stunnel client app2 connect port 84
+
+set service stunnel client app2 protocol 'connect'
+set service stunnel client app2 options authentication 'basic'
+set service stunnel client app2 options domain 'example.com'
+set service stunnel client app2 options host address '127.0.0.1'
+set service stunnel client app2 options host port 5000
+set service stunnel client app2 options username 'user'
+set service stunnel client app2 options password 'password'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ssh.html" class="btn btn-neutral float-left" title="SSH" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="suricata.html" class="btn btn-neutral float-right" title="Suricata" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

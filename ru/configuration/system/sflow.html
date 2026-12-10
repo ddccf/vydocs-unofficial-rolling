@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="sFlow is a monitoring protocol that samples, on average, one out of every N packets per interface and periodically records total packet and byte counts, exporting the collected data to one or more external collectors. " name="description" />
+<meta content="sflow, monitoring, sampling, collector, agent" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sFlow &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/sflow.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Syslog" href="syslog.html" />
+    <link rel="prev" title="Системный прокси" href="proxy.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Система</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="acceleration.html">Ускорение</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack.html">Conntrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Последовательная консоль</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Учёт потоков</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Информация об узле</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ip.html">IP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipv6.html">IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">Системный дисплей (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Управление входом и пользователями</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">Системный DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Параметр</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">Системный прокси</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">sFlow</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Планировщик задач</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Часовой пояс</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Обновления</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Сторожевой таймер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Шлюз/маршрут по умолчанию</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Система</a></li>
+      <li class="breadcrumb-item active">sFlow</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/sflow.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="sflow">
+<span id="id1"></span><h1>sFlow<a class="headerlink" href="#sflow" title="Link to this heading"></a></h1>
+<p>sFlow — это протокол сетевого мониторинга, который в среднем выборочно обрабатывает один из каждых N пакетов и через фиксированные интервалы записывает общее число прошедших пакетов и байтов. Затем маршрутизатор экспортирует собранные данные одному или нескольким внешним коллекторам, идентифицируя себя как агент sFlow. Выборочный сбор применяется как к трафику IPv4, так и к трафику IPv6.</p>
+<p>sFlow настраивается для каждого интерфейса отдельно. По умолчанию маршрутизатор выборочно обрабатывает только пакеты, входящие в интерфейс (ingress). Команда <code class="docutils literal notranslate"><span class="pre">enable-egress</span></code> расширяет выборочный сбор на пакеты, покидающие интерфейс (egress). Записанные итоговые значения пакетов и байтов не изменяются и всегда охватывают трафик в обоих направлениях.</p>
+<p>Для учёта на основе потоков с NetFlow или IPFIX см. <a class="reference internal" href="flow-accounting.html#flow-accounting"><span class="std std-ref">Учёт потоков</span></a>.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-agent-address-address">
+set system sflow agent-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-agent-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IP-адрес, который маршрутизатор использует для идентификации себя внешним коллекторам.</strong></p>
+<p>Принимает адрес IPv4 или IPv6.</p>
+<p>Адрес должен быть уже назначен локальному интерфейсу. Адрес на интерфейсе в VRF также подходит. В противном случае фиксация завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow agent-address 192.0.2.14
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-agent-interface-interface">
+set system sflow agent-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-agent-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Использовать IP-адрес указанного интерфейса в качестве адреса агента sFlow.</strong></p>
+<p>Настройте это как альтернативу <code class="docutils literal notranslate"><span class="pre">agent-address</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow agent-interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-drop-monitor-limit-1-65535">
+set system sflow drop-monitor-limit &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-drop-monitor-limit-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Сообщать коллекторам sFlow о пакетах, отброшенных ядром.</strong></p>
+<p>Маршрутизатор захватывает заголовок каждого отброшенного пакета и экспортирует его в потоке sFlow вместе с выборками и записанными итогами. Значение ограничивает, сколько таких отчётов маршрутизатор отправляет в секунду.</p>
+<p>По умолчанию маршрутизатор не сообщает об отброшенных пакетах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow drop-monitor-limit 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-interface-interface">
+set system sflow interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить выборочный сбор sFlow на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы охватить выборочным сбором несколько интерфейсов.</p>
+<p>Включите выборочный сбор хотя бы на одном интерфейсе, если только не включён выборочный сбор VPP. В противном случае фиксация завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-vpp">
+set system sflow vpp</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-vpp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить выборочный сбор sFlow для интерфейсов, настроенных в <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">sflow</span></code>.</strong></p>
+<p>Этот параметр должен оставаться установленным, пока настроен <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">sflow</span></code>. В противном случае фиксация завершится ошибкой.</p>
+<p>На интерфейсах VPP маршрутизатор выборочно обрабатывает только трафик, входящий в интерфейс. Команда <code class="docutils literal notranslate"><span class="pre">enable-egress</span></code> здесь не применяется.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow vpp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-polling-1-600">
+set system sflow polling &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-polling-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах, через который маршрутизатор записывает число прошедших пакетов и байтов.</strong></p>
+<p>По умолчанию — 30.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow polling 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-sampling-rate-1-65535">
+set system sflow sampling-rate &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-sampling-rate-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте N так, чтобы маршрутизатор в среднем выборочно обрабатывал один из каждых N пакетов.</strong></p>
+<p>Чем больше значение, тем меньше пакетов попадает в выборку.</p>
+<p>Значение по умолчанию — 1000.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow sampling-rate 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-vrf-name">
+set system sflow vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать данные sFlow в пределах указанного экземпляра VRF.</strong></p>
+<p>Маршрутизатор достигает коллекторов через этот VRF.</p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>. В противном случае фиксация завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow vrf mgmt
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-server-address">
+set system sflow server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес назначения коллектора sFlow.</strong></p>
+<p>Принимает адрес IPv4 или IPv6.</p>
+<p>Повторите команду, чтобы экспортировать данные нескольким коллекторам.</p>
+<p>Настройте хотя бы один коллектор. В противном случае фиксация завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow server 192.0.2.1
+set system sflow server 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-server-address-port-1-65535">
+set system sflow server &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-server-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте порт назначения коллектора sFlow.</strong></p>
+<p>Значение по умолчанию — 6343.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow server 192.0.2.1 port 6343
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-sflow-enable-egress">
+set system sflow enable-egress</span>
+<a class="cmdlink" href="#cfgcmd-set-system-sflow-enable-egress" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить выборочный сбор для трафика, покидающего отслеживаемые интерфейсы.</strong></p>
+<p>По умолчанию выборочно обрабатывается только трафик, входящий в интерфейсы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow enable-egress
+</pre></div>
+</div>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>В следующем примере выполняется выборочный сбор трафика на <code class="docutils literal notranslate"><span class="pre">eth0</span></code> и <code class="docutils literal notranslate"><span class="pre">eth1</span></code> и экспорт собранных данных двум коллекторам — по адресам <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code> и <code class="docutils literal notranslate"><span class="pre">203.0.113.23</span></code>. Маршрутизатор идентифицирует себя как агент sFlow по адресу <code class="docutils literal notranslate"><span class="pre">192.0.2.14</span></code> и сообщает об отброшенных ядром пакетах — до <code class="docutils literal notranslate"><span class="pre">50</span></code> в секунду.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system sflow agent-address 192.0.2.14
+set system sflow interface eth0
+set system sflow interface eth1
+set system sflow drop-monitor-limit 50
+set system sflow server 192.0.2.1
+set system sflow server 203.0.113.23
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="proxy.html" class="btn btn-neutral float-left" title="Системный прокси" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="syslog.html" class="btn btn-neutral float-right" title="Syslog" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

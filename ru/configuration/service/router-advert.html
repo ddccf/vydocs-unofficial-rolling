@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Router Advertisements are network messages sent by IPv6 routers to announce their presence and provide configuration parameters for Stateless Address Autoconfiguration and related settings. " name="description" />
+<meta content="router-advert, ra, ipv6, slaac, dhcpv6-pd, rdnss, nat64" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Объявления маршрутизатора &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/router-advert.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="SNMP" href="snmp.html" />
+    <link rel="prev" title="Сервер PPPoE" href="pppoe-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Объявления маршрутизатора</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Объявления маршрутизатора</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/router-advert.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="router-advertisements">
+<span id="router-advert"></span><h1>Объявления маршрутизатора<a class="headerlink" href="#router-advertisements" title="Link to this heading"></a></h1>
+<p>Объявления маршрутизатора (<abbr title="Router Advertisements">RAs</abbr>) — это сетевые сообщения, отправляемые IPv6-маршрутизаторами узлам.</p>
+<p>Каждое RA объявляет присутствие маршрутизатора и предоставляет параметры конфигурации для <abbr title="Stateless Address Autoconfiguration">SLAAC</abbr> и связанных параметров. Маршрутизаторы отправляют RA периодически и в ответ на запросы маршрутизатора (Router Solicitation) от узлов.</p>
+<p>RA можно включить на любом интерфейсе с поддержкой IPv6.</p>
+<p>RA определены в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc4861#section-4.2">RFC 4861, §4.2</a>.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="interface-parameters">
+<h3>Параметры интерфейса<a class="headerlink" href="#interface-parameters" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-hop-limit-0-255">
+set service router-advert interface &lt;interface&gt; hop-limit &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-hop-limit-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте значение Cur Hop Limit, объявляемое в RA на указанном интерфейсе.</strong></p>
+<p>Узлы, получающие RA, используют это значение как предел переходов по умолчанию для отправляемых пакетов. Значение 0 означает, что маршрутизатор его не задаёт, и узлы используют собственное значение по умолчанию.</p>
+<p>По умолчанию — 64, что соответствует значению, рекомендованному IANA.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 hop-limit 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-default-lifetime-0-4-9000">
+set service router-advert interface &lt;interface&gt; default-lifetime &lt;0 | 4-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-default-lifetime-0-4-9000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время жизни маршрутизатора (Router Lifetime) в секундах, объявляемое в RA на указанном интерфейсе.</strong></p>
+<p>Это значение определяет, как долго узлы сохраняют этот маршрутизатор в списке маршрутизаторов по умолчанию.</p>
+<p>Значение 0 указывает, что получающие узлы не должны использовать маршрутизатор по умолчанию. Ненулевое значение должно быть больше или равно максимальному интервалу незапрошенных RA (<code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>, по умолчанию 600). В противном случае RA не будут отправляться на интерфейсе.</p>
+<p>Если не задано, значение устанавливается равным трём максимальным интервалам незапрошенных RA.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 default-lifetime 1800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-default-preference-low-medium-high">
+set service router-advert interface &lt;interface&gt; default-preference &lt;low | medium | high&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-default-preference-low-medium-high" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте предпочтение маршрутизатора по умолчанию (Default Router Preference), объявляемое в RA на указанном интерфейсе.</strong></p>
+<p>Узлы используют это предпочтение для выбора среди нескольких маршрутизаторов по умолчанию, если они есть. Побеждает более высокое предпочтение.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">medium</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 default-preference high
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-managed-flag">
+set service router-advert interface &lt;interface&gt; managed-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-managed-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установите флаг Managed Address Configuration (M) в RA на указанном интерфейсе.</strong></p>
+<p>Когда флаг установлен, он указывает узлам, что IPv6-адреса доступны через DHCPv6, в дополнение к адресам, настроенным через SLAAC (который управляется независимо флагом A в объявляемых префиксах).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 managed-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-other-config-flag">
+set service router-advert interface &lt;interface&gt; other-config-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-other-config-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установите флаг Other Configuration (O) в RA на указанном интерфейсе.</strong></p>
+<p>Когда флаг установлен, он указывает узлам, что информация о конфигурации, не связанная с адресами, например DNS-серверы или другие сетевые параметры, доступна через DHCPv6.</p>
+<p>Если также установлен <code class="docutils literal notranslate"><span class="pre">managed-flag</span></code>, флаг O избыточен, поскольку DHCPv6 в любом случае предоставляет всю доступную информацию о конфигурации.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 other-config-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-link-mtu-1280-9000">
+set service router-advert interface &lt;interface&gt; link-mtu &lt;1280-9000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-link-mtu-1280-9000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте значение <abbr title="Maximum Transmission Unit">MTU</abbr>, объявляемое в RA на указанном интерфейсе.</strong></p>
+<p>Узлы, получающие RA, устанавливают IPv6 MTU своего интерфейса равным объявленному значению, чтобы не отправлять пакеты, которые маршрутизатор отбрасывает.</p>
+<p>Если не задано, параметр MTU из RA опускается.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 link-mtu 1500
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-reachable-time-0-3600000">
+set service router-advert interface &lt;interface&gt; reachable-time &lt;0-3600000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-reachable-time-0-3600000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время достижимости (Reachable Time) в миллисекундах, объявляемое в RA на указанном интерфейсе.</strong></p>
+<p>Это время, в течение которого узел считает соседа (любое другое устройство IPv6, до которого он может добраться напрямую) по-прежнему достижимым после положительного подтверждения достижимости.</p>
+<p>Значение 0 означает, что маршрутизатор его не задаёт, поэтому узлы используют собственное значение по умолчанию.</p>
+<p>По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 reachable-time 30000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-retrans-timer-0-4294967295">
+set service router-advert interface &lt;interface&gt; retrans-timer &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-retrans-timer-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте таймер повторной передачи (Retrans Timer) в миллисекундах, объявляемый в RA на указанном интерфейсе (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc4861#section-4.2">RFC 4861, §4.2</a>).</strong></p>
+<p>Это время, которое узлы должны выждать перед повторной отправкой сообщений Neighbor Solicitation, оставшихся без ответа.</p>
+<p>Значение 0 означает, что этот маршрутизатор его не задаёт, поэтому узлы используют собственное значение по умолчанию.</p>
+<p>По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 retrans-timer 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-source-address-ipv6-address">
+set service router-advert interface &lt;interface&gt; source-address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-source-address-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-адрес источника, используемый при отправке RA на указанном интерфейсе.</strong></p>
+<p>Адрес должен быть адресом канала (link-local, <code class="docutils literal notranslate"><span class="pre">fe80::/10</span></code>), настроенным на интерфейсе. Узлы отбрасывают RA, отправленные с любого адреса, не являющегося link-local.</p>
+<p>Повторите команду, чтобы настроить несколько адресов источника.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 source-address fe80::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-remove-on-exit">
+set service router-advert interface &lt;interface&gt; no-remove-on-exit</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-remove-on-exit" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>При остановке службы не отправляйте финальный RA с временем жизни маршрутизатора 0 на указанном интерфейсе.</strong></p>
+<p>По умолчанию при остановке отправляется финальный RA с нулевым временем жизни маршрутизатора, чтобы получающие узлы немедленно удалили маршрутизатор из своих списков маршрутизаторов по умолчанию.</p>
+<p>Когда маршрутизаторы в группе VRRP отправляют RA с общего <code class="docutils literal notranslate"><span class="pre">source-address</span></code>, этот финальный RA заставляет узлы сбросить маршрут по умолчанию, пока принимающий на себя роль маршрутизатор не отправит свой следующий RA. Установите этот параметр на каждом маршрутизаторе группы, чтобы избежать разрыва. См. <a class="reference internal" href="#router-advert-vrrp"><span class="std std-ref">Резервирование маршрутизаторов с помощью VRRP</span></a>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-remove-on-exit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-captive-portal-url">
+set service router-advert interface &lt;interface&gt; captive-portal &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-captive-portal-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Объявляйте URL API портала авторизации (captive portal) в RA на указанном интерфейсе.</strong></p>
+<p>URL должен указывать на конечную точку Captive Portal API.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 captive-portal https://captive.example.com/capport-api
+</pre></div>
+</div>
+</section>
+<section id="advertisement-interval">
+<h3>Интервал объявлений<a class="headerlink" href="#advertisement-interval" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-interval-max-4-1800">
+set service router-advert interface &lt;interface&gt; interval max &lt;4-1800&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-interval-max-4-1800" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальный интервал в секундах между незапрошенными групповыми (multicast) RA на указанном интерфейсе.</strong></p>
+<p>Каждый последующий незапрошенный RA отправляется после случайной задержки между <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">min</span></code> и <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>.</p>
+<p>По умолчанию — 600.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 interval max 800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-interval-min-3-1350">
+set service router-advert interface &lt;interface&gt; interval min &lt;3-1350&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-interval-min-3-1350" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте минимальный интервал в секундах между незапрошенными групповыми (multicast) RA на указанном интерфейсе.</strong></p>
+<p>Каждый последующий незапрошенный RA отправляется после случайной задержки между <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">min</span></code> и <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>.</p>
+<p>Должно быть не более 0,75 × <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. В противном случае RA не будут отправляться на интерфейсе.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 interval min 200
+</pre></div>
+</div>
+</section>
+<section id="dns-options">
+<h3>Параметры DNS<a class="headerlink" href="#dns-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-name-server-ipv6-address">
+set service router-advert interface &lt;interface&gt; name-server &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-name-server-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Анонсировать адрес рекурсивного DNS-сервера IPv6 в RA на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы анонсировать несколько серверов, максимум до трёх.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 name-server 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-name-server-lifetime-0-1-7200">
+set service router-advert interface &lt;interface&gt; name-server-lifetime &lt;0 | 1-7200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-name-server-lifetime-0-1-7200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Анонсировать Lifetime (время жизни) <abbr title="Recursive DNS Server">RDNSS</abbr> в секундах в RA на указанном интерфейсе.</strong></p>
+<p>Если значение не равно нулю, оно должно быть не меньше <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 name-server-lifetime 1200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-flush-name-server">
+set service router-advert interface &lt;interface&gt; no-flush-name-server</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-flush-name-server" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>При остановке службы не анонсировать настроенные серверы имён с временем жизни RDNSS, равным 0, на указанном интерфейсе.</strong></p>
+<p>По умолчанию при остановке серверы имён анонсируются с нулевым временем жизни, чтобы принимающие узлы удаляли их из своих списков резолверов. Как и в случае <code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code>, это полезно, когда маршрутизаторы в группе VRRP используют общий <code class="docutils literal notranslate"><span class="pre">source-address</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-flush-name-server
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-dnssl-domain">
+set service router-advert interface &lt;interface&gt; dnssl &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-dnssl-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Анонсировать домен <abbr title="DNS Search List">DNSSL</abbr> в RA на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы анонсировать несколько доменов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 dnssl example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-flush-dnssl">
+set service router-advert interface &lt;interface&gt; no-flush-dnssl</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-flush-dnssl" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>При остановке службы не анонсировать настроенные домены DNSSL с временем жизни 0 на указанном интерфейсе.</strong></p>
+<p>По умолчанию при остановке домены анонсируются с нулевым временем жизни, чтобы принимающие узлы удаляли их из своих списков поиска DNS. Как и в случае <code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code>, это полезно, когда маршрутизаторы в группе VRRP используют общий <code class="docutils literal notranslate"><span class="pre">source-address</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-flush-dnssl
+</pre></div>
+</div>
+</section>
+<section id="advertising-a-prefix">
+<h3>Анонсирование префикса<a class="headerlink" href="#advertising-a-prefix" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить префикс IPv6, анонсируемый в RA на указанном интерфейсе.</strong></p>
+<p>Узлы используют этот префикс для SLAAC и считают адреса назначения внутри него напрямую доступными. Для SLAAC длина префикса должна быть <code class="docutils literal notranslate"><span class="pre">/64</span></code>.</p>
+<p>Повторите команду, чтобы анонсировать несколько префиксов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Специальное значение <code class="docutils literal notranslate"><span class="pre">::/64</span></code> — это подстановочный знак (wildcard), используемый, когда префикс заранее неизвестен (например, когда он динамически получен с помощью <abbr title="DHCPv6 Prefix Delegation">DHCPv6-PD</abbr>). В этом случае RA анонсируют те префиксы, которые настроены на этом интерфейсе, или на другом интерфейсе, если задан <code class="docutils literal notranslate"><span class="pre">base-interface</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-valid-lifetime-1-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; valid-lifetime &lt;1-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-valid-lifetime-1-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить допустимое время жизни (Valid Lifetime) в секундах, анонсируемое в RA для указанного префикса.</strong></p>
+<p>Узлы считают адреса, настроенные из этого префикса посредством SLAAC, действительными в течение этого времени. По его истечении адреса удаляются. Значение <code class="docutils literal notranslate"><span class="pre">infinity</span></code> отключает истечение срока.</p>
+<p>Должно быть не меньше <code class="docutils literal notranslate"><span class="pre">preferred-lifetime</span></code>. В противном случае commit завершается ошибкой.</p>
+<p>По умолчанию — 2592000 (30 дней).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 valid-lifetime 2592000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-preferred-lifetime-0-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; preferred-lifetime &lt;0-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-preferred-lifetime-0-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить предпочтительное время жизни (Preferred Lifetime) в секундах, анонсируемое в RA для указанного префикса.</strong></p>
+<p>Узлы считают адреса, настроенные из этого префикса посредством SLAAC, предпочтительными в течение этого времени (используются для новых и существующих соединений). По его истечении адреса становятся устаревшими (по-прежнему используются для существующих соединений, но не выбираются для новых). Значение <code class="docutils literal notranslate"><span class="pre">infinity</span></code> отключает переход в устаревшее состояние.</p>
+<p>Должно быть не больше <code class="docutils literal notranslate"><span class="pre">valid-lifetime</span></code>. В противном случае commit завершается ошибкой.</p>
+<p>По умолчанию — 14400 (4 часа).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 preferred-lifetime 14400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-autonomous-flag">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; no-autonomous-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-autonomous-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Сбросить флаг Autonomous Address Configuration (A) в RA для указанного префикса.</strong></p>
+<p>Узлы не используют этот префикс для SLAAC.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 no-autonomous-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-on-link-flag">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; no-on-link-flag</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-no-on-link-flag" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Сбросить флаг On-Link (L) в RA для указанного префикса.</strong></p>
+<p>Узлы не считают адреса назначения внутри этого префикса напрямую доступными и вместо этого направляют их через маршрутизатор по умолчанию.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 no-on-link-flag
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-decrement-lifetime">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; decrement-lifetime</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-decrement-lifetime" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Анонсировать указанный префикс с обратным отсчётом <code class="docutils literal notranslate"><span class="pre">valid-lifetime</span></code> и <code class="docutils literal notranslate"><span class="pre">preferred-lifetime</span></code> в реальном времени.</strong></p>
+<p>Каждый RA передаёт оставшееся до истечения префикса время вместо фиксированного настроенного значения (вычисляется как настроенное время жизни минус уже прошедшее время).</p>
+<p>Предназначено для использования с префиксами DHCPv6-PD, чтобы анонсируемые времена жизни синхронизировались с делегированной арендой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 decrement-lifetime
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-deprecate-prefix">
+set service router-advert interface &lt;interface&gt; prefix &lt;ipv6net&gt; deprecate-prefix</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-ipv6net-deprecate-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>При остановке службы анонсировать указанный префикс с предпочтительным временем жизни, равным 0.</strong></p>
+<p>Принимающие узлы помечают как устаревшие все адреса, настроенные из этого префикса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix 2001:db8:100::/64 deprecate-prefix
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-prefix-64-base-interface-interface">
+set service router-advert interface &lt;interface&gt; prefix ::/64 base-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-prefix-64-base-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить базовый интерфейс, с которого берётся префикс, когда анонсируемый префикс задан подстановочным знаком <code class="docutils literal notranslate"><span class="pre">::/64</span></code>.</strong></p>
+<p>Если не задан, префикс берётся с интерфейса, на который отправляются RA.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 prefix ::/64 base-interface pppoe0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-auto-ignore-ipv6net">
+set service router-advert interface &lt;interface&gt; auto-ignore &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-auto-ignore-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключить указанный префикс IPv6 из RA, когда анонсируемый префикс задан подстановочным знаком <code class="docutils literal notranslate"><span class="pre">::/64</span></code>.</strong></p>
+<p>Повторите команду, чтобы исключить несколько префиксов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 auto-ignore 2001:db8:200::/64
+</pre></div>
+</div>
+</section>
+<section id="advertising-more-specific-routes">
+<h3>Анонсирование более специфичных маршрутов<a class="headerlink" href="#advertising-more-specific-routes" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить маршрут IPv6, анонсируемый в RA на указанном интерфейсе.</strong></p>
+<p>Узлы добавляют маршрут в свою таблицу маршрутизации, используя анонсирующий маршрутизатор в качестве следующего перехода.</p>
+<p>Повторите команду, чтобы анонсировать несколько маршрутов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-valid-lifetime-1-4294967295-infinity">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; valid-lifetime &lt;1-4294967295 | infinity&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-valid-lifetime-1-4294967295-infinity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить допустимое время жизни (Valid Lifetime) в секундах, анонсируемое в RA для указанного маршрута.</strong></p>
+<p>Узлы хранят маршрут в своей таблице маршрутизации в течение этого времени. По его истечении маршрут удаляется. Значение <code class="docutils literal notranslate"><span class="pre">infinity</span></code> отключает истечение срока.</p>
+<p>По умолчанию — 1800 (30 минут).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 valid-lifetime 1800
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-route-preference-low-medium-high">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; route-preference &lt;low | medium | high&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-route-preference-low-medium-high" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить предпочтение (preference), анонсируемое в RA для указанного маршрута.</strong></p>
+<p>Узлы используют это предпочтение для выбора среди нескольких маршрутов к одному и тому же пункту назначения, если таковые имеются. Более высокое предпочтение побеждает.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">medium</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 route-preference high
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-no-remove-route">
+set service router-advert interface &lt;interface&gt; route &lt;ipv6net&gt; no-remove-route</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-route-ipv6net-no-remove-route" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>При остановке службы не анонсировать указанный маршрут с допустимым временем жизни, равным 0.</strong></p>
+<p>По умолчанию при остановке маршрут анонсируется с нулевым допустимым временем жизни, чтобы принимающие узлы удаляли его из своих таблиц маршрутизации.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 route 2001:db8:200::/48 no-remove-route
+</pre></div>
+</div>
+</section>
+<section id="advertising-a-nat64-prefix">
+<h3>Анонсирование префикса NAT64<a class="headerlink" href="#advertising-a-nat64-prefix" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net">
+set service router-advert interface &lt;interface&gt; nat64prefix &lt;ipv6net&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить префикс NAT64, анонсируемый в RA на указанном интерфейсе.</strong></p>
+<p>Узлы используют префикс для достижения адресов назначения IPv4 через сеть только с IPv6 посредством NAT64.</p>
+<p>Длина префикса должна быть одной из: <code class="docutils literal notranslate"><span class="pre">/32</span></code>, <code class="docutils literal notranslate"><span class="pre">/40</span></code>, <code class="docutils literal notranslate"><span class="pre">/48</span></code>, <code class="docutils literal notranslate"><span class="pre">/56</span></code>, <code class="docutils literal notranslate"><span class="pre">/64</span></code> или <code class="docutils literal notranslate"><span class="pre">/96</span></code>. В противном случае commit завершается ошибкой.</p>
+<p>Повторите команду, чтобы анонсировать несколько префиксов NAT64.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 nat64prefix 64:ff9b::/96
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net-valid-lifetime-4-65528">
+set service router-advert interface &lt;interface&gt; nat64prefix &lt;ipv6net&gt; valid-lifetime &lt;4-65528&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-nat64prefix-ipv6net-valid-lifetime-4-65528" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить допустимое время жизни (Valid Lifetime) в секундах, анонсируемое в RA для указанного префикса NAT64.</strong></p>
+<p>Узлы используют префикс для достижения адресов назначения IPv4 в течение этого времени. По его истечении префикс больше не используется.</p>
+<p>Должно быть не меньше <code class="docutils literal notranslate"><span class="pre">interval</span> <span class="pre">max</span></code>. В противном случае commit завершается ошибкой.</p>
+<p>По умолчанию — 65528.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 nat64prefix 64:ff9b::/96 valid-lifetime 65528
+</pre></div>
+</div>
+</section>
+<section id="disabling-advertisements">
+<h3>Отключение анонсирования<a class="headerlink" href="#disabling-advertisements" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-send-advert">
+set service router-advert interface &lt;interface&gt; no-send-advert</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-send-advert" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Подавить RA (как незапрошенные передачи, так и ответы на Router Solicitation) на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-send-advert
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-router-advert-interface-interface-no-send-interval">
+set service router-advert interface &lt;interface&gt; no-send-interval</span>
+<a class="cmdlink" href="#cfgcmd-set-service-router-advert-interface-interface-no-send-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключить опцию Advertisement Interval из RA на указанном интерфейсе.</strong></p>
+<p>Опция включается по умолчанию и имеет значение только для узлов Mobile IPv6.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service router-advert interface eth0 no-send-interval
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Локальная сеть (LAN), подключённая к <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, использует префикс <code class="docutils literal notranslate"><span class="pre">2001:db8:100::/64</span></code>, при этом маршрутизатор имеет адрес <code class="docutils literal notranslate"><span class="pre">2001:db8:100::1</span></code>. Следующая конфигурация включает RA на интерфейсе с базовым набором опций для автоматической настройки узлов.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '2001:db8:100::1/64'
+
+set service router-advert interface eth0 prefix '2001:db8:100::/64'
+set service router-advert interface eth0 default-preference 'high'
+set service router-advert interface eth0 name-server '2001:db8::1'
+set service router-advert interface eth0 name-server '2001:db8::2'
+set service router-advert interface eth0 other-config-flag
+</pre></div>
+</div>
+<section id="redundant-routers-with-vrrp">
+<span id="router-advert-vrrp"></span><h3>Резервирование маршрутизаторов с помощью VRRP<a class="headerlink" href="#redundant-routers-with-vrrp" title="Link to this heading"></a></h3>
+<p>Два маршрутизатора совместно используют LAN, подключённую к <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. Группа VRRP перемещает адрес шлюза <code class="docutils literal notranslate"><span class="pre">2001:db8:100::1</span></code> и link-local адрес <code class="docutils literal notranslate"><span class="pre">fe80::1</span></code> между ними, и оба маршрутизатора отправляют RA с адреса <code class="docutils literal notranslate"><span class="pre">fe80::1</span></code>. RA отправляются только пока маршрутизатор владеет этим адресом, поэтому узлы видят один маршрутизатор по умолчанию, который остаётся неизменным при отказе.</p>
+<p><code class="docutils literal notranslate"><span class="pre">no-remove-on-exit</span></code> и <code class="docutils literal notranslate"><span class="pre">no-flush-name-server</span></code> не позволяют останавливающемуся маршрутизатору сообщать узлам об удалении этого маршрутизатора по умолчанию и его сервера имён, пока другой маршрутизатор принимает управление.</p>
+<p>Конфигурация основного маршрутизатора:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '2001:db8:100::2/64'
+
+set high-availability vrrp group LANv6 interface 'eth0'
+set high-availability vrrp group LANv6 vrid '10'
+set high-availability vrrp group LANv6 priority '200'
+set high-availability vrrp group LANv6 address '2001:db8:100::1/64'
+set high-availability vrrp group LANv6 address 'fe80::1/64'
+
+set service router-advert interface eth0 prefix '2001:db8:100::/64'
+set service router-advert interface eth0 name-server '2001:db8::1'
+set service router-advert interface eth0 source-address 'fe80::1'
+set service router-advert interface eth0 no-remove-on-exit
+set service router-advert interface eth0 no-flush-name-server
+</pre></div>
+</div>
+<p>Резервный маршрутизатор использует ту же конфигурацию со своим собственным адресом интерфейса, например <code class="docutils literal notranslate"><span class="pre">2001:db8:100::3/64</span></code>, и более низким <code class="docutils literal notranslate"><span class="pre">priority</span></code>.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="pppoe-server.html" class="btn btn-neutral float-left" title="Сервер PPPoE" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="snmp.html" class="btn btn-neutral float-right" title="SNMP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

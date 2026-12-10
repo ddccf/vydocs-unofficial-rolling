@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="VyOS exports metrics to external monitoring systems through the Telegraf collector agent and through standalone Prometheus exporters. Telegraf writes the collected data to Azure Data Explorer, a Prometheus client endpoint, Splunk, or InfluxDB, and forwards the VyOS system log to Loki. " name="description" />
+<meta content="monitoring, telegraf, prometheus, node exporter, frr exporter" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мониторинг &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/monitoring.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="NTP" href="ntp.html" />
+    <link rel="prev" title="Повторитель mDNS" href="mdns.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Мониторинг</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#telegraf">Telegraf</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#prometheus-exporters">Prometheus</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Мониторинг</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/monitoring.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="monitoring">
+<span id="id1"></span><h1>Мониторинг<a class="headerlink" href="#monitoring" title="Link to this heading"></a></h1>
+<p>VyOS поддерживает экспорт метрик во внешние системы мониторинга через агент-сборщик [Telegraf][telegraf] и через автономные экспортёры Prometheus. Telegraf также может пересылать системные журналы в Loki — систему агрегации журналов Grafana Labs.</p>
+<section id="telegraf">
+<h2>Telegraf<a class="headerlink" href="#telegraf" title="Link to this heading"></a></h2>
+<p>Telegraf собирает метрики хоста и системы каждые 15 секунд с помощью предопределённого набора входных плагинов, охватывающих CPU, память, диск и дисковый ввод-вывод, сеть и сетевую статистику, процессы, счётчики ядра и прерываний, состояние модулей systemd, conntrack, статистику каналов по интерфейсам и синхронизацию времени. Он также принимает системный журнал VyOS через свой входной плагин syslog.</p>
+<p>Следующие плагины также доступны как источники метрик:</p>
+<ul class="simple">
+<li><p>[Prometheus][prometheus]: Читает метрики из конечной точки Prometheus.</p></li>
+</ul>
+<p>Собранные данные записываются в выходные плагины. Каждый плагин доставляет их в отдельное хранилище (backend) в формате и по протоколу этого хранилища:</p>
+<ul class="simple">
+<li><p>[Azure Data Explorer][azure-data-explorer]: Записывает метрики в кластер Azure Data Explorer.</p></li>
+<li><p>[Prometheus client][prometheus-client]: Предоставляет метрики на HTTP-конечной точке <code class="docutils literal notranslate"><span class="pre">/metrics</span></code>, которую периодически опрашивает сервер Prometheus.</p></li>
+<li><p>[Splunk][splunk]: Отправляет метрики в Splunk HTTP Event Collector.</p></li>
+<li><p>[InfluxDB][influxdb]: Записывает метрики в бакет на сервере InfluxDB v2.</p></li>
+<li><p>[Loki][loki]: Отправляет системный журнал VyOS на сервер Grafana Loki.</p></li>
+</ul>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="general-options">
+<h3>Общие параметры<a class="headerlink" href="#general-options" title="Link to this heading"></a></h3>
+<!--
+NOTE: `source` is intentionally left commented out. It appears in the
+CLI with tab-completion but its value is never consumed. Verified on a
+live system.
+
+```{cfgcmd} set service monitoring telegraf source \<source\>
+
+**Select which categories of metrics the service collects.**
+
+Repeat the command to select multiple categories. Available categories
+are `all`, `hardware-utilization` (CPU, disk, memory), `logs`,
+`network` (net, netstat, nftables), `system` (system, processes,
+interrupts), and `telegraf` (the collector's own internal statistics).
+
+The default is `all`.
+```
+
+Example:
+
+```none
+set service monitoring telegraf source hardware-utilization
+set service monitoring telegraf source network
+```
+-->
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-vrf-name">
+set service monitoring telegraf vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запустите службу Telegraf в указанном экземпляре <abbr title="Virtual Routing and Forwarding">VRF</abbr>.</strong></p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf vrf mgmt
+</pre></div>
+</div>
+</section>
+<section id="agent-configuration">
+<h3>Конфигурация агента<a class="headerlink" href="#agent-configuration" title="Link to this heading"></a></h3>
+<p>Этот раздел охватывает команды конфигурации, которые влияют на общее поведение агента.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-agent-collection-jitter-interval">
+set service monitoring telegraf agent collection-jitter &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-agent-collection-jitter-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте джиттер сбора, чтобы смещать сбор на случайный интервал.    Каждый плагин будет спать случайное время в пределах джиттера перед сбором.    Это можно использовать, чтобы избежать одновременного опроса таких вещей, как sysfs, множеством плагинов,    что может оказывать заметное влияние на систему.</p>
+<p>По умолчанию VyOS устанавливает его в 5s.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-agent-debug">
+set service monitoring telegraf agent debug</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-agent-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включите журналирование на уровне debug.</p>
+<p>Удалите этот узел, чтобы отключить журналирование на уровне debug.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-agent-flush-interval-interval">
+set service monitoring telegraf agent flush-interval &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-agent-flush-interval-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте интервал сброса (flushing) по умолчанию для всех выходов. Максимальный flush-interval будет    равен flush-interval + flush-jitter.</p>
+<p>По умолчанию VyOS устанавливает его в 15s.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-agent-flush-jitter-interval">
+set service monitoring telegraf agent flush-jitter &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-agent-flush-jitter-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте джиттер сброса по умолчанию для всех выходов. Он смещает интервал сброса на    случайную величину. Это в первую очередь делается, чтобы избежать больших пиков записи у пользователей, запускающих    большое количество экземпляров telegraf. То есть джиттер 5s и интервал 10s означают,    что сбросы будут происходить каждые 10-15s.</p>
+<p>По умолчанию VyOS устанавливает его в 0s.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-agent-interval-interval">
+set service monitoring telegraf agent interval &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-agent-interval-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте интервал сбора данных по умолчанию для всех входов.</p>
+<p>По умолчанию VyOS устанавливает его в 15s.</p>
+</div>
+</div>
+</section>
+<section id="azure-data-explorer">
+<h3>Azure Data Explorer<a class="headerlink" href="#azure-data-explorer" title="Link to this heading"></a></h3>
+<p>Конфигурация этого плагина может быть зафиксирована (commit), только когда настроены все параметры: <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">client-id</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">client-secret</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">tenant-id</span></code>, <code class="docutils literal notranslate"><span class="pre">database</span></code> и <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">client-id</span></code>, <code class="docutils literal notranslate"><span class="pre">client-secret</span></code> и <code class="docutils literal notranslate"><span class="pre">tenant-id</span></code> — это учётные данные, связанные с одной регистрацией приложения в Microsoft Entra ID (Azure AD), облачной службе идентификации Microsoft. Telegraf предъявляет эти учётные данные в Entra ID для получения токена доступа, а затем использует этот токен для авторизации записи в кластер Azure Data Explorer — облачную аналитическую базу данных Microsoft. Создайте регистрацию приложения и получите эти значения на портале Azure.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-client-id-client-id">
+set service monitoring telegraf azure-data-explorer authentication client-id &lt;client-id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-client-id-client-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте идентификатор клиента (client ID) регистрации приложения Telegraf.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer authentication client-id a0b1c2d3-e4f5-0123-4567-89abcdef0123
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-client-secret-client-secret">
+set service monitoring telegraf azure-data-explorer authentication client-secret &lt;client-secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-client-secret-client-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте секрет клиента (client secret) регистрации приложения Telegraf.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer authentication client-secret MY-CLIENT-SECRET
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-tenant-id-tenant-id">
+set service monitoring telegraf azure-data-explorer authentication tenant-id &lt;tenant-id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-authentication-tenant-id-tenant-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте идентификатор арендатора (tenant ID) регистрации приложения Telegraf.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer authentication tenant-id b1c2d3e4-f5a6-7890-1234-56789abcdef0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-database-name">
+set service monitoring telegraf azure-data-explorer database &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-database-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте облачную базу данных, в которую Telegraf записывает метрики.</strong></p>
+<p>База данных должна уже существовать. Telegraf её не создаёт.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer database vyos-metrics
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-group-metrics-single-table-table-per-metric">
+set service monitoring telegraf azure-data-explorer group-metrics &lt;single-table | table-per-metric&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-group-metrics-single-table-table-per-metric" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, как Telegraf группирует метрики в таблицы в настроенной базе данных:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">single-table</span></code>: Все метрики записываются в одну таблицу, настроенную с помощью <code class="docutils literal notranslate"><span class="pre">table</span></code>. Если выбран <code class="docutils literal notranslate"><span class="pre">single-table</span></code>, параметр <code class="docutils literal notranslate"><span class="pre">table</span></code> становится обязательным.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">table-per-metric</span></code>: Метрики группируются по имени метрики, и каждая группа записывается в собственную таблицу.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">table-per-metric</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer group-metrics single-table
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-table-name">
+set service monitoring telegraf azure-data-explorer table &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-table-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте целевую таблицу для метрик Telegraf, когда <code class="docutils literal notranslate"><span class="pre">group-metrics</span></code> установлен в <code class="docutils literal notranslate"><span class="pre">single-table</span></code>.</strong></p>
+<p>Когда <code class="docutils literal notranslate"><span class="pre">group-metrics</span></code> установлен в <code class="docutils literal notranslate"><span class="pre">table-per-metric</span></code>, эта настройка не действует.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer table vyos
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-url-url">
+set service monitoring telegraf azure-data-explorer url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-azure-data-explorer-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте URL конечной точки кластера Azure Data Explorer.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf azure-data-explorer url https://vyos-cluster.westeurope.kusto.windows.net
+</pre></div>
+</div>
+</section>
+<section id="prometheus">
+<h3>Prometheus<a class="headerlink" href="#prometheus" title="Link to this heading"></a></h3>
+<p>Плагин Prometheus — это входной плагин Telegraf, который собирает данные метрик Prometheus из конечной точки.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-input-name-url-url">
+set service monitoring telegraf prometheus input &lt;name&gt; url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-input-name-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Создайте новый вход prometheus с именованным идентификатором и url.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-input-name-insecure-skip-verify">
+set service monitoring telegraf prometheus input &lt;name&gt; insecure-skip-verify</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-input-name-insecure-skip-verify" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Разрешает использование незащищённой конечной точки метрик Prometheus.</strong></p>
+</div>
+</div>
+</section>
+<section id="prometheus-client">
+<h3>Клиент Prometheus<a class="headerlink" href="#prometheus-client" title="Link to this heading"></a></h3>
+<p>Плагин клиента Prometheus — это выходной плагин Telegraf для предоставления метрик Prometheus. Об автономных экспортёрах Prometheus см. раздел <a class="reference internal" href="#prometheus-exporters"><span class="std std-ref">Prometheus</span></a>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client">
+set service monitoring telegraf prometheus-client</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите выходной плагин клиента Prometheus.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-allow-from-prefix">
+set service monitoring telegraf prometheus-client allow-from &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-allow-from-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте доступ к конечной точке метрик клиентами, исходный адрес которых находится в пределах указанного префикса IPv4 или IPv6.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько префиксов.</p>
+<p>Если не задано, конечная точка принимает запросы с любого IP-адреса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client allow-from 192.0.2.0/24
+set service monitoring telegraf prometheus-client allow-from 2001:db8::/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-authentication-username-username">
+set service monitoring telegraf prometheus-client authentication username &lt;username&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-authentication-username-username" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя пользователя для HTTP Basic-аутентификации на конечной точке метрик.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client authentication username prometheus
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-authentication-password-password">
+set service monitoring telegraf prometheus-client authentication password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-authentication-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте пароль для HTTP Basic-аутентификации на конечной точке метрик.</strong></p>
+<p>HTTP Basic-аутентификация включается только когда настроены и <code class="docutils literal notranslate"><span class="pre">username</span></code>, и <code class="docutils literal notranslate"><span class="pre">password</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client authentication password mysecurepassword
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-listen-address-address">
+set service monitoring telegraf prometheus-client listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный IP-адрес, на котором плагин клиента Prometheus принимает входящие соединения.</strong></p>
+<p>Если не задано, плагин принимает входящие соединения на всех локальных IP-адресах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client listen-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-metric-version-1-2">
+set service monitoring telegraf prometheus-client metric-version &lt;1-2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-metric-version-1-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте версию сопоставления метрик, используемую для преобразования метрик Telegraf в формат Prometheus.</strong></p>
+<p>По умолчанию — 2.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client metric-version 1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-prometheus-client-port-1-65535">
+set service monitoring telegraf prometheus-client port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-prometheus-client-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт, на котором плагин клиента Prometheus принимает входящие соединения.</strong></p>
+<p>По умолчанию — 9273.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf prometheus-client port 9274
+</pre></div>
+</div>
+<p>После включения плагина конечную точку метрик можно опросить с помощью <code class="docutils literal notranslate"><span class="pre">curl</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@r14:~$ curl --silent localhost:9273/metrics | egrep -v "#" | grep cpu_usage_system
+cpu_usage_system{cpu="cpu-total",host="r14"} 0.20040080160320556
+cpu_usage_system{cpu="cpu0",host="r14"} 0.17182130584191915
+cpu_usage_system{cpu="cpu1",host="r14"} 0.22896393817971655
+</pre></div>
+</div>
+</section>
+<section id="splunk">
+<h3>Splunk<a class="headerlink" href="#splunk" title="Link to this heading"></a></h3>
+<p>Конфигурация этого плагина может быть зафиксирована (commit), только когда настроены <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">token</span></code> и <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-splunk-authentication-insecure">
+set service monitoring telegraf splunk authentication insecure</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-splunk-authentication-insecure" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите проверку цепочки сертификатов TLS и имени хоста для соединений с Splunk HTTP Event Collector.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf splunk authentication insecure
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-splunk-authentication-token-token">
+set service monitoring telegraf splunk authentication token &lt;token&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-splunk-authentication-token-token" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте токен, используемый для авторизации запросов к Splunk HTTP Event Collector.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf splunk authentication token xxxxf5b8-xxxx-452a-xxxx-43828911xxxx
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-splunk-url-url">
+set service monitoring telegraf splunk url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-splunk-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте URL конечной точки Splunk HTTP Event Collector.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf splunk url 'https://192.0.2.10:8088/services/collector'
+</pre></div>
+</div>
+</section>
+<section id="influxdb">
+<h3>InfluxDB<a class="headerlink" href="#influxdb" title="Link to this heading"></a></h3>
+<p>Конфигурация этого плагина может быть зафиксирована (commit), только когда настроены <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">organization</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">token</span></code> и <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-influxdb-authentication-organization-organization">
+set service monitoring telegraf influxdb authentication organization &lt;organization&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-influxdb-authentication-organization-organization" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя организации, которой принадлежит бакет на удалённом сервере InfluxDB v2.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb authentication organization vyos
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-influxdb-authentication-token-token">
+set service monitoring telegraf influxdb authentication token &lt;token&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-influxdb-authentication-token-token" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте API-токен, используемый для аутентификации на удалённом сервере InfluxDB v2.</strong></p>
+<p>Токен должен быть в стандартном формате InfluxDB v2 с кодировкой Base64.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb authentication token 'ZAml9Uy5wrhA...=='
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-influxdb-bucket-bucket">
+set service monitoring telegraf influxdb bucket &lt;bucket&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-influxdb-bucket-bucket" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя бакета InfluxDB v2, который принимает метрики.</strong></p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">main</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb bucket bucket_vyos
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-influxdb-port-1-65535">
+set service monitoring telegraf influxdb port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-influxdb-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт удалённого сервера InfluxDB v2.</strong></p>
+<p>По умолчанию — 8086.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb port 8087
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-influxdb-url-url">
+set service monitoring telegraf influxdb url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-influxdb-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте URL удалённого сервера InfluxDB v2.</strong></p>
+<p>VyOS добавляет настроенный порт к этому URL, поэтому указывайте URL без номера порта.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb url 'http://r1.influxdb2.local'
+</pre></div>
+</div>
+<section id="example">
+<h4>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h4>
+<p>Следующий пример настраивает Telegraf для записи метрик на сервер InfluxDB v2 по адресу <code class="docutils literal notranslate"><span class="pre">r1.influxdb2.local</span></code> на порту 8087, сохраняя их в бакет <code class="docutils literal notranslate"><span class="pre">bucket_vyos</span></code> организации <code class="docutils literal notranslate"><span class="pre">vyos</span></code> и аутентифицируясь на сервере InfluxDB v2 с помощью настроенного API-токена.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf influxdb authentication organization 'vyos'
+set service monitoring telegraf influxdb authentication token 'ZAml9Uy5wrhA...=='
+set service monitoring telegraf influxdb bucket 'bucket_vyos'
+set service monitoring telegraf influxdb port '8087'
+set service monitoring telegraf influxdb url 'http://r1.influxdb2.local'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="loki">
+<h3>Loki<a class="headerlink" href="#loki" title="Link to this heading"></a></h3>
+<p>Конфигурация этого плагина может быть зафиксирована (commit), только когда настроен <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-loki-port-1-65535">
+set service monitoring telegraf loki port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-loki-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт удалённого сервера Loki.</strong></p>
+<p>По умолчанию — 3100.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf loki port 3101
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-loki-url-url">
+set service monitoring telegraf loki url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-loki-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте URL удалённого сервера Loki.</strong></p>
+<p>VyOS добавляет настроенный порт к части хоста этого URL. Если URL содержит путь, путь используется как конечная точка API записи Loki.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf loki url 'http://192.0.2.20'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-loki-authentication-username-username">
+set service monitoring telegraf loki authentication username &lt;username&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-loki-authentication-username-username" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя пользователя для HTTP Basic-аутентификации на сервере Loki.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf loki authentication username loki
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-loki-authentication-password-password">
+set service monitoring telegraf loki authentication password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-loki-authentication-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте пароль для HTTP Basic-аутентификации на сервере Loki.</strong></p>
+<p>Если настроен любой из параметров <code class="docutils literal notranslate"><span class="pre">username</span></code> или <code class="docutils literal notranslate"><span class="pre">password</span></code>, требуются оба. В противном случае commit завершается неудачей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf loki authentication password mysecurepassword
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-telegraf-loki-metric-name-label-label">
+set service monitoring telegraf loki metric-name-label &lt;label&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-telegraf-loki-metric-name-label-label" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте метку, используемую для идентификации потоков журнала из системного журнала VyOS в Loki.</strong></p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">__name</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring telegraf loki metric-name-label syslog
+</pre></div>
+</div>
+</section>
+</section>
+<section id="prometheus-exporters">
+<span id="id2"></span><h2>Prometheus<a class="headerlink" href="#prometheus-exporters" title="Link to this heading"></a></h2>
+<p>В дополнение к выходному плагину Telegraf <code class="docutils literal notranslate"><span class="pre">prometheus-client</span></code> VyOS может запускать следующие автономные экспортёры Prometheus:</p>
+<ul class="simple">
+<li><p>Node Exporter</p></li>
+<li><p>FRR Exporter</p></li>
+<li><p>VPP Exporter</p></li>
+<li><p>Blackbox Exporter</p></li>
+</ul>
+<section id="node-exporter">
+<h3>Node Exporter<a class="headerlink" href="#node-exporter" title="Link to this heading"></a></h3>
+<p>Prometheus [node_exporter] предоставляет метрики оборудования и операционной системы, такие как CPU, память, дисковый ввод-вывод, использование файловой системы и статистика сетевых интерфейсов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-node-exporter-listen-address-address">
+set service monitoring prometheus node-exporter listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-node-exporter-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный IP-адрес, на котором Node Exporter принимает входящие соединения.</strong></p>
+<p>Повторите команду, чтобы настроить несколько адресов.</p>
+<p>Если не задано, Node Exporter принимает входящие соединения на всех локальных IP-адресах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus node-exporter listen-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-node-exporter-port-1-65535">
+set service monitoring prometheus node-exporter port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-node-exporter-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт, на котором Node Exporter принимает входящие соединения.</strong></p>
+<p>По умолчанию — 9100.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus node-exporter port 9101
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-node-exporter-vrf-name">
+set service monitoring prometheus node-exporter vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-node-exporter-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запустите Node Exporter в указанном экземпляре VRF.</strong></p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus node-exporter vrf mgmt
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-node-exporter-collectors-textfile">
+set service monitoring prometheus node-exporter collectors textfile</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-node-exporter-collectors-textfile" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите сборщик текстовых файлов Node Exporter (textfile collector), который экспортирует пользовательские метрики из файлов, размещённых в <code class="docutils literal notranslate"><span class="pre">/run/node_exporter/collector</span></code>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus node-exporter collectors textfile
+</pre></div>
+</div>
+</section>
+<section id="frr-exporter">
+<h3>FRR Exporter<a class="headerlink" href="#frr-exporter" title="Link to this heading"></a></h3>
+<p>Prometheus [frr_exporter] предоставляет метрики протоколов маршрутизации из FRRouting (FRR). По умолчанию экспортёр собирает метрики для BGP (IPv4 и IPv6), OSPF, BFD и таблицы маршрутизации. Используйте приведённые ниже параметры, чтобы включить дополнительный сбор метрик или добавить дополнительные метки к экспортируемым данным.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-listen-address-address">
+set service monitoring prometheus frr-exporter listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный IP-адрес, на котором FRR Exporter принимает входящие соединения.</strong></p>
+<p>Повторите команду, чтобы настроить несколько адресов.</p>
+<p>Если не задано, FRR Exporter принимает входящие соединения на всех локальных IP-адресах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter listen-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-port-1-65535">
+set service monitoring prometheus frr-exporter port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт, на котором FRR Exporter принимает входящие соединения.</strong></p>
+<p>По умолчанию — 9342.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter port 9343
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-vrf-name">
+set service monitoring prometheus frr-exporter vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запустите FRR Exporter в указанном экземпляре VRF.</strong></p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter vrf mgmt
+</pre></div>
+</div>
+<section id="bgp-collector-options">
+<h4>Параметры сборщика BGP<a class="headerlink" href="#bgp-collector-options" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-accept-filtered-prefixes">
+set service monitoring prometheus frr-exporter collector bgp accept-filtered-prefixes</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-accept-filtered-prefixes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортируйте количество принятых и отфильтрованных префиксов для каждого соседа BGP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp accept-filtered-prefixes
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-advertised-prefixes">
+set service monitoring prometheus frr-exporter collector bgp advertised-prefixes</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-advertised-prefixes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортируйте количество префиксов, объявленных каждому соседу BGP.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp advertised-prefixes
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-description-json-plain-text">
+set service monitoring prometheus frr-exporter collector bgp peer-description &lt;json | plain-text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-description-json-plain-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавьте описание соседа BGP в качестве метки к метрикам этого соседа:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">json</span></code>: Разбирает описание соседа как объект JSON и извлекает значение ключа <code class="docutils literal notranslate"><span class="pre">desc</span></code> для использования в качестве метки.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plain-text</span></code>: Использует необработанную строку описания соседа в качестве метки.</p></li>
+</ul>
+<p>Если не задано, описание соседа не добавляется в качестве метки.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp peer-description plain-text
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-group">
+set service monitoring prometheus frr-exporter collector bgp peer-group</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-group" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавьте имя группы соседей соседа BGP в качестве метки к метрикам этого соседа.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp peer-group
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-hostname">
+set service monitoring prometheus frr-exporter collector bgp peer-hostname</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-hostname" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавить имя хоста соседа BGP в качестве метки к метрикам этого соседа.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp peer-hostname
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-type">
+set service monitoring prometheus frr-exporter collector bgp peer-type</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-peer-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать количество установленных соседей BGP по типам.</strong></p>
+<p>Тип считывается из ключа <code class="docutils literal notranslate"><span class="pre">type</span></code> описания соседа в формате JSON.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp peer-type
+</pre></div>
+</div>
+</section>
+<section id="other-collector-options">
+<h4>Прочие параметры коллектора<a class="headerlink" href="#other-collector-options" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-l2-vpn">
+set service monitoring prometheus frr-exporter collector bgp-l2-vpn</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-bgp-l2-vpn" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать метрики BGP L2VPN EVPN.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector bgp-l2-vpn
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-pim">
+set service monitoring prometheus frr-exporter collector pim</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-pim" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать метрики <abbr title="Protocol Independent Multicast">PIM</abbr>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector pim
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-ospf-instance-1-65535">
+set service monitoring prometheus frr-exporter collector ospf-instance &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-ospf-instance-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать метрики для экземпляра OSPF с указанным ID.</strong></p>
+<p>Повторите команду, чтобы экспортировать метрики для нескольких экземпляров OSPF.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector ospf-instance 100
+set service monitoring prometheus frr-exporter collector ospf-instance 200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-detailed-routes">
+set service monitoring prometheus frr-exporter collector detailed-routes</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-frr-exporter-collector-detailed-routes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Экспортировать количество маршрутов для каждого типа маршрута.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus frr-exporter collector detailed-routes
+</pre></div>
+</div>
+</section>
+</section>
+<section id="vpp-exporter">
+<h3>VPP Exporter<a class="headerlink" href="#vpp-exporter" title="Link to this heading"></a></h3>
+<p>Prometheus [vpp_exporter] — это утилита <code class="docutils literal notranslate"><span class="pre">vpp_prometheus_export</span></code>, поставляемая с upstream <abbr title="Vector Packet Processing">VPP</abbr>. В отличие от других экспортёров в этом разделе, это не отдельный проект — она собирается из дерева исходного кода FD.io VPP. Она подключается к сегменту статистики VPP в разделяемой памяти через сокет <code class="docutils literal notranslate"><span class="pre">/run/vpp/stats.sock</span></code> и повторно предоставляет выбранные счётчики как HTTP-эндпоинт Prometheus <code class="docutils literal notranslate"><span class="pre">/metrics</span></code>, используя формат метрик v2.</p>
+<p>Экспортёр работает как служба systemd, привязанная к юниту <code class="docutils literal notranslate"><span class="pre">vpp.service</span></code> (<code class="docutils literal notranslate"><span class="pre">BindsTo</span></code> / <code class="docutils literal notranslate"><span class="pre">PartOf</span></code>): она не может запуститься, пока VPP не работает, автоматически перезапускается при перезапуске VPP и останавливается при остановке VPP. Она сосуществует с <code class="docutils literal notranslate"><span class="pre">node-exporter</span></code>, который независимо собирает метрики ядра/хоста.</p>
+<p>VyOS не предоставляет параметр <code class="docutils literal notranslate"><span class="pre">listen-address</span></code> для экспортёра VPP. Адрес прослушивания определяется upstream-экспортёром VPP. VyOS настраивает только порт и необязательный VRF.</p>
+<p>VPP должен быть уже настроен в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vpp</span> <span class="pre">...</span></code>, прежде чем можно будет настроить экспортёр. В противном случае commit завершится ошибкой.</p>
+<p>Аналогично, VPP нельзя удалить, пока экспортёр остаётся настроенным. Сначала удалите <code class="docutils literal notranslate"><span class="pre">vpp-exporter</span></code>. В противном случае commit завершится ошибкой.</p>
+<p>Набор экспортируемых счётчиков управляется с помощью <code class="docutils literal notranslate"><span class="pre">stat-group</span></code>, который выбирает одну или несколько предопределённых групп верхнего уровня из сегмента статистики VPP. Если группа не выбрана, VyOS экспортирует набор по умолчанию, охватывающий <code class="docutils literal notranslate"><span class="pre">interfaces</span></code>, <code class="docutils literal notranslate"><span class="pre">err</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer-pools</span></code>, <code class="docutils literal notranslate"><span class="pre">system</span></code>, <code class="docutils literal notranslate"><span class="pre">workers</span></code> и <code class="docutils literal notranslate"><span class="pre">memory</span></code> (группа <code class="docutils literal notranslate"><span class="pre">nodes</span></code> исключена из набора по умолчанию — см. примечание о per-node-counters ниже). Явный выбор любой группы заменяет этот набор по умолчанию.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-vpp-exporter-port-port">
+set service monitoring prometheus vpp-exporter port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-vpp-exporter-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить TCP-порт, на котором экспортёр VPP прослушивает запросы сбора данных от Prometheus. По умолчанию — <code class="docutils literal notranslate"><span class="pre">9482</span></code>.</p>
+<p>Выбранный порт должен быть доступен в настроенном VRF. Служба, использующая этот порт в целевом VRF, не позволит применить конфигурацию.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-vpp-exporter-stat-group-interfaces-err-buffer-pools-system-workers-nodes-memory-nat44-acl">
+set service monitoring prometheus vpp-exporter stat-group &lt;interfaces | err | buffer-pools | system | workers | nodes | memory | nat44 | acl&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-vpp-exporter-stat-group-interfaces-err-buffer-pools-system-workers-nodes-memory-nat44-acl" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Экспортировать одну или несколько предопределённых групп статистики VPP:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Group</p></th>
+<th class="head"><p>Stats segment coverage</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interfaces</span></code></p></td>
+<td><p>All interface counters (<code class="docutils literal notranslate"><span class="pre">^/interfaces</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">err</span></code></p></td>
+<td><p>All error counters (<code class="docutils literal notranslate"><span class="pre">^/err</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">buffer-pools</span></code></p></td>
+<td><p>All buffer pool counters (<code class="docutils literal notranslate"><span class="pre">^/buffer-pools</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">system</span></code></p></td>
+<td><p>A fixed set of system counters (see below)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">workers</span></code></p></td>
+<td><p>All worker counters (<code class="docutils literal notranslate"><span class="pre">^/workers</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodes</span></code></p></td>
+<td><p>All node counters (<code class="docutils literal notranslate"><span class="pre">^/nodes</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">memory</span></code></p></td>
+<td><p>Memory counters (<code class="docutils literal notranslate"><span class="pre">^/mem</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nat44</span></code></p></td>
+<td><p>A fixed set of NAT44 counters (see below)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">acl</span></code></p></td>
+<td><p>Per-ACL match counters (<code class="docutils literal notranslate"><span class="pre">^/acl/.*/matches</span></code>)</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">system</span></code> экспортирует: heartbeat, last-stats-clear, boottime, vector-rate (общий и по рабочим потокам), loops-per-worker, num-worker-threads, last-update и input-rate.</p>
+<p><code class="docutils literal notranslate"><span class="pre">nat44</span></code> экспортирует: total-sessions (для каждого экземпляра NAT44), max-cfg-sessions, in2out/out2in fastpath, in2out/out2in slowpath и hairpinning.</p>
+<p>Эту команду можно повторять, чтобы экспортировать несколько групп. Нераспознанное значение группы отклоняется во время set.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-vpp-exporter-vrf-name">
+set service monitoring prometheus vpp-exporter vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-vpp-exporter-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Запустить экспортёр внутри указанного экземпляра <abbr title="Virtual Routing and Forwarding">VRF</abbr>, чтобы трафик сбора данных маршрутизировался через таблицу маршрутизации этого VRF. Служба запускается в <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">vrf</span> <span class="pre">exec</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Если статистика <code class="docutils literal notranslate"><span class="pre">nodes</span></code> выбрана через <code class="docutils literal notranslate"><span class="pre">stat-group</span> <span class="pre">nodes</span></code>, включите счётчики на уровне узлов в VPP — без этого VPP не ведёт счётчики уровня узлов, и сбор данных возвращает пустые значения для этого пространства имён. Применение <code class="docutils literal notranslate"><span class="pre">stat-group</span> <span class="pre">nodes</span></code> без включённых счётчиков на уровне узлов не приводит к ошибке commit, но VyOS выводит однократное предупреждение с рекомендацией включить эту настройку.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-settings-resource-allocation-memory-stats-per-node-counters">
+set vpp settings resource-allocation memory stats per-node-counters</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-settings-resource-allocation-memory-stats-per-node-counters" title="Permalink to this Command"></a></div></div>
+<p>Удаление экспортёра VPP не изменяет параметр <code class="docutils literal notranslate"><span class="pre">per-node-counters</span></code> — он остаётся таким, как был настроен.</p>
+<p>Пример — экспорт счётчиков buffer-pool и system:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus vpp-exporter stat-group buffer-pools
+set service monitoring prometheus vpp-exporter stat-group system
+</pre></div>
+</div>
+</section>
+<section id="blackbox-exporter">
+<h3>Blackbox Exporter<a class="headerlink" href="#blackbox-exporter" title="Link to this heading"></a></h3>
+<p>Prometheus [blackbox_exporter] опрашивает сетевые эндпоинты и предоставляет результаты проверок в виде метрик. VyOS поддерживает проверки DNS и ICMP.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-listen-address-address">
+set service monitoring prometheus blackbox-exporter listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный IP-адрес, на котором Blackbox Exporter принимает входящие подключения.</strong></p>
+<p>Повторите команду, чтобы настроить несколько адресов.</p>
+<p>Если не задано, Blackbox Exporter принимает входящие подключения на всех локальных IP-адресах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter listen-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-port-1-65535">
+set service monitoring prometheus blackbox-exporter port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить TCP-порт, на котором Blackbox Exporter принимает входящие подключения.</strong></p>
+<p>По умолчанию — 9115.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter port 9116
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-vrf-name">
+set service monitoring prometheus blackbox-exporter vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запустить Blackbox Exporter в указанном экземпляре VRF.</strong></p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter vrf mgmt
+</pre></div>
+</div>
+<section id="blackbox-exporter-modules">
+<h4>Модули Blackbox Exporter<a class="headerlink" href="#blackbox-exporter-modules" title="Link to this heading"></a></h4>
+<p>Проверки Blackbox Exporter организованы в именованные модули. Модуль определяет тип проверки и её параметры. Настройте модуль DNS или ICMP с помощью приведённых ниже команд.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-name-name-query-name-fqdn">
+set service monitoring prometheus blackbox-exporter modules dns name &lt;name&gt; query-name &lt;fqdn&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-name-name-query-name-fqdn" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить имя домена, которое запрашивает указанный модуль DNS.</strong></p>
+<p>Этот параметр обязателен для каждого модуля DNS. В противном случае commit завершится ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules dns name my-dns-module query-name example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-name-name-query-type-type">
+set service monitoring prometheus blackbox-exporter modules dns name &lt;name&gt; query-type &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-name-name-query-type-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить тип записи DNS, который запрашивает указанный модуль DNS, например <code class="docutils literal notranslate"><span class="pre">A</span></code> или <code class="docutils literal notranslate"><span class="pre">AAAA</span></code>.</strong></p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">ANY</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules dns name my-dns-module query-type AAAA
+</pre></div>
+</div>
+<p>Следующие параметры применимы как к модулям DNS, так и к модулям ICMP.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-preferred-ip-protocol-ipv4-ipv6">
+set service monitoring prometheus blackbox-exporter modules &lt;dns | icmp&gt; name &lt;name&gt; preferred-ip-protocol &lt;ipv4 | ipv6&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-preferred-ip-protocol-ipv4-ipv6" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, какой IP-протокол модуль предпочитает при проверке цели.</strong></p>
+<p>Если не задано, предпочитается IPv6.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules dns name my-dns-module preferred-ip-protocol ipv4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-ip-protocol-fallback">
+set service monitoring prometheus blackbox-exporter modules &lt;dns | icmp&gt; name &lt;name&gt; ip-protocol-fallback</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-ip-protocol-fallback" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Разрешить модулю переключаться на другой IP-протокол, если предпочтительный недоступен.</strong></p>
+<p>Если не задано, переключение отключено.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules icmp name my-icmp-module ip-protocol-fallback
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-timeout-1-60">
+set service monitoring prometheus blackbox-exporter modules &lt;dns | icmp&gt; name &lt;name&gt; timeout &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-monitoring-prometheus-blackbox-exporter-modules-dns-icmp-name-name-timeout-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как долго может выполняться одна проверка до истечения времени ожидания, в секундах.</strong></p>
+<p>По умолчанию — 5.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules dns name my-dns-module timeout 10
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="dns-module">
+<h3>Модуль DNS<a class="headerlink" href="#dns-module" title="Link to this heading"></a></h3>
+<p>Следующий пример определяет модуль DNS с именем <code class="docutils literal notranslate"><span class="pre">dns4</span></code>, который ищет запись <code class="docutils literal notranslate"><span class="pre">A</span></code> для <code class="docutils literal notranslate"><span class="pre">vyos.io</span></code>, используя IPv4 для связи с сервером DNS.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules dns name dns4 preferred-ip-protocol ipv4
+set service monitoring prometheus blackbox-exporter modules dns name dns4 query-name vyos.io
+set service monitoring prometheus blackbox-exporter modules dns name dns4 query-type A
+</pre></div>
+</div>
+</section>
+<section id="icmp-module">
+<h3>Модуль ICMP<a class="headerlink" href="#icmp-module" title="Link to this heading"></a></h3>
+<p>Следующий пример определяет модуль ICMP с именем <code class="docutils literal notranslate"><span class="pre">ping6</span></code>, который пингует цель по IPv6, переключается на IPv4, если IPv6 недоступен, и завершается по тайм-ауту через 3 секунды.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service monitoring prometheus blackbox-exporter modules icmp name ping6 preferred-ip-protocol ipv6
+set service monitoring prometheus blackbox-exporter modules icmp name ping6 ip-protocol-fallback
+set service monitoring prometheus blackbox-exporter modules icmp name ping6 timeout 3
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="mdns.html" class="btn btn-neutral float-left" title="Повторитель mDNS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ntp.html" class="btn btn-neutral float-right" title="NTP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

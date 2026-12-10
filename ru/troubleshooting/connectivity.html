@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проверка доступности &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/troubleshooting/connectivity.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Имена интерфейсов" href="interfaces.html" />
+    <link rel="prev" title="Диагностика" href="index.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Диагностика</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Проверка доступности</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#basic-connectivity-tests">Базовая проверка доступности</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#advanced-connectivity-tests">Расширенная проверка доступности</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ipv6-topology-discovery">Обнаружение топологии IPv6</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#router-discovery">Обнаружение маршрутизаторов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#neighbor-discovery">Обнаружение соседей</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="interfaces.html">Имена интерфейсов</a></li>
+<li class="toctree-l2"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l2"><a class="reference internal" href="terminal.html">Терминал/консоль</a></li>
+<li class="toctree-l2"><a class="reference internal" href="system.html">Сведения о системе</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Диагностика</a></li>
+      <li class="breadcrumb-item active">Проверка доступности</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/troubleshooting/connectivity.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="connectivity-tests">
+<h1>Проверка доступности<a class="headerlink" href="#connectivity-tests" title="Link to this heading"></a></h1>
+<section id="basic-connectivity-tests">
+<h2>Базовая проверка доступности<a class="headerlink" href="#basic-connectivity-tests" title="Link to this heading"></a></h2>
+<p>Проверить доступность можно знакомыми командами ping и traceroute. Ниже показаны параметры каждой из них (параметры каждой команды выводились встроенной справкой, как описано в разделе <a class="reference internal" href="../cli.html#cli"><span class="std std-ref">Интерфейс командной строки</span></a>, и здесь опущены):</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-ping-destination">
+ping &lt;destination&gt;</span>
+<a class="cmdlink" href="#opcmd-ping-destination" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отправляет ICMP-запросы эха узлу назначения. У команды ping есть несколько параметров, включая поддержку VRF.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ ping 10.1.1.1
+Possible completions:
+&lt;Enter&gt;       Execute the current command
+adaptive      Ping options
+allow-broadcast
+audible
+bypass-route
+count
+deadline
+do-not-fragment
+flood
+interface
+interval
+mark
+no-loopback
+numeric
+pattern
+quiet
+record-route
+size
+timestamp
+tos
+ttl
+verbose
+vrf
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-ping-tcp-host-port-port-count-n-interface-ifname-vrf-name-source-address-address">
+ping tcp &lt;host&gt; port &lt;port&gt; [count &lt;n&gt;] [interface &lt;ifname&gt;] [vrf &lt;name&gt;] [source-address &lt;address&gt;]</span>
+<a class="cmdlink" href="#opcmd-ping-tcp-host-port-port-count-n-interface-ifname-vrf-name-source-address-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Проверяет доступность узла и порта по TCP. Это полезно, когда ICMP заблокирован или нужно убедиться, что конкретная служба TCP доступна.</p>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">count</span></code> задаёт число попыток установления TCP-соединения. Используйте <code class="docutils literal notranslate"><span class="pre">interface</span></code>, чтобы отправлять пробы через определённый интерфейс, <code class="docutils literal notranslate"><span class="pre">vrf</span></code>, чтобы выполнить проверку в VRF, и <code class="docutils literal notranslate"><span class="pre">source-address</span></code>, чтобы выбрать локальный адрес источника.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ ping tcp 10.1.1.1 port 443 count 3
+vyos@vyos:~$ ping tcp example.com port 80 interface eth0
+vyos@vyos:~$ ping tcp 192.0.2.10 port 179 vrf CUSTOMER source-address 192.0.2.1
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-traceroute-destination">
+traceroute &lt;destination&gt;</span>
+<a class="cmdlink" href="#opcmd-traceroute-destination" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отслеживает путь до цели.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ traceroute
+Possible completions:
+&lt;hostname&gt;    Track network path to specified node
+&lt;x.x.x.x&gt;
+&lt;h:h:h:h:h:h:h:h&gt;
+ipv4          Track network path to &lt;hostname|IPv4 address&gt;
+ipv6          Track network path to &lt;hostname|IPv6 address&gt;
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="advanced-connectivity-tests">
+<h2>Расширенная проверка доступности<a class="headerlink" href="#advanced-connectivity-tests" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-monitor-traceroute-destination">
+monitor traceroute &lt;destination&gt;</span>
+<a class="cmdlink" href="#opcmd-monitor-traceroute-destination" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Однако есть другая утилита, объединяющая ping и traceroute в одном инструменте. Пример её вывода показан ниже:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ mtr 10.62.212.12
+
+                           My traceroute  [v0.85]
+vyos (0.0.0.0)
+Keys:  Help   Display mode   Restart statistics   Order of fields   quit
+                                  Packets               Pings
+Host                            Loss%   Snt   Last   Avg  Best  Wrst StDev
+1. 10.11.110.4                   0.0%    34    0.5   0.5   0.4   0.8   0.1
+2. 10.62.255.184                 0.0%    34    1.1   1.0   0.9   1.4   0.1
+3. 10.62.255.71                  0.0%    34    1.4   1.4   1.3   2.0   0.1
+4. 10.62.212.12                  0.0%    34    1.6   1.6   1.6   1.7   0.0
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Вывод занимает весь экран и заменяет приглашение командной строки.</p>
+</div>
+<p>Для изменения вывода доступно несколько параметров. Нажмите h, чтобы открыть встроенную справку. Чтобы выйти, нажмите q — вы вернётесь в приглашение командной строки VyOS.</p>
+</div>
+</div>
+</section>
+<section id="ipv6-topology-discovery">
+<h2>Обнаружение топологии IPv6<a class="headerlink" href="#ipv6-topology-discovery" title="Link to this heading"></a></h2>
+<p>IPv6 использует другие методы обнаружения соседей и топологии.</p>
+<section id="router-discovery">
+<h3>Обнаружение маршрутизаторов<a class="headerlink" href="#router-discovery" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-force-ipv6-rd-interface-interface-address-ipv6-address">
+force ipv6-rd interface &lt;interface&gt; [address &lt;ipv6-address&gt;]</span>
+<a class="cmdlink" href="#opcmd-force-ipv6-rd-interface-interface-address-ipv6-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Обнаружить маршрутизаторы через eth0.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ force ipv6-rd interface eth0
+Soliciting ff02::2 (ff02::2) on eth0...
+
+Hop limit                 :           60 (      0x3c)
+Stateful address conf.    :           No
+Stateful other conf.      :           No
+Mobile home agent         :           No
+Router preference         :         high
+Neighbor discovery proxy  :           No
+Router lifetime           :         1800 (0x00000708) seconds
+Reachable time            :  unspecified (0x00000000)
+Retransmit time           :  unspecified (0x00000000)
+ Prefix                   : 240e:fe:8ca7:ea01::/64
+On-link                 :          Yes
+Autonomous address conf.:          Yes
+Valid time              :      2592000 (0x00278d00) seconds
+Pref. time              :        14400 (0x00003840) seconds
+ Prefix                   : fc00:470:f1cd:101::/64
+On-link                 :          Yes
+Autonomous address conf.:          Yes
+Valid time              :      2592000 (0x00278d00) seconds
+Pref. time              :        14400 (0x00003840) seconds
+ Recursive DNS server     : fc00:470:f1cd::ff00
+DNS server lifetime     :          600 (0x00000258) seconds
+ Source link-layer address: 00:98:2B:F8:3F:11
+ from fe80::298:2bff:fef8:3f11
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="neighbor-discovery">
+<h3>Обнаружение соседей<a class="headerlink" href="#neighbor-discovery" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-force-ipv6-nd-interface-interface-address-ipv6-address">
+force ipv6-nd interface &lt;interface&gt; address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#opcmd-force-ipv6-nd-interface-interface-address-ipv6-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ force ipv6-nd interface eth0 address fc00:470:f1cd:101::1
+
+Soliciting fc00:470:f1cd:101::1 (fc00:470:f1cd:101::1) on eth0...
+Target link-layer address: 00:98:2B:F8:3F:11 from fc00:470:f1cd:101::1
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="Диагностика" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="interfaces.html" class="btn btn-neutral float-right" title="Имена интерфейсов" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

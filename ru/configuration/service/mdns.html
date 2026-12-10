@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The mDNS repeater is a VyOS service that retransmits mDNS packets between configured interfaces, so mDNS-based service discovery works across multiple broadcast domains on the same router. It re-originates each repeated packet from the sending interface's IP address. " name="description" />
+<meta content="mdns, mdns repeater, multicast dns, dns-sd, vrrp" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Повторитель mDNS &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/mdns.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Мониторинг" href="monitoring.html" />
+    <link rel="prev" title="LLDP" href="lldp.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Повторитель mDNS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#firewall-recommendations">Рекомендации по межсетевому экрану</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Повторитель mDNS</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/mdns.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="mdns-repeater">
+<span id="id1"></span><h1>Повторитель mDNS<a class="headerlink" href="#mdns-repeater" title="Link to this heading"></a></h1>
+<p>Устройства, которые полагаются на обнаружение через <abbr title="Multicast DNS">mDNS</abbr>, такие как сетевые принтеры, приёмники Apple AirPlay, устройства Chromecast и различные IP-устройства домашней автоматизации, обнаруживают соседей только в пределах одного широковещательного домена (обычно одного VLAN). Это ограничение существует потому, что mDNS использует link-local групповые адреса <code class="docutils literal notranslate"><span class="pre">224.0.0.251</span></code> (IPv4) и <code class="docutils literal notranslate"><span class="pre">ff02::fb</span></code> (IPv6), а маршрутизаторы не пересылают пакеты, отправленные на эти адреса.</p>
+<p>Повторитель mDNS устраняет этот разрыв. Он ретранслирует пакеты mDNS, полученные на одном настроенном интерфейсе, на все остальные настроенные интерфейсы, чтобы обнаружение на основе mDNS работало в нескольких широковещательных доменах на одном маршрутизаторе VyOS.</p>
+<p>mDNS передаёт IP-адрес объявляемого узла в ресурсных записях A (IPv4) или AAAA (IPv6) внутри пакета, поэтому клиент читает адрес из этих записей, а не из IP-адреса источника пакета. Поэтому повторитель повторно создаёт каждый пакет с IP-адреса отправляющего интерфейса.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Никогда не запускайте более одного повторителя mDNS между одними и теми же сетями, например на обоих маршрутизаторах пары VRRP, поскольку повторители отражают пакеты друг друга и вызывают шторм пакетов mDNS.</p>
+<p>В конфигурациях VRRP настройте <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">mdns</span> <span class="pre">repeater</span> <span class="pre">vrrp-disable</span></code>, чтобы маршрутизатор повторял mDNS только пока его интерфейсы VRRP находятся в состоянии MASTER.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-interface-interface">
+set service mdns repeater interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, на котором повторитель mDNS принимает и ретранслирует пакеты mDNS.</strong></p>
+<p>Пакеты, полученные на любом настроенном интерфейсе, повторяются на все остальные настроенные интерфейсы.</p>
+<p>Повторите команду, чтобы настроить несколько интерфейсов.</p>
+<p>Для успешного commit должно быть настроено как минимум два интерфейса. Каждый настроенный интерфейс должен иметь IP-адрес каждого семейства адресов, включённого с помощью <code class="docutils literal notranslate"><span class="pre">ip-version</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater interface eth0
+set service mdns repeater interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-disable">
+set service mdns repeater disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключите повторитель mDNS, не удаляя его конфигурацию.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-ip-version-ipv4-ipv6-both">
+set service mdns repeater ip-version &lt;ipv4 | ipv6 | both&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-ip-version-ipv4-ipv6-both" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте семейство (или семейства) IP-адресов, на которых повторитель mDNS прослушивает и повторяет пакеты mDNS.</strong></p>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">both</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater ip-version ipv4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-allow-service-service">
+set service mdns repeater allow-service &lt;service&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-allow-service-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте повтор только пакетами mDNS, соответствующими указанной службе.</strong></p>
+<p>Значение соответствует либо типу службы <abbr title="DNS-Based Service Discovery">DNS-SD</abbr> (например, <code class="docutils literal notranslate"><span class="pre">_airplay._tcp</span></code>), либо имени машины, предоставляющей службу.</p>
+<p>Повторите команду, чтобы разрешить несколько служб.</p>
+<p>Если не задано, фильтр служб не применяется, и повторяются все пакеты mDNS.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater allow-service _airplay._tcp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-browse-domain-domain">
+set service mdns repeater browse-domain &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-browse-domain-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Повторяйте пакеты mDNS для дополнительного домена помимо локального домена по умолчанию.</strong></p>
+<p>Повторите команду, чтобы добавить несколько доменов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater browse-domain openthread.thread.home.arpa
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-cache-entries-0-65535">
+set service mdns repeater cache-entries &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-cache-entries-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное количество ресурсных записей, кэшируемых на интерфейс.</strong></p>
+<p>Большие значения позволяют mDNS корректно работать в больших локальных сетях, но увеличивают потребление памяти.</p>
+<p>Значение 0 отключает кэширование. По умолчанию — 4096.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater cache-entries 8192
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-mdns-repeater-vrrp-disable">
+set service mdns repeater vrrp-disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-mdns-repeater-vrrp-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключите из повторения mDNS интерфейсы, экземпляр VRRP которых не находится в состоянии MASTER.</strong></p>
+<p>Этот параметр действует только при настроенном VRRP (<code class="docutils literal notranslate"><span class="pre">high-availability</span> <span class="pre">vrrp</span></code>).</p>
+<p>Если после исключения остаётся менее двух интерфейсов, повторитель останавливается, так как для работы ему требуется не менее двух интерфейсов. Изменения состояния VRRP автоматически перенастраивают повторитель.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater vrrp-disable
+</pre></div>
+</div>
+</section>
+<section id="firewall-recommendations">
+<h2>Рекомендации по межсетевому экрану<a class="headerlink" href="#firewall-recommendations" title="Link to this heading"></a></h2>
+<p>Повторитель принимает пакеты mDNS в локальной системе и повторно создаёт их локально. Он не маршрутизирует повторяемые пакеты. Поэтому трафик повторителя mDNS никогда не проходит через хук <code class="docutils literal notranslate"><span class="pre">forward</span></code> межсетевого экрана. Вместо этого он обрабатывается следующими хуками:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">input</span></code>: Пакеты mDNS, принятые маршрутизатором.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output</span></code>: Повторяемые пакеты mDNS, отправленные маршрутизатором.</p></li>
+</ul>
+<p>Чтобы управлять трафиком повторителя mDNS, определите правила для направлений <code class="docutils literal notranslate"><span class="pre">input</span></code> и <code class="docutils literal notranslate"><span class="pre">output</span></code>. Правила для направления <code class="docutils literal notranslate"><span class="pre">forward</span></code> не влияют на этот трафик.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 input filter rule 10 action 'accept'
+set firewall ipv4 input filter rule 10 destination address '224.0.0.251'
+set firewall ipv4 input filter rule 10 destination port '5353'
+set firewall ipv4 input filter rule 10 protocol 'udp'
+set firewall ipv4 output filter rule 10 action 'accept'
+set firewall ipv4 output filter rule 10 destination address '224.0.0.251'
+set firewall ipv4 output filter rule 10 destination port '5353'
+set firewall ipv4 output filter rule 10 protocol 'udp'
+set firewall ipv6 input filter rule 10 action 'accept'
+set firewall ipv6 input filter rule 10 destination address 'ff02::fb'
+set firewall ipv6 input filter rule 10 destination port '5353'
+set firewall ipv6 input filter rule 10 protocol 'udp'
+set firewall ipv6 output filter rule 10 action 'accept'
+set firewall ipv6 output filter rule 10 destination address 'ff02::fb'
+set firewall ipv6 output filter rule 10 destination port '5353'
+set firewall ipv6 output filter rule 10 protocol 'udp'
+</pre></div>
+</div>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-mdns-repeater">
+restart mdns repeater</span>
+<a class="cmdlink" href="#opcmd-restart-mdns-repeater" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Перезапустите службу повторителя mDNS.</strong></p>
+<p>Если служба не настроена или отключена, либо выполняется commit конфигурации, команда выводит сообщение об ошибке и завершается.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-mdns-repeater">
+show log mdns repeater</span>
+<a class="cmdlink" href="#opcmd-show-log-mdns-repeater" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Покажите журнал службы повторителя mDNS.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-monitor-log-mdns-repeater">
+monitor log mdns repeater</span>
+<a class="cmdlink" href="#opcmd-monitor-log-mdns-repeater" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Отслеживайте вывод журнала службы повторителя mDNS в реальном времени.</strong></p>
+</div>
+</div>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующий пример настраивает повторитель mDNS между <code class="docutils literal notranslate"><span class="pre">eth0</span></code> и <code class="docutils literal notranslate"><span class="pre">eth1</span></code> и ограничивает повторение двумя типами служб: <code class="docutils literal notranslate"><span class="pre">_airplay._tcp</span></code> (Apple AirPlay) и <code class="docutils literal notranslate"><span class="pre">_ipp._tcp</span></code> (сетевая печать).</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service mdns repeater interface 'eth0'
+set service mdns repeater interface 'eth1'
+set service mdns repeater allow-service '_airplay._tcp'
+set service mdns repeater allow-service '_ipp._tcp'
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="lldp.html" class="btn btn-neutral float-left" title="LLDP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="monitoring.html" class="btn btn-neutral float-right" title="Мониторинг" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

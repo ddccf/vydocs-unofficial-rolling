@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Клиент SSTP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/interfaces/sstp-client.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Туннель" href="tunnel.html" />
+    <link rel="prev" title="MACVLAN (псевдо-Ethernet)" href="pseudo-ethernet.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Интерфейсы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bonding.html">Агрегация (bond)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bridge.html">Мост</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dummy.html">Dummy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ethernet.html">Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="geneve.html">Geneve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="l2tpv3.html">L2TPv3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="loopback.html">Loopback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="macsec.html">MACsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openvpn.html">OpenVPN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wireguard.html">WireGuard</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe.html">PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pseudo-ethernet.html">MACVLAN (псевдо-Ethernet)</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Клиент SSTP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="tunnel.html">Туннель</a></li>
+<li class="toctree-l3"><a class="reference internal" href="virtual-ethernet.html">Виртуальный Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vti.html">VTI (виртуальный туннельный интерфейс)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vxlan.html">VXLAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wireless.html">Беспроводная сеть LAN / Wi-Fi</a></li>
+<li class="toctree-l3"><a class="reference internal" href="wwan.html">WWAN</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Интерфейсы</a></li>
+      <li class="breadcrumb-item active">Клиент SSTP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/interfaces/sstp-client.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="sstp-client">
+<span id="sstp-client-interface"></span><h1>Клиент SSTP<a class="headerlink" href="#sstp-client" title="Link to this heading"></a></h1>
+<p><abbr title="Secure Socket Tunneling Protocol">SSTP</abbr> передаёт трафик PPP по каналу SSL/TLS, обеспечивая безопасность на транспортном уровне за счёт согласования ключей, шифрования и проверки целостности трафика. Использование SSL/TLS через порт TCP 443 (по умолчанию; порт можно изменить) позволяет SSTP проходить практически через все межсетевые экраны и прокси-серверы, кроме веб-прокси с аутентификацией.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>VyOS включает встроенный сервер SSTP. Дополнительные сведения см. в разделе <a class="reference internal" href="../vpn/sstp.html#sstp"><span class="std std-ref">Сервер SSTP</span></a>.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="common-interface-configuration">
+<h3>Общая конфигурация интерфейса<a class="headerlink" href="#common-interface-configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-description-description">
+set interfaces sstpc &lt;interface&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает понятный, описательный псевдоним для интерфейса.</strong></p>
+<p>Этот псевдоним отображается в команде :opcmd:<code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">interfaces</span></code> и в инструментах мониторинга на основе SNMP.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 description 'This is an interface running on VyOS.'
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-disable">
+set interfaces sstpc &lt;interface&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает интерфейс.</strong></p>
+<p>Интерфейс переводится в административно отключённое состояние (<code class="docutils literal notranslate"><span class="pre">A/D</span></code>).</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 disable
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-mtu-mtu">
+set interfaces sstpc &lt;interface&gt; mtu &lt;mtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-mtu-mtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает MTU на интерфейсе.</strong></p>
+<p>Это значение определяет наибольший размер пакета в байтах, который интерфейс передаёт без фрагментации.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 mtu 1600
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-vrf-vrf">
+set interfaces sstpc &lt;interface&gt; vrf &lt;vrf&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-vrf-vrf" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Назначает интерфейс конкретному экземпляру</strong> :abbr:<code class="docutils literal notranslate"><span class="pre">VRF</span> <span class="pre">(Virtual</span> <span class="pre">Routing</span> <span class="pre">and</span> <span class="pre">Forwarding)</span></code><strong>.</strong></p>
+<div class="admonition seealso">
+<p class="admonition-title">См.также</p>
+<p>Сведения о настройке VRF см. в разделе :ref:<code class="docutils literal notranslate"><span class="pre">vrf</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 vrf red
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="sstp-client-options">
+<h3>Параметры клиента SSTP<a class="headerlink" href="#sstp-client-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-no-default-route">
+set interfaces sstpc &lt;interface&gt; no-default-route</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-no-default-route" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Запрашивает IP-адрес у сервера SSTP без установки маршрута по умолчанию.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 no-default-route
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Представленная в VyOS 1.4, эта команда инвертирует логику прежнего параметра CLI <code class="docutils literal notranslate"><span class="pre">default-route</span></code>.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-default-route-distance-distance">
+set interfaces sstpc &lt;interface&gt; default-route-distance &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-default-route-distance-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настраивает дистанцию для шлюза по умолчанию, предоставленного сервером SSTP.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces sstpc sstpc0 default-route-distance 220
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-no-peer-dns">
+set interfaces sstpc &lt;interface&gt; no-peer-dns</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-no-peer-dns" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает установку объявленных серверов DNS в локальной системе.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-server-address">
+set interfaces sstpc &lt;interface&gt; server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает адрес удалённого сервера SSTP для клиентского подключения.</strong></p>
+<p>Адрес может быть IP-адресом или <abbr title="Fully Qualified Domain Name">FQDN</abbr>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-ip-adjust-mss-mss-clamp-mss-to-pmtu">
+set interfaces sstpc &lt;interface&gt; ip adjust-mss &lt;mss | clamp-mss-to-pmtu&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-ip-adjust-mss-mss-clamp-mss-to-pmtu" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает</strong> <abbr title="Maximum Segment Size">MSS</abbr><strong>, объявляемый в исходящих пакетах TCP SYN на указанном интерфейсе.</strong></p>
+<p>Ограничивая значение MSS в пакетах TCP SYN, вы указываете удалённой стороне не отправлять пакеты больше указанного размера. Это помогает предотвратить проблемы с соединением при сбое <abbr title="Path MTU Discovery">PMTUD</abbr>.</p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mss</span></code>: Задаёт MSS конкретным значением в байтах.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clamp-mss-to-pmtu</span></code>: Задаёт MSS как MTU интерфейса минус 40 байт для трафика IPv4 (20 байт на заголовок IPv4 и 20 байт на заголовок TCP). Этот параметр рекомендуется, чтобы автоматически задавать правильное значение.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Представленная в VyOS 1.4, эта команда заменяет прежний синтаксис <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">options</span> <span class="pre">interface</span> <span class="pre">&lt;name&gt;</span> <span class="pre">adjust-mss</span> <span class="pre">&lt;value&gt;</span></code>.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-ip-disable-forwarding">
+set interfaces sstpc &lt;interface&gt; ip disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-ip-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает поведение интерфейса как хоста или маршрутизатора.</strong></p>
+<p>Если настроено, интерфейс переключается в режим хоста, и пересылка IPv4 на нём отключается.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-sstpc-interface-ip-source-validation-strict-loose-disable">
+set interfaces sstpc &lt;interface&gt; ip source-validation &lt;strict | loose | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-sstpc-interface-ip-source-validation-strict-loose-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает проверку IP-адреса источника с помощью</strong> <abbr title="Reverse Path Forwarding">RPF</abbr> <strong>на этом интерфейсе, как указано в</strong> <span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3704.html"><strong>RFC 3704</strong></a>.</p>
+<p>Доступны следующие параметры:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code>: IP-адрес источника каждого входящего пакета проверяется по <abbr title="Forwarding Information Base">FIB</abbr>. Если интерфейс не является лучшим маршрутом обратно к этому источнику, проверка не проходит, и пакет отбрасывается.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loose</span></code>: IP-адрес источника каждого входящего пакета проверяется по <abbr title="Forwarding Information Base">FIB</abbr>. Если IP-адрес источника недостижим ни через один интерфейс, проверка не проходит.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Проверка IP-адреса источника не выполняется. Принимаются все входящие пакеты.</p></li>
+</ul>
+<p><span class="target" id="index-5"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3704.html"><strong>RFC 3704</strong></a> рекомендует включать режим <code class="docutils literal notranslate"><span class="pre">strict</span></code> для предотвращения подмены IP-адресов, например при атаках DDoS. Для асимметричной или иной сложной маршрутизации используйте режим <code class="docutils literal notranslate"><span class="pre">loose</span></code>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-interfaces-sstpc-interface">
+show interfaces sstpc &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-interfaces-sstpc-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает подробную информацию об указанном интерфейсе.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show interfaces sstpc sstpc10
+sstpc10: &lt;POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP&gt; mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 3
+    link/ppp
+    inet 192.0.2.5 peer 192.0.2.254/32 scope global sstpc10
+       valid_lft forever preferred_lft forever
+    inet6 fe80::fd53:c7ff:fe8b:144f/64 scope link
+       valid_lft forever preferred_lft forever
+
+    RX:  bytes  packets  errors  dropped  overrun       mcast
+           215        9       0        0        0           0
+    TX:  bytes  packets  errors  dropped  carrier  collisions
+           539       14       0        0        0           0
+</pre></div>
+</div>
+</div>
+</div>
+<section id="connect-disconnect">
+<h3>Подключение и отключение<a class="headerlink" href="#connect-disconnect" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-disconnect-interface-interface">
+disconnect interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-disconnect-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отключает указанный интерфейс.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-connect-interface-interface">
+connect interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-connect-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Инициирует сессию на указанном интерфейсе.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reconnect-interface-interface">
+reconnect interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reconnect-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Переподключает указанный интерфейс. Интерфейс отключается и подключается снова одной операцией, которая выполняется отдельно от текущего сеанса CLI, поэтому команду можно безопасно отдать через тот самый интерфейс, который переподключается. Ход выполнения записывается в журнал.</p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="pseudo-ethernet.html" class="btn btn-neutral float-left" title="MACVLAN (псевдо-Ethernet)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="tunnel.html" class="btn btn-neutral float-right" title="Туннель" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

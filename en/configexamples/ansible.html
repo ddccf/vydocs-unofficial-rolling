@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ansible example &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/ansible.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5696f948"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="copyright" title="Copyright" href="../copyright.html" />
+    <link rel="next" title="Policy-based Site-to-Site VPN IPsec between VyOS and Cisco" href="ipsec-cisco-policy-based.html" />
+    <link rel="prev" title="NMP example" href="nmp.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Configuration Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Configuration Blueprints</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="firewall.html">Firewall Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 unnumbered with extended nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF unnumbered with ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Route-Based Site-to-Site VPN to Azure (BGP over IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Route-Based Redundant Site-to-Site VPN to Azure (BGP over IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Route-Based Site-to-Site VPN to Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ha.html">High Availability Walkthrough</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wan-load-balancing.html">WAN Load Balancer examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pppoe-ipv6-basic.html">PPPoE IPv6 Basic Setup for Home Network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN for Hub-and-Spoke connectivity with VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE over L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inter-vrf-routing-vrf-lite.html">Inter-VRF Routing over VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN Dual HUB Dual Cloud</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">QoS example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Segment-routing IS-IS example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">NMP example</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Ansible example</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#setting-up-ansible-on-a-server-running-the-debian-operating-system">Setting up Ansible on a server running the Debian operating system.</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-ansible">Install Ansible:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#install-paramiko">Install Paramiko:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-the-version">Check the version:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#basic-configuration-of-ansible-cfg">Basic configuration of ansible.cfg:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#add-all-the-vyos-hosts">Add all the VyOS hosts:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#add-general-variables">Add general variables:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#add-a-simple-playbook-with-the-tasks-for-each-router">Add a simple playbook with the tasks for each router:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#start-the-playbook">Start the playbook:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#check-the-result-on-the-vyos10-router">Check the result on the vyos10 router:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-simple-way-without-configuring-the-hostname-one-task-for-all-routers">The simple way without configuring the hostname (one task for all routers):</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#backups-with-the-vyos-blueprints-collection">Backups with the vyos.blueprints collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#upgrades-with-the-vyos-blueprints-collection">Upgrades with the vyos.blueprints collection</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Policy-based Site-to-Site VPN IPsec between VyOS and Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Route-based Site-to-Site VPN IPsec between VyOS and Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Route-based Site-to-Site VPN IPsec between VyOS and Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Policy-Based Site-to-Site VPN and Firewall Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">Site-to-Site IPSec VPN to Cisco using FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Configuration Blueprints (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Configuration Blueprints</a></li>
+      <li class="breadcrumb-item active">Ansible example</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/ansible.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ansible-example">
+<span id="examples-ansible"></span><h1>Ansible example<a class="headerlink" href="#ansible-example" title="Link to this heading"></a></h1>
+<section id="setting-up-ansible-on-a-server-running-the-debian-operating-system">
+<h2>Setting up Ansible on a server running the Debian operating system.<a class="headerlink" href="#setting-up-ansible-on-a-server-running-the-debian-operating-system" title="Link to this heading"></a></h2>
+<p>In this example, we will set up a simple use of Ansible to configure
+multiple VyOS routers.
+We have four pre-configured routers with this configuration:</p>
+<p>Using the general schema for example:</p>
+<a class="reference internal image-reference" href="../images/ansible.webp"><img alt="Network Topology Diagram" class="align-center" src="../images/ansible.webp" style="width: 80%;" /></a>
+<p>We have four pre-configured routers with this configuration:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address dhcp
+set service ssh
+commit
+save
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>vyos7 - 192.0.2.105</p></li>
+<li><p>vyos8 - 192.0.2.106</p></li>
+<li><p>vyos9 - 192.0.2.107</p></li>
+<li><p>vyos10 - 192.0.2.108</p></li>
+</ul>
+</section>
+<section id="install-ansible">
+<h2>Install Ansible:<a class="headerlink" href="#install-ansible" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># apt-get install ansible
+Do you want to continue? [Y/n] y
+</pre></div>
+</div>
+</section>
+<section id="install-paramiko">
+<h2>Install Paramiko:<a class="headerlink" href="#install-paramiko" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#apt-get install -y python3-paramiko
+</pre></div>
+</div>
+</section>
+<section id="check-the-version">
+<h2>Check the version:<a class="headerlink" href="#check-the-version" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible --version
+ansible 2.10.8
+config file = None
+configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+ansible python module location = /usr/lib/python3/dist-packages/ansible
+executable location = /usr/bin/ansible
+python version = 3.9.2 (default, Feb 28 2021, 17:03:44) [GCC 10.2.1 20210110]
+</pre></div>
+</div>
+</section>
+<section id="basic-configuration-of-ansible-cfg">
+<h2>Basic configuration of ansible.cfg:<a class="headerlink" href="#basic-configuration-of-ansible-cfg" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># nano /root/ansible.cfg
+[defaults]
+host_key_checking = no
+</pre></div>
+</div>
+</section>
+<section id="add-all-the-vyos-hosts">
+<h2>Add all the VyOS hosts:<a class="headerlink" href="#add-all-the-vyos-hosts" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># nano /root/hosts
+[vyos_hosts]
+vyos7 ansible_ssh_host=192.0.2.105
+vyos8 ansible_ssh_host=192.0.2.106
+vyos9 ansible_ssh_host=192.0.2.107
+vyos10 ansible_ssh_host=192.0.2.108
+</pre></div>
+</div>
+</section>
+<section id="add-general-variables">
+<h2>Add general variables:<a class="headerlink" href="#add-general-variables" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># mkdir /root/group_vars/
+# nano /root/group_vars/vyos_hosts
+ansible_python_interpreter: /usr/bin/python3
+ansible_network_os: vyos
+ansible_connection: network_cli
+ansible_user: vyos
+ansible_ssh_pass: vyos
+</pre></div>
+</div>
+</section>
+<section id="add-a-simple-playbook-with-the-tasks-for-each-router">
+<h2>Add a simple playbook with the tasks for each router:<a class="headerlink" href="#add-a-simple-playbook-with-the-tasks-for-each-router" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># nano /root/main.yml
+
+---
+- hosts: vyos_hosts
+  gather_facts: 'no'
+  tasks:
+    - name: Configure general settings for the vyos hosts group
+      vyos_config:
+        lines:
+        - set system name-server 192.0.2.1
+        - set interfaces ethernet eth0 description '#WAN#'
+        - set interfaces ethernet eth1 description '#LAN#'
+        - set interfaces ethernet eth2 disable
+        - set interfaces ethernet eth3 disable
+        - set system host-name {{ inventory_hostname }}
+        save: true
+</pre></div>
+</div>
+</section>
+<section id="start-the-playbook">
+<h2>Start the playbook:<a class="headerlink" href="#start-the-playbook" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ansible-playbook -i hosts main.yml
+PLAY [vyos_hosts] **************************************************************
+
+TASK [Configure general settings for the vyos hosts group] *********************
+ok: [vyos9]
+ok: [vyos10]
+ok: [vyos7]
+ok: [vyos8]
+
+PLAY RECAP *********************************************************************
+vyos10                     : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos7                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos8                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos9                      : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+</pre></div>
+</div>
+</section>
+<section id="check-the-result-on-the-vyos10-router">
+<h2>Check the result on the vyos10 router:<a class="headerlink" href="#check-the-result-on-the-vyos10-router" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos10:~$ show interfaces
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+eth0             192.0.2.108/24                    u/u  WAN
+eth1             -                                 u/u  LAN
+eth2             -                                 A/D
+eth3             -                                 A/D
+lo               127.0.0.1/8                       u/u
+                ::1/128
+
+vyos@vyos10:~$ sh configuration commands | grep 192.0.2.1
+set system name-server '192.0.2.1'
+</pre></div>
+</div>
+</section>
+<section id="the-simple-way-without-configuring-the-hostname-one-task-for-all-routers">
+<h2>The simple way without configuring the hostname (one task for all routers):<a class="headerlink" href="#the-simple-way-without-configuring-the-hostname-one-task-for-all-routers" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># nano /root/hosts_v2
+[vyos_hosts_group]
+vyos7 ansible_ssh_host=192.0.2.105
+vyos8 ansible_ssh_host=192.0.2.106
+vyos9 ansible_ssh_host=192.0.2.107
+vyos10 ansible_ssh_host=192.0.2.108
+[vyos_hosts_group:vars]
+ansible_python_interpreter=/usr/bin/python3
+ansible_user=vyos
+ansible_ssh_pass=vyos
+ansible_network_os=vyos
+ansible_connection=network_cli
+
+# nano /root/main_v2.yml
+---
+- hosts: vyos_hosts_group
+  connection: network_cli
+  gather_facts: 'no'
+  tasks:
+    - name: Configure remote vyos_hosts_group
+      vyos_config:
+        lines:
+        - set system name-server 192.0.2.1
+        - set interfaces ethernet eth0 description WAN
+        - set interfaces ethernet eth1 description LAN
+        - set interfaces ethernet eth2 disable
+        - set interfaces ethernet eth3 disable
+        save: true
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-playbook -i hosts_v2 main_v2.yml
+
+PLAY [vyos_hosts_group] ********************************************************
+
+TASK [Configure remote vyos_hosts_group] ***************************************
+ok: [vyos8]
+ok: [vyos7]
+ok: [vyos9]
+ok: [vyos10]
+
+PLAY RECAP *********************************************************************
+vyos10                     : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos7                      : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos8                      : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+vyos9                      : ok=1    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+</pre></div>
+</div>
+</section>
+<section id="backups-with-the-vyos-blueprints-collection">
+<h2>Backups with the vyos.blueprints collection<a class="headerlink" href="#backups-with-the-vyos-blueprints-collection" title="Link to this heading"></a></h2>
+<p>Regular configuration backups of many routers are a common task. Instead of
+writing the playbook yourself, you can use the ready-made, tested roles of the
+<a class="reference external" href="https://github.com/vyos/vyos.blueprints">vyos.blueprints</a> collection. They
+work with the inventory and variables created above.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>vyos.blueprints and the vyos.vyos collection it builds on need <strong>ansible-core
+2.16 or newer</strong>. The Ansible packages of older Debian releases are too old;
+install a current version with pip, for example in a virtual environment,
+together with <code class="docutils literal notranslate"><span class="pre">ansible-pylibssh</span></code>, the SSH library Ansible uses for network
+devices:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>python3 -m venv /root/ansible-venv
+. /root/ansible-venv/bin/activate
+pip install ansible-core ansible-pylibssh
+</pre></div>
+</div>
+</div>
+<p>Install the collection on the Ansible control node. Until its first release is
+published on Ansible Galaxy, install it from GitHub:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-galaxy collection install git+https://github.com/vyos/vyos.blueprints.git
+</pre></div>
+</div>
+<p>Back up every router of the inventory with one command, run from <code class="docutils literal notranslate"><span class="pre">/root</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-playbook vyos.blueprints.backup -i hosts
+</pre></div>
+</div>
+<p>For each router, this creates three files with the same timestamp in
+<code class="docutils literal notranslate"><span class="pre">/root/backups/&lt;router&gt;/</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;router&gt;_&lt;timestamp&gt;.cfg</span></code>: the configuration as shown by <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">configuration</span></code>; this is the file to restore from</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;router&gt;_&lt;timestamp&gt;.set</span></code>: the same configuration as <code class="docutils literal notranslate"><span class="pre">set</span></code> commands, for
+reading and comparing</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;router&gt;_&lt;timestamp&gt;.json</span></code>: the VyOS version, model and serial number of
+the router</p></li>
+</ul>
+<p>The newest 10 backups per router are kept; older ones are removed. To change
+the location or the number of backups kept:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-playbook vyos.blueprints.backup -i hosts -e backup_root=/srv/vyos-backups -e backup_keep=30
+</pre></div>
+</div>
+<p>To back up only some routers, name a group or a host of the inventory:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-playbook vyos.blueprints.backup -i hosts -e vyos_backup_hosts=vyos9
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Backups contain password hashes and keys. The files are created readable only
+by their owner; keep the backup directory protected as well.</p>
+</div>
+</section>
+<section id="upgrades-with-the-vyos-blueprints-collection">
+<h2>Upgrades with the vyos.blueprints collection<a class="headerlink" href="#upgrades-with-the-vyos-blueprints-collection" title="Link to this heading"></a></h2>
+<p>The same collection upgrades routers to a new VyOS image, one router at a
+time:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># ansible-playbook vyos.blueprints.upgrade -i hosts \
+    -e upgrade_image_url=https://example.com/vyos-1.5.1-generic-amd64.iso \
+    -e upgrade_expected_version=1.5.1
+</pre></div>
+</div>
+<p>Replace the URL with the location of your VyOS ISO image, and keep the image’s
+signature file (<code class="docutils literal notranslate"><span class="pre">.minisig</span></code>) next to it: the signature is checked with the keys
+VyOS ships before anything is installed, and the upgrade stops if it is missing
+or not valid. To install an image without a signature anyway, add
+<code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">upgrade_allow_unsigned=true</span></code>. Each router downloads the image itself and
+needs about 1 GB of free disk space for it.</p>
+<p>For each router, one at a time, the playbook:</p>
+<ol class="arabic simple">
+<li><p>skips the router if it already runs the expected version</p></li>
+<li><p>backs up its configuration, as described above</p></li>
+<li><p>downloads the image and checks its signature</p></li>
+<li><p>installs the new image and makes it the default boot image</p></li>
+<li><p>reboots the router and waits until it is back</p></li>
+<li><p>checks that it runs the new version</p></li>
+</ol>
+<p>If a router fails at any step, the upgrade stops before the next router is
+touched, so a bad image never reaches the whole network. Because routers that
+are already upgraded are skipped, run the same command again after fixing the
+problem.</p>
+<p>To upgrade only some routers, add <code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">vyos_upgrade_hosts=&lt;group</span> <span class="pre">or</span> <span class="pre">host&gt;</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Try the upgrade on a lab router, or a single router of the network, before
+running it on many: a new VyOS image can change behaviour, and the playbook
+upgrades one router after the other.</p>
+</div>
+<p>In the next chapter of the example, we’ll use Ansible with jinja2
+templates and variables.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="nmp.html" class="btn btn-neutral float-left" title="NMP example" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ipsec-cisco-policy-based.html" class="btn btn-neutral float-right" title="Policy-based Site-to-Site VPN IPsec between VyOS and Cisco" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

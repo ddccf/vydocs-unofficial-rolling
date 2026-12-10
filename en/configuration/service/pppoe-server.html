@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The PPPoE server terminates PPPoE sessions from subscribers, authenticates them locally or via RADIUS, assigns IPv4 and IPv6 addresses, and enforces per-subscriber bandwidth limits. " name="description" />
+<meta content="pppoe-server, pppoe, radius, ppp, coa, prefix-delegation, vlan" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPPoE server &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/pppoe-server.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="Router Advertisements" href="router-advert.html" />
+    <link rel="prev" title="NTP" href="ntp.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Protocols</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Service</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Console server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">DHCP relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">DHCP Server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Dynamic DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Event handler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">IPoE server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">mDNS repeater</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">PPPoE server</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#radius-authentication">RADIUS authentication</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#automatic-vlan-creation">Automatic VLAN creation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bandwidth-shaping">Bandwidth shaping</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#load-balancing">Load balancing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-address-assignment">IPv6 address assignment</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripting">Scripting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id3">Advanced options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Operation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Router Advertisements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">TFTP server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Webproxy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Service</a></li>
+      <li class="breadcrumb-item active">PPPoE server</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/pppoe-server.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pppoe-server">
+<span id="id1"></span><h1>PPPoE server<a class="headerlink" href="#pppoe-server" title="Link to this heading"></a></h1>
+<p>Defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2516">RFC 2516</a>, the
+<abbr title="Point-to-Point Protocol over Ethernet">PPPoE</abbr> server accepts
+PPPoE sessions from subscribers connected over an Ethernet network
+and acts as the provider-side endpoint of each session. Service
+providers use the PPPoE server to authenticate individual
+subscribers, assign them IPv4 and IPv6 addresses, account for their
+traffic, and enforce per-subscriber bandwidth limits.</p>
+<p>The PPPoE server is configured under <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">pppoe-server</span></code>. PPPoE
+sessions are authenticated in one of the following ways: locally, via
+a <abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> server
+as defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865">RFC 2865</a>, or not at
+all.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Commits that change <code class="docutils literal notranslate"><span class="pre">interface</span></code>, <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>,
+<code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">mode</span></code>, <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">protocols</span></code>, any option under <code class="docutils literal notranslate"><span class="pre">authentication</span> <span class="pre">radius</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">ipv6-peer-interface-id</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">ipv6-peer-interface-id-secret</span></code> restart the PPPoE server
+and terminate all active sessions. Adding or removing an interface
+under <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">settings</span> <span class="pre">interface</span></code> or <code class="docutils literal notranslate"><span class="pre">interfaces</span> <span class="pre">vpp</span> <span class="pre">bonding</span></code> has the
+same effect when the PPPoE server listens on that interface or on
+one of its VLANs. All other changes keep active sessions.</p>
+</div>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-access-concentrator-name">
+set service pppoe-server access-concentrator &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-access-concentrator-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the access concentrator name that the PPPoE server
+announces to clients during PPPoE discovery.</strong></p>
+<p>The name may contain letters, digits, hyphens, and underscores.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">vyos-ac</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator PPPoE-AC-01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-mode-local-radius-noauth">
+set service pppoe-server authentication mode &lt;local | radius | noauth&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-mode-local-radius-noauth" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure how the PPPoE server authenticates clients:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">local</span></code>: Clients are authenticated against the locally configured
+usernames and passwords.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">radius</span></code>: Clients are authenticated by the configured RADIUS
+servers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">noauth</span></code>: Authentication is not required to connect.</p></li>
+</ul>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">local</span></code>.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">local</span></code> and <code class="docutils literal notranslate"><span class="pre">noauth</span></code> modes, at least one <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code> or
+<code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code> must be configured. Otherwise, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication mode radius
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-password-password">
+set service pppoe-server authentication local-users username &lt;name&gt; password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Create a locally authenticated PPPoE user with the given password.</strong></p>
+<p>In <code class="docutils literal notranslate"><span class="pre">local</span></code> authentication mode, at least one local user must be
+configured, and every user needs a password. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 password secret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x">
+set service pppoe-server client-ip-pool &lt;name&gt; range &lt;x.x.x.x/x | x.x.x.x-x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ip-pool-name-range-x-x-x-x-x-x-x-x-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an IPv4 address range as part of the named client pool.</strong></p>
+<p>Specify the range either as an IPv4 prefix or as an address range
+whose endpoints lie within a common /24 network. Repeat the command
+to add several ranges to the same pool.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ip-pool PPPOE-POOL range 192.0.2.10-192.0.2.99
+set service pppoe-server client-ip-pool PPPOE-POOL range 198.51.100.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-default-pool-name">
+set service pppoe-server default-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-default-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the client pool from which IPv4 addresses are assigned by
+default.</strong></p>
+<p>A RADIUS-provided address or pool, when present, takes precedence.</p>
+<p>A client pool with this name must be configured under
+<code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>. Otherwise, the commit fails.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">local</span></code> and <code class="docutils literal notranslate"><span class="pre">noauth</span></code> authentication modes, if at least one
+<code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code> is configured but <code class="docutils literal notranslate"><span class="pre">default-pool</span></code> is not set, the
+commit succeeds with a warning.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server default-pool PPPOE-POOL
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface">
+set service pppoe-server interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an interface on which the PPPoE server listens for PPPoE
+clients.</strong></p>
+<p>Repeat the command to listen on several interfaces.</p>
+<p>At least one listen interface must be configured. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-gateway-address-ipv4-address">
+set service pppoe-server gateway-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-gateway-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the local IPv4 address of the PPP interfaces created for
+client sessions.</strong></p>
+<p>For every session, the PPPoE server creates a PPP interface on the
+router, and <code class="docutils literal notranslate"><span class="pre">gateway-address</span></code> becomes its local address. This address
+is also sent to clients as their default gateway.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">gateway-address</span></code> is not set, the commit succeeds with a warning,
+and IPv4 sessions cannot be established.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server gateway-address 192.0.2.254
+</pre></div>
+</div>
+</section>
+<section id="radius-authentication">
+<h2>RADIUS authentication<a class="headerlink" href="#radius-authentication" title="Link to this heading"></a></h2>
+<p>To enable RADIUS-based authentication, the authentication mode needs
+to be changed to <code class="docutils literal notranslate"><span class="pre">radius</span></code>. Existing settings, such as local users,
+remain in the configuration but are not used while the mode is
+<code class="docutils literal notranslate"><span class="pre">radius</span></code>. When the mode is set back to <code class="docutils literal notranslate"><span class="pre">local</span></code>, the PPPoE server uses
+the local users again.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-key-secret">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a RADIUS server by its IPv4 address and the shared
+secret.</strong></p>
+<p>The shared secret authenticates the exchange of queries and replies
+between the router and the RADIUS server
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865">RFC 2865</a>). The same
+secret must be configured on the RADIUS server.</p>
+<p>A single RADIUS server is a single point of failure. Repeat the
+command to configure multiple servers for redundancy.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">radius</span></code> authentication mode, at least one server must be
+configured, and every server needs a shared secret. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some RADIUS servers use an access control list that allows or denies
+queries. Make sure to add your VyOS router to the allowed client
+list.</p>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 key 'first-radius-secret'
+set service pppoe-server authentication radius server 198.51.100.10 key 'second-radius-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-priority-1-255">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; priority &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-priority-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the weight of the specified RADIUS server when the router
+distributes queries across multiple servers.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 priority 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-backup">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; backup</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-backup" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the specified RADIUS server as a backup, used only when
+all other servers have failed.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.10 backup
+</pre></div>
+</div>
+<section id="source-address">
+<h3>Source address<a class="headerlink" href="#source-address" title="Link to this heading"></a></h3>
+<p>By default, the router selects the source address of each RADIUS
+query based on the route to that server. This address may change if
+routing changes. The following command configures a single source
+address for all RADIUS queries.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-source-address-ipv4-address">
+set service pppoe-server authentication radius source-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-source-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the source IPv4 address used in all queries to RADIUS
+servers.</strong></p>
+<p>Use an address configured on one of the router’s interfaces.
+Typically, this is a loopback or dummy interface address.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius source-address 192.0.2.1
+</pre></div>
+</div>
+</section>
+<section id="advanced-options">
+<h3>Advanced options<a class="headerlink" href="#advanced-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-port-1-65535">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the UDP port the router uses to send client
+authentication requests to the specified RADIUS server.</strong></p>
+<p>The default is 1812.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 port 1645
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; acct-port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-acct-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the UDP port to which the router sends accounting
+requests for the specified RADIUS server.</strong></p>
+<p>The default is 1813.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 acct-port 1646
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable-accounting">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; disable-accounting</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable-accounting" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Stop sending accounting requests to the specified RADIUS server.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 disable-accounting
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-fail-time-0-600">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; fail-time &lt;0-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-fail-time-0-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Mark the specified RADIUS server as unavailable for the given time,
+in seconds, after it fails to respond.</strong></p>
+<p>The default is 0.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 fail-time 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable">
+set service pppoe-server authentication radius server &lt;ipv4-address&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-server-ipv4-address-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Disable the specified RADIUS server without removing it from the
+configuration.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius server 198.51.100.9 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-acct-timeout-0-60">
+set service pppoe-server authentication radius acct-timeout &lt;0-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-acct-timeout-0-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the time, in seconds, to wait for a reply to
+Interim-Update accounting packets before terminating the session.</strong></p>
+<p>Setting the value to 0 keeps the session active regardless of
+accounting replies.</p>
+<p>The default is 3.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius acct-timeout 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-accounting-interim-interval-1-3600">
+set service pppoe-server authentication radius accounting-interim-interval &lt;1-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-accounting-interim-interval-1-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interval, in seconds, at which the router sends
+accounting updates for active sessions.</strong></p>
+<p>A RADIUS server may override this interval with the
+Acct-Interim-Interval attribute.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius accounting-interim-interval 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-acct-interim-jitter-1-60">
+set service pppoe-server authentication radius acct-interim-jitter &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-acct-interim-jitter-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the largest random offset, in seconds, applied to the
+accounting update interval.</strong></p>
+<p>Spreading the updates keeps sessions from sending them all at once.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius acct-interim-jitter 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-server-ipv4-address">
+set service pppoe-server authentication radius dynamic-author server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the local IPv4 address on which the router accepts
+<abbr title="Change of Authorization">CoA</abbr> and Disconnect requests from
+the RADIUS server.</strong></p>
+<p>A Disconnect request terminates an active session. A CoA request
+changes the authorization attributes of an active session. Both are
+defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5176">RFC 5176</a>, Dynamic
+Authorization Extensions to RADIUS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">dynamic-author</span> <span class="pre">key</span></code> must also be configured. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author server 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-port-1-65535">
+set service pppoe-server authentication radius dynamic-author port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the UDP port on which the router accepts CoA and
+Disconnect requests.</strong></p>
+<p>The default is 1700.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author port 3799
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-key-secret">
+set service pppoe-server authentication radius dynamic-author key &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-dynamic-author-key-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the shared secret that authenticates incoming CoA and
+Disconnect requests.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius dynamic-author key 'coa-secret'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-max-try-1-20">
+set service pppoe-server authentication radius max-try &lt;1-20&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-max-try-1-20" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum number of attempts to send Access-Request and
+Accounting-Request queries to a RADIUS server.</strong></p>
+<p>The default is 3.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius max-try 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-timeout-1-60">
+set service pppoe-server authentication radius timeout &lt;1-60&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-timeout-1-60" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the time, in seconds, to wait for a reply from a RADIUS
+server.</strong></p>
+<p>The default is 3.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius timeout 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-nas-identifier-identifier">
+set service pppoe-server authentication radius nas-identifier &lt;identifier&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-nas-identifier-identifier" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the value the router sends to RADIUS servers in the
+NAS-Identifier attribute.</strong></p>
+<p>In RADIUS, the router acts as a <abbr title="Network Access Server">NAS</abbr>,
+a device through which clients get access to the network. The RADIUS
+server uses the NAS-Identifier value to identify which NAS originated
+a request. The attribute is defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865#section-5.32">RFC 2865 section 5.32</a>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius nas-identifier pppoe-gw01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-nas-ip-address-ipv4-address">
+set service pppoe-server authentication radius nas-ip-address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-nas-ip-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the IPv4 address the router sends to RADIUS servers in
+the NAS-IP-Address attribute.</strong></p>
+<p>NAS-IP-Address identifies the router to the RADIUS server by IPv4
+address, as NAS-Identifier does by name. The attribute is defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2865#section-5.4">RFC 2865 section 5.4</a>.
+The attribute does not change the source address of RADIUS queries.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius nas-ip-address 192.0.2.1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-include-access-request">
+set service pppoe-server authentication radius message-authenticator include-access-request</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-include-access-request" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Include the RADIUS Message-Authenticator attribute in Access-Request
+packets.</strong> The RADIUS server must support the attribute in requests.
+By default, Access-Request packets do not include the attribute.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-require-access-response">
+set service pppoe-server authentication radius message-authenticator require-access-response</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-message-authenticator-require-access-response" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Require a valid Message-Authenticator attribute in Access-Accept,
+Access-Reject, and Access-Challenge packets.</strong> Configure the RADIUS server to
+include the attribute in its responses.</p>
+<p>By default, responses without Message-Authenticator are accepted after normal
+Response Authenticator validation. If Message-Authenticator is present, it is
+validated whether or not <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code> is
+enabled. When enabled, responses without a valid Message-Authenticator are
+rejected.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code> is enabled without
+<code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code>, a warning is emitted
+because some RADIUS servers may omit the attribute from responses.</p>
+<p>For <a class="reference external" href="https://github.com/advisories/GHSA-3g8x-wqfp-q876">Blast-RADIUS</a>
+mitigation, enable both <code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">include-access-request</span></code> and
+<code class="docutils literal notranslate"><span class="pre">message-authenticator</span> <span class="pre">require-access-response</span></code>. Also configure the RADIUS
+server to require and validate Message-Authenticator in Access-Request packets,
+and to include a valid Message-Authenticator in Access-Accept, Access-Reject,
+and Access-Challenge responses.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-preallocate-vif">
+set service pppoe-server authentication radius preallocate-vif</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-preallocate-vif" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Create the PPP interface of a session before authentication, so
+that the router can send NAS-Port-Id in the Access-Request.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius preallocate-vif
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-called-sid-format-ifname-ifname-mac">
+set service pppoe-server authentication radius called-sid-format &lt;ifname | ifname:mac&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-called-sid-format-ifname-ifname-mac" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the format of the Called-Station-Id attribute the router
+sends to RADIUS servers:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ifname</span></code>: The name of the interface that accepted the request, for
+example <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ifname:mac</span></code>: The interface name and its MAC address, for example
+<code class="docutils literal notranslate"><span class="pre">eth1:00:00:00:00:00:00</span></code>.</p></li>
+</ul>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius called-sid-format ifname:mac
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-attribute-attribute">
+set service pppoe-server authentication radius rate-limit attribute &lt;attribute&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-attribute-attribute" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure which RADIUS attribute carries the rate information.</strong></p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">Filter-Id</span></code>. When using a custom attribute, define it
+in the RADIUS dictionaries of both the RADIUS server and the router.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit attribute Mikrotik-Rate-Limit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-enable">
+set service pppoe-server authentication radius rate-limit enable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Enable bandwidth shaping of client sessions based on rate
+information received from the RADIUS server.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-vendor-vendor">
+set service pppoe-server authentication radius rate-limit vendor &lt;vendor&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-vendor-vendor" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the RADIUS vendor whose vendor-specific attribute carries
+the rate information.</strong></p>
+<p>Use a vendor name that exists in the RADIUS dictionaries in
+<code class="docutils literal notranslate"><span class="pre">/usr/share/accel-ppp/radius</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit vendor Mikrotik
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-multiplier-0-001-1000">
+set service pppoe-server authentication radius rate-limit multiplier &lt;0.001-1000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-radius-rate-limit-multiplier-0-001-1000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the factor by which the router multiplies the rate
+received from the RADIUS server.</strong></p>
+<p>Use this option when the RADIUS server sends rates in a unit other
+than kbit/s.</p>
+<p>The default is 1.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit multiplier 0.001
+</pre></div>
+</div>
+</section>
+<section id="radius-attributes">
+<h3>RADIUS attributes<a class="headerlink" href="#radius-attributes" title="Link to this heading"></a></h3>
+<p>When included in a RADIUS reply, the attributes below determine the
+client’s IP address and prefix assignment, taking precedence over the
+corresponding CLI configuration. If an attribute is omitted, the CLI
+configuration applies.</p>
+<p>The following table outlines the allocation behaviors for different
+RADIUS attributes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>RADIUS attribute</p></th>
+<th class="head"><p>Allocation behavior with the RADIUS attribute</p></th>
+<th class="head"><p>Allocation behavior without the RADIUS attribute</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-IP-Address</span></code></p></td>
+<td><p>The IPv4 address carried in the attribute is assigned directly to the client. Example: <code class="docutils literal notranslate"><span class="pre">192.0.2.50</span></code></p></td>
+<td><p>IPv4 address assigned from the pool set as <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> from <code class="docutils literal notranslate"><span class="pre">PPPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Framed-Pool</span></code></p></td>
+<td><p>IPv4 address assigned from a pool named by the attribute value and defined with <code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">198.51.100.20</span></code> from <code class="docutils literal notranslate"><span class="pre">PREMIUM-V4</span></code></p></td>
+<td><p>IPv4 address assigned from the pool set as <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">192.0.2.15</span></code> from <code class="docutils literal notranslate"><span class="pre">PPPOE-POOL</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code></p></td>
+<td><p>IPv6 network assigned from the prefix ranges of a pool named by the attribute value and defined with <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa:20::/64</span></code> from the prefix <code class="docutils literal notranslate"><span class="pre">2001:db8:aaaa::/48</span></code> of <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>IPv6 network assigned from the pool set as <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">2001:db8:8002:20::/64</span></code> from <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code></p></td>
+<td><p>Delegated prefix assigned from the delegate ranges of a pool named by the attribute value and defined with <code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb:100::/56</span></code> from the delegate <code class="docutils literal notranslate"><span class="pre">2001:db8:bbbb::/48</span></code> of <code class="docutils literal notranslate"><span class="pre">PREMIUM-V6</span></code></p></td>
+<td><p>Delegated prefix assigned from the pool set as <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code>. Example: <code class="docutils literal notranslate"><span class="pre">2001:db8:8003::/56</span></code> from <code class="docutils literal notranslate"><span class="pre">IPV6-POOL</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">Stateful-IPv6-Address-Pool</span></code> and <code class="docutils literal notranslate"><span class="pre">Delegated-IPv6-Prefix-Pool</span></code> are
+defined in
+<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6911">RFC 6911</a>. If your
+RADIUS server does not already define them, add them to its RADIUS
+dictionary using the definitions from the
+<a class="reference external" href="https://github.com/accel-ppp/accel-ppp/blob/master/accel-pppd/radius/dict/dictionary.rfc6911">accel-ppp RFC 6911 dictionary</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A session can be placed into a
+<abbr title="Virtual Routing and Forwarding">VRF</abbr> via the RADIUS
+Access-Accept packet, or moved to another VRF via a CoA request,
+using the <code class="docutils literal notranslate"><span class="pre">Accel-VRF-Name</span></code> attribute. It is a vendor-specific
+ACCEL-PPP attribute. Define it on your RADIUS server.</p>
+</div>
+</section>
+<section id="rename-client-s-session-interfaces">
+<h3>Rename client’s session interfaces<a class="headerlink" href="#rename-client-s-session-interfaces" title="Link to this heading"></a></h3>
+<p>If the RADIUS server sends the <code class="docutils literal notranslate"><span class="pre">NAS-Port-Id</span></code> attribute, the router
+renames the client’s session interface to the attribute value.</p>
+<p>The value of the <code class="docutils literal notranslate"><span class="pre">NAS-Port-Id</span></code> attribute must be shorter than 16
+characters. If it is 16 characters or longer, the router cannot
+rename the interface and terminates the session.</p>
+</section>
+</section>
+<section id="automatic-vlan-creation">
+<h2>Automatic VLAN creation<a class="headerlink" href="#automatic-vlan-creation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-vlan-1-4094-start-end">
+set service pppoe-server interface &lt;interface&gt; vlan &lt;1-4094 | start-end&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-vlan-1-4094-start-end" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the VLANs of the specified interface on which the PPPoE
+server serves clients.</strong></p>
+<p>Specify either a single VLAN ID or a range in the form <code class="docutils literal notranslate"><span class="pre">start-end</span></code>,
+for example <code class="docutils literal notranslate"><span class="pre">500-1000</span></code>. Repeat the command to combine several IDs and
+ranges on the same interface.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan 500-1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-combined">
+set service pppoe-server interface &lt;interface&gt; combined</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-combined" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Serve clients on the base interface in addition to the VLANs
+configured with <code class="docutils literal notranslate"><span class="pre">vlan</span></code>.</strong></p>
+<p>Without this option, an interface with <code class="docutils literal notranslate"><span class="pre">vlan</span></code> serves clients only on
+those VLANs.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 combined
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-interface-interface-vlan-mon">
+set service pppoe-server interface &lt;interface&gt; vlan-mon</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-interface-interface-vlan-mon" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Automatically create VLAN interfaces on the specified interface when
+traffic arrives on the VLANs configured with <code class="docutils literal notranslate"><span class="pre">vlan</span></code>.</strong></p>
+<p>The PPPoE server removes a created VLAN interface after 60 seconds
+without traffic.</p>
+<p><code class="docutils literal notranslate"><span class="pre">vlan</span></code> must be configured on the same interface. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan-mon
+</pre></div>
+</div>
+</section>
+<section id="bandwidth-shaping">
+<h2>Bandwidth shaping<a class="headerlink" href="#bandwidth-shaping" title="Link to this heading"></a></h2>
+<p>Bandwidth rate limits can be set for local users or via RADIUS
+attributes.</p>
+<section id="local-rate-limits">
+<h3>Local rate limits<a class="headerlink" href="#local-rate-limits" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-download-1-10000000">
+set service pppoe-server authentication local-users username &lt;name&gt; rate-limit download &lt;1-10000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-download-1-10000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Limit the download bandwidth of the specified user, in kbit/s.</strong></p>
+<p>Both <code class="docutils literal notranslate"><span class="pre">download</span></code> and <code class="docutils literal notranslate"><span class="pre">upload</span></code> must be configured. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 rate-limit download 20480
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-upload-1-10000000">
+set service pppoe-server authentication local-users username &lt;name&gt; rate-limit upload &lt;1-10000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-rate-limit-upload-1-10000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Limit the upload bandwidth of the specified user, in kbit/s.</strong></p>
+<p>Both <code class="docutils literal notranslate"><span class="pre">download</span></code> and <code class="docutils literal notranslate"><span class="pre">upload</span></code> must be configured. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 rate-limit upload 10240
+</pre></div>
+</div>
+</section>
+<section id="radius-rate-limits">
+<h3>RADIUS rate limits<a class="headerlink" href="#radius-rate-limits" title="Link to this heading"></a></h3>
+<p>By default, the rate information is taken from the <code class="docutils literal notranslate"><span class="pre">Filter-Id</span></code>
+attribute. Configure it on the RADIUS server in the form
+<code class="docutils literal notranslate"><span class="pre">Filter-Id=2000/3000</span></code>, where 2000 is the downstream rate and 3000 the
+upstream rate, both in kbit/s.</p>
+<p>The following command enables bandwidth shaping based on the rate
+information received from the RADIUS server:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication radius rate-limit enable
+</pre></div>
+</div>
+</section>
+</section>
+<section id="load-balancing">
+<h2>Load balancing<a class="headerlink" href="#load-balancing" title="Link to this heading"></a></h2>
+<p>Delaying <abbr title="PPPoE Active Discovery Offer">PADO</abbr> replies balances
+sessions across PPPoE servers. Clients usually connect to the server
+that answers first, so a longer delay steers new clients toward other
+servers.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-pado-delay-1-999999">
+set service pppoe-server pado-delay &lt;1-999999&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-pado-delay-1-999999" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Delay PADO replies by the given number of milliseconds while the
+number of active sessions stays below every count configured with
+<code class="docutils literal notranslate"><span class="pre">sessions</span></code>.</strong></p>
+<p>By default, PADO replies are not delayed. Only one delay may be
+configured without <code class="docutils literal notranslate"><span class="pre">sessions</span></code>, and its value cannot be <code class="docutils literal notranslate"><span class="pre">disable</span></code>.
+Otherwise, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-pado-delay-1-999999-disable-sessions-1-999999">
+set service pppoe-server pado-delay &lt;1-999999 | disable&gt; sessions &lt;1-999999&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-pado-delay-1-999999-disable-sessions-1-999999" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Delay PADO replies by the given number of milliseconds once the
+number of active sessions reaches the given count.</strong></p>
+<p>The value <code class="docutils literal notranslate"><span class="pre">disable</span></code> stops the PPPoE server from accepting new
+connections at that session count.</p>
+<p>Repeat the command with a different delay to configure several
+thresholds.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">disable</span></code> is used, it must be configured for the highest session
+count of all delays. Otherwise, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 50 sessions 500
+set service pppoe-server pado-delay disable sessions 1000
+</pre></div>
+</div>
+</section>
+<section id="ipv6-address-assignment">
+<h2>IPv6 address assignment<a class="headerlink" href="#ipv6-address-assignment" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-require-prefer-allow-deny">
+set service pppoe-server ppp-options ipv6 &lt;require | prefer | allow | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-require-prefer-allow-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure whether the PPPoE server negotiates IPv6 with clients:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: Requires IPv6 negotiation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: Asks the client for IPv6 negotiation. Does not fail if
+the client rejects it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow</span></code>: Negotiates IPv6 only if the client requests it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: Does not negotiate IPv6.</p></li>
+</ul>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">deny</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6 allow
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-prefix-ipv6net-mask-48-128">
+set service pppoe-server client-ipv6-pool &lt;name&gt; prefix &lt;ipv6net&gt; mask &lt;48-128&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-prefix-ipv6net-mask-48-128" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an IPv6 prefix as part of the named client pool.</strong></p>
+<p>From this prefix, each client is assigned an individual network of
+the configured <code class="docutils literal notranslate"><span class="pre">mask</span></code> length. The client forms its address inside
+that network.</p>
+<p>Repeat the command to add several prefixes to the same pool.</p>
+<p>The default mask is 64.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ipv6-pool IPV6-POOL prefix 2001:db8:8002::/48 mask 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-delegate-ipv6net-delegation-prefix-32-64">
+set service pppoe-server client-ipv6-pool &lt;name&gt; delegate &lt;ipv6net&gt; delegation-prefix &lt;32-64&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ipv6-pool-name-delegate-ipv6net-delegation-prefix-32-64" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure an IPv6 prefix from which the named pool delegates
+prefixes of the configured <code class="docutils literal notranslate"><span class="pre">delegation-prefix</span></code> length to clients via
+DHCPv6 prefix delegation
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3633">RFC 3633</a>).</strong></p>
+<p>Repeat the command to add several prefixes to the same pool.</p>
+<p>The same pool must also have a <code class="docutils literal notranslate"><span class="pre">prefix</span></code> configured with
+<code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span> <span class="pre">&lt;name&gt;</span> <span class="pre">prefix</span></code>. Otherwise, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ipv6-pool IPV6-POOL prefix 2001:db8:8002::/48 mask 64
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate 2001:db8:8003::/48 delegation-prefix 56
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-default-ipv6-pool-name">
+set service pppoe-server default-ipv6-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-default-ipv6-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the client pool from which IPv6 addresses and delegated
+prefixes are assigned by default.</strong></p>
+<p>A RADIUS-provided pool, when present, takes precedence.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">local</span></code> and <code class="docutils literal notranslate"><span class="pre">noauth</span></code> authentication modes, if at least one
+<code class="docutils literal notranslate"><span class="pre">client-ipv6-pool</span></code> is configured but <code class="docutils literal notranslate"><span class="pre">default-ipv6-pool</span></code> is not set,
+the commit succeeds with a warning.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server default-ipv6-pool IPV6-POOL
+</pre></div>
+</div>
+<section id="id2">
+<h3>Advanced options<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-accept-peer-interface-id">
+set service pppoe-server ppp-options ipv6-accept-peer-interface-id</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-accept-peer-interface-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Accept the interface identifier that the client proposes for its own
+side of the session during IPv6 negotiation
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5072">RFC 5072</a>).</strong></p>
+<p>By default, the router does not accept it and uses the identifier
+from <code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id</span></code> instead.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-accept-peer-interface-id
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-interface-id-x-x-x-x-random">
+set service pppoe-server ppp-options ipv6-interface-id &lt;x:x:x:x | random&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-interface-id-x-x-x-x-random" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interface identifier used on the router’s side of
+client sessions:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x:x:x:x</span></code>: Use the given fixed interface identifier.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span></code>: Use a random interface identifier.</p></li>
+</ul>
+<p>By default, a fixed interface identifier is used.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-interface-id random
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-x-x-x-x-random-ipv4-addr-calling-sid">
+set service pppoe-server ppp-options ipv6-peer-interface-id &lt;x:x:x:x | random | ipv4-addr | calling-sid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-x-x-x-x-random-ipv4-addr-calling-sid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interface identifier used on the client’s side of
+sessions:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x:x:x:x</span></code>: Use the given fixed interface identifier.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">random</span></code>: Use a random interface identifier.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv4-addr</span></code>: Derive the interface identifier from the client’s IPv4
+address, for example <code class="docutils literal notranslate"><span class="pre">192:168:0:1</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">calling-sid</span></code>: Derive the interface identifier from the client’s
+calling station ID. With <code class="docutils literal notranslate"><span class="pre">calling-sid</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id-secret</span></code> must also be configured. Otherwise,
+the commit fails.</p></li>
+</ul>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-peer-interface-id calling-sid
+set service pppoe-server ppp-options ipv6-peer-interface-id-secret 'ChangeMeToARandomKey1234'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-secret-secret">
+set service pppoe-server ppp-options ipv6-peer-interface-id-secret &lt;secret&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv6-peer-interface-id-secret-secret" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the secret key used to derive client interface identifiers
+when <code class="docutils literal notranslate"><span class="pre">ipv6-peer-interface-id</span></code> is set to <code class="docutils literal notranslate"><span class="pre">calling-sid</span></code>.</strong></p>
+<p>The secret must be 16 to 128 characters long. It may contain ASCII
+letters, digits, and symbols, but not spaces.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6-peer-interface-id-secret 'ChangeMeToARandomKey1234'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="scripting">
+<h2>Scripting<a class="headerlink" href="#scripting" title="Link to this heading"></a></h2>
+<p>Store scripts under <code class="docutils literal notranslate"><span class="pre">/config</span></code> so that they are migrated to a new
+image when the system is upgraded.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-change-path">
+set service pppoe-server extended-scripts on-change &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-change-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a script to run when the router changes a session
+interface upon a RADIUS CoA request.</strong></p>
+<p>The script file must exist and be executable. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-change /config/scripts/pppoe-change.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-down-path">
+set service pppoe-server extended-scripts on-down &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-down-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a script to run when a client session is about to
+terminate.</strong></p>
+<p>The script file must exist and be executable. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-down /config/scripts/pppoe-down.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-pre-up-path">
+set service pppoe-server extended-scripts on-pre-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-pre-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a script to run before the PPP interface of a client
+session comes up.</strong></p>
+<p>The script file must exist and be executable. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-pre-up /config/scripts/pppoe-pre-up.sh
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-extended-scripts-on-up-path">
+set service pppoe-server extended-scripts on-up &lt;path&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-extended-scripts-on-up-path" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a script to run when the PPP interface of a client session
+is completely configured and started.</strong></p>
+<p>The script file must exist and be executable. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server extended-scripts on-up /config/scripts/pppoe-up.sh
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>Advanced options<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<section id="authentication">
+<h3>Authentication<a class="headerlink" href="#authentication" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-disable">
+set service pppoe-server authentication local-users username &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Disable the specified user account without removing it from the
+configuration.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-static-ip-ipv4-address">
+set service pppoe-server authentication local-users username &lt;name&gt; static-ip &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-local-users-username-name-static-ip-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Assign a fixed IPv4 address to the specified user.</strong></p>
+<p>Without this option, the user’s address is allocated from the pool
+set as <code class="docutils literal notranslate"><span class="pre">default-pool</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username user01 static-ip 192.0.2.50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-protocols-pap-chap-mschap-mschap-v2">
+set service pppoe-server authentication protocols &lt;pap | chap | mschap | mschap-v2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-protocols-pap-chap-mschap-mschap-v2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the authentication protocols the PPPoE server accepts
+from clients:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pap</span></code>: Password Authentication Protocol
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1334">RFC 1334</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chap</span></code>: Challenge Handshake Authentication Protocol
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1994">RFC 1994</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mschap</span></code>: Microsoft CHAP
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2433">RFC 2433</a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mschap-v2</span></code>: Microsoft CHAP version 2
+(<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2759">RFC 2759</a>)</p></li>
+</ul>
+<p>Repeat the command to accept several protocols.</p>
+<p>By default, all four protocols are accepted.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication protocols mschap-v2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-authentication-any-login">
+set service pppoe-server authentication any-login</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-authentication-any-login" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Accept any username during PAP, CHAP, and MS-CHAPv1
+authentication.</strong></p>
+<p>The password is still checked. MS-CHAPv2 is not covered by this
+option.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication any-login
+</pre></div>
+</div>
+</section>
+<section id="client-ip-pool">
+<h3>Client IP pool<a class="headerlink" href="#client-ip-pool" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-client-ip-pool-name-next-pool-name">
+set service pppoe-server client-ip-pool &lt;name&gt; next-pool &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-client-ip-pool-name-next-pool-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the next pool, from which client addresses are allocated
+once the specified client pool is exhausted.</strong></p>
+<p>The following requirements are enforced when the configuration is
+committed:</p>
+<ul class="simple">
+<li><p>The specified client pool must have a <code class="docutils literal notranslate"><span class="pre">range</span></code>.</p></li>
+<li><p>The pool named in <code class="docutils literal notranslate"><span class="pre">next-pool</span></code> must be configured under
+<code class="docutils literal notranslate"><span class="pre">client-ip-pool</span></code>.</p></li>
+<li><p>The chain of pools must not form a loop.</p></li>
+</ul>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server client-ip-pool PPPOE-POOL range 192.0.2.10-192.0.2.99
+set service pppoe-server client-ip-pool OVERFLOW-POOL range 198.51.100.10-198.51.100.99
+set service pppoe-server client-ip-pool PPPOE-POOL next-pool OVERFLOW-POOL
+</pre></div>
+</div>
+</section>
+<section id="ppp">
+<h3>PPP<a class="headerlink" href="#ppp" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-disable-ccp">
+set service pppoe-server ppp-options disable-ccp</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-disable-ccp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Disable <abbr title="Compression Control Protocol">CCP</abbr> negotiation with
+clients.</strong></p>
+<p>CCP (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1962">RFC 1962</a>) is
+the part of PPP where the two ends of a session agree on compressing
+session traffic. By default, the PPPoE server negotiates CCP.</p>
+<p><abbr title="Microsoft Point-to-Point Encryption">MPPE</abbr> is negotiated as
+part of CCP, so <code class="docutils literal notranslate"><span class="pre">disable-ccp</span></code> also disables MPPE, whatever
+<code class="docutils literal notranslate"><span class="pre">ppp-options</span> <span class="pre">mppe</span></code> is set to.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options disable-ccp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-interface-cache-1-256000">
+set service pppoe-server ppp-options interface-cache &lt;1-256000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-interface-cache-1-256000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the number of PPP interfaces kept in a cache after their
+sessions end, for reuse by new sessions.</strong></p>
+<p>Reusing cached interfaces reduces how often the kernel creates and
+deletes interfaces.</p>
+<p>By default, interfaces are not cached.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options interface-cache 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-ipv4-require-prefer-allow-deny">
+set service pppoe-server ppp-options ipv4 &lt;require | prefer | allow | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-ipv4-require-prefer-allow-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure whether the PPPoE server negotiates IPv4 with clients:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: Requires IPv4 negotiation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: Asks the client for IPv4 negotiation. Does not fail if
+the client rejects it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">allow</span></code>: Negotiates IPv4 only if the client requests it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: Does not negotiate IPv4.</p></li>
+</ul>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv4 require
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-failure-number">
+set service pppoe-server ppp-options lcp-echo-failure &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-failure-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum number of <abbr title="Link Control Protocol">LCP</abbr>
+Echo-Request packets the PPPoE server may send without receiving a
+valid reply.</strong></p>
+<p>When the limit is exceeded, the session is terminated. The value must
+be a positive integer.</p>
+<p>The default is 3.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-failure 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-interval-interval">
+set service pppoe-server ppp-options lcp-echo-interval &lt;interval&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-interval-interval" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interval, in seconds, between LCP Echo-Request packets
+sent to the client.</strong></p>
+<p>The value must be a positive integer.</p>
+<p>The default is 30.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-interval 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-timeout-timeout">
+set service pppoe-server ppp-options lcp-echo-timeout &lt;timeout&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-lcp-echo-timeout-timeout" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the time, in seconds, to wait for any client activity.</strong></p>
+<p>Setting this option enables adaptive LCP echo, and <code class="docutils literal notranslate"><span class="pre">lcp-echo-failure</span></code>
+is then not used. The value must be a positive integer.</p>
+<p>The default is 0, which leaves adaptive LCP echo off.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options lcp-echo-timeout 120
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-min-mtu-68-65535">
+set service pppoe-server ppp-options min-mtu &lt;68-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-min-mtu-68-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the smallest
+<abbr title="Maximum Transmission Unit">MTU</abbr> value, in bytes, that the
+PPPoE server accepts from clients.</strong></p>
+<p>If a client tries to negotiate a lower MTU, the PPPoE server rejects
+the value and suggests an acceptable one. If the client also rejects
+the greater MTU, the PPPoE server disconnects it.</p>
+<p>The default is 1280.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options min-mtu 1400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-mppe-require-prefer-deny">
+set service pppoe-server ppp-options mppe &lt;require | prefer | deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-mppe-require-prefer-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the negotiation of MPPE with clients:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: Ask the client for MPPE. If the client rejects it, drop
+the connection.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefer</span></code>: Ask the client for MPPE. If the client rejects it,
+continue without MPPE.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: Do not use MPPE.</p></li>
+</ul>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">prefer</span></code>.</p>
+<p>A RADIUS server may override this option with the
+MS-MPPE-Encryption-Policy attribute.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options mppe require
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-ppp-options-mru-68-65535">
+set service pppoe-server ppp-options mru &lt;68-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-ppp-options-mru-68-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the preferred <abbr title="Maximum Receive Unit">MRU</abbr>, in
+bytes, that the PPPoE server announces to clients.</strong></p>
+<p>By default, no preferred MRU is configured.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options mru 1492
+</pre></div>
+</div>
+</section>
+<section id="global">
+<h3>Global<a class="headerlink" href="#global" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-description-description">
+set service pppoe-server description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Set a description for the PPPoE server configuration.</strong></p>
+<p>The description may be up to 255 characters long.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server description 'PPPoE access for example.com subscribers'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-burst-value">
+set service pppoe-server limits burst &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-burst-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure how many PPPoE discovery requests the PPPoE server accepts
+from a single client before it enforces the rate set with
+<code class="docutils literal notranslate"><span class="pre">limits</span> <span class="pre">connection-limit</span></code>.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits burst 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-connection-limit-n-min-n-sec">
+set service pppoe-server limits connection-limit &lt;n/min | n/sec&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-connection-limit-n-min-n-sec" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the rate of PPPoE discovery requests the PPPoE server
+accepts from a single client, for example <code class="docutils literal notranslate"><span class="pre">10/min</span></code> or <code class="docutils literal notranslate"><span class="pre">60/sec</span></code>.</strong></p>
+<p>Requests above this rate are ignored, so the client receives no
+reply.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits connection-limit 10/min
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-limits-timeout-value">
+set service pppoe-server limits timeout &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-limits-timeout-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure how long, in seconds, a single client must send no
+requests for its request count to be reset.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server limits timeout 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-log-level-0-5">
+set service pppoe-server log level &lt;0-5&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-log-level-0-5" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure how much detail the PPPoE server writes to the system
+log:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">0</span></code>: Nothing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code>: Errors.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">2</span></code>: Errors and warnings.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">3</span></code>: Errors, warnings, and basic information.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">4</span></code>: Errors, warnings, and full information.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">5</span></code>: Everything, including debug messages.</p></li>
+</ul>
+<p>The default is 3.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server log level 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-mtu-128-16384">
+set service pppoe-server mtu &lt;128-16384&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-mtu-128-16384" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the MTU for client sessions, in bytes.</strong></p>
+<p>The default is 1492.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server mtu 1460
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-max-concurrent-sessions-0-65535">
+set service pppoe-server max-concurrent-sessions &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-max-concurrent-sessions-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Limits how many client sessions may start at the same time.</strong></p>
+<p>The value 0 means no limit. By default, the number of sessions
+starting at the same time is not limited.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server max-concurrent-sessions 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-name-server-address">
+set service pppoe-server name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a DNS server address that clients should use.</strong></p>
+<p>Repeat the command to configure multiple addresses. Both IPv4 and
+IPv6 addresses are accepted. At most two IPv4 and three IPv6 name
+servers may be configured. Otherwise, the commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server name-server 192.0.2.53
+set service pppoe-server name-server 2001:db8::53
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-service-name-name">
+set service pppoe-server service-name &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-service-name-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a Service-Name the PPPoE server answers to during PPPoE
+discovery (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc2516">RFC 2516</a>).</strong></p>
+<p>The name may be up to 100 characters long and may contain letters,
+digits, and hyphens.</p>
+<p>Repeat the command to configure multiple service names.</p>
+<p>If no service name is configured, the PPPoE server accepts any
+Service-Name and echoes the client’s Service-Name back.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server service-name internet
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-accept-any-service">
+set service pppoe-server accept-any-service</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-accept-any-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Accept any Service-Name in a PADR request, while still announcing
+the names configured with <code class="docutils literal notranslate"><span class="pre">service-name</span></code>.</strong></p>
+<p>Use this option when clients select the PPPoE server by the
+Service-Name they see in PADO replies.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server accept-any-service
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-accept-blank-service">
+set service pppoe-server accept-blank-service</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-accept-blank-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Accept a blank Service-Name even when <code class="docutils literal notranslate"><span class="pre">service-name</span></code> is
+configured.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server accept-blank-service
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-session-control-deny-disable-replace">
+set service pppoe-server session-control &lt;deny | disable | replace&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-session-control-deny-disable-replace" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure what happens when a user who already has an active
+session is authorized for a second session:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code>: Deny the second session.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Disable session control. Users may hold multiple
+sessions at once.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">replace</span></code>: Terminate the first session when the second one is
+authorized.</p></li>
+</ul>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">replace</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server session-control deny
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-shaper-fwmark-1-2147483647">
+set service pppoe-server shaper fwmark &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-shaper-fwmark-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Exclude traffic carrying the given firewall mark from bandwidth
+shaping.</strong></p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server shaper fwmark 223
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-snmp-master-agent">
+set service pppoe-server snmp master-agent</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-snmp-master-agent" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the PPPoE server to serve
+<abbr title="Simple Network Management Protocol">SNMP</abbr> requests for its
+own statistics.</strong></p>
+<p>By default, the PPPoE server does not serve these requests itself.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server snmp master-agent
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-thread-count-all-half-1-512">
+set service pppoe-server thread-count &lt;all | half | 1-512&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-thread-count-all-half-1-512" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure how many worker threads the PPPoE server runs:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: One thread per CPU core.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">half</span></code>: One thread per two CPU cores.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">1-512</span></code>: The given number of threads.</p></li>
+</ul>
+<p>A change to this option takes effect when the PPPoE server restarts.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">all</span></code>.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server thread-count half
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-pppoe-server-wins-server-ipv4-address">
+set service pppoe-server wins-server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-pppoe-server-wins-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure a <abbr title="Windows Internet Name Service">WINS</abbr> server
+address propagated to clients.</strong></p>
+<p>Repeat the command to configure a second address.</p>
+<p>At most two WINS servers may be configured. Otherwise, the commit
+fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server wins-server 192.0.2.11
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Operation<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Show<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-sessions">
+show pppoe-server sessions</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-sessions" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show active PPPoE server sessions.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-statistics">
+show pppoe-server statistics</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show PPPoE server statistics.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-pppoe-server-interfaces">
+show pppoe-server interfaces</span>
+<a class="cmdlink" href="#opcmd-show-pppoe-server-interfaces" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the interfaces on which the PPPoE server listens.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Reset<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-all">
+reset pppoe-server all</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Terminate all PPPoE sessions.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-interface-interface">
+reset pppoe-server interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Terminate the PPPoE session running on the specified PPP
+interface.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-pppoe-server-username-username">
+reset pppoe-server username &lt;username&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-pppoe-server-username-username" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Terminate the PPPoE sessions of the specified user.</strong></p>
+</div>
+</div>
+</section>
+<section id="restart">
+<h3>Restart<a class="headerlink" href="#restart" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-pppoe-server">
+restart pppoe-server</span>
+<a class="cmdlink" href="#opcmd-restart-pppoe-server" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Restart the PPPoE server.</strong></p>
+<p>All active PPPoE sessions are terminated.</p>
+</div>
+</div>
+</section>
+<section id="maintenance-mode">
+<h3>Maintenance mode<a class="headerlink" href="#maintenance-mode" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-set-pppoe-server-maintenance-mode-enable">
+set pppoe-server maintenance-mode enable</span>
+<a class="cmdlink" href="#opcmd-set-pppoe-server-maintenance-mode-enable" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Stop accepting new PPPoE sessions and shut the PPPoE server down
+once the last active session ends.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-set-pppoe-server-maintenance-mode-cancel">
+set pppoe-server maintenance-mode cancel</span>
+<a class="cmdlink" href="#opcmd-set-pppoe-server-maintenance-mode-cancel" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Resume accepting new PPPoE sessions.</strong></p>
+</div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="configure-pppoe-server">
+<h3>Configure PPPoE Server<a class="headerlink" href="#configure-pppoe-server" title="Link to this heading"></a></h3>
+<p>The following example configures a minimal PPPoE server with local
+authentication:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator PPPoE-Server
+set service pppoe-server authentication mode local
+set service pppoe-server authentication local-users username test password 'test'
+set service pppoe-server client-ip-pool PPPOE-POOL range 192.168.255.2-192.168.255.254
+set service pppoe-server default-pool 'PPPOE-POOL'
+set service pppoe-server gateway-address 192.168.255.1
+set service pppoe-server interface eth0
+</pre></div>
+</div>
+</section>
+<section id="ipv4">
+<h3>IPv4<a class="headerlink" href="#ipv4" title="Link to this heading"></a></h3>
+<p>The following example uses ACN as the access concentrator name,
+assigns client addresses from the range 10.1.1.100-10.1.1.111, uses
+10.1.1.2 as the local address of the PPP interfaces, and serves
+clients on eth1 only.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator 'ACN'
+set service pppoe-server authentication local-users username foo password 'bar'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '10.1.1.100-10.1.1.111'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server interface eth1
+set service pppoe-server gateway-address '10.1.1.2'
+set service pppoe-server name-server '10.100.100.1'
+set service pppoe-server name-server '10.100.200.1'
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>Automatic VLAN creation<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server interface eth3 vlan 100
+set service pppoe-server interface eth3 vlan 200
+set service pppoe-server interface eth3 vlan 500-1000
+set service pppoe-server interface eth3 vlan 2000-3000
+</pre></div>
+</div>
+</section>
+<section id="bandwidth-shaping-for-a-local-user">
+<h3>Bandwidth shaping for a local user<a class="headerlink" href="#bandwidth-shaping-for-a-local-user" title="Link to this heading"></a></h3>
+<p>The following example configures a local user with a download limit
+of 20480 kbit/s and an upload limit of 10240 kbit/s.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server access-concentrator 'ACN'
+set service pppoe-server authentication local-users username foo password 'bar'
+set service pppoe-server authentication local-users username foo rate-limit download '20480'
+set service pppoe-server authentication local-users username foo rate-limit upload '10240'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '10.1.1.100/24'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server name-server '10.100.100.1'
+set service pppoe-server name-server '10.100.200.1'
+set service pppoe-server interface 'eth1'
+set service pppoe-server gateway-address '10.1.1.2'
+</pre></div>
+</div>
+<p>Once the user is connected, the user session uses the configured
+limits and can be displayed via <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">pppoe-server</span> <span class="pre">sessions</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show pppoe-server sessions
+
+% stop_vyoslinter
+ifname | username |     ip     |    calling-sid    | rate-limit  | state  |  uptime  | rx-bytes | tx-bytes
+-------+----------+------------+-------------------+-------------+--------+----------+----------+----------
+ppp0   | foo      | 10.1.1.100 | 00:53:00:ba:db:15 | 20480/10240 | active | 00:00:11 | 214 B    | 76 B
+</pre></div>
+</div>
+</section>
+<section id="load-balancing-with-pado-delays">
+<h3>Load balancing with PADO delays<a class="headerlink" href="#load-balancing-with-pado-delays" title="Link to this heading"></a></h3>
+<p>In the following example, PADO replies are delayed by 20 ms while
+fewer than 500 sessions are active, by 50 ms from 500 active
+sessions, by 100 ms from 1000, and by 300 ms from 3000. None of these
+delays limits the number of sessions.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server pado-delay 20
+set service pppoe-server pado-delay 50 sessions '500'
+set service pppoe-server pado-delay 100 sessions '1000'
+set service pppoe-server pado-delay 300 sessions '3000'
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>IPv6 address assignment<a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<p>The following example enables IPv6 for client sessions and configures
+a pool that assigns each client a /64 network and delegates a /56
+prefix for use in the client’s own network.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server ppp-options ipv6 allow
+set service pppoe-server client-ipv6-pool IPV6-POOL prefix '2001:db8:8002::/48' mask '64'
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate '2001:db8:8003::/48' delegation-prefix '56'
+set service pppoe-server default-ipv6-pool IPV6-POOL
+</pre></div>
+</div>
+</section>
+<section id="dual-stack-ipv4-ipv6-provisioning-with-prefix-delegation">
+<h3>Dual-stack IPv4/IPv6 provisioning with prefix delegation<a class="headerlink" href="#dual-stack-ipv4-ipv6-provisioning-with-prefix-delegation" title="Link to this heading"></a></h3>
+<p>The following example serves both IPv4 and IPv6. Each client receives
+an IPv4 address, an IPv6 network for the client side of the session,
+and a delegated prefix for the client’s own network.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service pppoe-server authentication local-users username test password 'test'
+set service pppoe-server authentication mode 'local'
+set service pppoe-server client-ip-pool IP-POOL range '192.168.0.1/24'
+set service pppoe-server default-pool 'IP-POOL'
+set service pppoe-server client-ipv6-pool IPV6-POOL prefix '2001:db8:8002::/48' mask '64'
+set service pppoe-server client-ipv6-pool IPV6-POOL delegate '2001:db8:8003::/48' delegation-prefix '56'
+set service pppoe-server default-ipv6-pool IPV6-POOL
+set service pppoe-server ppp-options ipv6 allow
+set service pppoe-server name-server '10.1.1.1'
+set service pppoe-server name-server '2001:db8:4860::8888'
+set service pppoe-server interface 'eth2'
+set service pppoe-server gateway-address '10.100.100.1'
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@pppoe-server:~$ show pppoe-server sessions
+
+% stop_vyoslinter
+ifname | username |     ip      |            ip6           |       ip6-dp        |    calling-sid    | rate-limit | state  |  uptime  | rx-bytes | tx-bytes
+-------+----------+-------------+--------------------------+---------------------+-------------------+------------+--------+----------+----------+----------
+ppp0   | test     | 192.168.0.1 | 2001:db8:8002:0:200::/64 | 2001:db8:8003::1/56 | 00:53:00:12:42:eb |            | active | 00:00:49 | 875 B    | 2.1 KiB
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="ntp.html" class="btn btn-neutral float-left" title="NTP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="router-advert.html" class="btn btn-neutral float-right" title="Router Advertisements" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

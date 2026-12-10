@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Политика карт маршрутов &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/policy/route-map.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Политика локальных маршрутов" href="local-route.html" />
+    <link rel="prev" title="Политика route и route6" href="route.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Политика</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#policy-sections">Разделы политик</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="access-list.html">Политика списков доступа</a></li>
+<li class="toctree-l4"><a class="reference internal" href="prefix-list.html">Политика списков префиксов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="route.html">Политика route и route6</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Политика карт маршрутов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="local-route.html">Политика локальных маршрутов</a></li>
+<li class="toctree-l4"><a class="reference internal" href="as-path-list.html">BGP — политика AS Path</a></li>
+<li class="toctree-l4"><a class="reference internal" href="community-list.html">BGP — список сообществ</a></li>
+<li class="toctree-l4"><a class="reference internal" href="extcommunity-list.html">BGP — список расширенных сообществ</a></li>
+<li class="toctree-l4"><a class="reference internal" href="large-community-list.html">BGP — список больших сообществ</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Политика</a></li>
+      <li class="breadcrumb-item active">Политика карт маршрутов</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/policy/route-map.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="route-map-policy">
+<h1>Политика карт маршрутов<a class="headerlink" href="#route-map-policy" title="Link to this heading"></a></h1>
+<p>Карта маршрутов — мощная команда, дающая сетевым администраторам очень полезный и гибкий инструмент для обработки трафика.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="route-map">
+<h3>Карта маршрутов<a class="headerlink" href="#route-map" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text">
+set policy route-map &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда создаёт новую политику карты маршрутов с идентификатором &lt;text&gt;.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-description-text">
+set policy route-map &lt;text&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт описание для политики карты маршрутов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-action-permit-deny">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; action &lt;permit|deny&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-action-permit-deny" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт действие для политики карты маршрутов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-call-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; call &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-call-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Вызывает другую политику карты маршрутов при совпадении.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-continue-1-65535">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; continue &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-continue-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Переходит к другому правилу в этой карте маршрутов при совпадении.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-description-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт описание для правила в политике карты маршрутов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-as-path-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match as-path &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-as-path-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Список as-path BGP для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-community-community-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match community community-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-community-community-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Список сообществ BGP для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-community-exact-match">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match community exact-match</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-community-exact-match" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт список сообществ BGP для точного сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-extcommunity-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match extcommunity &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-extcommunity-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Расширенное сообщество BGP для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-interface-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match interface &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-interface-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Интерфейс первого перехода маршрута для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-access-list-1-2699">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip address access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес маршрута для сопоставления на основе списка доступа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-prefix-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip address prefix-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-prefix-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес маршрута для сопоставления на основе списка префиксов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-prefix-len-0-32">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip address prefix-len &lt;0-32&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-address-prefix-len-0-32" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес маршрута для сопоставления на основе указанной длины префикса. Учтите, что это можно применять только к маршрутам ядра. Не применяйте к маршрутам протоколов динамической маршрутизации (например, BGP, RIP, OSFP), так как это может привести к неожиданным результатам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-access-list-1-2699">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip nexthop access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода маршрута для сопоставления на основе списка доступа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-address-x-x-x-x">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip nexthop address &lt;x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-address-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода маршрута для сопоставления на основе IP-адреса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-prefix-len-0-32">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip nexthop prefix-len &lt;0-32&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-prefix-len-0-32" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода маршрута для сопоставления на основе длины префикса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-prefix-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip nexthop prefix-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-prefix-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода маршрута для сопоставления на основе списка префиксов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-type-blackhole">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip nexthop type &lt;blackhole&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-nexthop-type-blackhole" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода маршрута для сопоставления на основе типа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-route-source-access-list-1-2699">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip route-source access-list &lt;1-2699&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-route-source-access-list-1-2699" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Источник IP-маршрута для сопоставления на основе списка доступа.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-route-source-prefix-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ip route-source prefix-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ip-route-source-prefix-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Источник IP-маршрута для сопоставления на основе списка префиксов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-access-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ipv6 address access-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-access-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес IPv6 маршрута для сопоставления на основе списка доступа IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-prefix-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ipv6 address prefix-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-prefix-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес IPv6 маршрута для сопоставления на основе списка префиксов IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-prefix-len-0-128">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ipv6 address prefix-len &lt;0-128&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-address-prefix-len-0-128" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес IPv6 маршрута для сопоставления на основе указанной длины префикса. Учтите, что это можно применять только к маршрутам ядра. Не применяйте к маршрутам протоколов динамической маршрутизации (например, BGP, RIP, OSFP), так как это может привести к неожиданным результатам.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-nexthop-h-h-h-h-h-h-h-h">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match ipv6 nexthop &lt;h:h:h:h:h:h:h:h&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-ipv6-nexthop-h-h-h-h-h-h-h-h" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес IPv6 следующего перехода для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-large-community-large-community-list-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match large-community large-community-list &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-large-community-large-community-list-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет большие сообщества BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-local-preference-0-4294967295">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match local-preference &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-local-preference-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет локальное предпочтение.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-metric-1-65535">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match metric &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-metric-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет метрику маршрута.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-origin-egp-igp-incomplete">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match origin &lt;egp|igp|incomplete&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-origin-egp-igp-incomplete" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Код источника Boarder Gateway Protocol (BGP) для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-peer-x-x-x-x">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match peer &lt;x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-peer-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес соседа для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-protocol-protocol">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match protocol &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-protocol-protocol" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<dl class="simple">
+<dt>Протокол источника для сопоставления.</dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">babel</span></code> - протокол маршрутизации Babel (Babel)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bgp</span></code> - Border Gateway Protocol (BGP)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">connected</span></code> - подключённые маршруты (непосредственно присоединённая подсеть или хост)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">isis</span></code> - Intermediate System to Intermediate System (IS-IS)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kernel</span></code> - маршруты ядра</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ospf</span></code> - Open Shortest Path First (OSPFv2)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ospfv3</span></code> - Open Shortest Path First (IPv6) (OSPFv3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rip</span></code> - Routing Information Protocol (RIP)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ripng</span></code> - Routing Information Protocol нового поколения (IPv6) (RIPng)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">static</span></code> - статически настроенные маршруты</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">table</span></code> - неосновная таблица маршрутизации ядра</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vnc</span></code> - Virtual Network Control (VNC)</p></li>
+</ul>
+</dd>
+</dl>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-rpki-invalid-notfound-valid">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match rpki &lt;invalid|notfound|valid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-rpki-invalid-notfound-valid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Сопоставляет результат проверки RPKI.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-source-peer-value">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match source-peer &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-source-peer-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Сопоставляет маршруты BGP по соседу, от которого они получены.</strong></p>
+<p>Тогда правило применяется только к маршрутам, полученным от указанного соседа.</p>
+<p>Значение — это адрес IPv4 или IPv6 соседа, имя интерфейса, на котором настроен сосед, или имя группы соседей BGP. Имя группы соседей соответствует маршруту, полученному от любого соседа из этой группы.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-source-vrf-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match source-vrf &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-source-vrf-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>VRF источника для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-match-tag-1-65535">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; match tag &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-match-tag-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Метка маршрута для сопоставления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-on-match-goto-1-65535">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; on-match goto &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-on-match-goto-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Выход из политики при совпадении: перейти к правилу &lt;1-65535&gt;</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-on-match-next">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; on-match next</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-on-match-next" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Выход из политики при совпадении: перейти к следующему номеру последовательности.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-aggregator-as-ip-1-4294967295-x-x-x-x">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set aggregator &lt;as|ip&gt; &lt;1-4294967295|x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-aggregator-as-ip-1-4294967295-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Атрибут агрегатора BGP: номер AS или IP-адрес агрегации.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-exclude-1-4294967295-all">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set as-path exclude &lt;1-4294967295 | all&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-exclude-1-4294967295-all" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удаляет AS-NUMBER из пути AS BGP.</p>
+<p>Если указано <code class="docutils literal notranslate"><span class="pre">all</span></code>, удаляются все номера AS из AS_PATH NLRI пути BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-prepend-1-4294967295">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set as-path prepend &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-prepend-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавляет указанную строку номеров AS в начало AS_PATH NLRI пути BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-prepend-last-as-n">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set as-path prepend-last-as &lt;n&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-as-path-prepend-last-as-n" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавляет существующий последний номер AS (крайний левый ASN) в начало AS_PATH.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-atomic-aggregate">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set atomic-aggregate</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-atomic-aggregate" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Атрибут атомарной агрегации BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-add-replace-community">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set community &lt;add|replace&gt; &lt;community&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-add-replace-community" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавляет или заменяет атрибут сообщества BGP в формате <code class="docutils literal notranslate"><span class="pre">&lt;0-65535:0-65535&gt;</span></code> или из списка общеизвестных сообществ</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-none">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set community none</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удаляет все сообщества BGP</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-delete-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set community delete &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-community-delete-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удаляет сообщества BGP, соответствующие community-list.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-add-replace-ga-ldp1-ldp2">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set large-community &lt;add|replace&gt; &lt;GA:LDP1:LDP2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-add-replace-ga-ldp1-ldp2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавляет или заменяет атрибут больших сообществ BGP в формате <code class="docutils literal notranslate"><span class="pre">&lt;0-4294967295:0-4294967295:0-4294967295&gt;</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-none">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set large-community none</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удаляет все большие сообщества BGP</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-delete-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set large-community delete &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-large-community-delete-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Удаляет сообщества BGP, соответствующие large-community-list.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-bandwidth-1-25600-cumulative-num-multipaths">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set extcommunity bandwidth &lt;1-25600|cumulative|num-multipaths&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-bandwidth-1-25600-cumulative-num-multipaths" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт пропускную способность расширенного сообщества</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-bandwidth-non-transitive">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set extcommunity bandwidth-non-transitive</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-bandwidth-non-transitive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Расширенное сообщество пропускной способности канала кодируется как нетранзитивное</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-rt-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set extcommunity rt &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-rt-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт значение Route Target в формате <code class="docutils literal notranslate"><span class="pre">&lt;0-65535:0-4294967295&gt;</span></code> или <code class="docutils literal notranslate"><span class="pre">&lt;IP:0-65535&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-soo-text">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set extcommunity soo &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-soo-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт значение Site of Origin в формате <code class="docutils literal notranslate"><span class="pre">&lt;0-65535:0-4294967295&gt;</span></code> или <code class="docutils literal notranslate"><span class="pre">&lt;IP:0-65535&gt;</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-none">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set extcommunity none</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-extcommunity-none" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Очищает все расширенные сообщества BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-distance-0-255">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set distance &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-distance-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Локально значимая административная дистанция.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-x-x-x-x">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ip-next-hop &lt;x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>IP-адрес следующего перехода.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-unchanged">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ip-next-hop unchanged</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-unchanged" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Оставляет следующий переход без изменений. Проходит через карту маршрутов, не изменяя её значение</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-peer-address">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ip-next-hop peer-address</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ip-next-hop-peer-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт адрес следующего перехода BGP равным адресу соседа. Для входящей карты маршрутов это означает использование IP-адреса нашего соседа. Для исходящей карты маршрутов это означает использование нашего собственного IP-адреса для установления соседства.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-global-local-h-h-h-h-h-h-h-h">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ipv6-next-hop &lt;global|local&gt; &lt;h:h:h:h:h:h:h:h&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-global-local-h-h-h-h-h-h-h-h" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Адрес IPv6 следующего перехода.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-peer-address">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ipv6-next-hop peer-address</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-peer-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт адрес следующего перехода BGP равным адресу соседа. Для входящей карты маршрутов это означает использование IP-адреса нашего соседа. Для исходящей карты маршрутов это означает использование нашего собственного IP-адреса для установления соседства.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-prefer-global">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set ipv6-next-hop prefer-global</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-ipv6-next-hop-prefer-global" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Для входящих карт маршрутов и карт импорта: если для маршрута получены глобальный адрес v6 и LL-адрес v6, предпочитать использовать глобальный адрес в качестве следующего перехода.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-local-preference-0-4294967295">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set local-preference &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-local-preference-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт атрибут локального предпочтения BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-metric-metric-0-4294967295-rtt-rtt-rtt">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set metric &lt;+/-metric|0-4294967295|rtt|+rtt|-rtt&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-metric-metric-0-4294967295-rtt-rtt-rtt" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт метрику маршрута. При использовании с BGP задаёт атрибуту BGP MED конкретное значение. Используйте <code class="docutils literal notranslate"><span class="pre">+/-</span></code>, чтобы добавить или вычесть указанное значение из существующего MED. Используйте <code class="docutils literal notranslate"><span class="pre">rtt</span></code>, чтобы задать MED равным времени кругового обращения, или <code class="docutils literal notranslate"><span class="pre">+rtt/-rtt</span></code>, чтобы добавить или вычесть время кругового обращения из MED.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-metric-type-type-1-type-2">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set metric-type &lt;type-1|type-2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-metric-type-type-1-type-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт тип внешней метрики OSPF.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-origin-igp-egp-incomplete">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set origin &lt;igp|egp|incomplete&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-origin-igp-egp-incomplete" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт код источника BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-originator-id-x-x-x-x">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set originator-id &lt;x.x.x.x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-originator-id-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт атрибут идентификатора источника BGP.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-src-x-x-x-x-h-h-h-h-h-h-h-h">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set src &lt;x.x.x.x|h:h:h:h:h:h:h:h&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-src-x-x-x-x-h-h-h-h-h-h-h-h" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт IP-адрес или адрес IPv6 источника для маршрута.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-table-1-200">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set table &lt;1-200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-table-1-200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт префиксы для таблицы.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-tag-1-65535">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set tag &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-tag-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт значение метки для протокола маршрутизации.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-policy-route-map-text-rule-1-65535-set-weight-0-4294967295">
+set policy route-map &lt;text&gt; rule &lt;1-65535&gt; set weight &lt;0-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-policy-route-map-text-rule-1-65535-set-weight-0-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт атрибут веса BGP</p>
+</div>
+</div>
+</section>
+<section id="list-of-well-known-communities">
+<h3>Список общеизвестных сообществ<a class="headerlink" href="#list-of-well-known-communities" title="Link to this heading"></a></h3>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">local-as</span></code> - значение общеизвестного сообщества NO_EXPORT_SUBCONFED 0xFFFFFF03</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no-advertise</span></code> - значение общеизвестного сообщества NO_ADVERTISE 0xFFFFFF02</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no-export</span></code> - значение общеизвестного сообщества NO_EXPORT 0xFFFFFF01</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">graceful-shutdown</span></code> - значение общеизвестного сообщества GRACEFUL_SHUTDOWN 0xFFFF0000</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">accept-own</span></code> - значение общеизвестного сообщества ACCEPT_OWN 0xFFFF0001</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">route-filter-translated-v4</span></code> - значение общеизвестного сообщества ROUTE_FILTER_TRANSLATED_v4 0xFFFF0002</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">route-filter-v4</span></code> - значение общеизвестного сообщества ROUTE_FILTER_v4 0xFFFF0003</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">route-filter-translated-v6</span></code> - значение общеизвестного сообщества ROUTE_FILTER_TRANSLATED_v6 0xFFFF0004</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">route-filter-v6</span></code> - значение общеизвестного сообщества ROUTE_FILTER_v6 0xFFFF0005</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">llgr-stale</span></code> - значение общеизвестного сообщества LLGR_STALE 0xFFFF0006</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no-llgr</span></code> - значение общеизвестного сообщества NO_LLGR 0xFFFF0007</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">accept-own-nexthop</span></code> - значение общеизвестного сообщества accept-own-nexthop 0xFFFF0008</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">blackhole</span></code> - значение общеизвестного сообщества BLACKHOLE 0xFFFF029A</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no-peer</span></code> - значение общеизвестного сообщества NOPEER 0xFFFFFF04</p></li>
+</ul>
+</div></blockquote>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="route.html" class="btn btn-neutral float-left" title="Политика route и route6" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="local-route.html" class="btn btn-neutral float-right" title="Политика локальных маршрутов" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

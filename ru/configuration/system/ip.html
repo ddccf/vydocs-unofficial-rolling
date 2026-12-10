@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The `system ip` subtree configures IPv4 settings that apply to the whole router, such as packet forwarding, the ARP cache, ECMP multipath hashing, and TCP MSS probing. It also controls routing-table import, route installation filtering, and next hop tracking. " name="description" />
+<meta content="ipv4, arp, ecmp, multipath, tcp mss, next hop tracking" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/ip.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="IPv6" href="ipv6.html" />
+    <link rel="prev" title="Информация об узле" href="host-name.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Система</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="acceleration.html">Ускорение</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack.html">Conntrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Последовательная консоль</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Учёт потоков</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Информация об узле</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ipv6.html">IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">Системный дисплей (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Управление входом и пользователями</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">Системный DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Параметр</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">Системный прокси</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">sFlow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Планировщик задач</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Часовой пояс</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Обновления</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Сторожевой таймер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Шлюз/маршрут по умолчанию</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Система</a></li>
+      <li class="breadcrumb-item active">IP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/ip.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ip">
+<span id="id1"></span><h1>IP<a class="headerlink" href="#ip" title="Link to this heading"></a></h1>
+<p>Поддерево <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">ip</span></code> предоставляет параметры IPv4, применимые ко всему маршрутизатору.</p>
+<p>Чтобы настроить параметры IPv4 для отдельного интерфейса, используйте <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span></code>.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="forwarding">
+<h3>Пересылка<a class="headerlink" href="#forwarding" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-disable-forwarding">
+set system ip disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключить пересылку IPv4 между интерфейсами маршрутизатора.</strong></p>
+<p>По умолчанию маршрутизатор пересылает пакеты IPv4 между интерфейсами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip disable-forwarding
+</pre></div>
+</div>
+</section>
+<section id="arp-cache">
+<h3>Кэш ARP<a class="headerlink" href="#arp-cache" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-arp-table-size-1024-2048-4096-8192-16384-32768">
+set system ip arp table-size &lt;1024 | 2048 | 4096 | 8192 | 16384 | 32768&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-arp-table-size-1024-2048-4096-8192-16384-32768" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить максимальное число записей в кэше ARP.</strong></p>
+<p>По умолчанию — 8192. Записи из <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">static</span> <span class="pre">arp</span></code> не подпадают под это ограничение.</p>
+<p>Из этого числа маршрутизатор выводит ещё два порога. Когда кэш ARP содержит больше половины этого числа, маршрутизатор удаляет записи старше 5 секунд. Пока кэш ARP содержит меньше одной восьмой этого числа, маршрутизатор не удаляет записи.</p>
+<p>Команда также задаёт следующие параметры ядра:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh3</span></code>: принимает значение настроенного максимального числа.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh2</span></code>: принимает половину этого числа.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh1</span></code>: принимает одну восьмую этого числа.</p></li>
+</ul>
+<p>Если какой-либо из этих параметров задаётся через <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span> <span class="pre">parameter</span></code>, значения <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span></code> имеют приоритет.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip arp table-size 16384
+</pre></div>
+</div>
+</section>
+<section id="multipath-routing">
+<h3>Многопутевая маршрутизация<a class="headerlink" href="#multipath-routing" title="Link to this heading"></a></h3>
+<p>Следующие команды управляют тем, как маршрутизатор распределяет трафик IPv4 между следующими переходами маршрута <abbr title="Equal-Cost Multi-Path">ECMP</abbr>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-multipath-layer4-hashing">
+set system ip multipath layer4-hashing</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-multipath-layer4-hashing" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить информацию уровня 4 в хеш ECMP.</strong></p>
+<p>По умолчанию маршрутизатор хеширует только адреса источника и назначения, поэтому весь трафик между одними и теми же двумя узлами идёт по одному пути.</p>
+<p>Эта команда добавляет в хеш номер протокола IP и номера портов источника и назначения, поэтому потоки между одними и теми же двумя узлами могут идти по разным путям.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip multipath layer4-hashing
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-multipath-ignore-unreachable-nexthops">
+set system ip multipath ignore-unreachable-nexthops</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-multipath-ignore-unreachable-nexthops" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Пропускать следующие переходы, помеченные в кэше ARP как недостижимые, когда маршрутизатор выбирает путь для маршрута ECMP.</strong></p>
+<p>По умолчанию маршрутизатор выбирает среди всех следующих переходов маршрута ECMP, не проверяя кэш ARP, поэтому может отправить пакеты на отказавший следующий переход. С этой командой маршрутизатор пропускает следующий переход, запись о котором в кэше ARP неполна или помечена как отказавшая. Следующий переход без записи в кэше ARP остаётся допустимым.</p>
+<p>Эта команда влияет только на маршруты ECMP, устанавливаемые без группы следующих переходов. Маршруты от протоколов маршрутизации и статические маршруты используют группы следующих переходов. Для таких маршрутов маршрутизатор пропускает подобные следующие переходы независимо от этой команды.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip multipath ignore-unreachable-nexthops
+</pre></div>
+</div>
+</section>
+<section id="tcp-segment-size-probing">
+<h3>Зондирование размера сегмента TCP<a class="headerlink" href="#tcp-segment-size-probing" title="Link to this heading"></a></h3>
+<p>Зондирование <abbr title="Maximum Segment Size">MSS</abbr> TCP подстраивает размер сегмента TCP-соединений, которые маршрутизатор сам открывает или принимает. Вместо того чтобы полагаться на сообщения ICMP, маршрутизатор отправляет пробные сегменты и использует подтверждения от соседа, чтобы найти размер сегмента, который может пропустить путь. Это помогает на путях, которые отбрасывают слишком большие пакеты, не возвращая сообщение ICMP. Такой путь называется чёрной дырой ICMP.</p>
+<p>Следующие команды не влияют на TCP-соединения, которые маршрутизатор пересылает. Чтобы изменить MSS пересылаемых соединений, используйте <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">adjust-mss</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-probing-on-icmp-black-hole-force">
+set system ip tcp mss probing &lt;on-icmp-black-hole | force&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-probing-on-icmp-black-hole-force" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включить зондирование TCP MSS.</strong></p>
+<p>По умолчанию зондирование TCP MSS отключено.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">on-icmp-black-hole</span></code>: маршрутизатор зондирует установленное соединение только после обнаружения чёрной дыры ICMP, на которую указывают повторяющиеся тайм-ауты повторной передачи.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">force</span></code>: маршрутизатор зондирует каждое соединение с самого начала.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss probing on-icmp-black-hole
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-base-48-1460">
+set system ip tcp mss base &lt;48-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-base-48-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить MSS, с которого начинается зондирование TCP MSS.</strong></p>
+<p>По умолчанию — 1024.</p>
+<p>При <code class="docutils literal notranslate"><span class="pre">force</span></code> каждое соединение начинается с MSS не более этого значения. При <code class="docutils literal notranslate"><span class="pre">on-icmp-black-hole</span></code> маршрутизатор уменьшает MSS соединения до значения не более этого, когда обнаруживает на этом соединении чёрную дыру ICMP.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss base 1200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-floor-48-1460">
+set system ip tcp mss floor &lt;48-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-floor-48-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить наименьший MSS, до которого зондирование TCP MSS уменьшает соединение.</strong></p>
+<p>Когда зондирование TCP MSS активно для соединения, каждая последующая чёрная дыра ICMP уменьшает MSS этого соединения вдвое. Зондирование TCP MSS не уменьшает MSS ниже этого значения.</p>
+<p>По умолчанию — 48.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss floor 512
+</pre></div>
+</div>
+</section>
+<section id="routing-table-import">
+<h3>Импорт таблицы маршрутизации<a class="headerlink" href="#routing-table-import" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252">
+set system ip import-table &lt;1-252&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Импортировать маршруты указанной таблицы в основную <abbr title="Routing Information Base">RIB</abbr> маршрутизатора.</strong></p>
+<p>Маршрутизатор синхронизирует импортированные маршруты с указанной таблицей. Когда маршрут добавляется в эту таблицу или удаляется из неё, маршрутизатор вносит такое же изменение в RIB.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252-distance-1-255">
+set system ip import-table &lt;1-252&gt; distance &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252-distance-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить административное расстояние маршрутов, которые маршрутизатор импортирует из указанной таблицы маршрутизации.</strong></p>
+<p>По умолчанию импортированные маршруты имеют расстояние 15. Расстояние определяет, как маршрутизатор сопоставляет импортированные маршруты с маршрутами для того же префикса из других источников (предпочтение отдаётся наименьшему расстоянию).</p>
+<p>Расстояние 255 не позволяет маршрутизатору когда-либо выбрать импортированный маршрут.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100 distance 130
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252-route-map-name">
+set system ip import-table &lt;1-252&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтровать маршруты, которые маршрутизатор импортирует из указанной таблицы маршрутизации.</strong></p>
+<p>Маршрутизатор импортирует только маршруты, которые разрешает <code class="docutils literal notranslate"><span class="pre">route-map</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">route-map</span></code> должен существовать в <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route-map</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100 route-map TABLE-100
+</pre></div>
+</div>
+</section>
+<section id="route-installation-filtering">
+<h3>Фильтрация установки маршрутов<a class="headerlink" href="#route-installation-filtering" title="Link to this heading"></a></h3>
+<p>Маршрутизатор может применять <code class="docutils literal notranslate"><span class="pre">route-map</span></code> для фильтрации маршрутов протокола маршрутизации перед их установкой в <abbr title="Forwarding Information Base">FIB</abbr> маршрутизатора.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-protocol-any-babel-bgp-eigrp-isis-ospf-rip-static-route-map-name">
+set system ip protocol &lt;any | babel | bgp | eigrp | isis | ospf | rip | static&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-protocol-any-babel-bgp-eigrp-isis-ospf-rip-static-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтровать маршруты указанного протокола перед тем, как маршрутизатор установит их в FIB.</strong></p>
+<p>Маршрутизатор вычисляет <code class="docutils literal notranslate"><span class="pre">route-map</span></code> для каждого следующего перехода маршрута и не устанавливает следующий переход, который <code class="docutils literal notranslate"><span class="pre">route-map</span></code> запрещает.</p>
+<p><code class="docutils literal notranslate"><span class="pre">route-map</span></code>, настроенный для конкретного протокола, применяется к этому протоколу вместо <code class="docutils literal notranslate"><span class="pre">route-map</span></code>, настроенного в <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">any</span></code>. Маршрутизатор никогда не применяет оба.</p>
+<p>Эта команда применяется к <abbr title="Virtual Routing and Forwarding">VRF</abbr> по умолчанию. Для другого VRF используйте <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">protocol</span> <span class="pre">&lt;protocol&gt;</span> <span class="pre">route-map</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">route-map</span></code> должен существовать в <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route-map</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip protocol ospf route-map OSPF-SRC
+</pre></div>
+</div>
+</section>
+<section id="next-hop-tracking">
+<h3>Отслеживание следующего перехода<a class="headerlink" href="#next-hop-tracking" title="Link to this heading"></a></h3>
+<p>Отслеживание следующего перехода позволяет протоколу маршрутизации, например BGP, узнавать, достижим ли следующий переход маршрута через RIB маршрутизатора.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-nht-no-resolve-via-default">
+set system ip nht no-resolve-via-default</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-nht-no-resolve-via-default" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запретить отслеживанию следующего перехода IPv4 разрешать следующие переходы через маршрут по умолчанию.</strong></p>
+<p>По умолчанию отслеживание следующего перехода считает следующий переход достижимым, если его покрывает только маршрут по умолчанию. Эта команда требует для отслеживания следующего перехода более конкретного маршрута.</p>
+<p>Значение по умолчанию применяется к профилю <code class="docutils literal notranslate"><span class="pre">traditional</span></code> из <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">frr</span> <span class="pre">profile</span></code>, который является профилем по умолчанию. В профиле <code class="docutils literal notranslate"><span class="pre">datacenter</span></code> отслеживание следующего перехода не разрешает следующие переходы через маршрут по умолчанию, поэтому эта команда не действует в этом профиле.</p>
+<p>Эта команда применяется к VRF по умолчанию. Для другого VRF используйте <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">nht</span> <span class="pre">no-resolve-via-default</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip nht no-resolve-via-default
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-forwarding">
+show ip forwarding</span>
+<a class="cmdlink" href="#opcmd-show-ip-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать состояние пересылки IPv4 на маршрутизаторе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors">
+show ip neighbors</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать кэш ARP маршрутизатора.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors-interface-interface">
+show ip neighbors interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи кэша ARP на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors-state-state">
+show ip neighbors state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи кэша ARP в указанном состоянии.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-nht">
+show ip nht</span>
+<a class="cmdlink" href="#opcmd-show-ip-nht" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать таблицу отслеживания следующего перехода IPv4.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-nht-vrf-name">
+show ip nht vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-nht-vrf-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать таблицу отслеживания следующего перехода IPv4 для указанного VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ports">
+show ip ports</span>
+<a class="cmdlink" href="#opcmd-show-ip-ports" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать IP-порты, которые прослушивают службы маршрутизатора.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-protocol">
+show ip protocol</span>
+<a class="cmdlink" href="#opcmd-show-ip-protocol" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать <code class="docutils literal notranslate"><span class="pre">route-map</span></code>, применяемый к каждому протоколу маршрутизации перед установкой маршрутов.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route">
+show ip route</span>
+<a class="cmdlink" href="#opcmd-show-ip-route" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4 в RIB маршрутизатора.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-connected-static-kernel-bgp-ospf-rip-isis-openfabric">
+show ip route &lt;connected | static | kernel | bgp | ospf | rip | isis | openfabric&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-connected-static-kernel-bgp-ospf-rip-isis-openfabric" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать только маршруты IPv4 из указанного источника.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-supernets-only">
+show ip route supernets-only</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-supernets-only" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать только суперсетевые (агрегированные) маршруты IPv4.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-subnet">
+show ip route &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4, соответствующие указанному адресу или префиксу.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-subnet-longer-prefixes">
+show ip route &lt;subnet&gt; longer-prefixes</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-subnet-longer-prefixes" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4, более конкретные, чем указанный префикс.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-forward">
+show ip route forward</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-forward" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать всю таблицу пересылки ядра.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-forward-subnet">
+show ip route forward &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-forward-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать запись пересылки ядра для указанного маршрута.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-summary">
+show ip route summary</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать число маршрутов IPv4 в RIB, сгруппированных по источнику.</strong></p>
+<p>Источник — это тип маршрута, предоставивший каждый маршрут.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-summary-table-tableid">
+show ip route summary table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-summary-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать число маршрутов IPv4 в указанной таблице маршрутизации, сгруппированных по источнику.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-table-tableid">
+show ip route table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4 в указанной таблице маршрутизации.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-tag-tag">
+show ip route tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-tag-tag" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4 с указанной меткой.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-vrf-name">
+show ip route vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-vrf-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать маршруты IPv4 в RIB указанного VRF.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Сброс<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-address-address">
+reset ip arp address &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-address-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить запись кэша ARP для указанного адреса IPv4.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-interface-interface">
+reset ip arp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить записи кэша ARP на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-table">
+reset ip arp table</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-table" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить весь кэш ARP IPv4, удалив все записи.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-route-cache">
+reset ip route cache</span>
+<a class="cmdlink" href="#opcmd-reset-ip-route-cache" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить весь кэш маршрутов ядра.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-route-cache-subnet">
+reset ip route cache &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-route-cache-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Сбросить кэш маршрутов ядра для указанного маршрута.</strong></p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="host-name.html" class="btn btn-neutral float-left" title="Информация об узле" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ipv6.html" class="btn btn-neutral float-right" title="IPv6" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

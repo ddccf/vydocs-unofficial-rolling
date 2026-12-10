@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Запуск VyOS в GNS3 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/installation/virtual/gns3.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="EVE-NG" href="eve-ng.html" />
+    <link rel="prev" title="Работа в VMware ESXi" href="vmware.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Установка и управление образами</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../install.html">Установка</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Виртуальные среды</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="libvirt.html">Запуск VyOS в Libvirt QEMU/KVM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxmox.html">Работа в Proxmox</a></li>
+<li class="toctree-l3"><a class="reference internal" href="vmware.html">Работа в VMware ESXi</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Запуск VyOS в GNS3</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#requirements">Требования</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vm-setup">Настройка ВМ</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vyos-installation">Установка VyOS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vyos-vm-configuration">Конфигурация ВМ VyOS</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="eve-ng.html">EVE-NG</a></li>
+<li class="toctree-l3"><a class="reference internal" href="docker.html">Запуск VyOS в контейнере</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../cloud/index.html">Облачные среды</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../bare-metal.html">Установка на физическое оборудование</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../update.html">Обновление VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../image.html">Управление образами</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../secure-boot.html">Безопасная загрузка</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Установка и управление образами</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Виртуальные среды</a></li>
+      <li class="breadcrumb-item active">Запуск VyOS в GNS3</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/installation/virtual/gns3.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="run-vyos-on-gns3">
+<span id="vyos-on-gns3"></span><h1>Запуск VyOS в GNS3<a class="headerlink" href="#run-vyos-on-gns3" title="Link to this heading"></a></h1>
+<p>Возможно, вы захотите протестировать VyOS в лабораторной среде. <a class="reference external" href="http://www.gns3.com">GNS3</a> — программное обеспечение для эмуляции сетей, которое можно использовать для этой цели.</p>
+<p>Это руководство содержит необходимые шаги по установке и настройке VyOS в GNS3.</p>
+<section id="requirements">
+<h2>Требования<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<p>Требуются следующие компоненты:</p>
+<ul class="simple">
+<li><p>Установочный образ VyOS (файл .iso). Узнать, как его получить, можно на странице <a class="reference internal" href="../install.html#installation"><span class="std std-ref">Установка</span></a></p></li>
+<li><p>Работающая установка GNS3. Дополнительную информацию см. в <a class="reference external" href="https://docs.gns3.com/">документации GNS3</a>.</p></li>
+</ul>
+</section>
+<section id="vm-setup">
+<span id="id1"></span><h2>Настройка ВМ<a class="headerlink" href="#vm-setup" title="Link to this heading"></a></h2>
+<p>Сначала в GNS3 нужно создать виртуальную машину (ВМ) для установки VyOS.</p>
+<p>Откройте меню GNS3 <strong>File</strong>, нажмите <strong>New template</strong> и выберите <strong>Manually create a new Template</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-01.webp" src="../../images/gns3-01.webp" />
+</figure>
+<p>Выберите <strong>Qemu VMs</strong> и нажмите кнопку <code class="docutils literal notranslate"><span class="pre">New</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-02.webp" src="../../images/gns3-02.webp" />
+</figure>
+<p>Задайте имя ВМ, например «VyOS», и нажмите <code class="docutils literal notranslate"><span class="pre">Next</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-03.webp" src="../../images/gns3-03.webp" />
+</figure>
+<p>Выберите <strong>qemu-system-x86_64</strong> в качестве бинарного файла Qemu, затем <strong>512MB</strong> ОЗУ и нажмите <code class="docutils literal notranslate"><span class="pre">Next</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-04.webp" src="../../images/gns3-04.webp" />
+</figure>
+<p>Выберите <strong>telnet</strong> в качестве типа консоли и нажмите <code class="docutils literal notranslate"><span class="pre">Next</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-05.webp" src="../../images/gns3-05.webp" />
+</figure>
+<p>Выберите <strong>New image</strong> для базового образа диска ВМ и нажмите <code class="docutils literal notranslate"><span class="pre">Create</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-06.webp" src="../../images/gns3-06.webp" />
+</figure>
+<p>Используйте значения по умолчанию в окне <strong>Binary and format</strong> и нажмите <code class="docutils literal notranslate"><span class="pre">Next</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-07.webp" src="../../images/gns3-07.webp" />
+</figure>
+<p>Используйте значения по умолчанию в окне <strong>Qcow2 options</strong> и нажмите <code class="docutils literal notranslate"><span class="pre">Next</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-08.webp" src="../../images/gns3-08.webp" />
+</figure>
+<p>Установите размер диска 2000 MiB и нажмите <code class="docutils literal notranslate"><span class="pre">Finish</span></code>, чтобы закрыть <strong>Quemu image creator</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-09.webp" src="../../images/gns3-09.webp" />
+</figure>
+<p>Нажмите <code class="docutils literal notranslate"><span class="pre">Finish</span></code>, чтобы завершить мастер <strong>New QEMU VM template</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-10.webp" src="../../images/gns3-10.webp" />
+</figure>
+<p>Теперь нужно отредактировать настройки ВМ.</p>
+<p>В окне <strong>Preferences</strong>, выбрав <strong>Qemu VMs</strong> и вашу новую ВМ, нажмите кнопку <code class="docutils literal notranslate"><span class="pre">Edit</span></code>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-11.webp" src="../../images/gns3-11.webp" />
+</figure>
+<p>На вкладке <strong>General settings</strong> окна <strong>QEMU VM template configuration</strong> выполните следующее:</p>
+<ul class="simple">
+<li><p>Нажмите кнопку <code class="docutils literal notranslate"><span class="pre">Browse...</span></code>, чтобы выбрать <strong>Symbol</strong>, который будет представлять вашу ВМ.</p></li>
+<li><p>В поле <strong>Category</strong> выберите группу, в которой должна находиться ваша ВМ.</p></li>
+<li><p>Установите <strong>Boot priority</strong> в <strong>CD/DVD-ROM</strong>.</p></li>
+</ul>
+<figure class="align-default">
+<img alt="../../images/gns3-12.webp" src="../../images/gns3-12.webp" />
+</figure>
+<p>На вкладке <strong>HDD</strong> измените интерфейс диска на <strong>sata</strong>, чтобы ускорить процесс загрузки.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-13.webp" src="../../images/gns3-13.webp" />
+</figure>
+<p>На вкладке <strong>CD/DVD</strong> нажмите <code class="docutils literal notranslate"><span class="pre">Browse...</span></code> и укажите образ VyOS, который хотите установить.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-14.webp" src="../../images/gns3-14.webp" />
+</figure>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Вероятно, вы захотите согласиться скопировать файл .iso в каталог образов по умолчанию, когда будет предложено.</p>
+</div>
+<p>На вкладке <strong>Network</strong> установите число адаптеров <strong>0</strong>, <strong>Name format</strong> в <strong>eth{0}</strong> и <strong>Type</strong> в <strong>Paravirtualized Network I/O (virtio-net-pci)</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-15.webp" src="../../images/gns3-15.webp" />
+</figure>
+<p>На вкладке <strong>Advanced</strong> снимите флажок <strong>Use as a linked base VM</strong> и нажмите <code class="docutils literal notranslate"><span class="pre">OK</span></code>, что сохранит и закроет окно <strong>QEMU VM template configuration</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-16.webp" src="../../images/gns3-16.webp" />
+</figure>
+<p>В общем окне <strong>Preferences</strong> нажмите <code class="docutils literal notranslate"><span class="pre">OK</span></code>, чтобы сохранить и закрыть.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-17.webp" src="../../images/gns3-17.webp" />
+</figure>
+</section>
+<section id="vyos-installation">
+<span id="id2"></span><h2>Установка VyOS<a class="headerlink" href="#vyos-installation" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Создайте новый проект.</p></li>
+<li><p>Перетащите в него только что созданную ВМ VyOS.</p></li>
+<li><p>Запустите ВМ.</p></li>
+<li><p>Откройте консоль. В консоли отображается загрузка системы и запрашиваются учётные данные для входа. Теперь вы в живой системе VyOS.</p></li>
+<li><p><a class="reference internal" href="../install.html#installation"><span class="std std-ref">Установите VyOS</span></a> обычным образом (то есть с помощью команды <code class="docutils literal notranslate"><span class="pre">install</span> <span class="pre">image</span></code>).</p></li>
+<li><p>После успешной установки выключите ВМ командой <code class="docutils literal notranslate"><span class="pre">poweroff</span></code>.</p></li>
+<li><p><strong>Удалите ВМ</strong> из проекта GNS3.</p></li>
+</ul>
+<p>Файл <em>VyOS-hda.qcow2</em> теперь содержит рабочий образ VyOS и может использоваться как шаблон. Но перед развёртыванием VyOS в наших лабораториях его ещё нужно немного исправить.</p>
+</section>
+<section id="vyos-vm-configuration">
+<span id="id3"></span><h2>Конфигурация ВМ VyOS<a class="headerlink" href="#vyos-vm-configuration" title="Link to this heading"></a></h2>
+<p>Чтобы превратить шаблон в рабочую машину VyOS, необходимы дополнительные шаги, описанные ниже:</p>
+<p>Вкладка <strong>General settings</strong>: установите приоритет загрузки <strong>HDD</strong></p>
+<figure class="align-default">
+<img alt="../../images/gns3-20.webp" src="../../images/gns3-20.webp" />
+</figure>
+<p>Вкладка <strong>CD/DVD</strong>: очистите поле <strong>Image</strong>, чтобы отмонтировать установочный образ.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-21.webp" src="../../images/gns3-21.webp" />
+</figure>
+<p>Задайте необходимое число сетевых адаптеров. Например, установите <strong>4</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-215.webp" src="../../images/gns3-215.webp" />
+</figure>
+<p>Вкладка <strong>Advanced</strong>: установите флажок <strong>Use as a linked base VM</strong> и нажмите <code class="docutils literal notranslate"><span class="pre">OK</span></code>, чтобы сохранить изменения.</p>
+<figure class="align-default">
+<img alt="../../images/gns3-22.webp" src="../../images/gns3-22.webp" />
+</figure>
+<p>ВМ VyOS готова к развёртыванию.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="vmware.html" class="btn btn-neutral float-left" title="Работа в VMware ESXi" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="eve-ng.html" class="btn btn-neutral float-right" title="EVE-NG" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

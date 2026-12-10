@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Веб-прокси &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/webproxy.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Система" href="../system/index.html" />
+    <link rel="prev" title="Сервер TFTP" href="tftp-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Веб-прокси</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Веб-прокси</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/webproxy.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="webproxy">
+<span id="id1"></span><h1>Веб-прокси<a class="headerlink" href="#webproxy" title="Link to this heading"></a></h1>
+<p>Служба прокси в VyOS основана на [Squid] и некоторых связанных модулях.</p>
+<p>[Squid] — это кэширующий и пересылающий веб-прокси для HTTP. Он имеет множество применений, включая ускорение веб-сервера за счёт кэширования повторяющихся запросов, кэширование веб-, DNS- и других сетевых запросов для группы людей, совместно использующих сетевые ресурсы, а также повышение безопасности за счёт фильтрации трафика. Хотя он в основном используется для HTTP и FTP, Squid имеет ограниченную поддержку нескольких других протоколов, включая Internet Gopher, SSL,[6] TLS и HTTPS. Squid не поддерживает протокол SOCKS.</p>
+<p>Фильтрация URL обеспечивается [SquidGuard].</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-append-domain-domain">
+set service webproxy append-domain &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-append-domain-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Используйте эту команду, чтобы указать доменное имя, которое следует добавить к доменным именам в URL, не содержащих точку <code class="docutils literal notranslate"><span class="pre">.</span></code>; домен добавляется.</p>
+<p>Пример: добавляемый домен установлен в <code class="docutils literal notranslate"><span class="pre">vyos.net</span></code>, а полученный URL — <code class="docutils literal notranslate"><span class="pre">www/foo.html</span></code>; система будет использовать сгенерированный итоговый URL <code class="docutils literal notranslate"><span class="pre">www.vyos.net/foo.html</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy append-domain vyos.net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-cache-size-size">
+set service webproxy cache-size &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-cache-size-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Размер дискового кэша прокси настраивается пользователем. Размер кэша прокси по умолчанию установлен в 100 МБ.</p>
+<p>Единица измерения для этой команды — МБ.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy cache-size 1024
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-default-port-port">
+set service webproxy default-port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-default-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Укажите порт, на котором служба прокси прослушивает запросы. Этот порт используется по умолчанию для указанного адреса прослушивания.</p>
+<p>Порт по умолчанию — 3128.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy default-port 8080
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-domain-block-domain">
+set service webproxy domain-block &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-domain-block-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Используется для блокировки определённых доменов прокси. Указание «vyos.net» блокирует весь доступ к vyos.net, а указание «.xxx» блокирует весь доступ к URL, заканчивающимся на .xxx.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy domain-block vyos.net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-domain-noncache-domain">
+set service webproxy domain-noncache &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-domain-noncache-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Разрешает доступ к сайтам в домене без их извлечения из кэша прокси. Указание «vyos.net» разрешает доступ к vyos.net, но посещаемые страницы не будут кэшироваться. Это полезно для обхода проблем с проверкой «If-Modified-Since» на некоторых сайтах.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy domain-noncache vyos.net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-listen-address-address">
+set service webproxy listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает адрес прослушивания службы прокси. Адрес прослушивания — это IP-адрес, на котором служба веб-прокси принимает клиентские запросы.</p>
+<p>В целях безопасности адрес прослушивания следует использовать только во внутренних/доверенных сетях!</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy listen-address 192.0.2.1
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-listen-address-address-disable-transparent">
+set service webproxy listen-address &lt;address&gt; disable-transparent</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-listen-address-address-disable-transparent" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает прозрачный режим веб-прокси на адресе прослушивания.</p>
+<p>В прозрачном режиме прокси весь трафик, поступающий на порт 80 и предназначенный для Интернета, автоматически пересылается через прокси. Это позволяет сразу включить пересылку через прокси без настройки клиентских браузеров.</p>
+<p>Непрозрачное проксирование требует, чтобы клиентские браузеры были настроены с параметрами прокси до перенаправления запросов. Преимущество в том, что клиентский веб-браузер может определить использование прокси и вести себя соответствующим образом. Кроме того, непрозрачный веб-прокси иногда может блокировать передаваемое через веб вредоносное ПО, поскольку оно не знает о настройках прокси.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy listen-address 192.0.2.1 disable-transparent
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-listen-address-address-port-port">
+set service webproxy listen-address &lt;address&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-listen-address-address-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт порт прослушивания для адреса прослушивания. Это переопределяет порт по умолчанию 3128 для конкретного адреса прослушивания.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy listen-address 192.0.2.1 port 8080
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-reply-block-mime-mime">
+set service webproxy reply-block-mime &lt;mime&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-reply-block-mime-mime" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Используется для блокировки определённого MIME-типа.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># block all PDFs
+set service webproxy reply-block-mime application/pdf
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-reply-body-max-size-size">
+set service webproxy reply-body-max-size &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-reply-body-max-size-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает максимальный размер тела ответа в КБ, используемый для ограничения размера ответа.</p>
+<p>По умолчанию принимаются ответы любого размера.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy reply-body-max-size 2048
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-safe-ports-port">
+set service webproxy safe-ports &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-safe-ports-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавить новый порт в ACL безопасных портов (Safe-ports acl). Порты, включённые по умолчанию в Safe-ports acl: 21, 70, 80, 210, 280, 443, 488, 591, 777, 873, 1025-65535</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-ssl-safe-ports-port">
+set service webproxy ssl-safe-ports &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-ssl-safe-ports-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Добавить новый порт в ACL SSL-портов (SSL-ports acl). Порты, включённые по умолчанию в SSL-ports acl: 443</p>
+</div>
+</div>
+<section id="authentication">
+<h3>Аутентификация<a class="headerlink" href="#authentication" title="Link to this heading"></a></h3>
+<p>Встроенный прокси Squid может использовать LDAP для аутентификации пользователей по общедоступному каталогу компании. Следующая конфигурация — пример использования Active Directory в качестве серверной части аутентификации. Запросы выполняются через LDAP.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-children-number">
+set service webproxy authentication children &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-children-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Максимальное число запускаемых процессов аутентификации. Если запустить слишком мало, Squid будет вынужден ждать обработки накопившихся проверок учётных данных, что замедлит его работу. Когда проверка паролей выполняется по (медленной) сети, скорее всего потребуется много процессов аутентификации.</p>
+<p>По умолчанию — 5.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication children 10
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-credentials-ttl-time">
+set service webproxy authentication credentials-ttl &lt;time&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-credentials-ttl-time" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает, как долго Squid считает действительной пару имя пользователя:пароль, проверенную извне, — иными словами, как часто вызывается вспомогательная программа для этого пользователя. Задайте небольшое значение, чтобы выполнять повторную проверку при кратковременных паролях.</p>
+<p>Время указывается в минутах, по умолчанию — 60.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication credentials-ttl 120
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-method-ldap">
+set service webproxy authentication method &lt;ldap&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-method-ldap" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Метод аутентификации прокси; в настоящее время поддерживается только LDAP.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication method ldap
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-realm">
+set service webproxy authentication realm</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-realm" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает область защиты (она же имя области), которая сообщается клиенту для схемы аутентификации. Обычно это часть текста, который увидит пользователь при запросе имени пользователя и пароля.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication realm "VyOS proxy auth"
+</pre></div>
+</div>
+</div>
+</div>
+<section id="ldap">
+<h4>LDAP<a class="headerlink" href="#ldap" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-base-dn-base-dn">
+set service webproxy authentication ldap base-dn &lt;base-dn&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-base-dn-base-dn" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает базовый DN, в котором находятся пользователи.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap base-dn DC=vyos,DC=net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-bind-dn-bind-dn">
+set service webproxy authentication ldap bind-dn &lt;bind-dn&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-bind-dn-bind-dn" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>DN и пароль для привязки при выполнении поиска.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap bind-dn CN=proxyuser,CN=Users,DC=vyos,DC=net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-filter-expression-expr">
+set service webproxy authentication ldap filter-expression &lt;expr&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-filter-expression-expr" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Фильтр поиска LDAP для определения DN пользователя. Требуется, если пользователи находятся в иерархии ниже базового DN или если имя входа не образует часть DN пользователя, специфичную для пользователя.</p>
+<p>Фильтр поиска может содержать до 15 вхождений %s, которые будут заменены именем пользователя, как в «uid=%s» для каталогов <span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2037.html"><strong>RFC 2037</strong></a>. Подробное описание синтаксиса фильтра поиска LDAP см. в <span class="target" id="index-5"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2254.html"><strong>RFC 2254</strong></a>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap filter-expression (cn=%s)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-password-password">
+set service webproxy authentication ldap password &lt;password&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-password-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>DN и пароль для привязки при выполнении поиска. Поскольку пароль должен быть записан в открытом виде в конфигурации Squid, настоятельно рекомендуется использовать учётную запись с минимальными связанными привилегиями. Это ограничит ущерб в случае, если кто-то получит копию вашего файла конфигурации Squid.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap password vyos
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-persistent-connection">
+set service webproxy authentication ldap persistent-connection</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-persistent-connection" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использовать постоянное соединение LDAP. Обычно соединение LDAP открыто только во время проверки имени пользователя, чтобы экономить ресурсы LDAP-сервера. Этот параметр поддерживает соединение LDAP открытым, позволяя повторно использовать его для дальнейших проверок пользователей.</p>
+<p>Рекомендуется для крупных установок.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap persistent-connection
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-port-port">
+set service webproxy authentication ldap port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Укажите альтернативный TCP-порт, который прослушивает LDAP-сервер, если он отличается от порта LDAP по умолчанию 389.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap port 389
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-server-server">
+set service webproxy authentication ldap server &lt;server&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-server-server" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Укажите LDAP-сервер для подключения.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap server ldap.vyos.net
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-use-ssl">
+set service webproxy authentication ldap use-ssl</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-use-ssl" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Использовать шифрование TLS.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap use-ssl
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-username-attribute-attr">
+set service webproxy authentication ldap username-attribute &lt;attr&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-username-attribute-attr" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает имя атрибута DN, содержащего имя пользователя/логин. В сочетании с базовым DN используется для построения DN пользователя, когда фильтр поиска не указан (filter-expression).</p>
+<p>По умолчанию — „uid“</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Это можно делать, только если все ваши пользователи находятся непосредственно в одном месте дерева LDAP и имя входа используется для именования каждого объекта пользователя. Если ваше дерево LDAP не соответствует этим критериям или вы хотите отфильтровать, кто является действительным пользователем, необходимо использовать фильтр поиска для поиска DN пользователей (filter-expression).</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap username-attribute uid
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-authentication-ldap-version-2-3">
+set service webproxy authentication ldap version &lt;2 | 3&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-authentication-ldap-version-2-3" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Версия протокола LDAP. Если не указана, по умолчанию — 3.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy authentication ldap version 2
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="url-filtering">
+<h3>Фильтрация URL<a class="headerlink" href="#url-filtering" title="Link to this heading"></a></h3>
+<div class="error admonition">
+<p class="admonition-title">Призыв к участию</p>
+<p>Помогите улучшить этот раздел дополнительным содержанием, примерами и пояснениями.</p>
+<p>Рекомендации по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-webproxy-url-filtering-disable">
+set service webproxy url-filtering disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-webproxy-url-filtering-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Отключает веб-фильтрацию без сброса конфигурации.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service webproxy url-filtering disable
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="error admonition">
+<p class="admonition-title">Призыв к участию</p>
+<p>Помогите улучшить этот раздел дополнительным содержанием, примерами и пояснениями.</p>
+<p>Рекомендации по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="filtering">
+<h3>Фильтрация<a class="headerlink" href="#filtering" title="Link to this heading"></a></h3>
+<section id="update">
+<h4>Обновление<a class="headerlink" href="#update" title="Link to this heading"></a></h4>
+<p>Если вы хотите использовать существующие чёрные списки, сначала нужно создать/загрузить базу данных. В противном случае вы не сможете зафиксировать изменения конфигурации.</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-update-webproxy-blacklists">
+update webproxy blacklists</span>
+<a class="cmdlink" href="#opcmd-update-webproxy-blacklists" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Загрузить/обновить полный чёрный список</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ update webproxy blacklists
+Warning: No url-filtering blacklist installed
+Would you like to download a default blacklist? [confirm][y]
+Connecting to ftp.example.com (192.0.2.249:21)
+blacklists.gz        100% |*************************************************************************************************************| 17.0M  0:00:00 ETA
+Uncompressing blacklist...
+Checking permissions...
+Skip link for   [ads] -&gt; [publicite]
+Building DB for [adult/domains] - 2467177 entries
+Building DB for [adult/urls] - 67798 entries
+Skip link for   [aggressive] -&gt; [agressif]
+Building DB for [agressif/domains] - 348 entries
+Building DB for [agressif/urls] - 36 entries
+Building DB for [arjel/domains] - 69 entries
+...
+Building DB for [webmail/domains] - 374 entries
+Building DB for [webmail/urls] - 9 entries
+The webproxy daemon must be restarted
+Would you like to restart it now? [confirm][y]
+[ ok ] Restarting squid (via systemctl): squid.service.
+vyos@vyos:~$
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-update-webproxy-blacklists-category-category">
+update webproxy blacklists category &lt;category&gt;</span>
+<a class="cmdlink" href="#opcmd-update-webproxy-blacklists-category-category" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Загрузить/обновить частичный чёрный список.</p>
+<p>Используйте автодополнение по Tab, чтобы получить список категорий.</p>
+</div>
+</div>
+<ul>
+<li><p>Для автоматического обновления файлов чёрных списков</p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">url-filtering</span> <span class="pre">squidguard</span> <span class="pre">auto-update</span> <span class="pre">update-hour</span> <span class="pre">23</span></code></p>
+</li>
+<li><p>Чтобы настроить блокировку, добавьте в конфигурацию следующее</p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">url-filtering</span> <span class="pre">squidguard</span> <span class="pre">block-category</span> <span class="pre">ads</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">url-filtering</span> <span class="pre">squidguard</span> <span class="pre">block-category</span> <span class="pre">malware</span></code></p>
+</li>
+</ul>
+</section>
+<section id="bypassing-the-webproxy">
+<h4>Обход веб-прокси<a class="headerlink" href="#bypassing-the-webproxy" title="Link to this heading"></a></h4>
+<div class="error admonition">
+<p class="admonition-title">Призыв к участию</p>
+<p>Помогите улучшить этот раздел дополнительным содержанием, примерами и пояснениями.</p>
+<p>Рекомендации по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<p>Некоторые службы не работают корректно при прохождении через веб-прокси. Поэтому иногда полезно обойти прозрачный прокси:</p>
+<ul>
+<li><p>Чтобы обойти прокси для каждого запроса, направленного на конкретный пункт назначения:</p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">whitelist</span> <span class="pre">destination-address</span> <span class="pre">198.51.100.33</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">whitelist</span> <span class="pre">destination-address</span> <span class="pre">192.0.2.0/24</span></code></p>
+</li>
+<li><p>Чтобы обойти прокси для каждого запроса, поступающего из конкретного источника:</p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">whitelist</span> <span class="pre">source-address</span> <span class="pre">192.168.1.2</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">webproxy</span> <span class="pre">whitelist</span> <span class="pre">source-address</span> <span class="pre">192.168.2.0/24</span></code></p>
+<p>(Это может быть полезно, когда вызываемая служба имеет много и/или часто меняющихся адресов назначения, например Netflix.)</p>
+</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# show service webproxy
+ authentication {
+     children 5
+     credentials-ttl 60
+     ldap {
+         base-dn DC=example,DC=local
+         bind-dn CN=proxyuser,CN=Users,DC=example,DC=local
+         filter-expression (cn=%s)
+         password Qwert1234
+         server ldap.example.local
+         username-attribute cn
+     }
+     method ldap
+     realm "VyOS Webproxy"
+ }
+ cache-size 100
+ default-port 3128
+ listen-address 192.168.188.103 {
+     disable-transparent
+ }
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="tftp-server.html" class="btn btn-neutral float-left" title="Сервер TFTP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../system/index.html" class="btn btn-neutral float-right" title="Система" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

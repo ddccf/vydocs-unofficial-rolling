@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Resource Public Key Infrastructure (RPKI) is an architecture designed to secure the internet routing infrastructure by cryptographically associating IP address prefixes with their originating ASNs. " name="description" />
+<meta content="rpki, roa, bgp, routing security, rtr, validator, asn" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPKI &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/rpki.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Статические маршруты" href="static.html" />
+    <link rel="prev" title="RIP" href="rip.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">RPKI</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#getting-started">Начало работы</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#current-implementation">Текущая реализация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Статические маршруты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">RPKI</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/rpki.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rpki">
+<span id="id1"></span><h1>RPKI<a class="headerlink" href="#rpki" title="Link to this heading"></a></h1>
+<p><abbr title="Resource Public Key Infrastructure">RPKI</abbr> — это архитектура, предназначенная для защиты инфраструктуры интернет-маршрутизации. Она криптографически сопоставляет префиксы IP-адресов с правильными исходными <abbr title="Autonomous System Numbers">ASNs</abbr>. Маршрутизаторы BGP могут использовать эти данные для проверки источника каждого маршрута на соответствие соответствующей <abbr title="Route Origin Authorization">ROA</abbr>. RPKI описана в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6480">RFC 6480</a>.</p>
+<p>Маршрутизаторы BGP могут получать информацию ROA из программного обеспечения доверяющей стороны RPKI, также известного как сервер или валидатор RPKI, с помощью протокола RTR. К открытым реализациям относятся <a class="reference external" href="https://www.nlnetlabs.nl/projects/routing/routinator/">Routinator</a> от NLnet Labs (Rust), <a class="reference external" href="https://www.rpki-client.org/">rpki-client</a> от OpenBSD (C) и <a class="reference external" href="https://github.com/bgp/stayrtr">StayRTR</a> (Go). Протокол RTR описан в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8210">RFC 8210</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Совет</p>
+<p>Если вы новичок в безопасности маршрутизации, <a class="reference external" href="https://rpki.readthedocs.io/">RPKI Documentation</a>, поддерживаемая NLnet Labs, быстро поможет вам освоиться. Она охватывает всё: от фундаментальных концепций до развёртывания в производственной среде.</p>
+</div>
+<section id="getting-started">
+<h2>Начало работы<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h2>
+<p>Сначала вам нужно развернуть валидатор RPKI для ваших маршрутизаторов. <a class="reference external" href="https://rpki.readthedocs.io/">RPKI Documentation</a>, поддерживаемая NLnet Labs, содержит исчерпывающий список пакетов программного обеспечения с открытым исходным кодом, которые вы можете сравнить и выбрать. Когда выбранный сервер запущен, ваши маршрутизаторы могут начать проверять анонсы.</p>
+<p>После проверки импортированные маршруты могут находиться в одном из следующих состояний:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">valid</span></code>: префикс и исходный ASN соответствуют подписанной ROA. Такие анонсы маршрутов считаются достоверными.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">invalid</span></code>: префикс, длина префикса или исходный ASN не соответствуют ни одной существующей ROA. Это может указывать на захват префикса или ошибку конфигурации, и такой анонс следует считать недостоверным.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">notfound</span></code>: ни одна ROA не покрывает префикс. По состоянию на начало 2024 года это относится примерно к 40–50% префиксов, анонсируемых в <abbr title="Default-Free Zone">DFZ</abbr>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если вы управляете глобальными IP-адресами для своей сети, убедитесь, что для их префиксов есть связанные ROA, чтобы RPKI не помечала их как <code class="docutils literal notranslate"><span class="pre">notfound</span></code>.</p>
+</div>
+<p>Для большинства сетевых операторов это означает публикацию ROA через соответствующий <abbr title="Regional Internet Registry">RIR</abbr>, например ARIN, RIPE NCC, APNIC, LACNIC или AFRINIC. Настоятельно рекомендуется создавать ROA для всех префиксов IP, которые вы планируете анонсировать в DFZ.</p>
+<p>Особенно крупные сети могут предпочесть запустить собственный центр сертификации RPKI и сервер публикации вместо публикации ROA через свой RIR. Эта тема выходит за рамки документации VyOS. Для получения дополнительной информации рассмотрите материалы о <a class="reference external" href="https://www.nlnetlabs.nl/projects/routing/krill/">Krill</a>.</p>
+</section>
+<section id="current-implementation">
+<h2>Текущая реализация<a class="headerlink" href="#current-implementation" title="Link to this heading"></a></h2>
+<p>Текущая реализация включает следующие возможности:</p>
+<ul class="simple">
+<li><p>Маршрутизатор BGP подключается к одному или нескольким кэширующим серверам RPKI для получения проверенных сопоставлений префиксов с исходными AS. Расширенное резервирование можно реализовать, настроив несколько кэширующих серверов с разными значениями предпочтения.</p></li>
+<li><p>Если по истечении заданного тайм-аута соединение с кэширующим сервером RPKI не установлено, маршрутизатор обрабатывает маршруты без проверки источника префикса. Он продолжит попытки подключения к кэширующему серверу RPKI в фоновом режиме.</p></li>
+<li><p>По умолчанию включение RPKI не влияет на выбор наилучшего пути. Недействительные префиксы по-прежнему учитываются при выборе наилучшего пути, но вы можете настроить маршрутизатор так, чтобы он их игнорировал.</p></li>
+<li><p>Вы можете настроить route maps для сопоставления с определённым состоянием проверки RPKI. Это позволяет создавать локальные политики, обрабатывающие маршруты BGP на основе результатов проверки источника префикса.</p></li>
+<li><p>Обновления от кэширующих серверов RPKI применяются напрямую, и выбор пути обновляется соответствующим образом. Примечание: для работы этой функции должна быть включена мягкая реконфигурация BGP (soft reconfiguration).</p></li>
+</ul>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-polling-period-1-86400">
+set protocols rpki polling-period &lt;1-86400&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-polling-period-1-86400" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах, с которым маршрутизатор опрашивает кэширующий сервер RPKI на предмет обновлений.</strong></p>
+<p>Значение по умолчанию — 300 секунд.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki polling-period 600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-expire-interval-600-172800">
+set protocols rpki expire-interval &lt;600-172800&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-expire-interval-600-172800" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах, по истечении которого маршрутизатор признаёт кэшированные данные RPKI устаревшими.</strong></p>
+<p>Значение по умолчанию — 7200 секунд.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki expire-interval 14400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-retry-interval-1-7200">
+set protocols rpki retry-interval &lt;1-7200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-retry-interval-1-7200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интервал в секундах, через который маршрутизатор повторяет неудачное подключение к кэширующему серверу RPKI.</strong></p>
+<p>Значение по умолчанию — 600 секунд.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki retry-interval 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-cache-address-port-1-65535">
+set protocols rpki cache &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-cache-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес и порт кэширующего сервера RPKI.</strong></p>
+<p>Адрес можно указать в виде IPv4- или IPv6-адреса либо в виде <abbr title="Fully Qualified Domain Name">FQDN</abbr>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для каждого IP-адреса кэширующего сервера необходимо настроить как <code class="docutils literal notranslate"><span class="pre">port</span></code>, так и <code class="docutils literal notranslate"><span class="pre">preference</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki cache 192.0.2.1 port 3323
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-cache-address-preference-1-255">
+set protocols rpki cache &lt;address&gt; preference &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-cache-address-preference-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте значение предпочтения для кэширующего сервера RPKI.</strong></p>
+<p>Если настроено несколько кэширующих серверов, маршрутизатор отдаёт приоритет подключению к серверу с наименьшим значением предпочтения.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для каждого IP-адреса кэширующего сервера необходимо настроить как <code class="docutils literal notranslate"><span class="pre">port</span></code>, так и <code class="docutils literal notranslate"><span class="pre">preference</span></code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Значения <code class="docutils literal notranslate"><span class="pre">preference</span></code> должны быть уникальными для разных кэширующих серверов.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki cache 192.0.2.1 preference 1
+</pre></div>
+</div>
+<section id="ssh">
+<h3>SSH<a class="headerlink" href="#ssh" title="Link to this heading"></a></h3>
+<p>Вы можете подключаться к кэширующему серверу RPKI с помощью протокола RTR поверх обычного TCP или поверх SSH. SSH обеспечивает целостность и конфиденциальность транспорта. Используйте SSH, если ваше программное обеспечение для проверки поддерживает эту возможность.</p>
+<p>Чтобы использовать аутентификацию по SSH, выполните следующие шаги:</p>
+<p><strong>Шаг 1.</strong> Сгенерируйте пару ключей SSH-клиента:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-generate-ssh-client-key-config-auth-id-rsa-rpki">
+generate ssh client-key /config/auth/id_rsa_rpki</span>
+<a class="cmdlink" href="#opcmd-generate-ssh-client-key-config-auth-id-rsa-rpki" title="Permalink to this Command"></a></div></div>
+<p><strong>Шаг 2.</strong> Извлеките часть base64 из обоих ключей, а также идентификатор алгоритма публичного    ключа:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="w">   </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">"PRIVATE KEY"</span><span class="w"> </span>/config/auth/id_rsa_rpki<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\n'</span>
+<span class="w">   </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span>/config/auth/id_rsa_rpki.pub
+<span class="w">   </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="w"> </span>/config/auth/id_rsa_rpki.pub
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Подсистема PKI принимает только часть base64 каждого ключа, без    каких-либо заголовков, нижних колонтитулов или разрывов строк PEM/OpenSSH. Если вы вставите содержимое файла    напрямую, коммит завершится ошибкой.</p>
+</div>
+<p><strong>Шаг 3.</strong> Импортируйте пару ключей в подсистему PKI:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>   set pki openssh &lt;name&gt; private key &lt;base64-encoded-private-key&gt;
+   set pki openssh &lt;name&gt; public key &lt;base64-encoded-public-key&gt;
+   set pki openssh &lt;name&gt; public type &lt;type&gt;
+</pre></div>
+</div>
+<p>После импорта пары ключей настройте SSH-подключение с помощью приведённых ниже команд.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-cache-address-ssh-username-user">
+set protocols rpki cache &lt;address&gt; ssh username &lt;user&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-cache-address-ssh-username-user" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя пользователя SSH для аутентификации на кэширующем сервере RPKI.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki cache 192.0.2.1 ssh username rpki-user
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-rpki-cache-address-ssh-key-name">
+set protocols rpki cache &lt;address&gt; ssh key &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-rpki-cache-address-ssh-key-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте имя пары ключей OpenSSH, используемой для аутентификации на кэширующем сервере RPKI.</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> должен совпадать с именем пары ключей, ранее определённым командами <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">openssh</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki cache 192.0.2.1 ssh key rpki
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующий пример демонстрирует, как подключиться к кэширующему серверу RPKI (например, Routinator) и построить импортируемый route-map для фильтрации префиксов на основе их состояния проверки.</p>
+<p>Сначала настройте подключение к кэширующему серверу RPKI по адресу <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols rpki cache 192.0.2.1 port '3323'
+set protocols rpki cache 192.0.2.1 preference '1'
+</pre></div>
+</div>
+<p>Затем создайте route-map для применения к входящим обновлениям BGP. Эта политика задаёт следующее поведение:</p>
+<ul class="simple">
+<li><p>Разрешает префиксы <code class="docutils literal notranslate"><span class="pre">valid</span></code> и назначает высокое значение local-preference (300).</p></li>
+<li><p>Разрешает префиксы <code class="docutils literal notranslate"><span class="pre">notfound</span></code>, но назначает более низкое значение local-preference (125).</p></li>
+<li><p>Отклоняет префиксы с состоянием <code class="docutils literal notranslate"><span class="pre">invalid</span></code>.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set policy route-map ROUTES-IN rule 10 action 'permit'
+set policy route-map ROUTES-IN rule 10 match rpki 'valid'
+set policy route-map ROUTES-IN rule 10 set local-preference '300'
+
+set policy route-map ROUTES-IN rule 20 action 'permit'
+set policy route-map ROUTES-IN rule 20 match rpki 'notfound'
+set policy route-map ROUTES-IN rule 20 set local-preference '125'
+
+set policy route-map ROUTES-IN rule 30 action 'deny'
+set policy route-map ROUTES-IN rule 30 match rpki 'invalid'
+</pre></div>
+</div>
+<p>После настройки маршрутизаторов на отклонение недействительных по RPKI префиксов проверьте конфигурацию с помощью <a class="reference external" href="https://isbgpsafe.com/">тестового сайта Cloudflare</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Убедитесь, что нет маршрутов по умолчанию или других путей, которые направляли бы трафик к недействительным по RPKI назначениям. В противном случае тест может сообщить, что маршрутизатор небезопасен.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="rip.html" class="btn btn-neutral float-left" title="RIP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="static.html" class="btn btn-neutral float-right" title="Статические маршруты" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="DHCP relay forwards DHCP requests from clients on one network to a DHCP server on another network. VyOS provides independent relay services for IPv4 and IPv6. " name="description" />
+<meta content="dhcp-relay, dhcpv6-relay, dhcp, dhcpv6, relay-agent" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ретрансляция DHCP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/dhcp-relay.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Сервер DHCP" href="dhcp-server.html" />
+    <link rel="prev" title="Консольный сервер" href="console-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Ретрансляция DHCP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ipv4-relay">Ретрансляция IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-relay">Ретрансляция IPv6</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">Ретрансляция DHCP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/dhcp-relay.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dhcp-relay">
+<span id="id1"></span><h1>Ретрансляция DHCP<a class="headerlink" href="#dhcp-relay" title="Link to this heading"></a></h1>
+<p>Агент ретрансляции DHCP позволяет одному серверу DHCP обслуживать клиентов в удалённых подсетях, устраняя необходимость в отдельном сервере для каждой подсети.</p>
+<p>Агент ретрансляции DHCP принимает запросы клиентов на одном интерфейсе, пересылает их как unicast-сообщения назначенному серверу в другой сети и доставляет ответы сервера обратно исходным клиентам.</p>
+<p>VyOS предоставляет две независимые службы ретрансляции DHCP:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">dhcp-relay</span></code>: ретранслирует сообщения между клиентами и серверами IPv4.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">dhcpv6-relay</span></code>: ретранслирует сообщения между клиентами и серверами IPv6.</p></li>
+</ul>
+<p>Эти две службы настраиваются отдельно и не имеют общих параметров. В сети с двойным стеком, где клиентам обоих семейств адресов нужен DHCP, настройте обе.</p>
+<section id="ipv4-relay">
+<h2>Ретрансляция IPv4<a class="headerlink" href="#ipv4-relay" title="Link to this heading"></a></h2>
+<section id="configuration">
+<h3>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-listen-interface-interface">
+set service dhcp-relay listen-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-listen-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс прослушивания, на котором ретранслятор DHCPv4 принимает широковещательные запросы клиентов.</strong></p>
+<p>Повторите команду, чтобы настроить несколько интерфейсов прослушивания.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для успешного commit необходимо настроить хотя бы один <code class="docutils literal notranslate"><span class="pre">listen-interface</span></code> и один <code class="docutils literal notranslate"><span class="pre">upstream-interface</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay listen-interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-upstream-interface-interface">
+set service dhcp-relay upstream-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-upstream-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте вышестоящий интерфейс, через который ретранслятор DHCPv4 пересылает запросы клиентов к серверу DHCP.</strong></p>
+<p>Повторите команду, чтобы настроить несколько вышестоящих интерфейсов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для успешного commit необходимо настроить хотя бы один <code class="docutils literal notranslate"><span class="pre">listen-interface</span></code> и один <code class="docutils literal notranslate"><span class="pre">upstream-interface</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay upstream-interface eth2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-server-ipv4-address">
+set service dhcp-relay server &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-server-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv4-адрес сервера DHCPv4, на который ретранслятор пересылает запросы клиентов.</strong></p>
+<p>Повторите команду, чтобы пересылать запросы клиентов нескольким серверам DHCPv4.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для успешного commit необходимо настроить хотя бы один сервер DHCPv4.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay server 203.0.113.4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-interface-interface">
+set service dhcp-relay interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, участвующий в ретрансляции DHCPv4.</strong></p>
+<p>Интерфейсы, настроенные этой устаревшей командой, работают двунаправленно: принимают широковещательные запросы клиентов DHCPv4 и пересылают запросы серверу.</p>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Эта команда устарела и сохранена только для поддержки существующих конфигураций. В новых развёртываниях следует использовать <code class="docutils literal notranslate"><span class="pre">listen-interface</span></code> и <code class="docutils literal notranslate"><span class="pre">upstream-interface</span></code>, которые нельзя комбинировать с этой командой. При commit появляется предупреждение об устаревании.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Интерфейс loopback (<code class="docutils literal notranslate"><span class="pre">lo</span></code>) не принимается как допустимое значение для этой команды.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay interface eth1
+set service dhcp-relay interface eth2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-disable">
+set service dhcp-relay disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Административно отключите службу ретрансляции DHCPv4, не удаляя её конфигурацию.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay disable
+</pre></div>
+</div>
+</section>
+<section id="relay-options">
+<h3>Параметры ретрансляции<a class="headerlink" href="#relay-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-relay-options-hop-count-1-255">
+set service dhcp-relay relay-options hop-count &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-relay-options-hop-count-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте счётчик переходов DHCPv4, при котором ретранслируемые пакеты отбрасываются.</strong></p>
+<p>Ретранслятор DHCPv4, получающий сообщение клиента, устанавливает счётчик переходов в 0. Каждый последующий ретранслятор DHCPv4 на пути пакета увеличивает его. Пакеты, у которых счётчик переходов достиг указанного значения, молча отбрасываются.</p>
+<p>По умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay relay-options hop-count 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-relay-options-max-size-64-1400">
+set service dhcp-relay relay-options max-size &lt;64-1400&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-relay-options-max-size-64-1400" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальный размер в байтах, до которого может вырасти пакет DHCPv4 с добавленной опцией Relay Agent Information.</strong></p>
+<p>Если пакет с добавленной опцией превышает этот размер, опция опускается, и пакет пересылается без неё.</p>
+<p>По умолчанию — 576.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay relay-options max-size 1400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcp-relay-relay-options-relay-agents-packets-append-discard-forward-replace">
+set service dhcp-relay relay-options relay-agents-packets &lt;append | discard | forward | replace&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcp-relay-relay-options-relay-agents-packets-append-discard-forward-replace" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте политику, применяемую к входящим пакетам DHCPv4, которые уже содержат опцию Relay Agent Information:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">append</span></code>: добавляет локальную опцию Relay Agent Information, сохраняя существующую опцию Relay Agent Information.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">discard</span></code>: отбрасывает пакеты, содержащие опцию Relay Agent Information.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">forward</span></code>: пересылает пакеты с неизменённой существующей опцией Relay Agent Information.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">replace</span></code>: удаляет существующую опцию Relay Agent Information и вставляет локальную опцию Relay Agent Information.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">forward</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcp-relay relay-options relay-agents-packets discard
+</pre></div>
+</div>
+</section>
+<section id="operation">
+<h3>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcp-relay-agent">
+restart dhcp relay-agent</span>
+<a class="cmdlink" href="#opcmd-restart-dhcp-relay-agent" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Перезапустить службу ретрансляции DHCPv4.</p>
+</div>
+</div>
+</section>
+<section id="example">
+<h3>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>Следующая конфигурация пересылает запросы клиентов DHCP, полученные на <code class="docutils literal notranslate"><span class="pre">eth1</span></code> (интерфейсе, обращённом к клиентам), через <code class="docutils literal notranslate"><span class="pre">eth2</span></code> (интерфейс, обращённый к серверу), на сервер DHCP по адресу <code class="docutils literal notranslate"><span class="pre">203.0.113.4</span></code>. Пакеты, уже содержащие Relay Agent Information, отбрасываются, поэтому пересылаются только запросы, исходящие непосредственно от клиентов.</p>
+<figure class="align-default" id="id6">
+<a class="reference internal image-reference" href="../../images/service_dhcp-relay01.webp"><img alt="Топология ретрансляции DHCPv4" src="../../images/service_dhcp-relay01.webp" style="width: 505.6px; height: 203.20000000000002px;" /></a>
+<figcaption>
+<p><span class="caption-text">Топология ретрансляции DHCPv4</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '192.0.2.1/24'
+set interfaces ethernet eth2 address '198.51.100.1/24'
+set service dhcp-relay listen-interface 'eth1'
+set service dhcp-relay upstream-interface 'eth2'
+set service dhcp-relay server '203.0.113.4'
+set service dhcp-relay relay-options relay-agents-packets discard
+</pre></div>
+</div>
+<p>Эквивалентная конфигурация с использованием устаревшего синтаксиса <code class="docutils literal notranslate"><span class="pre">interface</span></code>, сохранённого только для обратной совместимости, имеет вид:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '192.0.2.1/24'
+set interfaces ethernet eth2 address '198.51.100.1/24'
+set service dhcp-relay interface 'eth1'
+set service dhcp-relay interface 'eth2'
+set service dhcp-relay server '203.0.113.4'
+set service dhcp-relay relay-options relay-agents-packets discard
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ipv6-relay">
+<h2>Ретрансляция IPv6<a class="headerlink" href="#ipv6-relay" title="Link to this heading"></a></h2>
+<section id="dhcp-relay-ipv6-configuration">
+<span id="id2"></span><h3>Конфигурация<a class="headerlink" href="#dhcp-relay-ipv6-configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-listen-interface-interface">
+set service dhcpv6-relay listen-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-listen-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс прослушивания, на котором ретранслятор DHCPv6 принимает multicast-запросы клиентов.</strong></p>
+<p>Интерфейсу уже должен быть назначен глобальный unicast-адрес IPv6.</p>
+<p>Повторите команду, чтобы настроить несколько интерфейсов прослушивания.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для успешного commit необходимо настроить хотя бы один <code class="docutils literal notranslate"><span class="pre">listen-interface</span></code> и один <code class="docutils literal notranslate"><span class="pre">upstream-interface</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay listen-interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-listen-interface-interface-address-ipv6-address">
+set service dhcpv6-relay listen-interface &lt;interface&gt; address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-listen-interface-interface-address-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-адрес, который ретранслятор DHCPv6 использует для идентификации сети, обращённой к клиентам, перед сервером DHCPv6.</strong></p>
+<p>Адрес должен быть IPv6-адресом, не являющимся link-local, и уже быть назначен указанному интерфейсу прослушивания.</p>
+<p>Если адрес не задан, ретранслятор DHCPv6 использует первый найденный на этом интерфейсе прослушивания IPv6-адрес, не являющийся link-local.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay listen-interface eth1 address 2001:db8:1::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-upstream-interface-interface-address-ipv6-address">
+set service dhcpv6-relay upstream-interface &lt;interface&gt; address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-upstream-interface-interface-address-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте IPv6-адрес сервера DHCPv6 (или другого агента ретрансляции), на который ретранслятор DHCPv6 пересылает сообщения клиентов через указанный вышестоящий интерфейс.</strong></p>
+<p>Повторите команду, чтобы пересылать сообщения клиентов нескольким серверам (или агентам ретрансляции).</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для успешного commit для каждого вышестоящего интерфейса должен быть настроен хотя бы один адрес сервера (или агента ретрансляции).</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay upstream-interface eth2 address 2001:db8:2::4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg" id="dhcp-relay-ipv6-options">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-disable">
+set service dhcpv6-relay disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Административно отключите службу ретрансляции DHCPv6, не удаляя её конфигурацию.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay disable
+</pre></div>
+</div>
+</section>
+<section id="dhcp-relay-v6-options">
+<span id="id3"></span><h3>Параметры ретрансляции<a class="headerlink" href="#dhcp-relay-v6-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-max-hop-count-1-255">
+set service dhcpv6-relay max-hop-count &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-max-hop-count-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте счётчик переходов DHCPv6, при котором ретранслируемые пакеты отбрасываются.</strong></p>
+<p>Ретранслятор DHCPv6, получающий сообщение клиента, устанавливает счётчик переходов в 0. Каждый последующий ретранслятор DHCPv6 на пути пакета увеличивает его. Пакеты, у которых счётчик переходов достиг указанного значения, молча отбрасываются.</p>
+<p>По умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay max-hop-count 4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dhcpv6-relay-use-interface-id-option">
+set service dhcpv6-relay use-interface-id-option</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dhcpv6-relay-use-interface-id-option" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите вставку опции Interface-ID в каждое сообщение Relay-forward.</strong></p>
+<p>Опция Interface-ID вставляется автоматически, когда на ретрансляторе настроено более одного интерфейса прослушивания, независимо от этого параметра.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dhcpv6-relay use-interface-id-option
+</pre></div>
+</div>
+</section>
+<section id="dhcp-relay-ipv6-op-cmd">
+<span id="id4"></span><h3>Эксплуатация<a class="headerlink" href="#dhcp-relay-ipv6-op-cmd" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dhcpv6-relay-agent">
+restart dhcpv6 relay-agent</span>
+<a class="cmdlink" href="#opcmd-restart-dhcpv6-relay-agent" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Перезапустить службу ретрансляции DHCPv6.</p>
+</div>
+</div>
+</section>
+<section id="dhcp-relay-ipv6-example">
+<span id="id5"></span><h3>Пример<a class="headerlink" href="#dhcp-relay-ipv6-example" title="Link to this heading"></a></h3>
+<p>Следующая конфигурация пересылает запросы клиентов DHCPv6, полученные на <code class="docutils literal notranslate"><span class="pre">eth1</span></code> (интерфейсе, обращённом к клиентам), через <code class="docutils literal notranslate"><span class="pre">eth2</span></code> (интерфейс, обращённый к серверу), на сервер DHCPv6 по адресу <code class="docutils literal notranslate"><span class="pre">2001:db8:2::4</span></code>.</p>
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="../../images/service_dhcpv6-relay01.webp"><img alt="Топология ретрансляции DHCPv6" src="../../images/service_dhcpv6-relay01.webp" style="width: 491.20000000000005px; height: 185.60000000000002px;" /></a>
+<figcaption>
+<p><span class="caption-text">Топология ретрансляции DHCPv6</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '2001:db8:1::1/64'
+set interfaces ethernet eth2 address '2001:db8:2::1/64'
+set service dhcpv6-relay listen-interface 'eth1'
+set service dhcpv6-relay upstream-interface 'eth2' address '2001:db8:2::4'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="console-server.html" class="btn btn-neutral float-left" title="Консольный сервер" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="dhcp-server.html" class="btn btn-neutral float-right" title="Сервер DHCP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

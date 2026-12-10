@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка VPP ACL &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/acl.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Настройка IPFIX в VPP" href="ipfix.html" />
+    <link rel="prev" title="Настройка XConnect в VPP" href="interfaces/xconnect.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="dataplane/index.html">Базовая настройка dataplane VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="interfaces/index.html">Настройка интерфейсов VPP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Настройка VPP ACL</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#structure-and-components">Структура и компоненты</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#l3-ip-acls">L3/IP ACL</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#l2-mac-acls">L2/MAC ACL</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-best-practices">Рекомендации по настройке</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#troubleshooting">Диагностика</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operational-commands">Команды режима эксплуатации</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nat/index.html">Настройка NAT в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Конфигурация VPP</a></li>
+      <li class="breadcrumb-item active">Настройка VPP ACL</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/acl.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-acl">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-acl-configuration">
+<h1>Настройка VPP ACL<a class="headerlink" href="#vpp-acl-configuration" title="Link to this heading"></a></h1>
+<p>VPP ACL (списки управления доступом) позволяют фильтровать трафик, проходящий через интерфейсы VPP. Они представляют собой высокопроизводительное решение для фильтрации пакетов, которое можно использовать как быструю альтернативу межсетевому экрану.</p>
+<p>Реализация VPP ACL в VyOS поддерживает два основных типа списков управления доступом:</p>
+<ul class="simple">
+<li><p><strong>IP ACL</strong> — фильтрация уровня 3 на основе адресов IPv4/IPv6, портов и протоколов (может применяться в обоих направлениях — входящем и исходящем)</p></li>
+<li><p><strong>MAC ACL</strong> — фильтрация уровня 2 на основе MAC-адресов и IP-префиксов (может применяться только во входящем направлении)</p></li>
+</ul>
+<section id="structure-and-components">
+<h2>Структура и компоненты<a class="headerlink" href="#structure-and-components" title="Link to this heading"></a></h2>
+<section id="tags">
+<h3>Теги<a class="headerlink" href="#tags" title="Link to this heading"></a></h3>
+<p>Теги ACL — это именованные наборы правил, содержащие одну или несколько записей управления доступом (ACE). Теги позволяют группировать связанные правила и единообразно применять их на разных интерфейсах.</p>
+<ul class="simple">
+<li><p>Имена тегов — это определяемые пользователем текстовые строки</p></li>
+<li><p>Каждый тег может содержать несколько пронумерованных правил</p></li>
+<li><p>Теги могут применяться к интерфейсам во входящем или исходящем направлении</p></li>
+<li><p>К одному интерфейсу можно применить несколько тегов</p></li>
+</ul>
+</section>
+<section id="interface-application">
+<h3>Применение к интерфейсам<a class="headerlink" href="#interface-application" title="Link to this heading"></a></h3>
+<p>Теги ACL применяются к интерфейсам для управления потоком трафика:</p>
+<ul class="simple">
+<li><p><strong>Входящее направление</strong>: фильтрует трафик, поступающий на интерфейс</p></li>
+<li><p><strong>Исходящее направление</strong>: фильтрует трафик, покидающий интерфейс</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p><strong>Важное ограничение</strong>: MAC ACL могут применяться только во входящем направлении интерфейсов. Они не могут фильтровать исходящий трафик. Если требуется фильтровать трафик в обоих направлениях, используйте IP ACL.</p>
+</div>
+</section>
+<section id="rule-processing">
+<h3>Обработка правил<a class="headerlink" href="#rule-processing" title="Link to this heading"></a></h3>
+<p>Правила в ACL обрабатываются в числовом порядке (от наименьшего к наибольшему). Первое совпавшее правило определяет действие, применяемое к пакету.</p>
+<p>Доступные действия:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">permit</span></code> — разрешить дальнейшее прохождение пакета</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code> — отбросить пакет</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">permit-reflect</span></code> — разрешить трафик и автоматически разрешить обратный трафик</p></li>
+</ul>
+</section>
+</section>
+<section id="l3-ip-acls">
+<h2>L3/IP ACL<a class="headerlink" href="#l3-ip-acls" title="Link to this heading"></a></h2>
+<p>IP ACL обеспечивают возможности фильтрации уровня 3 на основе адресов IPv4 и IPv6, номеров портов и протоколов. Они поддерживают как не отслеживающую состояние, так и отслеживающую состояние (рефлексивную) фильтрацию.</p>
+<section id="creating-ip-acl-tags">
+<h3>Создание тегов IP ACL<a class="headerlink" href="#creating-ip-acl-tags" title="Link to this heading"></a></h3>
+<p>Теги IP ACL создаются в узле конфигурации <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">acl</span> <span class="pre">ip</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl ip tag-name &lt;tag-name&gt;
+set vpp acl ip tag-name &lt;tag-name&gt; description '&lt;description&gt;'
+</pre></div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl ip tag-name 'WEB-FILTER'
+set vpp acl ip tag-name 'WEB-FILTER' description 'Web server access control'
+</pre></div>
+</div>
+</section>
+<section id="adding-rules-to-ip-acl-tags">
+<h3>Добавление правил в теги IP ACL<a class="headerlink" href="#adding-rules-to-ip-acl-tags" title="Link to this heading"></a></h3>
+<p>Правила добавляются в теги IP ACL с конкретными номерами правил:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt;
+</pre></div>
+</div>
+<section id="basic-ip-acl-rule-configuration">
+<h4>Базовая настройка правила IP ACL<a class="headerlink" href="#basic-ip-acl-rule-configuration" title="Link to this heading"></a></h4>
+<p>Каждое правило требует действия и критериев сопоставления:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; action &lt;permit|deny|permit-reflect&gt;
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; description '&lt;description&gt;'
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; protocol &lt;protocol&gt;
+</pre></div>
+</div>
+<p><strong>Действия:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">permit</span></code> — разрешить соответствующий трафик</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code> — заблокировать соответствующий трафик</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">permit-reflect</span></code> — разрешить исходящий трафик и автоматически разрешить обратный трафик</p></li>
+</ul>
+<p><strong>Протоколы:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code> — сопоставление со всеми IP-протоколами (по умолчанию)</p></li>
+<li><p>Или конкретный протокол по имени, например <code class="docutils literal notranslate"><span class="pre">tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">udp</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp</span></code></p></li>
+</ul>
+</section>
+<section id="source-and-destination-matching">
+<h4>Сопоставление источника и назначения<a class="headerlink" href="#source-and-destination-matching" title="Link to this heading"></a></h4>
+<p>Настройте параметры источника и назначения:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Source configuration
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; source prefix &lt;ip-prefix&gt;
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; source port &lt;port-spec&gt;
+
+# Destination configuration  
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; destination prefix &lt;ip-prefix&gt;
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; destination port &lt;port-spec&gt;
+</pre></div>
+</div>
+<p><strong>Задание префикса:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x/x&gt;</span></code> — префикс IPv4 в нотации CIDR</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h/x&gt;</span></code> — префикс IPv6 в нотации CIDR</p></li>
+</ul>
+<p><strong>Задание порта:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;1-65535&gt;</span></code> — один номер порта</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;start&gt;-&lt;end&gt;</span></code> — диапазон портов (например, 1001-1005)</p></li>
+</ul>
+</section>
+<section id="tcp-flags-matching">
+<h4>Сопоставление флагов TCP<a class="headerlink" href="#tcp-flags-matching" title="Link to this heading"></a></h4>
+<p>Для правил протокола TCP можно сопоставлять конкретные флаги TCP:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Match packets with specific flags set
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; tcp-flags is-set &lt;ack|cwr|ecn|fin|psh|rst|syn|urg&gt;
+
+# Match packets without specific flags set
+set vpp acl ip tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; tcp-flags is-not-set &lt;ack|cwr|ecn|fin|psh|rst|syn|urg&gt;
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ip-acl-configuration-examples">
+<h3>Примеры настройки IP ACL<a class="headerlink" href="#ip-acl-configuration-examples" title="Link to this heading"></a></h3>
+<section id="example-1-basic-web-server-acl">
+<h4>Пример 1: базовый ACL веб-сервера<a class="headerlink" href="#example-1-basic-web-server-acl" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create ACL for web server access
+set vpp acl ip tag-name 'WEB-SERVER'
+set vpp acl ip tag-name 'WEB-SERVER' description 'Web server access control'
+
+# Allow HTTP traffic
+set vpp acl ip tag-name 'WEB-SERVER' rule 10 action permit
+set vpp acl ip tag-name 'WEB-SERVER' rule 10 protocol tcp
+set vpp acl ip tag-name 'WEB-SERVER' rule 10 destination port 80
+
+# Allow HTTPS traffic
+set vpp acl ip tag-name 'WEB-SERVER' rule 20 action permit
+set vpp acl ip tag-name 'WEB-SERVER' rule 20 protocol tcp
+set vpp acl ip tag-name 'WEB-SERVER' rule 20 destination port 443
+
+# Deny all other traffic
+set vpp acl ip tag-name 'WEB-SERVER' rule 999 action deny
+set vpp acl ip tag-name 'WEB-SERVER' rule 999 protocol all
+</pre></div>
+</div>
+</section>
+<section id="example-2-network-segmentation-acl">
+<h4>Пример 2: ACL сегментации сети<a class="headerlink" href="#example-2-network-segmentation-acl" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create ACL for network segmentation
+set vpp acl ip tag-name 'DMZ-FILTER'
+set vpp acl ip tag-name 'DMZ-FILTER' description 'DMZ to internal network filter'
+
+# Allow specific internal subnet access
+set vpp acl ip tag-name 'DMZ-FILTER' rule 10 action permit
+set vpp acl ip tag-name 'DMZ-FILTER' rule 10 destination prefix '192.168.100.0/24'
+set vpp acl ip tag-name 'DMZ-FILTER' rule 10 protocol tcp
+set vpp acl ip tag-name 'DMZ-FILTER' rule 10 destination port 443
+
+# Allow DNS queries
+set vpp acl ip tag-name 'DMZ-FILTER' rule 20 action permit
+set vpp acl ip tag-name 'DMZ-FILTER' rule 20 destination prefix '192.168.1.10/32'
+set vpp acl ip tag-name 'DMZ-FILTER' rule 20 protocol udp
+set vpp acl ip tag-name 'DMZ-FILTER' rule 20 destination port 53
+
+# Block everything else to internal networks
+set vpp acl ip tag-name 'DMZ-FILTER' rule 100 action deny
+set vpp acl ip tag-name 'DMZ-FILTER' rule 100 destination prefix '192.168.0.0/16'
+</pre></div>
+</div>
+</section>
+<section id="example-3-reflexive-acl">
+<h4>Пример 3: рефлексивный ACL<a class="headerlink" href="#example-3-reflexive-acl" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create reflexive ACL for outbound connections
+set vpp acl ip tag-name 'OUTBOUND-REFLECT'
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' description 'Allow outbound with return traffic'
+
+# Allow outbound HTTP/HTTPS with return traffic
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 10 action permit-reflect
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 10 protocol tcp
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 10 destination port 80
+
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 20 action permit-reflect
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 20 protocol tcp
+set vpp acl ip tag-name 'OUTBOUND-REFLECT' rule 20 destination port 443
+</pre></div>
+</div>
+</section>
+</section>
+<section id="applying-ip-acl-tags-to-interfaces">
+<h3>Применение тегов IP ACL к интерфейсам<a class="headerlink" href="#applying-ip-acl-tags-to-interfaces" title="Link to this heading"></a></h3>
+<p>Теги IP ACL применяются к интерфейсам с помощью конфигурации интерфейса:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Apply to input direction
+set vpp acl ip interface &lt;interface&gt; input acl-tag &lt;number&gt; tag-name &lt;tag-name&gt;
+
+# Apply to output direction  
+set vpp acl ip interface &lt;interface&gt; output acl-tag &lt;number&gt; tag-name &lt;tag-name&gt;
+</pre></div>
+</div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;interface&gt;</span></code> — имя интерфейса (например, eth0, eth1)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;number&gt;</span></code> — номер правила ACL (0-4294967295) для упорядочивания нескольких тегов ACL</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;tag-name&gt;</span></code> — имя применяемого тега ACL</p></li>
+</ul>
+<p>К одному интерфейсу и направлению можно применить несколько тегов, используя разные номера правил ACL.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Apply web server ACL to input direction
+set vpp acl ip interface eth0 input acl-tag 10 tag-name 'WEB-SERVER'
+
+# Apply outbound reflexive ACL to output direction
+set vpp acl ip interface eth1 output acl-tag 10 tag-name 'OUTBOUND-REFLECT'
+
+# Apply multiple ACLs to the same interface and direction
+set vpp acl ip interface eth0 input acl-tag 20 tag-name 'FIREWALL'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="l2-mac-acls">
+<h2>L2/MAC ACL<a class="headerlink" href="#l2-mac-acls" title="Link to this heading"></a></h2>
+<p>MAC ACL обеспечивают возможности фильтрации уровня 2 на основе MAC-адресов и IP-префиксов. Они особенно полезны для управления доступом на канальном уровне.</p>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<p><strong>Ограничение по направлению</strong>: MAC ACL могут применяться <strong>только</strong> во <strong>входящем направлении</strong> интерфейсов. Они не могут фильтровать исходящий трафик. Если требуется двунаправленная фильтрация, используйте IP ACL.</p>
+</div>
+<section id="creating-mac-acl-tags">
+<h3>Создание тегов MAC ACL<a class="headerlink" href="#creating-mac-acl-tags" title="Link to this heading"></a></h3>
+<p>Теги MAC ACL создаются в узле конфигурации <code class="docutils literal notranslate"><span class="pre">vpp</span> <span class="pre">acl</span> <span class="pre">mac</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name &lt;tag-name&gt;
+set vpp acl mac tag-name &lt;tag-name&gt; description '&lt;description&gt;'
+</pre></div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name 'MAC-FILTER'
+set vpp acl mac tag-name 'MAC-FILTER' description 'Layer 2 MAC address filtering'
+</pre></div>
+</div>
+</section>
+<section id="adding-rules-to-mac-acl-tags">
+<h3>Добавление правил в теги MAC ACL<a class="headerlink" href="#adding-rules-to-mac-acl-tags" title="Link to this heading"></a></h3>
+<p>Правила добавляются в теги MAC ACL с конкретными номерами правил:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt;
+</pre></div>
+</div>
+<section id="basic-mac-acl-rule-configuration">
+<h4>Базовая настройка правила MAC ACL<a class="headerlink" href="#basic-mac-acl-rule-configuration" title="Link to this heading"></a></h4>
+<p>Каждое правило требует действия и критериев сопоставления:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; action &lt;permit|deny&gt;
+set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; description '&lt;description&gt;'
+</pre></div>
+</div>
+<p><strong>Действия:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">permit</span></code> — разрешить соответствующий трафик</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deny</span></code> — заблокировать соответствующий трафик</p></li>
+</ul>
+<p>Примечание: MAC ACL не поддерживают действие <code class="docutils literal notranslate"><span class="pre">permit-reflect</span></code>, доступное в IP ACL.</p>
+</section>
+<section id="mac-address-matching">
+<h4>Сопоставление MAC-адресов<a class="headerlink" href="#mac-address-matching" title="Link to this heading"></a></h4>
+<p>Настройте критерии сопоставления MAC-адресов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; mac-address &lt;mac-address&gt;
+set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; mac-mask &lt;mac-mask&gt;
+</pre></div>
+</div>
+<p><strong>Задание MAC-адреса:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mac-address</span></code> — MAC-адрес источника для сопоставления (формат: xx:xx:xx:xx:xx:xx)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mac-mask</span></code> — маска MAC-адреса (по умолчанию: ff:ff:ff:ff:ff:ff для точного совпадения)</p></li>
+</ul>
+<p>Маска MAC позволяет выполнять частичное сопоставление MAC-адреса. Например: - <code class="docutils literal notranslate"><span class="pre">ff:ff:ff:00:00:00</span></code> соответствует первым 3 октетам (OUI) - <code class="docutils literal notranslate"><span class="pre">ff:ff:ff:ff:ff:ff</span></code> соответствует полному MAC-адресу (по умолчанию)</p>
+</section>
+<section id="ip-prefix-matching">
+<h4>Сопоставление IP-префиксов<a class="headerlink" href="#ip-prefix-matching" title="Link to this heading"></a></h4>
+<p>Настройте сопоставление IP-префикса для источника:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac tag-name &lt;tag-name&gt; rule &lt;rule-number&gt; prefix &lt;ip-prefix&gt;
+</pre></div>
+</div>
+<p><strong>Задание префикса:</strong></p>
+<ul class="simple">
+<li><p>Поддерживаются префиксы IPv4 и IPv6 в нотации CIDR</p></li>
+<li><p>Примеры: <code class="docutils literal notranslate"><span class="pre">192.168.1.0/24</span></code>, <code class="docutils literal notranslate"><span class="pre">10.0.0.0/8</span></code>, <code class="docutils literal notranslate"><span class="pre">2001:db8::/32</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="mac-acl-configuration-examples">
+<h3>Примеры настройки MAC ACL<a class="headerlink" href="#mac-acl-configuration-examples" title="Link to this heading"></a></h3>
+<section id="example-1-device-whitelist">
+<h4>Пример 1: список разрешённых устройств<a class="headerlink" href="#example-1-device-whitelist" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create MAC ACL for device whitelisting
+set vpp acl mac tag-name 'DEVICE-WHITELIST'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' description 'Allow only approved devices'
+
+# Allow specific workstation
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 10 action permit
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 10 mac-address '00:1b:21:12:34:56'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 10 prefix '192.168.1.100/32'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 10 description 'Admin workstation'
+
+# Allow specific server
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 20 action permit
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 20 mac-address '00:1b:21:78:90:ab'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 20 prefix '192.168.1.10/32'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 20 description 'Web server'
+
+# Deny everything else
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 999 action deny
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 999 mac-address '00:00:00:00:00:00'
+set vpp acl mac tag-name 'DEVICE-WHITELIST' rule 999 mac-mask '00:00:00:00:00:00'
+</pre></div>
+</div>
+</section>
+<section id="example-2-vendor-based-filtering">
+<h4>Пример 2: фильтрация по производителю<a class="headerlink" href="#example-2-vendor-based-filtering" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create MAC ACL for vendor-based filtering
+set vpp acl mac tag-name 'VENDOR-FILTER'
+set vpp acl mac tag-name 'VENDOR-FILTER' description 'Filter by MAC vendor OUI'
+
+# Deny Realtek devices (OUI: 00:e0:4c)
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 10 action deny
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 10 mac-address '00:e0:4c:00:00:00'
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 10 mac-mask 'ff:ff:ff:00:00:00'
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 10 description 'Block Realtek devices'
+
+# Allow all other devices
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 100 action permit
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 100 mac-address '00:00:00:00:00:00'
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 100 mac-mask '00:00:00:00:00:00'
+set vpp acl mac tag-name 'VENDOR-FILTER' rule 100 description 'Allow all other vendors'
+</pre></div>
+</div>
+</section>
+<section id="example-3-network-segmentation-by-mac">
+<h4>Пример 3: сегментация сети по MAC<a class="headerlink" href="#example-3-network-segmentation-by-mac" title="Link to this heading"></a></h4>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create MAC ACL for network segmentation
+set vpp acl mac tag-name 'SEGMENT-FILTER'
+set vpp acl mac tag-name 'SEGMENT-FILTER' description 'Segment networks by MAC/IP binding'
+
+# Allow management VLAN devices
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 10 action permit
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 10 mac-address '02:01:00:00:00:00'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 10 mac-mask 'ff:ff:00:00:00:00'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 10 prefix '10.1.0.0/16'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 10 description 'Management VLAN'
+
+# Allow user VLAN devices
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 20 action permit
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 20 mac-address '02:02:00:00:00:00'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 20 mac-mask 'ff:ff:00:00:00:00'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 20 prefix '10.2.0.0/16'
+set vpp acl mac tag-name 'SEGMENT-FILTER' rule 20 description 'User VLAN'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="applying-mac-acl-tags-to-interfaces">
+<h3>Применение тегов MAC ACL к интерфейсам<a class="headerlink" href="#applying-mac-acl-tags-to-interfaces" title="Link to this heading"></a></h3>
+<p>Теги MAC ACL могут применяться только во входящем направлении интерфейсов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp acl mac interface &lt;interface&gt; tag-name &lt;tag-name&gt;
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p><strong>Различие синтаксиса</strong>: в отличие от IP ACL, применение MAC ACL к интерфейсу не использует структуру <code class="docutils literal notranslate"><span class="pre">acl-tag</span> <span class="pre">&lt;number&gt;</span></code>, поскольку можно применить только один MAC ACL.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>В отличие от IP ACL, MAC ACL <strong>не</strong> поддерживают фильтрацию в исходящем направлении. Для применения MAC ACL к интерфейсу опция <code class="docutils literal notranslate"><span class="pre">output</span></code> недоступна.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Apply MAC filtering to interface input
+set vpp acl mac interface eth0 tag-name 'MAC-FILTER'
+set vpp acl mac interface eth1 tag-name 'DEVICE-WHITELIST'
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-best-practices">
+<h2>Рекомендации по настройке<a class="headerlink" href="#configuration-best-practices" title="Link to this heading"></a></h2>
+<section id="rule-ordering">
+<h3>Упорядочивание правил<a class="headerlink" href="#rule-ordering" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Нумеруйте правила продуманно</strong>: оставляйте промежутки между номерами правил (10, 20, 30), чтобы в будущем можно было вставлять новые правила</p></li>
+<li><p><strong>Размещайте конкретные правила первыми</strong>: более конкретные совпадения должны иметь меньшие номера правил</p></li>
+<li><p><strong>Завершайте общим правилом</strong>: всегда включайте последнее правило, которое сопоставляется со всем трафиком с явным действием</p></li>
+<li><p><strong>Документируйте правила</strong>: используйте описания для сложных правил, чтобы упростить диагностику</p></li>
+</ul>
+</section>
+<section id="performance-considerations">
+<h3>Соображения производительности<a class="headerlink" href="#performance-considerations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Минимизируйте количество правил</strong>: меньшее число правил обычно означает более высокую производительность</p></li>
+<li><p><strong>Используйте подходящий тип ACL</strong>: MAC ACL — для фильтрации уровня 2/3, IP ACL — для фильтрации уровня 3/4</p></li>
+<li><p><strong>Учитывайте ограничения по направлению</strong>: помните, что MAC ACL работают только с входящим трафиком; для фильтрации в обоих направлениях используйте IP ACL</p></li>
+<li><p><strong>Объединяйте связанные правила</strong>: группируйте схожие требования фильтрации в единые теги ACL</p></li>
+<li><p><strong>Применяйте продуманно</strong>: по возможности применяйте ACL во входных точках, чтобы минимизировать обработку</p></li>
+</ul>
+</section>
+</section>
+<section id="troubleshooting">
+<h2>Диагностика<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<section id="common-issues">
+<h3>Типичные проблемы<a class="headerlink" href="#common-issues" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>ACL не применяется:</strong></p>
+<ul>
+<li><p>Проверьте, что ACL применён к правильному интерфейсу и направлению</p></li>
+<li><p>Проверьте нумерацию и порядок правил</p></li>
+<li><p>Убедитесь, что интерфейс правильно настроен в VPP</p></li>
+</ul>
+</li>
+<li><p><strong>Снижение производительности:</strong></p>
+<ul>
+<li><p>Проанализируйте сложность ACL и количество правил</p></li>
+<li><p>Рассмотрите возможность объединения правил</p></li>
+<li><p>Проверьте наличие ненужных широких совпадений</p></li>
+</ul>
+</li>
+<li><p><strong>Трафик блокируется неожиданно:</strong></p>
+<ul>
+<li><p>Проверьте порядок правил (срабатывает первое совпадение)</p></li>
+<li><p>Проверьте наличие чрезмерно строгих правил</p></li>
+<li><p>Проверьте задание протокола и портов</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="verification-commands">
+<h3>Команды проверки<a class="headerlink" href="#verification-commands" title="Link to this heading"></a></h3>
+<p>Используйте эти команды для проверки конфигурации и работы ACL:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Show VPP ACL configuration
+show configuration commands | grep "vpp acl"
+
+# Show VPP interface configuration
+show configuration commands | grep "vpp acl.*interface"
+
+# View commit history for ACL changes
+show configuration commit-revisions | grep -A5 -B5 "vpp acl"
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operational-commands">
+<h2>Команды режима эксплуатации<a class="headerlink" href="#operational-commands" title="Link to this heading"></a></h2>
+<p>VyOS предоставляет несколько команд режима эксплуатации для мониторинга и диагностики конфигураций VPP ACL и их состояния.</p>
+<section id="viewing-all-acls">
+<h3>Просмотр всех ACL<a class="headerlink" href="#viewing-all-acls" title="Link to this heading"></a></h3>
+<p>Показать все настроенные ACL (как IP, так и MAC):</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl">
+show vpp acl</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl" title="Permalink to this Command"></a></div></div>
+<p>Эта команда показывает сводку всех настроенных тегов ACL с их правилами, отображая как IP ACL, так и MAC ACL в табличном формате. Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>---------------------------------
+IP ACL "tag-name WEB-SERVER" acl_index 0
+
+Rule  Action    Src prefix    Src port    Dst prefix    Dst port      Proto  TCP flags set    TCP flags not set
+------  --------  ------------  ----------  ------------  ----------  -------  ---------------  -------------------
+    10  permit    0.0.0.0/0     0-65535     0.0.0.0/0     80                6
+    20  permit    0.0.0.0/0     0-65535     0.0.0.0/0     443               6
+    999  deny     0.0.0.0/0     0-65535     0.0.0.0/0     0-65535           0
+
+---------------------------------
+MACIP ACL "tag-name VENDOR-FILTER" acl_index 0
+
+Rule  Action    IP prefix    MAC address        MAC mask
+------  --------  -----------  -----------------  -----------------
+    10  deny      0.0.0.0/0    00:e0:4c:00:00:00  ff:ff:ff:00:00:00
+    100  permit   0.0.0.0/0    00:00:00:00:00:00  00:00:00:00:00:00
+</pre></div>
+</div>
+</section>
+<section id="ip-acl-commands">
+<h3>Команды IP ACL<a class="headerlink" href="#ip-acl-commands" title="Link to this heading"></a></h3>
+<p>Просмотреть все IP ACL:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-ip">
+show vpp acl ip</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-ip" title="Permalink to this Command"></a></div></div>
+<p>Просмотреть назначения IP ACL интерфейсам:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-ip-interface">
+show vpp acl ip interface</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-ip-interface" title="Permalink to this Command"></a></div></div>
+<p>Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Interface    Input ACLs    Output ACLs
+-----------  ------------  -------------
+eth1         WEB-SERVER
+</pre></div>
+</div>
+<p>Просмотреть конкретный IP ACL по имени тега:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-ip-tag-name-tag-name">
+show vpp acl ip tag-name &lt;tag-name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-ip-tag-name-tag-name" title="Permalink to this Command"></a></div></div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show vpp acl ip tag-name WEB-SERVER 
+
+---------------------------------
+IP ACL "tag-name WEB-SERVER" acl_index 0
+
+  Rule  Action    Src prefix    Src port    Dst prefix    Dst port      Proto  TCP flags set    TCP flags not set
+------  --------  ------------  ----------  ------------  ----------  -------  ---------------  -------------------
+    10  permit    0.0.0.0/0     0-65535     0.0.0.0/0     80                6
+    20  permit    0.0.0.0/0     0-65535     0.0.0.0/0     443               6
+   999  deny      0.0.0.0/0     0-65535     0.0.0.0/0     0-65535           0
+</pre></div>
+</div>
+</section>
+<section id="mac-acl-commands">
+<h3>Команды MAC ACL<a class="headerlink" href="#mac-acl-commands" title="Link to this heading"></a></h3>
+<p>Просмотреть все MAC ACL:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-mac">
+show vpp acl mac</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-mac" title="Permalink to this Command"></a></div></div>
+<p>Просмотреть назначения MAC ACL интерфейсам:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-mac-interface">
+show vpp acl mac interface</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-mac-interface" title="Permalink to this Command"></a></div></div>
+<p>Пример вывода:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Interface    ACL
+-----------  -----
+eth0         VENDOR-FILTER
+</pre></div>
+</div>
+<p>Просмотреть конкретный MAC ACL по имени тега:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-acl-mac-tag-name-tag-name">
+show vpp acl mac tag-name &lt;tag-name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-vpp-acl-mac-tag-name-tag-name" title="Permalink to this Command"></a></div></div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show vpp acl mac tag-name VENDOR-FILTER
+
+---------------------------------
+MACIP ACL "tag-name VENDOR-FILTER" acl_index 0
+
+  Rule  Action    IP prefix    MAC address        MAC mask
+------  --------  -----------  -----------------  -----------------
+    10  deny      0.0.0.0/0    00:e0:4c:00:00:00  ff:ff:ff:00:00:00
+   100  permit    0.0.0.0/0    00:00:00:00:00:00  00:00:00:00:00:00
+</pre></div>
+</div>
+</section>
+<section id="understanding-command-output">
+<h3>Понимание вывода команд<a class="headerlink" href="#understanding-command-output" title="Link to this heading"></a></h3>
+<p><strong>Поля вывода IP ACL:</strong></p>
+<ul class="simple">
+<li><p><strong>Rule</strong>: номер правила в ACL</p></li>
+<li><p><strong>Action</strong>: permit, deny или permit-reflect</p></li>
+<li><p><strong>Src prefix</strong>: IP-префикс источника (0.0.0.0/0 = любой источник)</p></li>
+<li><p><strong>Src port</strong>: диапазон портов источника (0-65535 = любой порт)</p></li>
+<li><p><strong>Dst prefix</strong>: IP-префикс назначения</p></li>
+<li><p><strong>Dst port</strong>: порт или диапазон портов назначения</p></li>
+<li><p><strong>Proto</strong>: номер IP-протокола (6=TCP, 17=UDP, 1=ICMP, 0=любой)</p></li>
+<li><p><strong>TCP flags set</strong>: требуемые флаги TCP (для протокола TCP)</p></li>
+<li><p><strong>TCP flags not set</strong>: запрещённые флаги TCP (для протокола TCP)</p></li>
+</ul>
+<p><strong>Поля вывода MAC ACL:</strong></p>
+<ul class="simple">
+<li><p><strong>Rule</strong>: номер правила в ACL</p></li>
+<li><p><strong>Action</strong>: permit или deny</p></li>
+<li><p><strong>IP prefix</strong>: ограничение по IP-префиксу источника</p></li>
+<li><p><strong>MAC address</strong>: MAC-адрес источника для сопоставления</p></li>
+<li><p><strong>MAC mask</strong>: маска MAC-адреса для частичного сопоставления</p></li>
+</ul>
+<p><strong>Вывод назначений интерфейсам:</strong></p>
+<ul class="simple">
+<li><p>Показывает, к каким интерфейсам применены ACL</p></li>
+<li><p><strong>Input ACLs</strong>: теги ACL, применённые к входящему трафику</p></li>
+<li><p><strong>Output ACLs</strong>: теги ACL, применённые к исходящему трафику (только IP ACL)</p></li>
+<li><p><strong>ACL</strong>: тег MAC ACL, применённый к интерфейсу (только входящий)</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="interfaces/xconnect.html" class="btn btn-neutral float-left" title="Настройка XConnect в VPP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ipfix.html" class="btn btn-neutral float-right" title="Настройка IPFIX в VPP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

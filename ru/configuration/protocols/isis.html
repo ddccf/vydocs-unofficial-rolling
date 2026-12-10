@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="IS-IS is a link-state interior gateway protocol that uses Dijkstra's Shortest Path First algorithm to build a network topology database and compute the shortest path to each destination. " name="description" />
+<meta content="isis, link-state, igp, dijkstra, spf, lfa, ti-lfa, srv6" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IS-IS &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/isis.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="MPLS" href="mpls.html" />
+    <link rel="prev" title="Прокси IGMP" href="igmp-proxy.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IS-IS</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#is-is-vs-ospf">IS-IS против OSPF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Статические маршруты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">IS-IS</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/isis.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="is-is">
+<span id="isis"></span><h1>IS-IS<a class="headerlink" href="#is-is" title="Link to this heading"></a></h1>
+<p>Intermediate System-to-Intermediate System (IS-IS) — это <abbr title="Interior Gateway Protocol">IGP</abbr> с отслеживанием состояния каналов, описанный в ISO/IEC 10589, <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1195">RFC 1195</a> и <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5308">RFC 5308</a>. Он использует алгоритм Дейкстры <abbr title="Shortest Path First">SPF</abbr> для построения базы топологии сети (<abbr title="Link State Database">LSDB</abbr>) и вычисления кратчайшего пути к каждому адресату.</p>
+<p>В сети IS-IS маршрутизаторы называются промежуточными системами (IS). Они обмениваются информацией о топологии с непосредственно подключёнными соседями по протоколу IS-IS, PDU которого передаются непосредственно в кадрах уровня 2, а не поверх IP. Маршрутизаторы IS-IS идентифицируются с помощью <abbr title="Network Entity Title">NET</abbr>, длина которого составляет от 8 до 20 байт (обычно 10 байт).</p>
+<section id="is-is-vs-ospf">
+<h2>IS-IS против OSPF<a class="headerlink" href="#is-is-vs-ospf" title="Link to this heading"></a></h2>
+<p>IS-IS строит LSDB из информации о состоянии каналов, распространяемой другими маршрутизаторами, и вычисляет пути маршрутизации с помощью алгоритма Дейкстры, так же как и OSPF. Поскольку оба протокола используют одинаковую архитектуру состояния каналов, они принимают почти идентичные решения о выборе пути. Учитывая сходство между IS-IS и OSPF, сравнение их поведения маршрутизации — эффективный способ понять, как сеть будет реагировать при использовании любого из этих IGP.</p>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="mandatory-settings">
+<h3>Обязательные настройки<a class="headerlink" href="#mandatory-settings" title="Link to this heading"></a></h3>
+<p>Каждый маршрутизатор IS-IS должен быть настроен с уникальным NET — эквивалентом идентификатора маршрутизатора в <abbr title="Connectionless Network Service">CLNS</abbr>. 6-байтовая часть системного идентификатора NET должна быть уникальной в пределах домена маршрутизации IS-IS.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-net-network-entity-title">
+set protocols isis net &lt;network-entity-title&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-net-network-entity-title" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт Network Entity Title (NET) для маршрутизатора.</strong></p>
+<p>Типичный NET выглядит как <code class="docutils literal notranslate"><span class="pre">49.0001.1921.6800.1002.00</span></code>.</p>
+<p>NET состоит из следующих частей:</p>
+<ul class="simple">
+<li><p><abbr title="Authority and Format Identifier">AFI</abbr> (<code class="docutils literal notranslate"><span class="pre">49</span></code>): IS-IS традиционно использует значение AFI 49 для частной адресации.</p></li>
+<li><p>Идентификатор области (<code class="docutils literal notranslate"><span class="pre">0001</span></code>): номер области в домене маршрутизации IS-IS (в этом примере — область 1).</p></li>
+<li><p>Системный идентификатор (<code class="docutils literal notranslate"><span class="pre">1921.6800.1002</span></code>): однозначно идентифицирует маршрутизатор в домене маршрутизации IS-IS. Рекомендуется выводить это значение из IP-адреса или MAC-адреса маршрутизатора. Чтобы построить системный идентификатор из адреса IPv4 (например, <code class="docutils literal notranslate"><span class="pre">192.168.1.2</span></code>):</p>
+<ul>
+<li><p>Дополните каждый октет ведущими нулями: <code class="docutils literal notranslate"><span class="pre">192.168.1.2</span></code> → <code class="docutils literal notranslate"><span class="pre">192.168.001.002</span></code>.</p></li>
+<li><p>Перегруппируйте цифры в три 4-значных блока: <code class="docutils literal notranslate"><span class="pre">192.168.001.002</span></code> → <code class="docutils literal notranslate"><span class="pre">1921.6800.1002</span></code>.</p></li>
+</ul>
+</li>
+<li><p>Селектор NET (<code class="docutils literal notranslate"><span class="pre">00</span></code>): всегда должен быть <code class="docutils literal notranslate"><span class="pre">00</span></code>, чтобы указывать на локальную систему.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis net 49.0001.1921.6800.1002.00
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface">
+set protocols isis interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает IS-IS на указанном интерфейсе.</strong></p>
+<p>Это позволяет маршрутизатору образовывать смежности с непосредственно подключёнными соседями.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0
+</pre></div>
+</div>
+</section>
+<section id="is-is-global-configuration">
+<h3>Глобальная конфигурация IS-IS<a class="headerlink" href="#is-is-global-configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-dynamic-hostname">
+set protocols isis dynamic-hostname</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-dynamic-hostname" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает поддержку <abbr title="Type-Length-Value">TLV</abbr> динамического имени хоста на маршрутизаторе (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5301">RFC 5301</a>).</strong></p>
+<p>Это позволяет маршрутизатору включать своё удобочитаемое системное имя вместе с System ID в объявления IS-IS для упрощения идентификации соседей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis dynamic-hostname
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-level-level-1-level-1-2-level-2">
+set protocols isis level &lt;level-1 | level-1-2 | level-2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-level-level-1-level-1-2-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт уровень IS-IS, на котором работает маршрутизатор:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">level-1</span></code>: участвует исключительно в маршрутизации уровня 1 (внутри области).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>: участвует как в маршрутизации уровня 1 (внутри области), так и уровня 2 (между областями).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">level-2</span></code>: участвует исключительно в маршрутизации уровня 2 (между областями).</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis level level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-lsp-mtu-128-4352">
+set protocols isis lsp-mtu &lt;128-4352&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-lsp-mtu-128-4352" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт размер <abbr title="Maximum Transmission Unit">MTU</abbr> в байтах для порождения или приёма <abbr title="Link State PDUs">LSP</abbr> IS-IS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis lsp-mtu 1400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-metric-style-narrow-transition-wide">
+set protocols isis metric-style &lt;narrow | transition | wide&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-metric-style-narrow-transition-wide" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт формат TLV (стиль метрики), который маршрутизатор использует при порождении или обработке LSP IS-IS:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">narrow</span></code>: порождает и обрабатывает только исходные TLV ISO/IEC 10589.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">transition</span></code>: порождает и обрабатывает как узкий, так и широкий форматы TLV.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wide</span></code>: порождает и обрабатывает только расширенные TLV.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis metric-style wide
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-purge-originator">
+set protocols isis purge-originator</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-purge-originator" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает <abbr title="Purge Originator Identification">POI</abbr> (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc6232">RFC 6232</a>) для очисток IS-IS, инициируемых маршрутизатором.</strong></p>
+<p>Когда это включено, маршрутизатор включает TLV POI со своим System ID в каждую инициируемую очистку. Это определяет, какая <abbr title="Intermediate System">IS</abbr> инициировала очистку.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis purge-originator
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-set-attached-bit">
+set protocols isis set-attached-bit</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-set-attached-bit" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор IS-IS L1/L2 на установку бита ATT (Attached) в порождаемых им LSP уровня 1 (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3787">RFC 3787</a>).</strong></p>
+<p>Это сигнализирует чисто уровневым 1 маршрутизаторам, что у этого маршрутизатора L1/L2 есть достижимость уровня 2.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis set-attached-bit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-set-overload-bit">
+set protocols isis set-overload-bit</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-set-overload-bit" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на установку бита OL (LSP Database Overload) в порождаемых им LSP (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3787">RFC 3787</a>).</strong></p>
+<p>Когда это настроено, другие маршрутизаторы IS-IS перестают отправлять транзитный трафик через этот маршрутизатор, но по-прежнему могут достигать его непосредственно подключённых сетей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis set-overload-bit
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-advertise-high-metrics">
+set protocols isis advertise-high-metrics</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-advertise-high-metrics" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на анонсирование высокого значения метрики на всех его интерфейсах IS-IS независимо от метрики, настроенной на каждом интерфейсе.</strong></p>
+<p>Анонсируемое значение зависит от стиля метрики: 63 для <code class="docutils literal notranslate"><span class="pre">narrow</span></code>, 16777215 для <code class="docutils literal notranslate"><span class="pre">wide</span></code> и 62 для <code class="docutils literal notranslate"><span class="pre">transition</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis advertise-high-metrics
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-advertise-passive-only">
+set protocols isis advertise-passive-only</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-advertise-passive-only" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на анонсирование в своих LSP только IP-префиксов пассивных интерфейсов.</strong></p>
+<p>Префиксы непассивных интерфейсов не анонсируются, но эти интерфейсы по-прежнему используются для образования смежностей и участия в SPF.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis advertise-passive-only
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-log-adjacency-changes">
+set protocols isis log-adjacency-changes</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-log-adjacency-changes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на запись изменений состояния смежности IS-IS в syslog.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis log-adjacency-changes
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-topology-ipv4-multicast-ipv4-mgmt-ipv6-unicast-ipv6-multicast-ipv6-mgmt-ipv6-dstsrc">
+set protocols isis topology &lt;ipv4-multicast | ipv4-mgmt | ipv6-unicast | ipv6-multicast | ipv6-mgmt | ipv6-dstsrc&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-topology-ipv4-multicast-ipv4-mgmt-ipv6-unicast-ipv6-multicast-ipv6-mgmt-ipv6-dstsrc" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает дополнительную мультитопологию IS-IS для маршрутизатора:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv4-multicast</span></code>: многоадресная топология IPv4 (MT 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv4-mgmt</span></code>: топология управления IPv4 (MT 1).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv6-unicast</span></code>: одноадресная топология IPv6 (MT 2).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv6-multicast</span></code>: многоадресная топология IPv6 (MT 4).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv6-mgmt</span></code>: топология управления IPv6 (MT 5).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ipv6-dstsrc</span></code>: топология маршрутизации по адресату/источнику IPv6.</p></li>
+</ul>
+<p>Одноадресная топология IPv4 по умолчанию (MT 0) всегда присутствует и не требует явной настройки.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis topology ipv6-unicast
+</pre></div>
+</div>
+<section id="authentication">
+<h4>Аутентификация<a class="headerlink" href="#authentication" title="Link to this heading"></a></h4>
+<p>IS-IS поддерживает два пароля уровня протокола:</p>
+<ul class="simple">
+<li><p><strong>area-password</strong>: применяется к LSP/SNP уровня 1 (внутри области).</p></li>
+<li><p><strong>domain-password</strong>: применяется к LSP/SNP уровня 2 (по магистрали уровня 2).</p></li>
+</ul>
+<p>Они отличаются от команды <code class="docutils literal notranslate"><span class="pre">password</span></code> для отдельного интерфейса (см. <a class="reference internal" href="#interface-configuration"><span class="xref myst">Конфигурация интерфейса</span></a>). Эта команда аутентифицирует только PDU Hello (IIH), которыми обмениваются с соседом на интерфейсе, где она настроена.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-area-password-plaintext-password-text">
+set protocols isis area-password plaintext-password &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-area-password-plaintext-password-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт пароль в открытом виде, используемый для аутентификации LSP и SNP уровня 1, порождаемых и принимаемых этим маршрутизатором.</strong></p>
+<p>Все маршрутизаторы уровня 1 в области должны быть настроены с одним и тем же паролем.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis area-password plaintext-password mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-area-password-md5-text">
+set protocols isis area-password md5 &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-area-password-md5-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт ключ HMAC-MD5, используемый для аутентификации LSP и SNP уровня 1, порождаемых и принимаемых этим маршрутизатором.</strong></p>
+<p>Все маршрутизаторы уровня 1 в области должны быть настроены с одним и тем же ключом.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для каждого из параметров <code class="docutils literal notranslate"><span class="pre">area-password</span></code> и <code class="docutils literal notranslate"><span class="pre">domain-password</span></code> настройте либо <code class="docutils literal notranslate"><span class="pre">plaintext-password</span></code>, либо <code class="docutils literal notranslate"><span class="pre">md5</span></code>, но не оба одновременно.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis area-password md5 mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-domain-password-plaintext-password-text">
+set protocols isis domain-password plaintext-password &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-domain-password-plaintext-password-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт пароль в открытом виде, используемый для аутентификации LSP и SNP уровня 2, порождаемых и принимаемых этим маршрутизатором.</strong></p>
+<p>Все маршрутизаторы уровня 2 в домене маршрутизации должны быть настроены с одним и тем же паролем.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis domain-password plaintext-password mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-domain-password-md5-text">
+set protocols isis domain-password md5 &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-domain-password-md5-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт ключ HMAC-MD5, используемый для аутентификации LSP и SNP уровня 2, порождаемых и принимаемых этим маршрутизатором.</strong></p>
+<p>Все маршрутизаторы уровня 2 в домене маршрутизации должны быть настроены с одним и тем же ключом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis domain-password md5 mysharedsecret
+</pre></div>
+</div>
+</section>
+<section id="default-route-advertisement">
+<h4>Анонсирование маршрута по умолчанию<a class="headerlink" href="#default-route-advertisement" title="Link to this heading"></a></h4>
+<section id="level-1-ipv4">
+<h5>IPv4 уровня 1<a class="headerlink" href="#level-1-ipv4" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1">
+set protocols isis default-information originate ipv4 level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на порождение маршрута по умолчанию IPv4 (<code class="docutils literal notranslate"><span class="pre">0.0.0.0/0</span></code>) и его анонсирование в локально создаваемых LSP по всей области уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-always">
+set protocols isis default-information originate ipv4 level-1 always</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-always" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на безусловное порождение маршрута по умолчанию IPv4 и его анонсирование по всей области уровня 1, даже если в <abbr title="Routing Information Base">RIB</abbr> маршрутизатора нет маршрута по умолчанию.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-1 always
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-metric-0-16777215">
+set protocols isis default-information originate ipv4 level-1 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрута по умолчанию IPv4, анонсируемого на уровне 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-1 metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-route-map-name">
+set protocols isis default-information originate ipv4 level-1 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-1-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршруту по умолчанию IPv4, анонсируемому на уровне 1.</strong></p>
+<p>Карта маршрутов может разрешать или запрещать анонс и, если он разрешён, изменять метрику маршрута.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-1 route-map ISIS-DEFAULT
+</pre></div>
+</div>
+</section>
+<section id="level-1-ipv6">
+<h5>IPv6 уровня 1<a class="headerlink" href="#level-1-ipv6" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1">
+set protocols isis default-information originate ipv6 level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на порождение маршрута по умолчанию IPv6 (<code class="docutils literal notranslate"><span class="pre">::/0</span></code>) и его анонсирование в локально создаваемых LSP по всей области уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-always">
+set protocols isis default-information originate ipv6 level-1 always</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-always" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на безусловное порождение маршрута по умолчанию IPv6 и его анонсирование по всей области уровня 1, даже если в RIB маршрутизатора нет маршрута по умолчанию.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-1 always
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-metric-0-16777215">
+set protocols isis default-information originate ipv6 level-1 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрута по умолчанию IPv6, анонсируемого на уровне 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-1 metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-route-map-name">
+set protocols isis default-information originate ipv6 level-1 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-1-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршруту по умолчанию IPv6, анонсируемому на уровне 1.</strong></p>
+<p>Карта маршрутов может разрешать или запрещать анонс и, если он разрешён, изменять метрику маршрута.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-1 route-map ISIS-DEFAULT
+</pre></div>
+</div>
+</section>
+<section id="level-2-ipv4">
+<h5>IPv4 уровня 2<a class="headerlink" href="#level-2-ipv4" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2">
+set protocols isis default-information originate ipv4 level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на порождение маршрута по умолчанию IPv4 (<code class="docutils literal notranslate"><span class="pre">0.0.0.0/0</span></code>) и его анонсирование в локально создаваемых LSP по всей магистрали уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-always">
+set protocols isis default-information originate ipv4 level-2 always</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-always" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на безусловное порождение маршрута по умолчанию IPv4 и его анонсирование по всей магистрали уровня 2, даже если в RIB маршрутизатора нет маршрута по умолчанию.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-2 always
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-metric-0-16777215">
+set protocols isis default-information originate ipv4 level-2 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрута по умолчанию IPv4, анонсируемого в магистраль уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-2 metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-route-map-name">
+set protocols isis default-information originate ipv4 level-2 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv4-level-2-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршруту по умолчанию IPv4, анонсируемому в магистраль уровня 2.</strong></p>
+<p>Карта маршрутов может разрешать или запрещать анонс и, если он разрешён, изменять метрику маршрута.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv4 level-2 route-map ISIS-DEFAULT
+</pre></div>
+</div>
+</section>
+<section id="level-2-ipv6">
+<h5>IPv6 уровня 2<a class="headerlink" href="#level-2-ipv6" title="Link to this heading"></a></h5>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2">
+set protocols isis default-information originate ipv6 level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на порождение маршрута по умолчанию IPv6 (<code class="docutils literal notranslate"><span class="pre">::/0</span></code>) и его анонсирование в локально создаваемых LSP по всей магистрали уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-always">
+set protocols isis default-information originate ipv6 level-2 always</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-always" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает маршрутизатор на безусловное порождение маршрута по умолчанию IPv6 и его анонсирование по всей магистрали уровня 2, даже если в RIB маршрутизатора нет маршрута по умолчанию.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-2 always
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-metric-0-16777215">
+set protocols isis default-information originate ipv6 level-2 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрута по умолчанию IPv6, анонсируемого в магистраль уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-2 metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-route-map-name">
+set protocols isis default-information originate ipv6 level-2 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-default-information-originate-ipv6-level-2-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршруту по умолчанию IPv6, анонсируемому в магистраль уровня 2.</strong></p>
+<p>Карта маршрутов может разрешать или запрещать анонс и, если он разрешён, изменять метрику маршрута.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis default-information originate ipv6 level-2 route-map ISIS-DEFAULT
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ldp-synchronization">
+<h4>Синхронизация LDP<a class="headerlink" href="#ldp-synchronization" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-ldp-sync">
+set protocols isis ldp-sync</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-ldp-sync" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает синхронизацию LDP IGP (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5443">RFC 5443</a>) для процесса маршрутизации IS-IS.</strong></p>
+<p>Когда это включено, все рабочие интерфейсы IS-IS автоматически участвуют в синхронизации, кроме интерфейсов loopback.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для работы синхронизации LDP должен быть настроен и работать на маршрутизаторе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis ldp-sync
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-ldp-sync-holddown-0-10000">
+set protocols isis ldp-sync holddown &lt;0-10000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-ldp-sync-holddown-0-10000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время в секундах, в течение которого IS-IS удерживает любой из своих интерфейсов на max-metric в ожидании завершения синхронизации LDP-IGP.</strong></p>
+<p>Когда это время истекает на интерфейсе, IS-IS восстанавливает настроенную метрику интерфейса, даже если синхронизация LDP-IGP не завершена.</p>
+<p>Значение по умолчанию — 0, что заставляет IS-IS ждать бесконечно.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis ldp-sync holddown 60
+</pre></div>
+</div>
+</section>
+</section>
+<section id="interface-configuration">
+<h3>Конфигурация интерфейса<a class="headerlink" href="#interface-configuration" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-circuit-type-level-1-level-1-2-level-2-only">
+set protocols isis interface &lt;interface&gt; circuit-type &lt;level-1 | level-1-2 | level-2-only&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-circuit-type-level-1-level-1-2-level-2-only" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт уровень IS-IS, на котором маршрутизатор может образовывать смежности на указанном интерфейсе:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">level-1</span></code>: разрешает только смежности уровня 1 (внутри области).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">level-2-only</span></code>: разрешает только смежности уровня 2 (между областями).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>: разрешает как смежности уровня 1 (внутри области), так и уровня 2 (между областями).</p></li>
+</ul>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Выбранный уровень должен поддерживаться процессом IS-IS маршрутизатора.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0 circuit-type level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-hello-interval-1-600">
+set protocols isis interface &lt;interface&gt; hello-interval &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-hello-interval-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах между последовательными PDU IS-IS Hello (IIH), отправляемыми на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 hello-interval 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-hello-multiplier-2-100">
+set protocols isis interface &lt;interface&gt; hello-multiplier &lt;2-100&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-hello-multiplier-2-100" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт множитель, применяемый к интервалу Hello для вычисления времени удержания, анонсируемого в PDU IS-IS Hello (IIH), отправляемых на указанном интерфейсе.</strong></p>
+<p>Принимающий сосед использует анонсированное время удержания как тайм-аут смежности. Если в течение этого периода не поступает IIH, смежность объявляется неработающей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 hello-multiplier 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-hello-padding">
+set protocols isis interface &lt;interface&gt; hello-padding</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-hello-padding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает заполнение PDU IS-IS Hello (IIH), отправляемых на указанном интерфейсе, до полного MTU этого интерфейса (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc3719">RFC 3719</a>).</strong></p>
+<p>Это гарантирует, что соседи с асимметричными MTU не смогут установить смежность. Без заполнения асимметричные MTU обходят обнаружение при установлении смежности.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0 hello-padding
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-metric-0-16777215">
+set protocols isis interface &lt;interface&gt; metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику (стоимость) IS-IS, анонсируемую для указанного интерфейса.</strong></p>
+<p>Алгоритм SPF использует это значение для вычисления оптимального пути маршрутизации к адресатам.</p>
+<p>Допустимый диапазон зависит от настроенного стиля метрики: <code class="docutils literal notranslate"><span class="pre">narrow</span></code> ограничивает метрику значениями 0–63, а <code class="docutils literal notranslate"><span class="pre">wide</span></code> расширяет её до 0–16777215.</p>
+<p>Значение по умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-network-point-to-point">
+set protocols isis interface &lt;interface&gt; network point-to-point</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-network-point-to-point" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тип сети IS-IS для указанного интерфейса как point-to-point.</strong></p>
+<p>Тип сети по умолчанию — broadcast.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Соседний интерфейс должен быть настроен с тем же типом сети; в противном случае смежность не образуется.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 network point-to-point
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-passive">
+set protocols isis interface &lt;interface&gt; passive</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает пассивный режим для указанного интерфейса.</strong></p>
+<p>На пассивном интерфейсе маршрутизатор не отправляет и не обрабатывает PDU IS-IS Hello (IIH), поэтому смежность не образуется. IP-префикс интерфейса по-прежнему анонсируется в LSP этого маршрутизатора.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface lo passive
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-password-plaintext-password-text">
+set protocols isis interface &lt;interface&gt; password plaintext-password &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-password-plaintext-password-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт пароль аутентификации в открытом виде для указанного интерфейса.</strong></p>
+<p>Этот пароль включается в PDU IS-IS Hello (IIH), отправляемые на интерфейсе, и проверяется в PDU IIH, получаемых от соседей.</p>
+<p>Несовпадение предотвращает образование смежности и разрывает уже установленную смежность.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 password plaintext-password mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-password-md5-text">
+set protocols isis interface &lt;interface&gt; password md5 &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-password-md5-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт ключ аутентификации MD5 для указанного интерфейса.</strong></p>
+<p>Этот ключ используется для генерации криптографического хеша, который включается в PDU IS-IS Hello (IIH), отправляемые на интерфейсе, и проверяется в PDU IIH, получаемых от соседей.</p>
+<p>Несовпадение предотвращает образование смежности и разрывает уже установленную смежность.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 password md5 mysharedsecret
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-priority-0-127">
+set protocols isis interface &lt;interface&gt; priority &lt;0-127&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-priority-0-127" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт приоритет выбора <abbr title="Designated Intermediate System">DIS</abbr> IS-IS для указанного интерфейса.</strong></p>
+<p>Приоритет используется при выборе DIS в широковещательном сегменте (LAN). Побеждает маршрутизатор, интерфейс которого анонсирует наибольший приоритет.</p>
+<p>Приоритет по умолчанию — 64.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Настроенное значение применяется только к широковещательным интерфейсам и не влияет на интерфейсы point-to-point.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 priority 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-psnp-interval-0-127">
+set protocols isis interface &lt;interface&gt; psnp-interval &lt;0-127&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-psnp-interval-0-127" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах между последовательными передачами <abbr title="Partial Sequence Number PDU">PSNP</abbr> IS-IS на указанном интерфейсе.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 psnp-interval 2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-no-three-way-handshake">
+set protocols isis interface &lt;interface&gt; no-three-way-handshake</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-no-three-way-handshake" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает трёхстороннее рукопожатие для смежностей point-to-point (P2P) (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc5303">RFC 5303</a>).</strong></p>
+<p>Трёхстороннее рукопожатие включено по умолчанию.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда применяется только к интерфейсам point-to-point и не влияет на широковещательные интерфейсы.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 no-three-way-handshake
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-ldp-sync-disable">
+set protocols isis interface &lt;interface&gt; ldp-sync disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-ldp-sync-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает синхронизацию LDP-IGP на указанном интерфейсе IS-IS.</strong></p>
+<p>При включённой синхронизации LDP-IGP IS-IS анонсирует максимальную метрику на интерфейсе, пока LDP ещё не синхронизирован на нём.</p>
+<p>Отключение на этом интерфейсе заставляет IS-IS анонсировать настроенную метрику независимо от состояния синхронизации LDP.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда применяется только в том случае, если синхронизация LDP-IGP включена для процесса маршрутизации IS-IS.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 ldp-sync disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-ldp-sync-holddown-0-10000">
+set protocols isis interface &lt;interface&gt; ldp-sync holddown &lt;0-10000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-ldp-sync-holddown-0-10000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время в секундах, в течение которого IS-IS удерживает указанный интерфейс на max-metric в ожидании завершения синхронизации LDP-IGP.</strong></p>
+<p>Когда это время истекает, IS-IS восстанавливает настроенную метрику интерфейса, даже если синхронизация LDP-IGP не завершена.</p>
+<p>Значение по умолчанию — 0, что заставляет IS-IS ждать бесконечно.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта настройка переопределяет время удержания синхронизации LDP-IGP, настроенное для процесса маршрутизации IS-IS.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 ldp-sync holddown 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-bfd-profile-profile-name">
+set protocols isis interface &lt;interface&gt; bfd profile &lt;profile-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-bfd-profile-profile-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привязывает профиль BFD к смежности IS-IS на указанном интерфейсе.</strong></p>
+<p>Когда это настроено, IS-IS использует сеанс BFD, описанный указанным профилем, для обнаружения отказа смежности. Если BFD сообщает о неработающем сеансе, смежность IS-IS разрывается немедленно, не дожидаясь истечения времени удержания Hello.</p>
+<p>Сам профиль настраивается в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">bfd</span> <span class="pre">profile</span> <span class="pre">&lt;profile-name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 bfd profile ISIS-FAST
+</pre></div>
+</div>
+<section id="level-1-fast-reroute">
+<h4>Быстрое перенаправление уровня 1<a class="headerlink" href="#level-1-fast-reroute" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-lfa-level-1-enable">
+set protocols isis interface &lt;interface&gt; fast-reroute lfa level-1 enable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-lfa-level-1-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление <abbr title="Loop-Free Alternate">LFA</abbr> уровня 1 на указанном интерфейсе.</strong></p>
+<p>Когда это включено, IS-IS заранее вычисляет резервный следующий переход для каждого адресата уровня 1, достижимого через этот интерфейс. Если основной следующий переход отказывает, маршрутизатор использует заранее вычисленный резервный переход.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute lfa level-1 enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-1-fast-reroute-lfa-level-1-exclude-interface-interface-2">
+set protocols isis interface &lt;interface-1&gt; fast-reroute lfa level-1 exclude interface &lt;interface-2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-1-fast-reroute-lfa-level-1-exclude-interface-interface-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключает интерфейс из выбора в качестве резервного следующего перехода LFA уровня 1 на указанном интерфейсе.</strong></p>
+<p>В синтаксисе команды <code class="docutils literal notranslate"><span class="pre">&lt;interface-1&gt;</span></code> обозначает защищаемый интерфейс, а <code class="docutils literal notranslate"><span class="pre">&lt;interface-2&gt;</span></code> — интерфейс, который нельзя использовать в качестве резервного следующего перехода LFA.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute lfa level-1 exclude interface eth2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-1-tunnel-mpls-ldp">
+set protocols isis interface &lt;interface&gt; fast-reroute remote-lfa level-1 tunnel mpls-ldp</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-1-tunnel-mpls-ldp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление удалённого LFA уровня 1 с использованием туннелей MPLS-LDP на указанном интерфейсе.</strong></p>
+<p>Удалённый LFA предоставляет резервные пути, когда локальный LFA не может найти свободного от петель альтернативного соседа.</p>
+<p>Если основной следующий переход отказывает, маршрутизатор направляет трафик в туннель MPLS-LDP к заранее вычисленному узлу удалённого LFA. Оттуда обычная пересылка IS-IS доставляет его к адресату.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Удалённый LFA требует, чтобы на этом интерфейсе был настроен соответствующий локальный LFA.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Удалённый LFA требует, чтобы все потенциальные конечные точки удалённого LFA в экземпляре маршрутизации IS-IS принимали целевые сообщения LDP Hello.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute remote-lfa level-1 tunnel mpls-ldp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-1-maximum-metric-1-16777215">
+set protocols isis interface &lt;interface&gt; fast-reroute remote-lfa level-1 maximum-metric &lt;1-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-1-maximum-metric-1-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальную метрику для выбора узла удалённого LFA уровня 1 на указанном интерфейсе.</strong></p>
+<p>Узлы удалённого LFA с метрикой, превышающей это значение, исключаются из выбора.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Максимальная метрика применяется только тогда, когда на этом интерфейсе включён соответствующий удалённый LFA.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute remote-lfa level-1 maximum-metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление <abbr title="Topology Independent Loop-Free Alternate">TI-LFA</abbr> уровня 1 на указанном интерфейсе.</strong></p>
+<p>По умолчанию TI-LFA работает в режиме защиты канала, вычисляя резервные пути, защищающие от отказа канала этого интерфейса.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LFA и TI-LFA нельзя настроить на одном уровне на одном и том же интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute ti-lfa level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1-node-protection">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-1 node-protection</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1-node-protection" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает режим защиты узла для TI-LFA уровня 1 на указанном интерфейсе.</strong></p>
+<p>В режиме защиты узла TI-LFA вычисляет резервные пути, защищающие от отказа узла следующего перехода.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LFA и TI-LFA нельзя настроить на одном уровне на одном и том же интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0 fast-reroute ti-lfa level-1 node-protection
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1-node-protection-link-fallback">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-1 node-protection link-fallback</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-1-node-protection-link-fallback" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает переход к защите канала для TI-LFA уровня 1 на указанном интерфейсе.</strong></p>
+<p>Когда защита узла не может вычислить резервный путь, вычисление переходит к защите канала.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute ti-lfa level-1 node-protection link-fallback
+</pre></div>
+</div>
+</section>
+<section id="level-2-fast-reroute">
+<h4>Быстрое перенаправление уровня 2<a class="headerlink" href="#level-2-fast-reroute" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-lfa-level-2-enable">
+set protocols isis interface &lt;interface&gt; fast-reroute lfa level-2 enable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-lfa-level-2-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>Когда это включено, IS-IS заранее вычисляет резервный следующий переход для каждого адресата уровня 2, достижимого через этот интерфейс. Если основной следующий переход отказывает, маршрутизатор использует заранее вычисленный резервный переход.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute lfa level-2 enable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-1-fast-reroute-lfa-level-2-exclude-interface-interface-2">
+set protocols isis interface &lt;interface-1&gt; fast-reroute lfa level-2 exclude interface &lt;interface-2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-1-fast-reroute-lfa-level-2-exclude-interface-interface-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключает интерфейс из выбора в качестве резервного следующего перехода LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>В синтаксисе команды <code class="docutils literal notranslate"><span class="pre">&lt;interface-1&gt;</span></code> обозначает защищаемый интерфейс, а <code class="docutils literal notranslate"><span class="pre">&lt;interface-2&gt;</span></code> — интерфейс, который нельзя использовать в качестве резервного следующего перехода LFA.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute lfa level-2 exclude interface eth2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-2-tunnel-mpls-ldp">
+set protocols isis interface &lt;interface&gt; fast-reroute remote-lfa level-2 tunnel mpls-ldp</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-2-tunnel-mpls-ldp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление удалённого LFA уровня 2 с использованием туннелей MPLS-LDP на указанном интерфейсе.</strong></p>
+<p>Удалённый LFA предоставляет резервные пути, когда локальный LFA не может найти свободного от петель альтернативного соседа.</p>
+<p>Если основной следующий переход отказывает, маршрутизатор направляет трафик в туннель MPLS-LDP к заранее вычисленному узлу удалённого LFA. Оттуда обычная пересылка IS-IS доставляет его к адресату.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Удалённый LFA требует, чтобы на этом интерфейсе был настроен соответствующий локальный LFA.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Удалённый LFA требует, чтобы все потенциальные конечные точки удалённого LFA в экземпляре маршрутизации IS-IS принимали целевые сообщения LDP Hello.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute remote-lfa level-2 tunnel mpls-ldp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-2-maximum-metric-1-16777215">
+set protocols isis interface &lt;interface&gt; fast-reroute remote-lfa level-2 maximum-metric &lt;1-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-remote-lfa-level-2-maximum-metric-1-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальную метрику для выбора узла удалённого LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>Узлы удалённого LFA с метрикой, превышающей это значение, исключаются из выбора.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Максимальная метрика применяется только тогда, когда на этом интерфейсе включён соответствующий удалённый LFA.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute remote-lfa level-2 maximum-metric 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает вычисление TI-LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>По умолчанию TI-LFA работает в режиме защиты канала, вычисляя резервные пути, защищающие от отказа канала этого интерфейса.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LFA и TI-LFA нельзя настроить на одном уровне на одном и том же интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute ti-lfa level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2-node-protection">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-2 node-protection</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2-node-protection" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает режим защиты узла для TI-LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>В режиме защиты узла TI-LFA вычисляет резервные пути, защищающие от отказа узла следующего перехода.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LFA и TI-LFA нельзя настроить на одном уровне на одном и том же интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth0 fast-reroute ti-lfa level-2 node-protection
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2-node-protection-link-fallback">
+set protocols isis interface &lt;interface&gt; fast-reroute ti-lfa level-2 node-protection link-fallback</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-interface-interface-fast-reroute-ti-lfa-level-2-node-protection-link-fallback" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает переход к защите канала для TI-LFA уровня 2 на указанном интерфейсе.</strong></p>
+<p>Когда защита узла не может вычислить резервный путь, вычисление переходит к защите канала.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>LFA и TI-LFA нельзя настроить на одном уровне на одном и том же интерфейсе.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis interface eth1 fast-reroute ti-lfa level-2 node-protection link-fallback
+</pre></div>
+</div>
+</section>
+</section>
+<section id="route-redistribution">
+<h3>Перераспределение маршрутов<a class="headerlink" href="#route-redistribution" title="Link to this heading"></a></h3>
+<section id="id1">
+<h4>IPv4 уровня 1<a class="headerlink" href="#id1" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает перераспределение маршрутной информации IPv4 из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1-metric-0-16777215">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-1 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрутов IPv4, перераспределённых из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-1 metric 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1-route-map-name">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-1 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-1-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршрутам IPv4, перераспределённым из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+<p>Перераспределяются только маршруты, разрешённые картой маршрутов. Карта маршрутов может изменять метрику и метку разрешённых маршрутов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-1 route-map BGP-TO-ISIS
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h4>IPv6 уровня 1<a class="headerlink" href="#id2" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает перераспределение маршрутной информации IPv6 из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1-metric-0-16777215">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-1 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрутов IPv6, перераспределённых из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-1 metric 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1-route-map-name">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-1 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-1-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршрутам IPv6, перераспределённым из указанного источника маршрутов в IS-IS уровня 1.</strong></p>
+<p>Перераспределяются только маршруты, разрешённые картой маршрутов. Карта маршрутов может изменять метрику и метку разрешённых маршрутов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-1</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-1 route-map BGP-TO-ISIS
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h4>IPv4 уровня 2<a class="headerlink" href="#id3" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает перераспределение маршрутной информации IPv4 из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2-metric-0-16777215">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-2 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрутов IPv4, перераспределённых из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-2 metric 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2-route-map-name">
+set protocols isis redistribute ipv4 &lt;bgp | connected | kernel | nhrp | ospf | rip | babel | static&gt; level-2 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv4-bgp-connected-kernel-nhrp-ospf-rip-babel-static-level-2-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршрутам IPv4, перераспределённым из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+<p>Перераспределяются только маршруты, разрешённые картой маршрутов. Карта маршрутов может изменять метрику и метку разрешённых маршрутов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv4 bgp level-2 route-map BGP-TO-ISIS
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h4>IPv6 уровня 2<a class="headerlink" href="#id4" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает перераспределение маршрутной информации IPv6 из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2-metric-0-16777215">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-2 metric &lt;0-16777215&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2-metric-0-16777215" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт метрику IS-IS для маршрутов IPv6, перераспределённых из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-2 metric 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2-route-map-name">
+set protocols isis redistribute ipv6 &lt;bgp | connected | kernel | ospf6 | ripng | babel | static&gt; level-2 route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-redistribute-ipv6-bgp-connected-kernel-ospf6-ripng-babel-static-level-2-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Применяет карту маршрутов к маршрутам IPv6, перераспределённым из указанного источника маршрутов в IS-IS уровня 2.</strong></p>
+<p>Перераспределяются только маршруты, разрешённые картой маршрутов. Карта маршрутов может изменять метрику и метку разрешённых маршрутов.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Эта команда требует, чтобы уровень IS-IS маршрутизатора был установлен как <code class="docutils literal notranslate"><span class="pre">level-2</span></code> или <code class="docutils literal notranslate"><span class="pre">level-1-2</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis redistribute ipv6 bgp level-2 route-map BGP-TO-ISIS
+</pre></div>
+</div>
+</section>
+</section>
+<section id="timers">
+<h3>Таймеры<a class="headerlink" href="#timers" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-lsp-gen-interval-1-120">
+set protocols isis lsp-gen-interval &lt;1-120&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-lsp-gen-interval-1-120" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт минимальный интервал в секундах между последовательными пересозданиями собственного LSP этого маршрутизатора.</strong></p>
+<p>Пересоздания, вызванные событиями, такими как изменения топологии сети, откладываются до истечения указанного интервала с момента предыдущего пересоздания.</p>
+<p>Интервал по умолчанию — 30 секунд.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis lsp-gen-interval 5
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-lsp-refresh-interval-2-65235">
+set protocols isis lsp-refresh-interval &lt;2-65235&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-lsp-refresh-interval-2-65235" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальный интервал в секундах между последовательными пересозданиями собственного LSP этого маршрутизатора.</strong></p>
+<p>Когда этот интервал истекает, маршрутизатор пересоздаёт свой LSP, даже если ни одно событие не инициировало пересоздание.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Значение должно быть меньше настроенного <code class="docutils literal notranslate"><span class="pre">max-lsp-lifetime</span></code>, чтобы LSP обновлялся до истечения его оставшегося времени жизни.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis lsp-refresh-interval 600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-max-lsp-lifetime-350-65535">
+set protocols isis max-lsp-lifetime &lt;350-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-max-lsp-lifetime-350-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт время жизни в секундах для LSP, порождаемых этим маршрутизатором.</strong></p>
+<p>По умолчанию — 1200 секунд.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Это значение должно быть больше <code class="docutils literal notranslate"><span class="pre">lsp-refresh-interval</span></code>, чтобы LSP обновлялись до истечения их времени жизни.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis max-lsp-lifetime 1500
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-interval-1-120">
+set protocols isis spf-interval &lt;1-120&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-interval-1-120" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в секундах между последовательными вычислениями SPF на этом маршрутизаторе.</strong></p>
+<p>Вычисления SPF, вызванные событиями, такими как изменения топологии сети, откладываются до истечения указанного интервала с момента предыдущего вычисления.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-interval 5
+</pre></div>
+</div>
+<p>Следующие команды реализуют алгоритм задержки SPF IETF для IS-IS, описанный в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8405">RFC 8405</a>. Они управляют тем, насколько быстро маршрутизатор выполняет вычисление SPF после обнаружения изменений топологии.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Необходимо настроить все пять параметров <code class="docutils literal notranslate"><span class="pre">spf-delay-ietf</span></code>; установка только некоторых из них приводит к ошибке коммита.</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-delay-ietf-holddown-0-60000">
+set protocols isis spf-delay-ietf holddown &lt;0-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-delay-ietf-holddown-0-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, который должен пройти без изменений топологии, прежде чем маршрутизатор сочтёт сеть стабильной.</strong></p>
+<p>Как только это время проходит, маршрутизатор возвращается в исходное состояние реагирования и применяет <code class="docutils literal notranslate"><span class="pre">init-delay</span></code> к следующему вычислению SPF.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-delay-ietf holddown 10000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-delay-ietf-init-delay-0-60000">
+set protocols isis spf-delay-ietf init-delay &lt;0-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-delay-ietf-init-delay-0-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, который маршрутизатор выжидает перед выполнением первого вычисления SPF, когда новое изменение топологии поступает после того, как сеть была признана стабильной.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-delay-ietf init-delay 500
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-delay-ietf-time-to-learn-0-60000">
+set protocols isis spf-delay-ietf time-to-learn &lt;0-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-delay-ietf-time-to-learn-0-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал обучения в миллисекундах, который начинается при получении первого изменения топологии.</strong></p>
+<p>В пределах этого окна маршрутизатор применяет <code class="docutils literal notranslate"><span class="pre">short-delay</span></code> перед выполнением пересчётов SPF, вызванных дополнительными изменениями топологии.</p>
+<p>Если изменения топологии продолжают поступать после истечения этого окна, маршрутизатор считает сеть нестабильной и задерживает последующие пересчёты SPF на настроенный <code class="docutils literal notranslate"><span class="pre">long-delay</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-delay-ietf time-to-learn 5000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-delay-ietf-long-delay-0-60000">
+set protocols isis spf-delay-ietf long-delay &lt;0-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-delay-ietf-long-delay-0-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, который маршрутизатор применяет перед выполнением вычисления SPF, когда изменения топологии поступают после истечения окна <code class="docutils literal notranslate"><span class="pre">time-to-learn</span></code>.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-delay-ietf long-delay 10000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-spf-delay-ietf-short-delay-0-60000">
+set protocols isis spf-delay-ietf short-delay &lt;0-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-spf-delay-ietf-short-delay-0-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт интервал в миллисекундах, который маршрутизатор применяет перед выполнением последующих вычислений SPF, вызванных дополнительными изменениями топологии в пределах окна <code class="docutils literal notranslate"><span class="pre">time-to-learn</span></code>.</strong></p>
+<p>Первое вычисление SPF в окне задерживается на <code class="docutils literal notranslate"><span class="pre">init-delay</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis spf-delay-ietf short-delay 1000
+</pre></div>
+</div>
+</section>
+<section id="loop-free-alternate-lfa">
+<h3>Loop-Free Alternate (LFA)<a class="headerlink" href="#loop-free-alternate-lfa" title="Link to this heading"></a></h3>
+<section id="level-1">
+<h4>Уровень 1<a class="headerlink" href="#level-1" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-remote-prefix-list-name-level-1">
+set protocols isis fast-reroute lfa remote prefix-list &lt;name&gt; level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-remote-prefix-list-name-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует, какие PQ-узлы маршрутизатор оценивает как конечные точки туннеля удалённого LFA для IS-IS уровня 1, используя указанный список префиксов.</strong></p>
+<p>Как потенциальные резервные маршрутизаторы оцениваются только PQ-узлы, разрешённые списком префиксов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa remote prefix-list CRITICAL-ROUTES level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-load-sharing-disable-level-1">
+set protocols isis fast-reroute lfa local load-sharing disable level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-load-sharing-disable-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает совместное использование нагрузки между несколькими локальными LFA для IS-IS уровня 1.</strong></p>
+<p>Когда для резервирования заданного адресата доступно несколько LFA, маршрутизатор использует только один LFA вместо распределения перенаправленного трафика между всеми ними.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local load-sharing disable level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-tiebreaker-downstream-lowest-backup-metric-node-protecting-index-1-255-level-1">
+set protocols isis fast-reroute lfa local tiebreaker &lt;downstream | lowest-backup-metric | node-protecting&gt; index &lt;1-255&gt; level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-tiebreaker-downstream-lowest-backup-metric-node-protecting-index-1-255-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт правило разрешения ничьей для выбора одного LFA, когда для префикса IS-IS уровня 1 существует несколько локальных LFA.</strong></p>
+<p>Правила разрешения ничьей с меньшими номерами индексов оцениваются первыми. Можно выбрать одно из следующих поведений разрешения ничьей:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">downstream</span></code>: предпочитает альтернативу, которая находится ближе к адресату, чем этот маршрутизатор.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lowest-backup-metric</span></code>: предпочитает альтернативу с кратчайшим путём к адресату.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">node-protecting</span></code>: предпочитает альтернативу, обходящую основной маршрутизатор следующего перехода, защищая от полного отказа узла, а не только от отказа канала.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local tiebreaker node-protecting index 10 level-1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-priority-limit-critical-high-medium-level-1">
+set protocols isis fast-reroute lfa local priority-limit &lt;critical | high | medium&gt; level-1</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-priority-limit-critical-high-medium-level-1" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт предел приоритета для вычисления локальных LFA в IS-IS уровня 1.</strong></p>
+<p>Маршрутизатор вычисляет LFA только для префиксов с приоритетом не ниже указанного предела. Например, установка предела <code class="docutils literal notranslate"><span class="pre">high</span></code> защищает как префиксы <code class="docutils literal notranslate"><span class="pre">high</span></code>, так и <code class="docutils literal notranslate"><span class="pre">critical</span></code>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Префиксы имеют один из следующих приоритетов: <code class="docutils literal notranslate"><span class="pre">low</span></code>, <code class="docutils literal notranslate"><span class="pre">medium</span></code>, <code class="docutils literal notranslate"><span class="pre">high</span></code> или <code class="docutils literal notranslate"><span class="pre">critical</span></code>. По умолчанию маршрутизатор назначает приоритет <code class="docutils literal notranslate"><span class="pre">medium</span></code> интерфейсам loopback и приоритет <code class="docutils literal notranslate"><span class="pre">low</span></code> всем остальным префиксам. Сам предел принимает только <code class="docutils literal notranslate"><span class="pre">medium</span></code>, <code class="docutils literal notranslate"><span class="pre">high</span></code> или <code class="docutils literal notranslate"><span class="pre">critical</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local priority-limit critical level-1
+</pre></div>
+</div>
+</section>
+<section id="level-2">
+<h4>Уровень 2<a class="headerlink" href="#level-2" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-remote-prefix-list-name-level-2">
+set protocols isis fast-reroute lfa remote prefix-list &lt;name&gt; level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-remote-prefix-list-name-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Фильтрует, какие PQ-узлы маршрутизатор оценивает как конечные точки туннеля удалённого LFA для IS-IS уровня 2, используя указанный список префиксов.</strong></p>
+<p>Как потенциальные резервные маршрутизаторы оцениваются только PQ-узлы, разрешённые списком префиксов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa remote prefix-list CRITICAL-ROUTES level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-load-sharing-disable-level-2">
+set protocols isis fast-reroute lfa local load-sharing disable level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-load-sharing-disable-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключает совместное использование нагрузки между несколькими локальными LFA для IS-IS уровня 2.</strong></p>
+<p>Когда для резервирования заданного адресата доступно несколько LFA, маршрутизатор использует только один LFA вместо распределения перенаправленного трафика между всеми ними.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local load-sharing disable level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-tiebreaker-downstream-lowest-backup-metric-node-protecting-index-1-255-level-2">
+set protocols isis fast-reroute lfa local tiebreaker &lt;downstream | lowest-backup-metric | node-protecting&gt; index &lt;1-255&gt; level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-tiebreaker-downstream-lowest-backup-metric-node-protecting-index-1-255-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт правило разрешения ничьей для выбора одного LFA, когда для префикса IS-IS уровня 2 существует несколько локальных LFA.</strong></p>
+<p>Правила разрешения ничьей с меньшими номерами индексов оцениваются первыми. Можно выбрать одно из следующих поведений разрешения ничьей:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">downstream</span></code>: предпочитает альтернативу, которая находится ближе к адресату, чем этот маршрутизатор.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lowest-backup-metric</span></code>: предпочитает альтернативу с кратчайшим путём к адресату.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">node-protecting</span></code>: предпочитает альтернативу, обходящую основной маршрутизатор следующего перехода, защищая от полного отказа узла, а не только от отказа канала.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local tiebreaker node-protecting index 10 level-2
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-fast-reroute-lfa-local-priority-limit-critical-high-medium-level-2">
+set protocols isis fast-reroute lfa local priority-limit &lt;critical | high | medium&gt; level-2</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-fast-reroute-lfa-local-priority-limit-critical-high-medium-level-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт предел приоритета для вычисления локальных LFA в IS-IS уровня 2.</strong></p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Префиксы имеют один из следующих приоритетов: <code class="docutils literal notranslate"><span class="pre">low</span></code>, <code class="docutils literal notranslate"><span class="pre">medium</span></code>, <code class="docutils literal notranslate"><span class="pre">high</span></code> или <code class="docutils literal notranslate"><span class="pre">critical</span></code>. По умолчанию маршрутизатор назначает приоритет <code class="docutils literal notranslate"><span class="pre">medium</span></code> интерфейсам loopback и приоритет <code class="docutils literal notranslate"><span class="pre">low</span></code> всем остальным префиксам. Сам предел принимает только <code class="docutils literal notranslate"><span class="pre">medium</span></code>, <code class="docutils literal notranslate"><span class="pre">high</span></code> или <code class="docutils literal notranslate"><span class="pre">critical</span></code>.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis fast-reroute lfa local priority-limit critical level-2
+</pre></div>
+</div>
+</section>
+</section>
+<section id="segment-routing-over-ipv6-srv6">
+<h3>Segment Routing over IPv6 (SRv6)<a class="headerlink" href="#segment-routing-over-ipv6-srv6" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-interface-interface">
+set protocols isis segment-routing srv6 interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает Segment Routing over IPv6 (SRv6) IS-IS на указанном интерфейсе.</strong></p>
+<p>После включения IS-IS выделяет и анонсирует SID смежности для каждого соседа IS-IS, достижимого через этот интерфейс, чтобы другие маршрутизаторы могли направлять через него трафик SRv6.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-locator-locator">
+set protocols isis segment-routing srv6 locator &lt;locator&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-locator-locator" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает IS-IS на использование глобально определённого локатора SRv6.</strong></p>
+<p>Сам локатор должен быть настроен отдельно с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">segment-routing</span> <span class="pre">srv6</span> <span class="pre">locator</span> <span class="pre">&lt;name&gt;</span> <span class="pre">prefix</span> <span class="pre">&lt;ipv6-prefix&gt;</span></code>.</p>
+<p>После привязки локатора к IS-IS процесс маршрутизации автоматически:</p>
+<ul class="simple">
+<li><p>выделяет SID узла для маршрутизатора и SID смежности для каждого из его соседей IS-IS.</p></li>
+<li><p>анонсирует локатор и эти SID в сеть, чтобы другие маршрутизаторы могли маршрутизировать трафик SRv6 через этот узел.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 locator MAIN-LOCATOR
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-end-d-0-255">
+set protocols isis segment-routing srv6 node-msd max-end-d &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-end-d-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальное значение End D MSD, анонсируемое маршрутизатором (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc9352">RFC 9352</a>).</strong></p>
+<p>Это значение указывает максимальное число SID в SRH, которое этот маршрутизатор может обработать при выполнении поведения декапсуляции (например, <code class="docutils literal notranslate"><span class="pre">End.DX6</span></code>, <code class="docutils literal notranslate"><span class="pre">End.DT4</span></code>, <code class="docutils literal notranslate"><span class="pre">End.DT46</span></code>, <code class="docutils literal notranslate"><span class="pre">End</span> <span class="pre">with</span> <span class="pre">USD</span></code>, <code class="docutils literal notranslate"><span class="pre">End.X</span> <span class="pre">with</span> <span class="pre">USD</span></code>), определённого в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8986">RFC 8986</a>.</p>
+<p>Если это значение равно 0 или не настроено, маршрутизатор анонсирует, что не может декапсулировать и пересылать пакеты при наличии SRH.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 node-msd max-end-d 8
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-end-pop-0-255">
+set protocols isis segment-routing srv6 node-msd max-end-pop &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-end-pop-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальное значение End Pop MSD, анонсируемое маршрутизатором (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc9352">RFC 9352</a>).</strong></p>
+<p>Это значение указывает максимальное число SID в полученном SRH, к которому этот маршрутизатор может применить варианты PSP (Penultimate Segment Pop) или USP (Ultimate Segment Pop), определённые в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8986#section-4.16">RFC 8986, §4.16</a>.</p>
+<p>Если это значение равно 0 или не настроено, маршрутизатор анонсирует, что не может применять варианты PSP или USP.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 node-msd max-end-pop 16
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-h-encaps-0-255">
+set protocols isis segment-routing srv6 node-msd max-h-encaps &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-h-encaps-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальное значение H.Encaps MSD, анонсируемое маршрутизатором (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc9352">RFC 9352</a>).</strong></p>
+<p>Это значение указывает максимальное число SID, которое этот маршрутизатор может вставить в новый <abbr title="Segment Routing Header">SRH</abbr> при инкапсуляции трафика (поведение H.Encaps), как определено в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8986">RFC 8986</a>.</p>
+<p>Если значение равно 0 или не настроено, маршрутизатор анонсирует, что может применять только SR Policy с одним сегментом без вставки SRH.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 node-msd max-h-encaps 8
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-segs-left-0-255">
+set protocols isis segment-routing srv6 node-msd max-segs-left &lt;0-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-isis-segment-routing-srv6-node-msd-max-segs-left-0-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Задаёт максимальное значение Segments Left MSD, анонсируемое маршрутизатором (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc9352">RFC 9352</a>).</strong></p>
+<p>Это значение указывает максимальное значение Segments Left (<a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc8754">RFC 8754</a>) в SRH полученного пакета, которое этот маршрутизатор может обработать перед применением поведения Endpoint, связанного с SID.</p>
+<p>Если значение равно 0 или не настроено, маршрутизатор анонсирует, что может быть только последним сегментом пути SRv6. Установите значение больше 0, чтобы также разрешить использование маршрутизатора в качестве сегмента в середине пути.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols isis segment-routing srv6 node-msd max-segs-left 8
+</pre></div>
+</div>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="enable-is-is">
+<h3>Включение IS-IS<a class="headerlink" href="#enable-is-is" title="Link to this heading"></a></h3>
+<p>В следующем примере показана базовая настройка протокола маршрутизации IS-IS между двумя маршрутизаторами VyOS.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address '198.51.100.1/32'
+set interfaces ethernet eth1 address '192.0.2.1/24'
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0001.00'
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address '198.51.100.2/32'
+set interfaces ethernet eth1 address '192.0.2.2/24'
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0002.00'
+</pre></div>
+</div>
+<p>Это даёт нам следующие соседства, уровня 1 и уровня 2:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show isis neighbor
+Area VyOS:
+ System Id           Interface   L  State        Holdtime SNPA
+ vyos                eth1        1  Up            28       0c87.6c09.0001
+ vyos                eth1        2  Up            28       0c87.6c09.0001
+
+Node-2@vyos:~$ show isis neighbor
+Area VyOS:
+ System Id           Interface   L  State        Holdtime SNPA
+ vyos                eth1        1  Up            29       0c33.0280.0001
+ vyos                eth1        2  Up            28       0c33.0280.0001
+</pre></div>
+</div>
+<p>Вот заполняемые IP-маршруты. Только loopback:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip route isis
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   192.0.2.0/24 [115/20] via 192.0.2.2, eth1 inactive, weight 1, 00:02:22
+I&gt;* 198.51.100.2/32 [115/20] via 192.0.2.2, eth1, weight 1, 00:02:22
+
+Node-2@vyos:~$ show ip route isis
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   192.0.2.0/24 [115/20] via 192.0.2.1, eth1 inactive, weight 1, 00:02:21
+I&gt;* 198.51.100.1/32 [115/20] via 192.0.2.1, eth1, weight 1, 00:02:21
+</pre></div>
+</div>
+</section>
+<section id="enable-is-is-and-redistribute-routes-not-natively-in-is-is">
+<h3>Включение IS-IS и перераспределение маршрутов, не являющихся нативными для IS-IS<a class="headerlink" href="#enable-is-is-and-redistribute-routes-not-natively-in-is-is" title="Link to this heading"></a></h3>
+<p>В следующем примере показана базовая настройка IS-IS между двумя маршрутизаторами VyOS, при этом Node 1 также перераспределяет подключённую сеть, в которой не работает IS-IS.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '203.0.113.1/24'
+set interfaces ethernet eth1 address '192.0.2.1/24'
+
+set policy prefix-list EXPORT-ISIS rule 10 action 'permit'
+set policy prefix-list EXPORT-ISIS rule 10 prefix '203.0.113.0/24'
+set policy route-map EXPORT-ISIS rule 10 action 'permit'
+set policy route-map EXPORT-ISIS rule 10 match ip address prefix-list 'EXPORT-ISIS'
+
+set protocols isis interface eth1
+set protocols isis net '49.0001.2030.0011.3001.00'
+set protocols isis redistribute ipv4 connected level-2 route-map 'EXPORT-ISIS'
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth1 address '192.0.2.2/24'
+
+set protocols isis interface eth1
+set protocols isis net '49.0001.1920.0000.2002.00'
+</pre></div>
+</div>
+<p>Маршруты на Node 2:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-2@r2:~$ show ip route isis
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, D - SHARP,
+       F - PBR, f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued route, r - rejected route
+
+I   203.0.113.0/24 [115/10] via 192.0.2.1, eth1, 00:03:42
+</pre></div>
+</div>
+</section>
+<section id="enable-is-is-and-igp-ldp-synchronization">
+<h3>Включение IS-IS и синхронизации IGP-LDP<a class="headerlink" href="#enable-is-is-and-igp-ldp-synchronization" title="Link to this heading"></a></h3>
+<p>В следующем примере показана настройка IS-IS с включённой синхронизацией IGP-LDP на Node 1.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 198.51.100.1/32
+set interfaces ethernet eth0 address 192.0.2.1/24
+
+set protocols isis interface eth0
+set protocols isis interface lo passive
+set protocols isis ldp-sync
+set protocols isis net 49.0001.1980.5110.0001.00
+
+set protocols mpls interface eth0
+set protocols mpls ldp discovery transport-ipv4-address 198.51.100.1
+set protocols mpls ldp interface lo
+set protocols mpls ldp interface eth0
+set protocols mpls ldp parameters transport-prefer-ipv4
+set protocols mpls ldp router-id 198.51.100.1
+</pre></div>
+</div>
+<p>Это даёт нам синхронизацию IGP-LDP для всех интерфейсов, кроме loopback, с таймером удержания ноль секунд:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$  show isis mpls ldp-sync
+eth0
+  LDP-IGP Synchronization enabled: yes
+  holddown timer in seconds: 0
+  State: Sync achieved
+</pre></div>
+</div>
+</section>
+<section id="enable-is-is-with-segment-routing-experimental">
+<h3>Включение IS-IS с Segment Routing (экспериментально)<a class="headerlink" href="#enable-is-is-with-segment-routing-experimental" title="Link to this heading"></a></h3>
+<p>В следующем примере показан IS-IS с Segment Routing между двумя маршрутизаторами VyOS.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address '198.51.100.1/32'
+set interfaces ethernet eth1 address '192.0.2.1/24'
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0001.00'
+set protocols isis segment-routing global-block high-label-value '599'
+set protocols isis segment-routing global-block low-label-value '550'
+set protocols isis segment-routing prefix 198.51.100.1/32 index value '1'
+set protocols isis segment-routing prefix 198.51.100.1/32 index explicit-null
+set protocols mpls interface 'eth1'
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address '198.51.100.2/32'
+set interfaces ethernet eth1 address '192.0.2.2/24'
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0002.00'
+set protocols isis segment-routing global-block high-label-value '599'
+set protocols isis segment-routing global-block low-label-value '550'
+set protocols isis segment-routing prefix 198.51.100.2/32 index value '2'
+set protocols isis segment-routing prefix 198.51.100.2/32 index explicit-null
+set protocols mpls interface 'eth1'
+</pre></div>
+</div>
+<p>Это даёт нам включённый MPLS Segment Routing и метки для удалённых интерфейсов loopback:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show mpls table
+ Inbound Label  Type        Nexthop                Outbound Label
+ ----------------------------------------------------------------------
+ 552            SR (IS-IS)  192.0.2.2              IPv4 Explicit Null &lt;-- Node-2 loopback learned on Node-1
+ 15000          SR (IS-IS)  192.0.2.2              implicit-null
+ 15001          SR (IS-IS)  fe80::e87:6cff:fe09:1  implicit-null
+ 15002          SR (IS-IS)  192.0.2.2              implicit-null
+ 15003          SR (IS-IS)  fe80::e87:6cff:fe09:1  implicit-null
+
+Node-2@vyos:~$ show mpls table
+ Inbound Label  Type        Nexthop               Outbound Label
+ ---------------------------------------------------------------------
+ 551            SR (IS-IS)  192.0.2.1             IPv4 Explicit Null &lt;-- Node-1 loopback learned on Node-2
+ 15000          SR (IS-IS)  192.0.2.1             implicit-null
+ 15001          SR (IS-IS)  fe80::e33:2ff:fe80:1  implicit-null
+ 15002          SR (IS-IS)  192.0.2.1             implicit-null
+ 15003          SR (IS-IS)  fe80::e33:2ff:fe80:1  implicit-null
+</pre></div>
+</div>
+<p>Вот таблицы маршрутизации, показывающие операции с метками MPLS Segment Routing:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip route isis
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   192.0.2.0/24 [115/20] via 192.0.2.2, eth1 inactive, weight 1, 00:07:48
+I&gt;* 198.51.100.2/32 [115/20] via 192.0.2.2, eth1, label IPv4 Explicit Null, weight 1, 00:03:39
+
+Node-2@vyos:~$ show ip route isis
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+I   192.0.2.0/24 [115/20] via 192.0.2.1, eth1 inactive, weight 1, 00:07:46
+I&gt;* 198.51.100.1/32 [115/20] via 192.0.2.1, eth1, label IPv4 Explicit Null, weight 1, 00:03:43
+</pre></div>
+</div>
+</section>
+<section id="enable-is-is-with-segment-routing-over-ipv6-experimental">
+<h3>Включение IS-IS с Segment Routing over IPv6 (экспериментально)<a class="headerlink" href="#enable-is-is-with-segment-routing-over-ipv6-experimental" title="Link to this heading"></a></h3>
+<p>В следующем примере показан IS-IS с Segment Routing over IPv6 между двумя маршрутизаторами VyOS.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum6 description "SRv6 IS-IS"
+set interfaces ethernet eth1 address '192.0.2.1/24'
+set interfaces loopback lo address '198.51.100.1/32'
+
+set protocols segment-routing srv6 locator MAIN prefix 2001:db8:1::/64
+set protocols segment-routing interface eth1
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0001.00'
+set protocols isis segment-routing srv6 locator MAIN
+set protocols isis segment-routing srv6 interface dum6
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum6 description "SRv6 IS-IS"
+set interfaces ethernet eth1 address '192.0.2.2/24'
+set interfaces loopback lo address '198.51.100.2/32'
+
+set protocols segment-routing srv6 locator MAIN prefix 2001:db8:2::/64
+set protocols segment-routing interface eth1
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0002.00'
+set protocols isis segment-routing srv6 locator MAIN
+set protocols isis segment-routing srv6 interface dum6
+</pre></div>
+</div>
+</section>
+<section id="enable-is-is-with-segment-routing-over-ipv6-usid-experimental">
+<h3>Включение IS-IS с Segment Routing over IPv6 (uSID) (экспериментально)<a class="headerlink" href="#enable-is-is-with-segment-routing-over-ipv6-usid-experimental" title="Link to this heading"></a></h3>
+<p>В следующем примере показан IS-IS с SRv6 uSID (micro-SID) между двумя маршрутизаторами VyOS.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum6 description "SRv6 IS-IS"
+set interfaces ethernet eth1 address '192.0.2.1/24'
+set interfaces loopback lo address '198.51.100.1/32'
+
+set protocols segment-routing interface eth1
+set protocols segment-routing srv6 locator MAIN prefix 2001:db8:1::/48
+set protocols segment-routing srv6 locator MAIN behavior-usid
+set protocols segment-routing srv6 locator MAIN block-len 32
+set protocols segment-routing srv6 locator MAIN format usid-f3216
+set protocols segment-routing srv6 locator MAIN func-bits 16
+set protocols segment-routing srv6 locator MAIN node-len 16
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0001.00'
+set protocols isis segment-routing srv6 interface dum6
+set protocols isis segment-routing srv6 locator MAIN
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum6 description "SRv6 IS-IS"
+set interfaces ethernet eth1 address '192.0.2.2/24'
+set interfaces loopback lo address '198.51.100.2/32'
+
+set protocols segment-routing interface eth1
+set protocols segment-routing srv6 locator MAIN prefix 2001:db8:2::/48
+set protocols segment-routing srv6 locator MAIN behavior-usid
+set protocols segment-routing srv6 locator MAIN block-len 32
+set protocols segment-routing srv6 locator MAIN format usid-f3216
+set protocols segment-routing srv6 locator MAIN func-bits 16
+set protocols segment-routing srv6 locator MAIN node-len 16
+
+set protocols isis interface eth1
+set protocols isis interface lo
+set protocols isis net '49.0001.1980.5110.0002.00'
+set protocols isis segment-routing srv6 interface dum6
+set protocols isis segment-routing srv6 locator MAIN
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="igmp-proxy.html" class="btn btn-neutral float-left" title="Прокси IGMP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="mpls.html" class="btn btn-neutral float-right" title="MPLS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

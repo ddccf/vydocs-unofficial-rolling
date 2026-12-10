@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка кольцевого интерфейса VPP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/interfaces/loopback.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="Настройка VXLAN в VPP" href="vxlan.html" />
+    <link rel="prev" title="Настройка IPIP в VPP" href="ipip.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../dataplane/index.html">Базовая настройка dataplane VPP</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">Настройка интерфейсов VPP</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="bonding.html">Настройка агрегации (bond) в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Настройка моста в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="gre.html">Настройка GRE в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipip.html">Настройка IPIP в VPP</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Настройка кольцевого интерфейса VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="vxlan.html">Настройка VXLAN в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="xconnect.html">Настройка XConnect в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#why-vpp-interfaces">Зачем нужны интерфейсы VPP?</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../acl.html">Настройка VPP ACL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nat/index.html">Настройка NAT в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Конфигурация VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Настройка интерфейсов VPP</a></li>
+      <li class="breadcrumb-item active">Настройка кольцевого интерфейса VPP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/interfaces/loopback.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-interfaces-loopback">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-loopback-interface-configuration">
+<h1>Настройка кольцевого интерфейса VPP<a class="headerlink" href="#vpp-loopback-interface-configuration" title="Link to this heading"></a></h1>
+<p>Кольцевые интерфейсы VPP предоставляют виртуальные интерфейсы, которые остаются административно поднятыми и обычно используются для стабильной адресации, протоколов маршрутизации и в качестве виртуальных интерфейсов моста (BVI). Кольцевые интерфейсы в VPP обеспечивают высокопроизводительную виртуальную связность с оптимизированной обработкой пакетов.</p>
+<section id="basic-configuration">
+<h2>Базовая конфигурация<a class="headerlink" href="#basic-configuration" title="Link to this heading"></a></h2>
+<section id="creating-a-loopback-interface">
+<h3>Создание кольцевого интерфейса<a class="headerlink" href="#creating-a-loopback-interface" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon">
+set interfaces vpp loopback &lt;vpploN&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создайте кольцевой интерфейс, где <code class="docutils literal notranslate"><span class="pre">&lt;vpploN&gt;</span></code> следует соглашению об именовании <code class="docutils literal notranslate"><span class="pre">vpplo1</span></code>, <code class="docutils literal notranslate"><span class="pre">vpplo2</span></code> и т. д.</p>
+</div>
+</div>
+<p><strong>Базовый пример:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp loopback vpplo1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="interface-configuration">
+<h2>Настройка интерфейса<a class="headerlink" href="#interface-configuration" title="Link to this heading"></a></h2>
+<section id="description-and-administrative-control">
+<h3>Описание и административное управление<a class="headerlink" href="#description-and-administrative-control" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-description-description">
+set interfaces vpp loopback &lt;vpploN&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте описательное имя для кольцевого интерфейса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-disable">
+set interfaces vpp loopback &lt;vpploN&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Административно отключить кольцевой интерфейс.</p>
+</div>
+</div>
+</section>
+<section id="kernel-interface-integration">
+<h3>Интеграция с интерфейсом ядра<a class="headerlink" href="#kernel-interface-integration" title="Link to this heading"></a></h3>
+<p>Интерфейс ядра привязан к кольцевому интерфейсу VPP для управления и совместимости приложений.</p>
+</section>
+</section>
+<section id="ip-address-configuration">
+<h2>Настройка IP-адреса<a class="headerlink" href="#ip-address-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-address-ip-address-prefix">
+set interfaces vpp loopback &lt;vpploN&gt; address &lt;ip-address/prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-address-ip-address-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настройте адреса IPv4 или IPv6 на интерфейсе ядра. Можно назначить несколько адресов.</p>
+</div>
+</div>
+<p><strong>Примеры:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># IPv4 address
+set interfaces vpp loopback vpplo1 address 192.168.1.10/24
+
+# IPv6 address
+set interfaces vpp loopback vpplo1 address 2001:db8::10/64
+</pre></div>
+</div>
+</section>
+<section id="mac-address-configuration">
+<h2>Настройка MAC-адреса<a class="headerlink" href="#mac-address-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-mac-xx-xx-xx-xx-xx-xx">
+set interfaces vpp loopback &lt;vpploN&gt; mac &lt;xx:xx:xx:xx:xx:xx&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-mac-xx-xx-xx-xx-xx-xx" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настройте пользовательский MAC-адрес для кольцевого интерфейса VPP. Если он не задан, уникальный для хоста MAC генерируется автоматически.</p>
+</div>
+</div>
+</section>
+<section id="mtu-configuration">
+<h2>Настройка MTU<a class="headerlink" href="#mtu-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-mtu-size">
+set interfaces vpp loopback &lt;vpploN&gt; mtu &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-mtu-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте максимальный размер передаваемого блока (MTU) для интерфейса ядра. MTU должен быть совместим с подключённым интерфейсом VPP.</p>
+</div>
+</div>
+</section>
+<section id="vlan-configuration">
+<h2>Настройка VLAN<a class="headerlink" href="#vlan-configuration" title="Link to this heading"></a></h2>
+<p>Интерфейсы ядра VPP поддерживают подинтерфейсы VLAN (виртуальной локальной сети) для сегментации сети.</p>
+<section id="creating-vlan-sub-interfaces">
+<h3>Создание подинтерфейсов VLAN<a class="headerlink" href="#creating-vlan-sub-interfaces" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id">
+set interfaces vpp loopback &lt;vpploN&gt; vif &lt;vlan-id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создайте подинтерфейс VLAN с указанным идентификатором VLAN (0-4094).</p>
+</div>
+</div>
+</section>
+<section id="vlan-sub-interface-configuration">
+<h3>Настройка подинтерфейса VLAN<a class="headerlink" href="#vlan-sub-interface-configuration" title="Link to this heading"></a></h3>
+<p>Подинтерфейсы VLAN поддерживают те же параметры конфигурации, что и родительский интерфейс:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-address-ip-address-prefix">
+set interfaces vpp loopback &lt;vpploN&gt; vif &lt;vlan-id&gt; address &lt;ip-address/prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-address-ip-address-prefix" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-description-description">
+set interfaces vpp loopback &lt;vpploN&gt; vif &lt;vlan-id&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-description-description" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-disable">
+set interfaces vpp loopback &lt;vpploN&gt; vif &lt;vlan-id&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-disable" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-mtu-size">
+set interfaces vpp loopback &lt;vpploN&gt; vif &lt;vlan-id&gt; mtu &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-loopback-vpplon-vif-vlan-id-mtu-size" title="Permalink to this Command"></a></div></div>
+<p><strong>Примеры:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Configure VLAN 100
+set interfaces vpp loopback vpplo1 vif 100 address 192.168.100.1/24
+set interfaces vpp loopback vpplo1 vif 100 description "Management VLAN"
+set interfaces vpp loopback vpplo1 vif 100 mtu 1500
+
+# Configure VLAN 200
+set interfaces vpp loopback vpplo1 vif 200 address 192.168.200.1/24
+set interfaces vpp loopback vpplo1 vif 200 description "Guest VLAN"
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-examples">
+<h2>Примеры конфигурации<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h2>
+<section id="basic-loopback-interface">
+<h3>Базовый кольцевой интерфейс<a class="headerlink" href="#basic-loopback-interface" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Create simple loopback
+set interfaces vpp loopback vpplo1
+set interfaces vpp loopback vpplo1 description "Router ID interface"
+</pre></div>
+</div>
+</section>
+<section id="loopback-with-kernel-interface">
+<h3>Кольцевой интерфейс с интерфейсом ядра<a class="headerlink" href="#loopback-with-kernel-interface" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Loopback with management access
+set interfaces vpp loopback vpplo2
+set interfaces vpp loopback vpplo2 description "Management loopback"
+set interfaces vpp loopback vpplo2 address 10.255.255.1/32
+</pre></div>
+</div>
+</section>
+<section id="bridge-virtual-interface-bvi">
+<h3>Виртуальный интерфейс моста (BVI)<a class="headerlink" href="#bridge-virtual-interface-bvi" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Loopback as BVI for bridge
+set interfaces vpp loopback vpplo3
+set interfaces vpp loopback vpplo3 description "Bridge gateway interface"
+set interfaces vpp bridge vppbr1
+set interfaces vpp bridge vppbr1 member interface vpplo3 bvi
+set interfaces vpp loopback vpplo3 address 192.168.100.1/24
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipip.html" class="btn btn-neutral float-left" title="Настройка IPIP в VPP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="vxlan.html" class="btn btn-neutral float-right" title="Настройка VXLAN в VPP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка NAT44 в VPP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/nat/nat44.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="Настройка sFlow в VPP" href="../sflow.html" />
+    <link rel="prev" title="Настройка CGNAT в VPP" href="cgnat.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../dataplane/index.html">Базовая настройка dataplane VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../interfaces/index.html">Настройка интерфейсов VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../acl.html">Настройка VPP ACL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">Настройка NAT в VPP</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="cgnat.html">Настройка CGNAT в VPP</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Настройка NAT44 в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#nat44">NAT44</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#cgnat">CGNAT</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Конфигурация VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Настройка NAT в VPP</a></li>
+      <li class="breadcrumb-item active">Настройка NAT44 в VPP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/nat/nat44.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-nat-nat44">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-nat44-configuration">
+<h1>Настройка NAT44 в VPP<a class="headerlink" href="#vpp-nat44-configuration" title="Link to this heading"></a></h1>
+<p>NAT44 имеет два основных варианта использования:</p>
+<ul class="simple">
+<li><p><strong>Source NAT (SNAT)</strong>: предоставление хостам в частных сетях доступа в интернет с использованием динамической или статической трансляции адресов.</p></li>
+<li><p><strong>Destination NAT (DNAT)</strong>: предоставление внешнего доступа к внутренним службам через статические правила проброса портов.</p></li>
+</ul>
+<p>VyOS поддерживает как динамическую трансляцию с использованием пулов адресовв, так и статические отображения для требований с предсказуемой трансляцией адресов.</p>
+<p>Настройка NAT44 включает несколько шагов:</p>
+<ol class="arabic simple">
+<li><p>Определите внутренний и внешний интерфейсы.</p></li>
+<li><p>Создайте правила NAT для SNAT или DNAT.</p></li>
+</ol>
+<section id="dynamic-and-static-operations">
+<h2>Динамические и статические операции<a class="headerlink" href="#dynamic-and-static-operations" title="Link to this heading"></a></h2>
+<p>Конфигурацию NAT44 можно выполнить одним из двух способов или обоими одновременно:</p>
+<ol class="arabic simple">
+<li><p>Динамическое выполнение NAT с использованием пула публичных IP-адресов.</p></li>
+<li><p>Статическое отображение частных IP-адресов на публичные IP-адреса.</p></li>
+</ol>
+<p>Чтобы настроить динамический NAT, нужно определить пул публичных IP-адресов, который будет использоваться для трансляции. Это простой способ предоставления внутренним пользователям доступа в интернет.</p>
+<p>Статические правила подходят для сценариев, где нужны согласованные и предсказуемые отображения между частными и публичными IP-адресами. Они также являются единственным способом настройки DNAT.</p>
+<section id="nat-rule-processing-and-traffic-flow">
+<h3>Обработка правил NAT и поток трафика<a class="headerlink" href="#nat-rule-processing-and-traffic-flow" title="Link to this heading"></a></h3>
+<p>В этом разделе объясняется, как различные комбинации правил NAT влияют на обработку трафика на маршрутизаторе. Возможны три комбинации конфигураций правил NAT:</p>
+<ol class="arabic simple">
+<li><p><strong>Только динамический NAT</strong></p>
+<ul class="simple">
+<li><p><strong>Весь</strong> трафик, полученный на интерфейсе «in», обрабатывается динамическиими правилами NAT без исключений.</p></li>
+</ul>
+</li>
+<li><p><strong>Динамический + статический NAT</strong></p>
+<ul class="simple">
+<li><p><strong>Весь</strong> трафик, полученный на интерфейсе «in», сначала сопоставляется со статическими правилами NAT.</p></li>
+<li><p>Если совпадение не найдено, он затем обрабатывается динамическими правилами NAT.</p></li>
+</ul>
+</li>
+<li><p><strong>Только статический NAT</strong></p>
+<ul class="simple">
+<li><p><strong>Весь</strong> трафик на интерфейсе «in» проверяется по статическим правилам NAT.</p></li>
+<li><p>Если совпадение не найдено, трафик маршрутизируется <strong>без NAT</strong>.</p></li>
+</ul>
+</li>
+</ol>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<ul class="simple">
+<li><p>Если присутствуют <strong>динамические правила NAT</strong>, <strong>весь</strong> трафик, полученный на интерфейсах «in», подвергается обработке NAT.</p></li>
+<li><p>Если настроены <strong>только статические правила NAT</strong>, трафик, не соответствующиий ни одному статическому правилу, маршрутизируется без изменений.</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="interfaces-configuration">
+<h2>Настройка интерфейсов<a class="headerlink" href="#interfaces-configuration" title="Link to this heading"></a></h2>
+<p>Первый шаг в настройке NAT44 — определить, какие интерфейсы обрабатывают внутренний (частный) и внешний (публичный) трафик. VyOS использует эти обозначения интерфейсов для определения направления трансляции.</p>
+<section id="inside-interfaces">
+<h3>Внутренние интерфейсы<a class="headerlink" href="#inside-interfaces" title="Link to this heading"></a></h3>
+<p>Внутренние интерфейсы подключаются к частным сетям, где хостам нужен source NAT для доступа к внешним сетям.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-interface-inside-inside-interface">
+set vpp nat nat44 interface inside &lt;inside-interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-interface-inside-inside-interface" title="Permalink to this Command"></a></div></div>
+<p>К трафику, идущему <strong>от</strong> внутренних интерфейсов, применяется source NAT, транслируя частные адреса источника в публичные адреса из пула трансляции.</p>
+</section>
+<section id="outside-interfaces">
+<h3>Внешние интерфейсы<a class="headerlink" href="#outside-interfaces" title="Link to this heading"></a></h3>
+<p>Внешние интерфейсы подключаются к публичным сетям, где внешним хостам может потребоваться доступ к внутренним службам.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-interface-outside-outside-interface">
+set vpp nat nat44 interface outside &lt;outside-interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-interface-outside-outside-interface" title="Permalink to this Command"></a></div></div>
+<p>Трафик, идущий <strong>к</strong> внешним интерфейсам, может запускать destination NAT на основе статических правил, обеспечивая внешний доступ к внутренним службам.</p>
+</section>
+<section id="interface-roles-and-traffic-flow">
+<h3>Роли интерфейсов и поток трафика<a class="headerlink" href="#interface-roles-and-traffic-flow" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Хотя VyOS использует «inside» и «outside» как устоявшиеся соглашения, технические определения таковы:</p>
+<ul class="simple">
+<li><p><strong>Внутренний интерфейс</strong>: интерфейс, из которого исходит трафик, требующий source NAT (SNAT)</p></li>
+<li><p><strong>Внешний интерфейс</strong>: интерфейс, из которого исходит трафик, требующий destination NAT (DNAT)</p></li>
+</ul>
+<p>В сложных сетевых топологиях один и тот же физический интерфейс можно настроить как внутренний и внешний одновременно для обработки сценариев двунаправленного NAT.</p>
+</div>
+<p><strong>Обработка трафика:</strong></p>
+<ol class="arabic simple">
+<li><p><strong>Снаружи → Изнутри</strong> (SNAT): частные хосты обращаются к внешним сетям</p></li>
+<li><p><strong>Извне → Внутрь</strong> (DNAT): внешние хосты обращаются к внутренним службам черрез статические правила</p></li>
+<li><p><strong>Динамический NAT</strong>: создаётся автоматически для трафика изнутри → снаружи</p></li>
+<li><p><strong>Статический NAT</strong>: требует явной настройки для трафика снаружи → внутрь</p></li>
+</ol>
+</section>
+<section id="multiple-interface-support">
+<h3>Поддержка нескольких интерфейсов<a class="headerlink" href="#multiple-interface-support" title="Link to this heading"></a></h3>
+<p>Можно настроить несколько интерфейсов как внутренние или внешние для поддержки сложных сетевых топологий:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Multiple inside interfaces (different private networks)
+set vpp nat nat44 interface inside eth0
+set vpp nat nat44 interface inside eth2
+
+# Multiple outside interfaces (redundancy or load balancing)  
+set vpp nat nat44 interface outside eth1
+set vpp nat nat44 interface outside eth3
+</pre></div>
+</div>
+</section>
+</section>
+<section id="address-pool-configuration">
+<h2>Настройка пула адресов<a class="headerlink" href="#address-pool-configuration" title="Link to this heading"></a></h2>
+<p>Пулы адресов определяют диапазоны IP-адресов, которые можно использовать для трансляций NAT. NAT44 в VyOS поддерживает два типа пулов адресов, каждый из которых служит разным целям.</p>
+<section id="translation-pools">
+<h3>Пулы трансляции<a class="headerlink" href="#translation-pools" title="Link to this heading"></a></h3>
+<p>Пулы трансляции используются для динамического source NAT (SNAT). Они предоставляют диапазон публичных IP-адресов, которые можно динамически назначать частным хостам при доступе к внешним сетям.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-address-pool-translation-address-ip-address-ip-address-range">
+set vpp nat nat44 address-pool translation address &lt;ip-address | ip-address-range&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-address-pool-translation-address-ip-address-ip-address-range" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-address-pool-translation-interface-interface-name">
+set vpp nat nat44 address-pool translation interface &lt;interface-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-address-pool-translation-interface-interface-name" title="Permalink to this Command"></a></div></div>
+<p><strong>Примеры:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Single address pool
+set vpp nat nat44 address-pool translation address 203.0.113.10
+
+# Address range pool  
+set vpp nat nat44 address-pool translation address 203.0.113.10-203.0.113.20
+
+# Interface-based pool (use a first IP assigned to the interface)
+set vpp nat nat44 address-pool translation interface eth1
+</pre></div>
+</div>
+</section>
+<section id="twice-nat-pools">
+<h3>Пулы Twice-NAT<a class="headerlink" href="#twice-nat-pools" title="Link to this heading"></a></h3>
+<p>Пулы Twice-NAT используются при выполнении как source NAT, так и destination NAT для одного и того же потока трафика. Это особенно полезно в сценариях, когда нужно:</p>
+<ul class="simple">
+<li><p>Транслировать одновременно адреса источника и назначения</p></li>
+<li><p>Обеспечить доступ между сетями с перекрывающимися диапазонами IP</p></li>
+<li><p>Реализовать расширенные сценарии NAT, такие как self-twice-nat</p></li>
+</ul>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-address-pool-twice-nat-address-ip-address-ip-address-range">
+set vpp nat nat44 address-pool twice-nat address &lt;ip-address | ip-address-range&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-address-pool-twice-nat-address-ip-address-ip-address-range" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-address-pool-twice-nat-interface-interface-name">
+set vpp nat nat44 address-pool twice-nat interface &lt;interface-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-address-pool-twice-nat-interface-interface-name" title="Permalink to this Command"></a></div></div>
+<p><strong>Примеры:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Twice-NAT pool for advanced scenarios
+set vpp nat nat44 address-pool twice-nat address 192.168.100.1-192.168.100.10
+
+# Interface-based twice-nat pool
+set vpp nat nat44 address-pool twice-nat interface eth2
+</pre></div>
+</div>
+</section>
+<section id="pool-requirements">
+<h3>Требования к пулам<a class="headerlink" href="#pool-requirements" title="Link to this heading"></a></h3>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<ul class="simple">
+<li><p>Чтобы динамический NAT работал, необходимо настроить как минимум один пул <strong>translation</strong>.</p></li>
+<li><p>Для статических правил с опциями twice-nat необходимо настроить пул <strong>twice-nat</strong>.</p></li>
+<li><p>Пулы на основе интерфейсов автоматически включают основной (первый) IP-адресс, назначенный указанному интерфейсу.</p></li>
+</ul>
+</div>
+</section>
+<section id="pool-selection-priority">
+<h3>Приоритет выбора пула<a class="headerlink" href="#pool-selection-priority" title="Link to this heading"></a></h3>
+<p>Когда настроено несколько пулов, VyOS использует следующий приоритет выбора:</p>
+<ol class="arabic simple">
+<li><p><strong>Статические отображения</strong>: всегда используют конкретный внешний адрес, определённый в правиле.</p></li>
+<li><p><strong>Динамический NAT</strong>: использует доступные адреса из пулов трансляции в порядке их настройки.</p></li>
+<li><p><strong>Twice-NAT</strong>: использует адреса из пулов twice-nat для вторичной трансляции.</p></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Как только вы настроили интерфейсы и пул, NAT44 начинает работать.</p>
+</div>
+</section>
+</section>
+<section id="static-rules-configuration">
+<h2>Настройка статических правил<a class="headerlink" href="#static-rules-configuration" title="Link to this heading"></a></h2>
+<p>Статические правила NAT обеспечивают предсказуемые и согласованные отображения между частными и публичными IP-адресами. Они необходимы для:</p>
+<ul class="simple">
+<li><p><strong>Destination NAT (DNAT)</strong>: предоставления внешним хостам доступа к службам  в частной сети.</p></li>
+<li><p><strong>Публикации серверов</strong>: предоставления внутренних служб из интернета.</p></li>
+<li><p><strong>Согласованных отображений</strong>: обеспечения того, что один и тот же частный IIP всегда отображается на один и тот же публичный IP.</p></li>
+</ul>
+<p>В отличие от динамического NAT, использующего пул адресов, статические правиила создают взаимно-однозначные отображения, которые сохраняются до явного удаления.</p>
+<section id="basic-static-rule-configuration">
+<h3>Базовая настройка статического правила<a class="headerlink" href="#basic-static-rule-configuration" title="Link to this heading"></a></h3>
+<p>Чтобы создать статическое правило NAT, нужно определить отображения локальноого (внутреннего) и внешнего (публичного) адресов:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-address-internal-ip">
+set vpp nat nat44 static rule &lt;rule-number&gt; local address &lt;internal-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-address-internal-ip" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-address-external-ip">
+set vpp nat nat44 static rule &lt;rule-number&gt; external address &lt;external-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-address-external-ip" title="Permalink to this Command"></a></div></div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;rule-number&gt;</span></code> — уникальный идентификатор правила</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;internal-ip&gt;</span></code> — частный IP-адрес в вашей локальной сети</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;external-ip&gt;</span></code> — публичный IP-адрес, который будут использовать внешние хосты</p></li>
+</ul>
+<p>Эта базовая конфигурация создаёт статическое взаимно-однозначное отображениее. Трафик извне на внешний IP будет транслироваться во внутренний IP и наоборот.</p>
+</section>
+<section id="port-based-static-rules">
+<h3>Статические правила на основе портов<a class="headerlink" href="#port-based-static-rules" title="Link to this heading"></a></h3>
+<p>Для более точного управления можно создавать статические правила для конкретных портов. Это полезно, когда нужно опубликовать конкретные службы:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-address-internal-ip">
+set vpp nat nat44 static rule &lt;rule-number&gt; local address &lt;internal-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-address-internal-ip" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-port-internal-port">
+set vpp nat nat44 static rule &lt;rule-number&gt; local port &lt;internal-port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-local-port-internal-port" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-address-external-ip">
+set vpp nat nat44 static rule &lt;rule-number&gt; external address &lt;external-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-address-external-ip" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-port-external-port">
+set vpp nat nat44 static rule &lt;rule-number&gt; external port &lt;external-port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-external-port-external-port" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-protocol-protocol">
+set vpp nat nat44 static rule &lt;rule-number&gt; protocol &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-protocol-protocol" title="Permalink to this Command"></a></div></div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;internal-port&gt;</span></code> и <code class="docutils literal notranslate"><span class="pre">&lt;external-port&gt;</span></code> — номера портов, используемых соединением.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;protocol&gt;</span></code> задаёт протокол (tcp, udp, icmp).</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<p>Если не указать порты и протокол, правило будет применяться ко <em>всему</em> трафиику между указанными внутренним и внешним адресами.</p>
+<p>Правила должны содержать либо и порты, и протокол, либо ни то, ни другое.</p>
+</div>
+</section>
+<section id="advanced-static-rule-options">
+<h3>Расширенные параметры статических правил<a class="headerlink" href="#advanced-static-rule-options" title="Link to this heading"></a></h3>
+<p>NAT44 в VyOS поддерживает несколько расширенных параметров для статических правил:</p>
+<section id="twice-nat">
+<h4>Twice-NAT<a class="headerlink" href="#twice-nat" title="Link to this heading"></a></h4>
+<p>Twice-NAT выполняет как source NAT, так и destination NAT. Когда внешний хосст обращается к внутренней службе, IP-адрес источника такого соединения транслируется в адрес из пула адресов twice-NAT.</p>
+<p>Это практично в сценариях, где внутренние службы не могут подключаться к публичным сетям, поэтому они видят такой трафик как внутренний.</p>
+<p>Опцию twice-NAT можно включить с помощью следующей команды:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-twice-nat">
+set vpp nat nat44 static rule &lt;rule-number&gt; options twice-nat</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-twice-nat" title="Permalink to this Command"></a></div></div>
+</section>
+<section id="self-twice-nat">
+<h4>Self Twice-NAT<a class="headerlink" href="#self-twice-nat" title="Link to this heading"></a></h4>
+<p>Self Twice-NAT используется, когда локальному хосту нужно обратиться к самомму себе через внешний адрес:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-self-twice-nat">
+set vpp nat nat44 static rule &lt;rule-number&gt; options self-twice-nat</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-self-twice-nat" title="Permalink to this Command"></a></div></div>
+<p>Эта опция перезаписывает IP-адреса источника в пакетах, отправляемых только  с локального адреса на внешний адрес, настроенный в правиле.</p>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<ul class="simple">
+<li><p>Использование опции <code class="docutils literal notranslate"><span class="pre">self-twice-nat</span></code> требует назначить интерфейс, подключённный к локальной сети, одновременно как внутренний и внешний, поскольку нужно применить как source NAT, так и destination NAT.</p></li>
+<li><p>Внешний IP-адрес, используемый в статических правилах, должен принадлежать одному из настроенных пулов трансляции.</p></li>
+</ul>
+</div>
+</section>
+<section id="out-to-in-only">
+<h4>Только Out-to-In<a class="headerlink" href="#out-to-in-only" title="Link to this heading"></a></h4>
+<p>Ограничивает правило так, чтобы оно применялось только к трафику от внешних  к внутренним интерфейсам:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-out-to-in-only">
+set vpp nat nat44 static rule &lt;rule-number&gt; options out-to-in-only</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-out-to-in-only" title="Permalink to this Command"></a></div></div>
+<p>Это предотвращает создание сессий с внутреннего интерфейса, делая правило чисто DNAT-правилом.</p>
+</section>
+<section id="force-twice-nat-address">
+<h4>Принудительный адрес Twice-NAT<a class="headerlink" href="#force-twice-nat-address" title="Link to this heading"></a></h4>
+<p>При использовании twice-nat можно принудительно использовать конкретный IP-адрес из пула адресов twice-nat:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-twice-nat-address-ip-address">
+set vpp nat nat44 static rule &lt;rule-number&gt; options twice-nat-address &lt;ip-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-options-twice-nat-address-ip-address" title="Permalink to this Command"></a></div></div>
+</section>
+<section id="rule-description">
+<h4>Описание правила<a class="headerlink" href="#rule-description" title="Link to this heading"></a></h4>
+<p>Чтобы документировать правила, можно добавить описание:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-description-description">
+set vpp nat nat44 static rule &lt;rule-number&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-static-rule-rule-number-description-description" title="Permalink to this Command"></a></div></div>
+</section>
+</section>
+<section id="static-rules-configuration-examples">
+<h3>Примеры настройки статических правил<a class="headerlink" href="#static-rules-configuration-examples" title="Link to this heading"></a></h3>
+<p><strong>Полное взаимно-однозначное отображение NAT:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp nat nat44 static rule 100 local address 192.168.1.10
+set vpp nat nat44 static rule 100 external address 203.0.113.10
+set vpp nat nat44 static rule 100 description "One-to-one mapping"
+</pre></div>
+</div>
+<p><strong>Доступ по SSH для конкретного порта:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp nat nat44 static rule 200 local address 192.168.1.20
+set vpp nat nat44 static rule 200 local port 22
+set vpp nat nat44 static rule 200 external address 203.0.113.10
+set vpp nat nat44 static rule 200 external port 2222
+set vpp nat nat44 static rule 200 protocol tcp
+set vpp nat nat44 static rule 200 description "SSH access to server"
+</pre></div>
+</div>
+<p><strong>Twice-NAT для доступа к локальной службе:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp nat nat44 static rule 300 local address 192.168.1.30
+set vpp nat nat44 static rule 300 local port 80
+set vpp nat nat44 static rule 300 external address 203.0.113.10
+set vpp nat nat44 static rule 300 external port 80
+set vpp nat nat44 static rule 300 protocol tcp
+set vpp nat nat44 static rule 300 options twice-nat
+set vpp nat nat44 static rule 300 description "Web service with twice-nat"
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>При использовании опций twice-nat или self-twice-nat убедитесь, что вы настроили пул адресов twice-nat с помощью:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpp nat nat44 address-pool twice-nat address &lt;twice-nat-ip-range&gt;
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+<section id="exclude-rules-configuration">
+<h2>Настройка правил исключения<a class="headerlink" href="#exclude-rules-configuration" title="Link to this heading"></a></h2>
+<p>Правила исключения позволяют предотвратить трансляцию NAT для конкретного трафика. Это особенно полезно для:</p>
+<ul class="simple">
+<li><p><strong>Управления маршрутизатором</strong>: разрешения доступа по SSH к самому маршрутизатору из внешних сетей.</p></li>
+<li><p><strong>Обхода служб</strong>: исключения конкретных служб из обработки NAT</p></li>
+<li><p><strong>Пересылки трафика</strong>: разрешения перенаправленному трафику обходить NAT с помощью отображения 1-к-1.</p></li>
+</ul>
+<p>Правила исключения имеют приоритет над динамическими и статическими правиламми NAT, гарантируя, что соответствующий трафик обходит обработку NAT. Для перенаправленного трафика правила исключения создают невидимые отображения 1-к-1, позволяющие пакетам проходить без изменений NAT.</p>
+<section id="basic-exclude-rule-configuration">
+<h3>Базовая настройка правила исключения<a class="headerlink" href="#basic-exclude-rule-configuration" title="Link to this heading"></a></h3>
+<p>Чтобы создать правило исключения, нужно указать характеристики трафика, который должен обходить NAT. Правила исключения можно настроить двумя способами:</p>
+<p><strong>Вариант 1: использование локального адреса</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-address-internal-ip">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; local-address &lt;internal-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-address-internal-ip" title="Permalink to this Command"></a></div></div>
+<p><strong>Вариант 2: использование внешнего интерфейса</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-external-interface-interface-name">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; external-interface &lt;interface-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-external-interface-interface-name" title="Permalink to this Command"></a></div></div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;rule-number&gt;</span></code> — уникальный идентификатор правила исключения.</p></li>
+<li><dl class="simple myst">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;internal-ip&gt;</span></code> — локальный IP-адрес, который следует исключить из</dt><dd><p>NAT.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple myst">
+<dt><code class="docutils literal notranslate"><span class="pre">&lt;interface-name&gt;</span></code> — внешний интерфейс, откуда исходит</dt><dd><p>трафик.</p>
+</dd>
+</dl>
+</li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<p>В правиле исключения нужно использовать либо <code class="docutils literal notranslate"><span class="pre">local-address</span></code>, либо <code class="docutils literal notranslate"><span class="pre">external-interface</span></code>, но не оба одновременно. Эти параметры взаимоисключающие.</p>
+</div>
+</section>
+<section id="port-specific-exclude-rules">
+<h3>Правила исключения для конкретных портов<a class="headerlink" href="#port-specific-exclude-rules" title="Link to this heading"></a></h3>
+<p>Для более точного управления можно исключать только конкретные порты и протоколы. Указания порта и протокола можно комбинировать с <code class="docutils literal notranslate"><span class="pre">local-address</span></code> или <code class="docutils literal notranslate"><span class="pre">external-interface</span></code>:</p>
+<p><strong>С локальным адресом:</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-address-internal-ip">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; local-address &lt;internal-ip&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-address-internal-ip" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-port-port-number">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; local-port &lt;port-number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-port-port-number" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-protocol-protocol">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; protocol &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-protocol-protocol" title="Permalink to this Command"></a></div></div>
+<p><strong>С внешним интерфейсом:</strong></p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-external-interface-interface-name">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; external-interface &lt;interface-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-external-interface-interface-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-port-port-number">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; local-port &lt;port-number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-local-port-port-number" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-protocol-protocol">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; protocol &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-protocol-protocol" title="Permalink to this Command"></a></div></div>
+<p>Где:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;port-number&gt;</span></code> — конкретный порт для исключения (1-65535)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;protocol&gt;</span></code> может быть <code class="docutils literal notranslate"><span class="pre">tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">udp</span></code>, <code class="docutils literal notranslate"><span class="pre">icmp</span></code> или <code class="docutils literal notranslate"><span class="pre">all</span></code> (по умолчанию)</p></li>
+</ul>
+</section>
+<section id="rule-documentation">
+<h3>Документирование правил<a class="headerlink" href="#rule-documentation" title="Link to this heading"></a></h3>
+<p>Добавьте описания к правилам исключения для лучшего управления:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-description-description">
+set vpp nat nat44 exclude rule &lt;rule-number&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-exclude-rule-rule-number-description-description" title="Permalink to this Command"></a></div></div>
+</section>
+<section id="exclude-rules-configuration-examples">
+<h3>Примеры настройки правил исключения<a class="headerlink" href="#exclude-rules-configuration-examples" title="Link to this heading"></a></h3>
+<p><strong>Исключение доступа по SSH к маршрутизатору:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Allow external SSH access to router without NAT
+set vpp nat nat44 exclude rule 10 local-address 192.168.1.1
+set vpp nat nat44 exclude rule 10 local-port 22
+set vpp nat nat44 exclude rule 10 protocol tcp
+set vpp nat nat44 exclude rule 10 description "SSH access to router"
+</pre></div>
+</div>
+<p><strong>Исключение мониторинга SNMP:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Allow SNMP monitoring without NAT translation
+set vpp nat nat44 exclude rule 20 local-port 161
+set vpp nat nat44 exclude rule 20 protocol udp
+set vpp nat nat44 exclude rule 20 external-interface eth1
+set vpp nat nat44 exclude rule 20 description "SNMP monitoring"
+</pre></div>
+</div>
+<p><strong>Исключение всего трафика к интерфейсу управления маршрутизатором:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Exclude all traffic to router's management IP
+set vpp nat nat44 exclude rule 30 local-address 192.168.100.1
+set vpp nat nat44 exclude rule 30 description "Management interface bypass"
+</pre></div>
+</div>
+<p><strong>Исключение всего трафика с внешнего интерфейса:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Exclude all traffic from external interface (alternative approach)
+set vpp nat nat44 exclude rule 31 external-interface eth1
+set vpp nat nat44 exclude rule 31 description "External interface bypass"
+</pre></div>
+</div>
+<p><strong>Исключение перенаправленного трафика для конкретной службы:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Allow external access to internal server without NAT translation
+set vpp nat nat44 exclude rule 40 local-address 192.168.1.50
+set vpp nat nat44 exclude rule 40 local-port 8080
+set vpp nat nat44 exclude rule 40 protocol tcp
+set vpp nat nat44 exclude rule 40 description "Direct access to internal service"
+</pre></div>
+</div>
+</section>
+<section id="common-use-cases">
+<h3>Типичные варианты использования<a class="headerlink" href="#common-use-cases" title="Link to this heading"></a></h3>
+<p><strong>Администрирование маршрутизатора:</strong></p>
+<p>Правила исключения необходимы, когда нужно управлять маршрутизатором из внешних сетей. Без правил исключения NAT попытается транслировать собственный трафик маршрутизатора, что может нарушить соединения управления.</p>
+<p><strong>Мониторинг служб:</strong></p>
+<p>Системам сетевого мониторинга часто нужен прямой доступ к службам маршрутизатора. Правила исключения гарантируют, что трафик мониторинга обходит трансляцию NAT.</p>
+<p><strong>Протоколы маршрутизации:</strong></p>
+<p>Некоторые протоколы маршрутизации или сетевые службы могут требовать прямой связи без вмешательства NAT.</p>
+<p><strong>Пересылка трафика:</strong></p>
+<p>Правила исключения также работают для перенаправленного трафика между сетями. Без правил исключения трафик из внешних сетей в локальные должен либо соответствовать статическому правилу, либо быть отброшен. С правилами исключения трафик может обходить обработку NAT с помощью невидимых отображений 1-к-1.</p>
+<div class="admonition important">
+<p class="admonition-title">Важно</p>
+<p>Правила исключения влияют как на трафик, предназначенный самому маршрутизатору, так и на перенаправленный трафик, проходящий через маршрутизатор. Для перенаправленного трафика правила исключения создают прозрачные отображения 1-к-1, позволяющие пакетам проходить без изменений NAT, тогда как с внешней стороны трафик выглядит так, будто он полностью обходит NAT.</p>
+</div>
+</section>
+</section>
+<section id="advanced-nat44-settings">
+<h2>Расширенные настройки NAT44<a class="headerlink" href="#advanced-nat44-settings" title="Link to this heading"></a></h2>
+<p>VyOS предоставляет дополнительные настройки NAT44 для тонкой настройки производительности и поведения.</p>
+<section id="session-timeouts">
+<h3>Тайм-ауты сессий<a class="headerlink" href="#session-timeouts" title="Link to this heading"></a></h3>
+<p>NAT44 поддерживает сессии трансляции с настраиваемыми значениями тайм-аута для разных протоколов:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-timeout-icmp-seconds">
+set vpp nat nat44 timeout icmp &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-timeout-icmp-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте тайм-аут для сессий ICMP (по умолчанию: 60 секунд).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-timeout-tcp-established-seconds">
+set vpp nat nat44 timeout tcp-established &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-timeout-tcp-established-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте тайм-аут для установленных TCP-соединений (по умолчанию: 7440 секунд, или 2 часа 4 минуты).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-timeout-tcp-transitory-seconds">
+set vpp nat nat44 timeout tcp-transitory &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-timeout-tcp-transitory-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте тайм-аут для переходных TCP-соединений (установка/разрыв) (по умолчанию: 240 секунд, или 4 минуты).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-timeout-udp-seconds">
+set vpp nat nat44 timeout udp &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-timeout-udp-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте тайм-аут для сессий UDP (по умолчанию: 300 секунд или 5 минут).</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Customize timeouts for high-traffic environment
+set vpp nat nat44 timeout tcp-established 3600
+set vpp nat nat44 timeout udp 600
+set vpp nat nat44 timeout icmp 30
+</pre></div>
+</div>
+</section>
+<section id="session-limits">
+<h3>Ограничения сессий<a class="headerlink" href="#session-limits" title="Link to this heading"></a></h3>
+<p>Управляйте максимальным числом одновременных сессий NAT:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpp-nat-nat44-session-limit-number">
+set vpp nat nat44 session-limit &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpp-nat-nat44-session-limit-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте максимальное число сессий NAT на рабочий поток (по умолчанию: 64512).</p>
+</div>
+</div>
+<p>Этот параметр помогает предотвратить исчерпание памяти и обеспечивает предсказуемую производительность под высокой нагрузкой.</p>
+<p><strong>Пример:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Increase session limit for high-capacity deployment
+set vpp nat nat44 session-limit 100000
+</pre></div>
+</div>
+</section>
+</section>
+<section id="complete-configuration-example">
+<h2>Полный пример конфигурации<a class="headerlink" href="#complete-configuration-example" title="Link to this heading"></a></h2>
+<p>Вот полный пример настройки NAT44 в VyOS для типовой сети:</p>
+<p><strong>Сетевая топология:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Internet (203.0.113.0/24)
+        |
+┌───────────────────┐
+│   eth1 (outside)  │ 203.0.113.1/24
+│     VyOS Router   │
+│   eth0 (inside)   │ 192.168.1.1/24  
+└───────────────────┘
+        |
+Internal Network (192.168.1.0/24)
+├── 192.168.1.10 (Web Server)
+├── 192.168.1.20 (SSH Server)  
+└── 192.168.1.30 (API Service)
+</pre></div>
+</div>
+<p><strong>Конфигурация:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Configure interfaces
+set vpp nat nat44 interface inside eth0
+set vpp nat nat44 interface outside eth1
+
+# Configure address pools
+set vpp nat nat44 address-pool translation address 203.0.113.10-203.0.113.50
+set vpp nat nat44 address-pool twice-nat address 203.0.113.100-203.0.113.110
+
+# Exclude rules for router management
+set vpp nat nat44 exclude rule 10 local-address 203.0.113.1
+set vpp nat nat44 exclude rule 10 local-port 22
+set vpp nat nat44 exclude rule 10 protocol tcp
+set vpp nat nat44 exclude rule 10 description "SSH access to router"
+
+set vpp nat nat44 exclude rule 11 local-address 203.0.113.1
+set vpp nat nat44 exclude rule 11 local-port 443
+set vpp nat nat44 exclude rule 11 protocol tcp
+set vpp nat nat44 exclude rule 11 description "HTTPS access to router web interface"
+
+# Static rule for web server (HTTP)
+set vpp nat nat44 static rule 100 local address 192.168.1.10
+set vpp nat nat44 static rule 100 local port 80
+set vpp nat nat44 static rule 100 external address 203.0.113.10
+set vpp nat nat44 static rule 100 external port 80
+set vpp nat nat44 static rule 100 protocol tcp
+set vpp nat nat44 static rule 100 description "Public web server"
+
+# Static rule for web server (HTTPS)
+set vpp nat nat44 static rule 101 local address 192.168.1.10
+set vpp nat nat44 static rule 101 local port 443
+set vpp nat nat44 static rule 101 external address 203.0.113.10
+set vpp nat nat44 static rule 101 external port 443
+set vpp nat nat44 static rule 101 protocol tcp
+set vpp nat nat44 static rule 101 description "Public web server HTTPS"
+
+# Static rule for SSH server with custom port
+set vpp nat nat44 static rule 200 local address 192.168.1.20
+set vpp nat nat44 static rule 200 local port 22
+set vpp nat nat44 static rule 200 external address 203.0.113.11
+set vpp nat nat44 static rule 200 external port 2222
+set vpp nat nat44 static rule 200 protocol tcp
+set vpp nat nat44 static rule 200 description "SSH access"
+
+# Static rule for API service (out-to-in only for security)
+set vpp nat nat44 static rule 300 local address 192.168.1.30
+set vpp nat nat44 static rule 300 local port 8080
+set vpp nat nat44 static rule 300 external address 203.0.113.12
+set vpp nat nat44 static rule 300 external port 8080
+set vpp nat nat44 static rule 300 protocol tcp
+set vpp nat nat44 static rule 300 options out-to-in-only
+set vpp nat nat44 static rule 300 description "API service (No Internet access for it)"
+</pre></div>
+</div>
+</section>
+<section id="best-practices-and-troubleshooting">
+<h2>Рекомендации и диагностика<a class="headerlink" href="#best-practices-and-troubleshooting" title="Link to this heading"></a></h2>
+<section id="recommendations">
+<h3>Рекомендации<a class="headerlink" href="#recommendations" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Используйте правила исключения</strong> для служб управления маршрутизатором, таких как SSH</p></li>
+<li><dl class="simple myst">
+<dt><strong>Используйте out-to-in-only</strong> для служб, которым не нужен доступ к внешним</dt><dd><p>сетям.</p>
+</dd>
+</dl>
+</li>
+<li><p><strong>Ограничивайте диапазоны портов</strong> в статических правилах только необходимыми портами.</p></li>
+<li><p><strong>Документируйте все правила</strong> с помощью описаний для упрощения управления.</p></li>
+<li><dl class="simple myst">
+<dt><strong>Используйте нестандартные порты</strong> для публикации SSH и других административных</dt><dd><p>служб.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple myst">
+<dt><strong>Настраивайте подходящие размеры пулов</strong> исходя из ожидаемого числа одновременных</dt><dd><p>соединений в вашей сети.</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="common-configuration-issues">
+<h3>Типичные проблемы конфигурации<a class="headerlink" href="#common-configuration-issues" title="Link to this heading"></a></h3>
+<p><strong>Статические правила не работают:</strong></p>
+<ol class="arabic simple">
+<li><p>Проверьте, что внешний IP-адрес включён в пул адресов</p></li>
+<li><p>Проверьте, что интерфейсы правильно настроены как внутренние или внешние</p></li>
+<li><p>Убедитесь, что правила межсетевого экрана разрешают трафик</p></li>
+</ol>
+<p><strong>Twice-NAT не работает:</strong></p>
+<ol class="arabic simple">
+<li><p>Убедитесь, что пул twice-nat настроен</p></li>
+<li><p>Проверьте, что статические правила имеют правильную опцию twice-nat</p></li>
+<li><p>Проверьте, что пулы трансляции и twice-nat правильно определены</p></li>
+</ol>
+<p><strong>Проблемы доступа к управлению маршрутизатором:</strong></p>
+<ol class="arabic simple">
+<li><p>Проверьте, что правила исключения настроены для служб управления</p></li>
+<li><p>Проверьте, что local-address совпадает с IP интерфейса маршрутизатора</p></li>
+<li><p>Убедитесь, что external-interface указан правильно</p></li>
+</ol>
+<p><strong>Перенаправленный трафик из внешних сетей не обходит NAT:</strong></p>
+<ol class="arabic simple">
+<li><p>Проверьте, что правила исключения настроены для конкретного потока трафика</p></li>
+<li><p>Проверьте, что local-address совпадает с IP-адресом назначения во внутренней сети</p></li>
+<li><p>Убедитесь, что указания протокола и порта соответствуют требованиям трафика</p></li>
+</ol>
+</section>
+</section>
+<section id="operational-commands">
+<h2>Команды режима эксплуатации<a class="headerlink" href="#operational-commands" title="Link to this heading"></a></h2>
+<p>Отслеживайте состояние NAT44 и активные соединения с помощью команд режима эксплуатации VyOS:</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-nat-nat44-addresses">
+show vpp nat nat44 addresses</span>
+<a class="cmdlink" href="#opcmd-show-vpp-nat-nat44-addresses" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отображает настроенные пулы адресов NAT44.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-nat-nat44-interfaces">
+show vpp nat nat44 interfaces</span>
+<a class="cmdlink" href="#opcmd-show-vpp-nat-nat44-interfaces" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает, какие интерфейсы настроены как внутренние или внешние для NAT44.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-nat-nat44-sessions">
+show vpp nat nat44 sessions</span>
+<a class="cmdlink" href="#opcmd-show-vpp-nat-nat44-sessions" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отображает активные сессии трансляции NAT44.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-nat-nat44-static">
+show vpp nat nat44 static</span>
+<a class="cmdlink" href="#opcmd-show-vpp-nat-nat44-static" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показывает все настроенные статические отображения NAT.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-vpp-nat-nat44-summary">
+show vpp nat nat44 summary</span>
+<a class="cmdlink" href="#opcmd-show-vpp-nat-nat44-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Отображает сводку по NAT44 и статистику.</p>
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="cgnat.html" class="btn btn-neutral float-left" title="Настройка CGNAT в VPP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../sflow.html" class="btn btn-neutral float-right" title="Настройка sFlow в VPP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

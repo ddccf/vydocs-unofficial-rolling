@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Firewall groups are named collections of addresses, networks, ports, MAC addresses, interfaces, and domain names that you can reference in rules. They cover address, network, interface, port, MAC, domain, remote, and dynamic groups, and nested groups. " name="description" />
+<meta content="firewall, groups, address group, remote group, dynamic group" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Группы межсетевого экрана &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/firewall/groups.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Уровень моста" href="bridge.html" />
+    <link rel="prev" title="Глобальные параметры межсетевого экрана" href="global-options.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Межсетевой экран</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#packet-flow">Поток пакетов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#zone-based-firewall">Зонная фильтрация</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#firewall-configuration">Конфигурация межсетевого экрана</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="global-options.html">Глобальные параметры межсетевого экрана</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Группы межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Уровень моста</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv4.html">Уровень IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv6.html">Уровень IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="flowtables.html">Flowtables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zone.html">Зонная фильтрация</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Межсетевой экран</a></li>
+      <li class="breadcrumb-item active">Группы межсетевого экрана</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/firewall/groups.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="firewall-groups">
+<span id="firewall-groups-configuration"></span><h1>Группы межсетевого экрана<a class="headerlink" href="#firewall-groups" title="Link to this heading"></a></h1>
+<p>Группы межсетевого экрана — это именованные коллекции IP-адресов, сетей, портов, MAC-адресов, доменных имён или интерфейсов. На группу можно ссылаться в правилах межсетевого экрана, NAT и маршрутизации по политике как на соответствие источника или назначения, а на группу интерфейсов — как на соответствие входящего или исходящего интерфейса. Удалённые и динамические группы доступны только в правилах межсетевого экрана.</p>
+<p>Группы адресов, адресов IPv6, сетей, сетей IPv6, MAC, портов и интерфейсов могут включать другие группы того же типа. Правило, ссылающееся на группу, соответствует членам этой группы и членам включённых в неё групп.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="address-groups">
+<h3>Группы адресов<a class="headerlink" href="#address-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа адресов</strong> — это именованная коллекция адресов и диапазонов адресов IPv4. <strong>Группа адресов IPv6</strong> — её эквивалент для IPv6.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-address-group-name-address-ipv4-address-ipv4-range">
+set firewall group address-group &lt;name&gt; address &lt;ipv4-address | ipv4-range&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-address-group-name-address-ipv4-address-ipv4-range" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет адрес или диапазон адресов IPv4 в указанную группу адресов.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие адреса или диапазоны.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group address-group ADR-INSIDE-v4 address 192.0.2.1
+set firewall group address-group ADR-INSIDE-v4 address 198.51.100.1-198.51.100.8
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-address-group-name-address-ipv6-address-ipv6-range">
+set firewall group ipv6-address-group &lt;name&gt; address &lt;ipv6-address | ipv6-range&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-address-group-name-address-ipv6-address-ipv6-range" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет адрес или диапазон адресов IPv6 в указанную группу адресов IPv6.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие адреса или диапазоны.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-address-group ADR-INSIDE-v6 address 2001:db8::1
+set firewall group ipv6-address-group ADR-INSIDE-v6 address 2001:db8::10-2001:db8::1f
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-address-group-name-include-name">
+set firewall group address-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-address-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу адресов в указанную группу адресов.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы адресов. Включённая группа должна существовать, и группы адресов не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group address-group ADR-ALL-v4 include ADR-INSIDE-v4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-address-group-name-include-name">
+set firewall group ipv6-address-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-address-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу адресов IPv6 в указанную группу адресов IPv6.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы адресов IPv6. Включённая группа должна существовать, и группы адресов IPv6 не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-address-group ADR-ALL-v6 include ADR-INSIDE-v6
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-address-group-name-description-text">
+set firewall group address-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-address-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы адресов.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group address-group ADR-INSIDE-v4 description 'Inside hosts'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-address-group-name-description-text">
+set firewall group ipv6-address-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-address-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы адресов IPv6.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-address-group ADR-INSIDE-v6 description 'Inside hosts'
+</pre></div>
+</div>
+</section>
+<section id="remote-groups">
+<h3>Удалённые группы<a class="headerlink" href="#remote-groups" title="Link to this heading"></a></h3>
+<p><strong>Удалённая группа</strong> — это именованная коллекция адресов, диапазонов адресов и сетей IPv4 и IPv6. Маршрутизатор загружает их с URL-адреса HTTP или HTTPS, который настраивается опцией <code class="docutils literal notranslate"><span class="pre">url</span></code> удалённой группы.</p>
+<p>Файл по URL-адресу — это обычный текстовый файл. Каждая строка содержит одну запись: адрес IPv4 или IPv6, диапазон адресов или сеть в нотации CIDR. Сеть должна быть в канонической форме, без установленных битов хоста. Например, <code class="docutils literal notranslate"><span class="pre">192.0.2.0/24</span></code> корректна, а <code class="docutils literal notranslate"><span class="pre">192.0.2.1/24</span></code> — нет. Файл может содержать записи IPv4 и IPv6 вместе.</p>
+<p>Маршрутизатор читает первое слово каждой строки — до первого пробела. Отделяйте запись от следующего за ней текста, например комментария, пробелом. Маршрутизатор игнорирует:</p>
+<ul class="simple">
+<li><p>Пустые строки.</p></li>
+<li><p>Строки, первое слово которых не является корректным адресом IPv4 или IPv6, диапазоном или сетью.</p></li>
+</ul>
+<p>Маршрутизатор записывает в журнал первое слово игнорируемой строки, если это слово начинается с буквы или цифры. Игнорируемая строка, первое слово которой начинается с другого символа, например <code class="docutils literal notranslate"><span class="pre">#</span></code>, не создаёт сообщения журнала.</p>
+<p>Следующий пример показывает корректные строки:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>192.0.2.1
+192.0.2.1 # office
+198.51.100.0/24
+192.0.2.1-192.0.2.254
+2001:db8::1
+2001:db8:cafe::/48
+2001:db8:cafe::1-2001:db8:cafe::ffff
+</pre></div>
+</div>
+<p>Маршрутизатор загружает файл при применении конфигурации межсетевого экрана, а затем с интервалом <code class="docutils literal notranslate"><span class="pre">interval</span></code> группы или, если <code class="docutils literal notranslate"><span class="pre">interval</span></code> не настроен, с интервалом <code class="docutils literal notranslate"><span class="pre">resolver-interval</span></code> (см. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">resolver-interval</span></code>).</p>
+<p>Если загрузка не удалась, маршрутизатор записывает сообщение в системный журнал и использует последний загруженный файл, который он хранит в постоянном хранилище. Маршрутизатор повторяет загрузку через <code class="docutils literal notranslate"><span class="pre">resolver-interval</span></code> или через <code class="docutils literal notranslate"><span class="pre">interval</span></code> группы, если он настроен, — в зависимости от того, что короче. Если маршрутизатор не загружал файл раньше, у группы нет адресов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-remote-group-name-url-url">
+set firewall group remote-group &lt;name&gt; url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-remote-group-name-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает URL-адрес, с которого маршрутизатор загружает файл указанной удалённой группы.</strong></p>
+<p>URL-адрес должен использовать схему <code class="docutils literal notranslate"><span class="pre">http</span></code> или <code class="docutils literal notranslate"><span class="pre">https</span></code>.</p>
+<p>Чтобы безопасно вводить или вставлять URL-адрес, не беспокоясь об экранировании символов <code class="docutils literal notranslate"><span class="pre">?</span></code> и <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> в строках запроса, введите открывающую кавычку (<code class="docutils literal notranslate"><span class="pre">'</span></code>) перед вводом или вставкой, а затем закройте кавычку.</p>
+<p>Необходимо настроить <code class="docutils literal notranslate"><span class="pre">url</span></code> для каждой удалённой группы. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group remote-group RMT url 'https://api.example.com/list?key=YOUR_KEY&amp;plaintext'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-remote-group-name-interval-60-2419200-number-suffix">
+set firewall group remote-group &lt;name&gt; interval &lt;60-2419200 | number+suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-remote-group-name-interval-60-2419200-number-suffix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает интервал, с которым маршрутизатор загружает файл указанной удалённой группы.</strong></p>
+<p>Введите число секунд или число с суффиксом <code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">h</span></code>, <code class="docutils literal notranslate"><span class="pre">d</span></code> или <code class="docutils literal notranslate"><span class="pre">w</span></code>, например <code class="docutils literal notranslate"><span class="pre">4h</span></code>. Можно комбинировать единицы, например <code class="docutils literal notranslate"><span class="pre">1h30m</span></code>. Интервал должен быть от 60 секунд до 4 недель. В противном случае конфигурация будет отклонена.</p>
+<p>Если <code class="docutils literal notranslate"><span class="pre">interval</span></code> не настроен, маршрутизатор использует <code class="docutils literal notranslate"><span class="pre">resolver-interval</span></code> (см. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">resolver-interval</span></code>).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group remote-group RMT interval 4h
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-remote-group-name-description-text">
+set firewall group remote-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-remote-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной удалённой группы.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group remote-group RMT description 'Blocklist'
+</pre></div>
+</div>
+</section>
+<section id="network-groups">
+<h3>Группы сетей<a class="headerlink" href="#network-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа сетей</strong> — это именованная коллекция сетей IPv4 в нотации CIDR. <strong>Группа сетей IPv6</strong> — её эквивалент для IPv6. Оба типа групп могут также содержать отдельные хосты. Хост добавляется в группу сетей с длиной префикса 32, а в группу сетей IPv6 — с длиной префикса 128.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-network-group-name-network-ipv4-network">
+set firewall group network-group &lt;name&gt; network &lt;ipv4-network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-network-group-name-network-ipv4-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет сеть IPv4 в указанную группу сетей.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие сети.</p>
+<p>Сеть должна быть в канонической форме, без установленных битов хоста. Например, <code class="docutils literal notranslate"><span class="pre">192.0.2.0/24</span></code> корректна, а <code class="docutils literal notranslate"><span class="pre">192.0.2.1/24</span></code> — нет.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group network-group NET-INSIDE-v4 network 192.0.2.0/24
+set firewall group network-group NET-INSIDE-v4 network 198.51.100.0/24
+set firewall group network-group NET-INSIDE-v4 network 203.0.113.10/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-network-group-name-network-ipv6-network">
+set firewall group ipv6-network-group &lt;name&gt; network &lt;ipv6-network&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-network-group-name-network-ipv6-network" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет сеть IPv6 в указанную группу сетей IPv6.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие сети.</p>
+<p>Сеть должна быть в канонической форме, без установленных битов хоста. Например, <code class="docutils literal notranslate"><span class="pre">2001:db8::/64</span></code> корректна, а <code class="docutils literal notranslate"><span class="pre">2001:db8::1/64</span></code> — нет.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-network-group NET-INSIDE-v6 network 2001:db8::/64
+set firewall group ipv6-network-group NET-INSIDE-v6 network 2001:db8:1::10/128
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-network-group-name-include-name">
+set firewall group network-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-network-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу сетей в указанную группу сетей.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы сетей. Включённая группа должна существовать, и группы сетей не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group network-group NET-ALL-v4 include NET-INSIDE-v4
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-network-group-name-include-name">
+set firewall group ipv6-network-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-network-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу сетей IPv6 в указанную группу сетей IPv6.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы сетей IPv6. Включённая группа должна существовать, и группы сетей IPv6 не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-network-group NET-ALL-v6 include NET-INSIDE-v6
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-network-group-name-description-text">
+set firewall group network-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-network-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы сетей.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group network-group NET-INSIDE-v4 description 'Inside networks'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-ipv6-network-group-name-description-text">
+set firewall group ipv6-network-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-ipv6-network-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы сетей IPv6.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-network-group NET-INSIDE-v6 description 'Inside networks'
+</pre></div>
+</div>
+</section>
+<section id="interface-groups">
+<h3>Группы интерфейсов<a class="headerlink" href="#interface-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа интерфейсов</strong> — это именованная коллекция интерфейсов. На группу интерфейсов ссылаются в соответствии входящего интерфейса или соответствии исходящего интерфейса правила. Затем правило сопоставляет пакеты по принимающему или исходящему интерфейсу, и пакет соответствует, если этот интерфейс входит в группу. Чтобы сопоставить все остальные интерфейсы, поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> перед именем группы в правиле, например <code class="docutils literal notranslate"><span class="pre">outbound-interface</span> <span class="pre">group</span> <span class="pre">!LAN</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-interface-group-name-interface-interface">
+set firewall group interface-group &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-interface-group-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет интерфейс в указанную группу интерфейсов.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие интерфейсы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group interface-group LAN interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-interface-group-name-include-name">
+set firewall group interface-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-interface-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу интерфейсов в указанную группу интерфейсов.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы интерфейсов. Включённая группа должна существовать, и группы интерфейсов не должны включать друг друга по кругу.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group interface-group LAN-ALL include LAN
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-interface-group-name-description-text">
+set firewall group interface-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-interface-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы интерфейсов.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group interface-group LAN description 'Inside interfaces'
+</pre></div>
+</div>
+</section>
+<section id="port-groups">
+<h3>Группы портов<a class="headerlink" href="#port-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа портов</strong> — это именованная коллекция портов и диапазонов портов. Правило, ссылающееся на группу портов, должно задавать <code class="docutils literal notranslate"><span class="pre">protocol</span></code> как <code class="docutils literal notranslate"><span class="pre">tcp</span></code>, <code class="docutils literal notranslate"><span class="pre">udp</span></code> или <code class="docutils literal notranslate"><span class="pre">tcp_udp</span></code>. В противном случае коммит завершится с ошибкой. Чтобы сопоставлять разные порты для TCP и UDP, создайте группу портов и правило для каждого протокола.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-port-group-name-port-port-number-port-range-service-name">
+set firewall group port-group &lt;name&gt; port &lt;port-number | port-range | service-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-port-group-name-port-port-number-port-range-service-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет порт или диапазон портов в указанную группу портов.</strong></p>
+<p>Введите номер порта от 1 до 65535, диапазон портов, например <code class="docutils literal notranslate"><span class="pre">5000-5010</span></code>, или имя службы, определённое в <code class="docutils literal notranslate"><span class="pre">/etc/services</span></code>, например <code class="docutils literal notranslate"><span class="pre">http</span></code>.</p>
+<p>Первый порт диапазона должен быть меньше или равен последнему порту.</p>
+<p>Повторите команду, чтобы добавить в ту же группу другие порты или диапазоны.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group port-group PORT-TCP-SERVER1 port http
+set firewall group port-group PORT-TCP-SERVER1 port 443
+set firewall group port-group PORT-TCP-SERVER1 port 5000-5010
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-port-group-name-include-name">
+set firewall group port-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-port-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу портов в указанную группу портов.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы портов. Включённая группа должна существовать, и группы портов не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group port-group PORT-ALL include PORT-TCP-SERVER1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-port-group-name-description-text">
+set firewall group port-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-port-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы портов.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group port-group PORT-TCP-SERVER1 description 'Server 1 ports'
+</pre></div>
+</div>
+</section>
+<section id="mac-groups">
+<h3>Группы MAC<a class="headerlink" href="#mac-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа MAC</strong> — это именованная коллекция MAC-адресов. Правило, ссылающееся на группу MAC, сопоставляет пакеты, исходный или целевой MAC-адрес которых входит в группу.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-mac-group-name-mac-address-mac-address">
+set firewall group mac-group &lt;name&gt; mac-address &lt;mac-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-mac-group-name-mac-address-mac-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет MAC-адрес в указанную группу MAC.</strong></p>
+<p>Повторите команду, чтобы добавить в ту же группу другие MAC-адреса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group mac-group MAC-G01 mac-address 00:00:5e:00:53:02
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-mac-group-name-include-name">
+set firewall group mac-group &lt;name&gt; include &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-mac-group-name-include-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включает другую группу MAC в указанную группу MAC.</strong></p>
+<p>Правило, ссылающееся на указанную группу, соответствует членам указанной группы и членам включённой группы. Включённая группа остаётся отдельной группой, на которую правила могут ссылаться отдельно.</p>
+<p>Включённая группа сама может включать другие группы MAC. Включённая группа должна существовать, и группы MAC не должны включать друг друга по кругу. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group mac-group MAC-ALL include MAC-G01
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-mac-group-name-description-text">
+set firewall group mac-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-mac-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы MAC.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group mac-group MAC-G01 description 'Office devices'
+</pre></div>
+</div>
+</section>
+<section id="domain-groups">
+<h3>Группы доменов<a class="headerlink" href="#domain-groups" title="Link to this heading"></a></h3>
+<p><strong>Группа доменов</strong> — это именованная коллекция доменных имён. Маршрутизатор разрешает доменные имена в адреса IPv4 и IPv6 с интервалом <code class="docutils literal notranslate"><span class="pre">resolver-interval</span></code> (см. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">resolver-interval</span></code>). Правило, ссылающееся на группу доменов, сопоставляет пакеты, исходный или целевой адрес которых является адресом доменного имени в этой группе. Имя группы доменов должно начинаться с буквы или символа подчёркивания.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-domain-group-name-address-domain">
+set firewall group domain-group &lt;name&gt; address &lt;domain&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-domain-group-name-address-domain" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет доменное имя в указанную группу доменов.</strong></p>
+<p>Доменное имя может содержать буквы, цифры, дефисы и точки и должно начинаться с буквы или цифры.</p>
+<p>Повторите команду, чтобы добавить в ту же группу другие доменные имена.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group domain-group DOM address example.com
+set firewall group domain-group DOM address www.example.net
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-domain-group-name-description-text">
+set firewall group domain-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-domain-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной группы доменов.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group domain-group DOM description 'Update servers'
+</pre></div>
+</div>
+</section>
+<section id="dynamic-address-groups">
+<h3>Динамические группы адресов<a class="headerlink" href="#dynamic-address-groups" title="Link to this heading"></a></h3>
+<p><strong>Динамическая группа адресов</strong> — это именованная коллекция IP-адресов источника или назначения пакетов, которые сопоставляют правила. Правило добавляет эти адреса в группу, когда в правиле настраивается <code class="docutils literal notranslate"><span class="pre">add-address-to-group</span></code> с именем группы. Несколько правил могут добавлять адреса в одну и ту же группу.</p>
+<p>На группу можно ссылаться как на соответствие источника или назначения в правилах межсетевого экрана. Маршрутизатор удаляет все адреса из динамических групп адресов всякий раз, когда применяет конфигурацию межсетевого экрана.</p>
+<section id="define-a-dynamic-address-group">
+<h4>Определение динамической группы адресов<a class="headerlink" href="#define-a-dynamic-address-group" title="Link to this heading"></a></h4>
+<p>Динамические группы адресов поддерживают семейства IPv4 и IPv6.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-dynamic-group-address-group-name">
+set firewall group dynamic-group address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-dynamic-group-address-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Определяет динамическую группу адресов IPv4.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group dynamic-group address-group ALLOWED
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-dynamic-group-ipv6-address-group-name">
+set firewall group dynamic-group ipv6-address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-dynamic-group-ipv6-address-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Определяет динамическую группу адресов IPv6.</strong></p>
+<p>Имя должно начинаться с буквы или цифры.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group dynamic-group ipv6-address-group ALLOWED-v6
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-dynamic-group-address-group-name-description-text">
+set firewall group dynamic-group address-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-dynamic-group-address-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной динамической группы адресов.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group dynamic-group address-group ALLOWED description 'Hosts that completed knocking'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-group-dynamic-group-ipv6-address-group-name-description-text">
+set firewall group dynamic-group ipv6-address-group &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-group-dynamic-group-ipv6-address-group-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанной динамической группы адресов IPv6.</strong></p>
+<p>Описание может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group dynamic-group ipv6-address-group ALLOWED-v6 description 'Hosts that completed knocking'
+</pre></div>
+</div>
+</section>
+<section id="add-addresses-to-a-dynamic-address-group">
+<h4>Добавление адресов в динамическую группу адресов<a class="headerlink" href="#add-addresses-to-a-dynamic-address-group" title="Link to this heading"></a></h4>
+<p>После определения динамических групп адресов ссылайтесь на них с помощью <code class="docutils literal notranslate"><span class="pre">add-address-to-group</span></code> в правилах межсетевого экрана, чтобы добавлять в них адреса. Правило может добавлять адрес источника, адрес назначения или оба. Правило должно ссылаться на существующую динамическую группу адресов соответствующего семейства: Правила IPv4 используют <code class="docutils literal notranslate"><span class="pre">dynamic-group</span> <span class="pre">address-group</span></code>, а правила IPv6 — <code class="docutils literal notranslate"><span class="pre">dynamic-group</span> <span class="pre">ipv6-address-group</span></code>. В противном случае коммит завершится с ошибкой.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-source-address-address-group-name">
+set firewall [ipv4 | ipv6] [forward | input | output] filter rule &lt;1-999999&gt; add-address-to-group source-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-source-address-address-group-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-source-address-address-group-name">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; add-address-to-group source-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-source-address-address-group-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-source-address-address-group-name">
+set firewall [ipv4 | ipv6] [prerouting | output] raw rule &lt;1-999999&gt; add-address-to-group source-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-source-address-address-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет адрес источника пакетов, которые сопоставляет правило, в указанную динамическую группу адресов.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 input filter rule 10 add-address-to-group source-address address-group ALLOWED
+set firewall ipv4 name KNOCK rule 10 add-address-to-group source-address address-group ALLOWED
+set firewall ipv4 prerouting raw rule 10 add-address-to-group source-address address-group ALLOWED
+set firewall ipv6 input filter rule 10 add-address-to-group source-address address-group ALLOWED-v6
+set firewall ipv6 name KNOCK6 rule 10 add-address-to-group source-address address-group ALLOWED-v6
+set firewall ipv6 prerouting raw rule 10 add-address-to-group source-address address-group ALLOWED-v6
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-destination-address-address-group-name">
+set firewall [ipv4 | ipv6] [forward | input | output] filter rule &lt;1-999999&gt; add-address-to-group destination-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-destination-address-address-group-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-destination-address-address-group-name">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; add-address-to-group destination-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-destination-address-address-group-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-destination-address-address-group-name">
+set firewall [ipv4 | ipv6] [prerouting | output] raw rule &lt;1-999999&gt; add-address-to-group destination-address address-group &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-destination-address-address-group-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавляет адрес назначения пакетов, которые сопоставляет правило, в указанную динамическую группу адресов.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 add-address-to-group destination-address address-group SEEN-SERVERS
+set firewall ipv4 name KNOCK rule 20 add-address-to-group destination-address address-group SEEN-SERVERS
+set firewall ipv4 prerouting raw rule 10 add-address-to-group destination-address address-group SEEN-SERVERS
+set firewall ipv6 forward filter rule 10 add-address-to-group destination-address address-group SEEN-SERVERS-v6
+set firewall ipv6 name KNOCK6 rule 20 add-address-to-group destination-address address-group SEEN-SERVERS-v6
+set firewall ipv6 prerouting raw rule 10 add-address-to-group destination-address address-group SEEN-SERVERS-v6
+</pre></div>
+</div>
+</section>
+<section id="set-a-timeout-for-added-addresses">
+<h4>Установка тайм-аута для добавленных адресов<a class="headerlink" href="#set-a-timeout-for-added-addresses" title="Link to this heading"></a></h4>
+<p>Можно задать тайм-аут для адресов, которые правило добавляет в динамическую группу адресов. Маршрутизатор удаляет адрес с тайм-аутом из группы по истечении тайм-аута. Адрес без тайм-аута остаётся в группе, пока маршрутизатор не удалит все адреса из динамических групп адресов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix">
+set firewall [ipv4 | ipv6] [forward | input | output] filter rule &lt;1-999999&gt; add-address-to-group [destination-address | source-address] timeout &lt;number+suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-input-output-filter-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; add-address-to-group [destination-address | source-address] timeout &lt;number+suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix">
+set firewall [ipv4 | ipv6] [prerouting | output] raw rule &lt;1-999999&gt; add-address-to-group [destination-address | source-address] timeout &lt;number+suffix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-prerouting-output-raw-rule-1-999999-add-address-to-group-destination-address-source-address-timeout-number-suffix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает, как долго адрес, добавленный правилом, остаётся в динамической группе адресов.</strong></p>
+<p>Укажите тайм-аут как число с суффиксом <code class="docutils literal notranslate"><span class="pre">s</span></code> (секунды), <code class="docutils literal notranslate"><span class="pre">m</span></code> (минуты), <code class="docutils literal notranslate"><span class="pre">h</span></code> (часы) или <code class="docutils literal notranslate"><span class="pre">d</span></code> (дни).</p>
+<p>Задавайте тайм-аут для адреса источника вместе с командой, добавляющей адрес источника в динамическую группу адресов. Задавайте тайм-аут для адреса назначения вместе с командой, добавляющей адрес назначения в динамическую группу адресов. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>В следующем примере правило добавляет адрес источника в группу <code class="docutils literal notranslate"><span class="pre">A</span></code> на две минуты, а адрес назначения в группу <code class="docutils literal notranslate"><span class="pre">B</span></code> — на один час:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 input filter rule 10 add-address-to-group source-address address-group A
+set firewall ipv4 input filter rule 10 add-address-to-group source-address timeout 2m
+set firewall ipv4 input filter rule 10 add-address-to-group destination-address address-group B
+set firewall ipv4 input filter rule 10 add-address-to-group destination-address timeout 1h
+</pre></div>
+</div>
+</section>
+<section id="reference-a-dynamic-address-group-in-a-rule">
+<h4>Ссылка на динамическую группу адресов в правиле<a class="headerlink" href="#reference-a-dynamic-address-group-in-a-rule" title="Link to this heading"></a></h4>
+<p>На динамическую группу адресов ссылаются в источнике или назначении правил межсетевого экрана IPv4 и IPv6, как и на другие группы. Правило сопоставляет пакеты, исходный или целевой IP-адрес которых входит в динамическую группу адресов.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 input filter rule 10 source group dynamic-address-group ALLOWED
+set firewall ipv6 input filter rule 10 destination group dynamic-address-group BLOCKED
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-group">
+show firewall group</span>
+<a class="cmdlink" href="#opcmd-show-firewall-group" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает все группы межсетевого экрана.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-group-name">
+show firewall group &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-firewall-group-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает группы межсетевого экрана с указанным именем.</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> должно точно совпадать с именем группы. Группы разных типов могут иметь одинаковое имя, и команда показывает их все.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-group-detail">
+show firewall group detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-group-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает все группы межсетевого экрана с описанием каждой группы.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-firewall-group-name-detail">
+show firewall group &lt;name&gt; detail</span>
+<a class="cmdlink" href="#opcmd-show-firewall-group-name-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показывает группы межсетевого экрана с указанным именем и описанием каждой группы.</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code> должно точно совпадать с именем группы. Группы разных типов могут иметь одинаковое имя, и команда показывает их все.</p>
+</div>
+</div>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="create-and-use-firewall-groups">
+<h3>Создание и использование групп межсетевого экрана<a class="headerlink" href="#create-and-use-firewall-groups" title="Link to this heading"></a></h3>
+<p>Следующие команды создают группу адресов, две группы сетей, группу интерфейсов и группу портов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group address-group SERVERS address 198.51.100.101
+set firewall group address-group SERVERS address 198.51.100.102
+set firewall group network-group TRUSTEDv4 network 192.0.2.0/30
+set firewall group network-group TRUSTEDv4 network 203.0.113.128/25
+set firewall group ipv6-network-group TRUSTEDv6 network 2001:db8::/64
+set firewall group interface-group LAN interface eth2.2001
+set firewall group interface-group LAN interface bond0
+set firewall group port-group PORT-SERVERS port http
+set firewall group port-group PORT-SERVERS port 443
+set firewall group port-group PORT-SERVERS port 5000-5010
+</pre></div>
+</div>
+<p>Следующие команды ссылаются на группы в правилах межсетевого экрана, NAT и маршрутизации по политике:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 output filter rule 10 action accept
+set firewall ipv4 output filter rule 10 outbound-interface group !LAN
+set firewall ipv4 forward filter rule 20 action accept
+set firewall ipv4 forward filter rule 20 source group network-group TRUSTEDv4
+set firewall ipv6 input filter rule 10 action accept
+set firewall ipv6 input filter rule 10 source group network-group TRUSTEDv6
+set nat destination rule 101 inbound-interface group LAN
+set nat destination rule 101 destination group address-group SERVERS
+set nat destination rule 101 protocol tcp
+set nat destination rule 101 destination group port-group PORT-SERVERS
+set nat destination rule 101 translation address 203.0.113.250
+set policy route PBR rule 201 destination group port-group PORT-SERVERS
+set policy route PBR rule 201 protocol tcp
+set policy route PBR rule 201 set table 15
+</pre></div>
+</div>
+</section>
+<section id="restrict-ssh-access-with-port-knocking">
+<h3>Ограничение доступа по SSH с помощью port knocking<a class="headerlink" href="#restrict-ssh-access-with-port-knocking" title="Link to this heading"></a></h3>
+<p>Динамические группы адресов можно использовать для реализации port knocking: маршрутизатор принимает SSH-соединения от клиента только после того, как клиент отправит TCP-пакеты на последовательность портов в правильном порядке. Следующая конфигурация использует порты 9990, 9991 и 9992:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall global-options state-policy established action 'accept'
+set firewall global-options state-policy invalid action 'drop'
+set firewall global-options state-policy related action 'accept'
+set firewall group dynamic-group address-group ALLOWED
+set firewall group dynamic-group address-group PN_01
+set firewall group dynamic-group address-group PN_02
+set firewall ipv4 input filter default-action 'drop'
+set firewall ipv4 input filter rule 5 action 'accept'
+set firewall ipv4 input filter rule 5 protocol 'icmp'
+set firewall ipv4 input filter rule 10 action 'drop'
+set firewall ipv4 input filter rule 10 add-address-to-group source-address address-group 'PN_01'
+set firewall ipv4 input filter rule 10 add-address-to-group source-address timeout '2m'
+set firewall ipv4 input filter rule 10 description 'Port_knock 01'
+set firewall ipv4 input filter rule 10 destination port '9990'
+set firewall ipv4 input filter rule 10 protocol 'tcp'
+set firewall ipv4 input filter rule 20 action 'drop'
+set firewall ipv4 input filter rule 20 add-address-to-group source-address address-group 'PN_02'
+set firewall ipv4 input filter rule 20 add-address-to-group source-address timeout '3m'
+set firewall ipv4 input filter rule 20 description 'Port_knock 02'
+set firewall ipv4 input filter rule 20 destination port '9991'
+set firewall ipv4 input filter rule 20 protocol 'tcp'
+set firewall ipv4 input filter rule 20 source group dynamic-address-group 'PN_01'
+set firewall ipv4 input filter rule 30 action 'drop'
+set firewall ipv4 input filter rule 30 add-address-to-group source-address address-group 'ALLOWED'
+set firewall ipv4 input filter rule 30 add-address-to-group source-address timeout '2h'
+set firewall ipv4 input filter rule 30 description 'Port_knock 03'
+set firewall ipv4 input filter rule 30 destination port '9992'
+set firewall ipv4 input filter rule 30 protocol 'tcp'
+set firewall ipv4 input filter rule 30 source group dynamic-address-group 'PN_02'
+set firewall ipv4 input filter rule 99 action 'accept'
+set firewall ipv4 input filter rule 99 description 'Port_knock 04 - Allow ssh'
+set firewall ipv4 input filter rule 99 destination port '22'
+set firewall ipv4 input filter rule 99 protocol 'tcp'
+set firewall ipv4 input filter rule 99 source group dynamic-address-group 'ALLOWED'
+</pre></div>
+</div>
+<p>Прежде чем клиент отправит первый пакет «стука», динамические группы адресов не содержат адресов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show firewall group
+Firewall Groups
+
+Name     Type                    References            Members    Timeout    Expires
+-------  ----------------------  --------------------  ---------  ---------  ---------
+ALLOWED  address_group(dynamic)  ipv4-input-filter-30  N/D        N/D        N/D
+PN_01    address_group(dynamic)  ipv4-input-filter-10  N/D        N/D        N/D
+PN_02    address_group(dynamic)  ipv4-input-filter-20  N/D        N/D        N/D
+</pre></div>
+</div>
+<p>С этой конфигурацией клиент должен выполнить следующие шаги, чтобы подключиться к маршрутизатору по SSH.</p>
+<ol class="arabic simple">
+<li><p>Отправьте TCP-пакеты на порт назначения 9990. Маршрутизатор добавит адрес источника клиента в динамическую группу адресов <code class="docutils literal notranslate"><span class="pre">PN_01</span></code> на две минуты.</p></li>
+</ol>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show firewall group
+Firewall Groups
+
+Name     Type                    References            Members       Timeout    Expires
+-------  ----------------------  --------------------  ------------  ---------  ---------
+ALLOWED  address_group(dynamic)  ipv4-input-filter-30  N/D           N/D        N/D
+PN_01    address_group(dynamic)  ipv4-input-filter-10  203.0.113.10  120        119
+PN_02    address_group(dynamic)  ipv4-input-filter-20  N/D           N/D        N/D
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>В течение двух минут отправьте TCP-пакеты на порт назначения 9991. Маршрутизатор добавит адрес источника в динамическую группу адресов <code class="docutils literal notranslate"><span class="pre">PN_02</span></code> на три минуты.</p></li>
+</ol>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show firewall group
+Firewall Groups
+
+Name     Type                    References            Members       Timeout    Expires
+-------  ----------------------  --------------------  ------------  ---------  ---------
+ALLOWED  address_group(dynamic)  ipv4-input-filter-30  N/D           N/D        N/D
+PN_01    address_group(dynamic)  ipv4-input-filter-10  203.0.113.10  120        106
+PN_02    address_group(dynamic)  ipv4-input-filter-20  203.0.113.10  180        179
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>В течение трёх минут отправьте TCP-пакеты на порт назначения 9992. Маршрутизатор добавит адрес источника в динамическую группу адресов <code class="docutils literal notranslate"><span class="pre">ALLOWED</span></code> на два часа.</p></li>
+</ol>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ show firewall group
+Firewall Groups
+
+Name     Type                    References            Members         Timeout    Expires
+-------  ----------------------  --------------------  ------------  ---------  ---------
+ALLOWED  address_group(dynamic)  ipv4-input-filter-30  203.0.113.10       7200       7199
+PN_01    address_group(dynamic)  ipv4-input-filter-10  203.0.113.10        120         89
+PN_02    address_group(dynamic)  ipv4-input-filter-20  203.0.113.10        180        162
+</pre></div>
+</div>
+<ol class="arabic simple" start="4">
+<li><p>В течение двух часов подключитесь к маршрутизатору по SSH. Правило 99 принимает SSH-пакеты, поскольку адрес источника входит в динамическую группу адресов <code class="docutils literal notranslate"><span class="pre">ALLOWED</span></code>.</p></li>
+</ol>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="global-options.html" class="btn btn-neutral float-left" title="Глобальные параметры межсетевого экрана" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="bridge.html" class="btn btn-neutral float-right" title="Уровень моста" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройка GRE в VPP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/vpp/configuration/interfaces/gre.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="Настройка IPIP в VPP" href="ipip.html" />
+    <link rel="prev" title="Настройка моста в VPP" href="bridge.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Плоскость данных VPP</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../description.html">Описание плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../requirements.html">Требования к плоскости данных VPP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../limitations.html">Ограничения плоскости данных VPP</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">Конфигурация VPP</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../dataplane/index.html">Базовая настройка dataplane VPP</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">Настройка интерфейсов VPP</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="bonding.html">Настройка агрегации (bond) в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Настройка моста в VPP</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Настройка GRE в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipip.html">Настройка IPIP в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="loopback.html">Настройка кольцевого интерфейса VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="vxlan.html">Настройка VXLAN в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="xconnect.html">Настройка XConnect в VPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#why-vpp-interfaces">Зачем нужны интерфейсы VPP?</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../acl.html">Настройка VPP ACL</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipfix.html">Настройка IPFIX в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipsec.html">Настройка VPP IPsec</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nat/index.html">Настройка NAT в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sflow.html">Настройка sFlow в VPP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#vpp-initialization">Инициализация VPP</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../troubleshooting.html">Диагностика плоскости данных VPP</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Плоскость данных VPP</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Конфигурация VPP</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Настройка интерфейсов VPP</a></li>
+      <li class="breadcrumb-item active">Настройка GRE в VPP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/vpp/configuration/interfaces/gre.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="error admonition" id="vpp-config-interfaces-gre">
+<p class="admonition-title">Приглашение к участию</p>
+<p>Помогите улучшить этот раздел, добавив дополнительный материал, примеры и пояснения.</p>
+<p>Руководство по участию см. в <a class="reference internal" href="../../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<section id="vpp-gre-configuration">
+<h1>Настройка GRE в VPP<a class="headerlink" href="#vpp-gre-configuration" title="Link to this heading"></a></h1>
+<p>Интерфейсы GRE в VPP обеспечивают туннелирование Generic Routing Encapsulatiion с высокопроизводительной обработкой пакетов. Туннели GRE инкапсулируют различные протоколы в IP-пакеты, обеспечивая связность между сетями уровня 3 при сохранении преимуществ производительности оптимизированной плоскости данных VPP.</p>
+<section id="basic-configuration">
+<h2>Базовая конфигурация<a class="headerlink" href="#basic-configuration" title="Link to this heading"></a></h2>
+<section id="creating-a-gre-interface">
+<h3>Создание интерфейса GRE<a class="headerlink" href="#creating-a-gre-interface" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren">
+set interfaces vpp gre &lt;vppgreN&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Создайте интерфейс GRE, где <code class="docutils literal notranslate"><span class="pre">&lt;vppgreN&gt;</span></code> следует соглашению об именовании <code class="docutils literal notranslate"><span class="pre">vppgre1</span></code>, <code class="docutils literal notranslate"><span class="pre">vppgre2</span></code> и т. д.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-remote-address">
+set interfaces vpp gre &lt;vppgreN&gt; remote &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-remote-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте адрес удалённой конечной точки туннеля. Поддерживаются адреса IPv4 и IPv6.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-source-address-address">
+set interfaces vpp gre &lt;vppgreN&gt; source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте адрес источника туннеля. Он должен совпадать с адресом, настроенным в локальной системе.</p>
+</div>
+</div>
+<p><strong>Базовый пример:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp gre vppgre1
+set interfaces vpp gre vppgre1 remote 203.0.113.2
+set interfaces vpp gre vppgre1 source-address 192.168.1.1
+</pre></div>
+</div>
+</section>
+</section>
+<section id="interface-configuration">
+<h2>Настройка интерфейса<a class="headerlink" href="#interface-configuration" title="Link to this heading"></a></h2>
+<section id="description-and-administrative-control">
+<h3>Описание и административное управление<a class="headerlink" href="#description-and-administrative-control" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-description-description">
+set interfaces vpp gre &lt;vppgreN&gt; description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте описательное имя для интерфейса GRE.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-disable">
+set interfaces vpp gre &lt;vppgreN&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Административно отключить интерфейс GRE.</p>
+</div>
+</div>
+</section>
+<section id="tunnel-type">
+<h3>Тип туннеля<a class="headerlink" href="#tunnel-type" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-tunnel-type-type">
+set interfaces vpp gre &lt;vppgreN&gt; tunnel-type &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-tunnel-type-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте тип инкапсуляции туннеля GRE:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">l3</span></code> — Generic Routing Encapsulation для трафика сетевого уровня (по умолчанию).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">teb</span></code> — прозрачный Ethernet-мост для транспорта кадров уровня 2.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">erspan</span></code> — инкапсулированный анализатор удалённых коммутируемых портов для зеркалирования трафика.</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="kernel-interface-integration">
+<h3>Интеграция с интерфейсом ядра<a class="headerlink" href="#kernel-interface-integration" title="Link to this heading"></a></h3>
+<p>Парный интерфейс ядра LCP, привязанный к интерфейсу GRE в VPP, создаётся автоматически. Это позволяет стандартным сетевым инструментам и службам Linuux взаимодействовать с GRE в VPP.</p>
+</section>
+</section>
+<section id="ip-address-configuration">
+<h2>Настройка IP-адреса<a class="headerlink" href="#ip-address-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-address-ip-address-prefix">
+set interfaces vpp gre &lt;vppgreN&gt; address &lt;ip-address/prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-address-ip-address-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настройте адреса IPv4 или IPv6 на интерфейсе ядра. Можно назначить несколько адресов.</p>
+</div>
+</div>
+<p><strong>Примеры:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># IPv4 address
+set interfaces vpp gre vppgre0 address 192.168.1.10/24
+
+# IPv6 address
+set interfaces vpp gre vppgre0 address 2001:db8::10/64
+</pre></div>
+</div>
+</section>
+<section id="mtu-configuration">
+<h2>Настройка MTU<a class="headerlink" href="#mtu-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-interfaces-vpp-gre-vppgren-mtu-size">
+set interfaces vpp gre &lt;vppgreN&gt; mtu &lt;size&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-interfaces-vpp-gre-vppgren-mtu-size" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задайте максимальный размер передаваемого блока (MTU) для интерфейса ядра. MTU должен быть совместим с подключённым интерфейсом VPP.</p>
+</div>
+</div>
+<p><strong>Пример:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces vpp gre vppgre0 mtu 9000
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Размер MTU не должен превышать размер MTU, поддерживаемый связанным интерфейсом VPP.</p>
+</div>
+</section>
+<section id="configuration-examples">
+<h2>Примеры конфигурации<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h2>
+<section id="layer-3-gre-tunnel">
+<h3>Туннель GRE уровня 3<a class="headerlink" href="#layer-3-gre-tunnel" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># IPv4 GRE tunnel
+set interfaces vpp gre vppgre1
+set interfaces vpp gre vppgre1 description "Site-to-site tunnel"
+set interfaces vpp gre vppgre1 remote 203.0.113.10
+set interfaces vpp gre vppgre1 source-address 192.168.1.1
+set interfaces vpp gre vppgre1 tunnel-type l3
+</pre></div>
+</div>
+</section>
+<section id="layer-2-gre-tunnel-teb">
+<h3>Туннель GRE уровня 2 (TEB)<a class="headerlink" href="#layer-2-gre-tunnel-teb" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Transparent Ethernet Bridge
+set interfaces vpp gre vppgre2
+set interfaces vpp gre vppgre2 description "L2 extension tunnel"
+set interfaces vpp gre vppgre2 remote 203.0.113.20
+set interfaces vpp gre vppgre2 source-address 192.168.1.1
+set interfaces vpp gre vppgre2 tunnel-type teb
+</pre></div>
+</div>
+</section>
+<section id="ipv6-gre-tunnel">
+<h3>Туннель GRE IPv6<a class="headerlink" href="#ipv6-gre-tunnel" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># IPv6 endpoints
+set interfaces vpp gre vppgre3
+set interfaces vpp gre vppgre3 remote 2001:db8::2
+set interfaces vpp gre vppgre3 source-address 2001:db8::1
+</pre></div>
+</div>
+</section>
+<section id="gre-with-kernel-interface">
+<h3>GRE с интерфейсом ядра<a class="headerlink" href="#gre-with-kernel-interface" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># GRE tunnel with management interface
+set interfaces vpp gre vppgre4
+set interfaces vpp gre vppgre4 remote 203.0.113.30
+set interfaces vpp gre vppgre4 source-address 192.168.1.1
+set interfaces vpp gre vppgre4 address 10.0.1.1/30
+</pre></div>
+</div>
+</section>
+</section>
+<section id="bridge-integration">
+<h2>Интеграция с мостом<a class="headerlink" href="#bridge-integration" title="Link to this heading"></a></h2>
+<p>Интерфейсы GRE можно добавлять в качестве участников мостов VPP для коммутации уровня 2. Подробную настройку моста см. в <a class="reference internal" href="bridge.html"><span class="doc">Настройка моста в VPP</span></a>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Add TEB GRE tunnel to bridge
+set interfaces vpp bridge vppbr1
+set interfaces vpp bridge vppbr1 member interface vppgre2
+set interfaces vpp bridge vppbr1 member interface eth1
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="bridge.html" class="btn btn-neutral float-left" title="Настройка моста в VPP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ipip.html" class="btn btn-neutral float-right" title="Настройка IPIP в VPP" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Flowtables are firewall objects that speed up selected connections by letting the router forward their packets directly to the outgoing interface. " name="description" />
+<meta content="firewall, flowtable, fast path, offload" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowtables &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/firewall/flowtables.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Зонная фильтрация" href="zone.html" />
+    <link rel="prev" title="Уровень IPv6" href="ipv6.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Межсетевой экран</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#packet-flow">Поток пакетов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#zone-based-firewall">Зонная фильтрация</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#firewall-configuration">Конфигурация межсетевого экрана</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="global-options.html">Глобальные параметры межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="groups.html">Группы межсетевого экрана</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bridge.html">Уровень моста</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv4.html">Уровень IPv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="ipv6.html">Уровень IPv6</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">Flowtables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zone.html">Зонная фильтрация</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Межсетевой экран</a></li>
+      <li class="breadcrumb-item active">Flowtables</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/firewall/flowtables.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="flowtables">
+<span id="firewall-flowtables-configuration"></span><h1>Flowtables<a class="headerlink" href="#flowtables" title="Link to this heading"></a></h1>
+<p><strong>Flowtable</strong> ускоряет выбранные соединения, позволяя маршрутизатору отправлять их пакеты напрямую на исходящий интерфейс в обход обработки межсетевым экраном.</p>
+<p>Flowtables применяются к продвигаемому трафику IPv4 и IPv6 на уровне IP.</p>
+<section id="packet-flow">
+<h2>Поток пакетов<a class="headerlink" href="#packet-flow" title="Link to this heading"></a></h2>
+<p>Межсетевой экран обрабатывает пакеты нового соединения на уровне IP. После того как маршрутизатор продвинул пакет соединения, межсетевой экран может записать соединение в flowtable, когда более поздний пакет достигает точки обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code>. Как только межсетевой экран записывает соединение, маршрутизатор отправляет последующие пакеты этого соединения напрямую на исходящий интерфейс в обход обработки межсетевым экраном. Этот маршрут называется <strong>fast path</strong>.</p>
+<figure class="align-default">
+<img alt="../../images/firewall-flowtable-packet-flow.webp" src="../../images/firewall-flowtable-packet-flow.webp" />
+</figure>
+<section id="connection-recording">
+<h3>Запись соединений<a class="headerlink" href="#connection-recording" title="Link to this heading"></a></h3>
+<p>Межсетевой экран записывает соединение в flowtable одним из двух способов:</p>
+<ul class="simple">
+<li><p>Правило в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code> имеет действие <code class="docutils literal notranslate"><span class="pre">offload</span></code>, и пакет соединения соответствует критериям правила. Опция <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> правила выбирает flowtable.</p></li>
+<li><p>Глобальная политика состояний применяется ко всему продвигаемому трафику. Настройте её с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">state-policy</span> <span class="pre">offload</span> <span class="pre">offload-target</span> <span class="pre">&lt;flowtable&gt;</span></code>.</p></li>
+</ul>
+<p>Пока соединение записано в flowtable, маршрутизатор уменьшает <abbr title="Time to Live">TTL</abbr> (IPv4) или предельное число переходов (IPv6) каждого пакета на единицу и продолжает отслеживать соединение. Маршрутизатор удаляет соединение из flowtable, если ни один пакет соединения не проходит через flowtable в течение 30 секунд (по умолчанию). После удаления соединение остаётся отслеживаемым. Когда прибывает другой пакет этого соединения, межсетевой экран обрабатывает его на уровне IP как обычно и может снова записать соединение.</p>
+</section>
+<section id="connection-requirements">
+<h3>Требования к соединению<a class="headerlink" href="#connection-requirements" title="Link to this heading"></a></h3>
+<p>Когда пакет соответствует критериям правила с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> либо межсетевой экран применяет к пакету глобальную политику состояний с целевым offload, межсетевой экран записывает соединение в flowtable, если соединение удовлетворяет следующим требованиям:</p>
+<ul class="simple">
+<li><p>Соединение использует TCP или UDP либо GRE версии 0 без <abbr title="Network Address Translation">NAT</abbr>.</p></li>
+<li><p>Соединение TCP завершило рукопожатие, и в пакете не установлены флаги FIN и RST.</p></li>
+<li><p>Маршрутизатор уже продвинул хотя бы один пакет соединения.</p></li>
+<li><p>Соединение не использует помощник отслеживания соединений.</p></li>
+<li><p>Маршрутизатор не выполнял декапсуляцию пакета из IPsec.</p></li>
+<li><p>Пакет IPv4 не содержит опций IP.</p></li>
+</ul>
+<p>Соединение, не удовлетворяющее этим требованиям, остаётся вне flowtable, и межсетевой экран обрабатывает его пакеты на уровне IP как обычно.</p>
+<p>Межсетевой экран также обрабатывает на уровне IP как обычно фрагментированные пакеты, пакеты IPv4 с опциями и пакеты, размер которых превышает <abbr title="Maximum Transmission Unit">MTU</abbr> исходящего интерфейса, даже когда соединение записано.</p>
+</section>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="define-a-flowtable">
+<h3>Определение flowtable<a class="headerlink" href="#define-a-flowtable" title="Link to this heading"></a></h3>
+<p>Flowtable имеет имя, один или несколько интерфейсов и тип offload. Имя должно начинаться с буквы или цифры и может содержать буквы, цифры, символы подчёркивания, дефисы и точки.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-description-text">
+set firewall flowtable &lt;name&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для указанного flowtable.</strong></p>
+<p>Описание может содержать до 255 символов. Описания, содержащие пробелы, можно вводить в одинарных или двойных кавычках.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 description 'Forwarded traffic between LAN and WAN'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-interface-interface">
+set firewall flowtable &lt;name&gt; interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает интерфейс для указанного flowtable.</strong></p>
+<p>Маршрутизатор продвигает пакеты записанного соединения по fast path, только когда получает их на интерфейсе, настроенном этой командой. В противном случае маршрутизатор обрабатывает пакеты на уровне IP как обычно.</p>
+<p>Повторите команду, чтобы добавить другие интерфейсы. Чтобы использовать fast path в обоих направлениях соединения, добавьте каждый интерфейс, на котором маршрутизатор получает его пакеты.</p>
+<p>Чтобы выгружать соединения, пакеты которых маршрутизатор получает на bond, подинтерфейсе <abbr title="Virtual Local Area Network">VLAN</abbr>, мосте, туннеле или сеансе PPPoE, добавьте интерфейс следующим образом:</p>
+<ul class="simple">
+<li><p>Bond: Используйте интерфейс агрегации (<code class="docutils literal notranslate"><span class="pre">bond0</span></code>).</p></li>
+<li><p>Подинтерфейсы VLAN: Используйте родительский интерфейс (<code class="docutils literal notranslate"><span class="pre">bond1</span></code>), чтобы выгружать соединения всех его подинтерфейсов VLAN. Используйте подинтерфейс (<code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>), чтобы выгружать только соединения этого VLAN.</p></li>
+<li><p>Мост: Используйте интерфейс моста (<code class="docutils literal notranslate"><span class="pre">br0</span></code>).</p></li>
+<li><p>Туннель или интерфейс WireGuard: Используйте интерфейс туннеля (<code class="docutils literal notranslate"><span class="pre">tun0</span></code>, <code class="docutils literal notranslate"><span class="pre">wg0</span></code>).</p></li>
+<li><p>PPPoE: Используйте Ethernet-интерфейс, через который проходит сеанс (<code class="docutils literal notranslate"><span class="pre">eth1</span></code>).</p></li>
+</ul>
+<p>Чтобы найти интерфейсы для добавления, включите <code class="docutils literal notranslate"><span class="pre">log</span></code> в правиле в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code>, действие которого отлично от <code class="docutils literal notranslate"><span class="pre">offload</span></code>. Поля <code class="docutils literal notranslate"><span class="pre">IN</span></code> и <code class="docutils literal notranslate"><span class="pre">OUT</span></code> в выводе <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">log</span> <span class="pre">firewall</span></code> указывают интерфейсы, на которых маршрутизатор получает и продвигает пакеты. Для PPPoE эти поля указывают интерфейс PPPoE, а не Ethernet-интерфейс, который нужно добавить.</p>
+<p>Flowtable требует как минимум один интерфейс, и каждый интерфейс должен существовать. Интерфейс может принадлежать только одному flowtable. В противном случае коммит завершится с ошибкой. Если вы удаляете Ethernet-интерфейс или один из его подинтерфейсов VLAN, пока на него ссылается flowtable, коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface eth0
+set firewall flowtable FT01 interface eth1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-flowtable-name-offload-hardware-software">
+set firewall flowtable &lt;name&gt; offload [hardware | software]</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-flowtable-name-offload-hardware-software" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает тип offload указанного flowtable.</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">software</span></code>: <abbr title="Central Processing Unit">CPU</abbr> продвигает пакеты записанного соединения по fast path.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hardware</span></code>: Контроллер сетевого интерфейса продвигает пакеты записанного соединения без участия CPU. Если контроллер не поддерживает действие, необходимое соединению, например NAT или тегирование VLAN, пакеты этого соединения по fast path продвигает CPU.</p></li>
+</ul>
+<p>По умолчанию используется <code class="docutils literal notranslate"><span class="pre">software</span></code>.</p>
+<p>При <code class="docutils literal notranslate"><span class="pre">hardware</span></code> каждый интерфейс flowtable должен поддерживать аппаратную выгрузку, и она должна быть включена с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">ethernet</span> <span class="pre">&lt;interface&gt;</span> <span class="pre">offload</span> <span class="pre">hw-tc-offload</span></code>. В противном случае коммит завершится с ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 offload hardware
+</pre></div>
+</div>
+</section>
+<section id="add-connections-to-a-flowtable">
+<h3>Добавление соединений в flowtable<a class="headerlink" href="#add-connections-to-a-flowtable" title="Link to this heading"></a></h3>
+<p>Чтобы добавлять соединения в flowtable, используйте правило с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> или глобальную политику состояний. Настройте глобальную политику состояний с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">global-options</span> <span class="pre">state-policy</span> <span class="pre">offload</span> <span class="pre">offload-target</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Пакет, который принимает глобальная политика состояний, не достигает правила <code class="docutils literal notranslate"><span class="pre">offload</span></code>, поскольку межсетевой экран применяет политику до правил. Чтобы выгружать соединение, к которому принадлежит такой пакет, используйте глобальную политику состояний.</p>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-action-offload">
+set firewall [ipv4 | ipv6] forward filter rule &lt;1-999999&gt; action offload</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-action-offload" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-action-offload">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; action offload</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-action-offload" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает действие правила для записи соединения пакета в flowtable.</strong></p>
+<p>Правило с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> требует <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>, и flowtable должен существовать. В противном случае коммит завершится с ошибкой.</p>
+<p>Действие <code class="docutils literal notranslate"><span class="pre">offload</span></code> не принимает пакет. Межсетевой экран переходит к следующему правилу, поэтому более позднее правило всё ещё может отбросить пакет, вызвавший выгрузку. Соединение остаётся выгруженным, и маршрутизатор продвигает его последующие пакеты, не применяя последующие правила. После правила <code class="docutils literal notranslate"><span class="pre">offload</span></code> добавьте правило, принимающее пакеты соединения.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 action offload
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-offload-target-name">
+set firewall [ipv4 | ipv6] forward filter rule &lt;1-999999&gt; offload-target &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-forward-filter-rule-1-999999-offload-target-name" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-offload-target-name">
+set firewall [ipv4 | ipv6] name &lt;name&gt; rule &lt;1-999999&gt; offload-target &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-firewall-ipv4-ipv6-name-name-rule-1-999999-offload-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает flowtable, в который действие <code class="docutils literal notranslate"><span class="pre">offload</span></code> добавляет соединение.</strong></p>
+<p>Правило с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> требует <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>, и flowtable должен существовать. В противном случае коммит завершится с ошибкой. Если у правила есть <code class="docutils literal notranslate"><span class="pre">offload-target</span></code>, но нет действия <code class="docutils literal notranslate"><span class="pre">offload</span></code>, коммит выдаёт предупреждение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 offload-target FT01
+</pre></div>
+</div>
+</section>
+<section id="zone-based-firewall">
+<h3>Зонная фильтрация<a class="headerlink" href="#zone-based-firewall" title="Link to this heading"></a></h3>
+<p>В зонной фильтрации flowtable ускоряет выбранные соединения, пакеты которых маршрутизатор продвигает между зонами или внутри зоны. Например, хост <code class="docutils literal notranslate"><span class="pre">192.0.2.10</span></code> в зоне <code class="docutils literal notranslate"><span class="pre">LAN</span></code> открывает TCP-соединение с сервером <code class="docutils literal notranslate"><span class="pre">198.51.100.10</span></code> в зоне <code class="docutils literal notranslate"><span class="pre">WAN</span></code>. Маршрутизатор получает пакеты хоста на <code class="docutils literal notranslate"><span class="pre">eth1</span></code>, принадлежащем <code class="docutils literal notranslate"><span class="pre">LAN</span></code>, и отправляет их через <code class="docutils literal notranslate"><span class="pre">eth0</span></code>, принадлежащий <code class="docutils literal notranslate"><span class="pre">WAN</span></code>. Пакеты сервера маршрутизатор получает на <code class="docutils literal notranslate"><span class="pre">eth0</span></code> и отправляет через <code class="docutils literal notranslate"><span class="pre">eth1</span></code>.</p>
+<p>Трафик из зоны в локальную зону и из локальной зоны в зону остаётся вне flowtables. После того как межсетевой экран выгружает соединение, маршрутизатор отправляет пакеты этого соединения напрямую на исходящий интерфейс в обход обработки межсетевым экраном, включая правила зон.</p>
+<p>Чтобы выгружать соединения, пакеты которых маршрутизатор продвигает между зонами, добавьте правило с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> и опцией <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> в набор правил, который межсетевой экран применяет к трафику из зоны-источника в зону назначения.</p>
+<p>Чтобы выгружать соединения, пакеты которых маршрутизатор продвигает внутри зоны, добавьте правило с действием <code class="docutils literal notranslate"><span class="pre">offload</span></code> и опцией <code class="docutils literal notranslate"><span class="pre">offload-target</span></code> в набор правил, который межсетевой экран применяет к трафику между интерфейсами этой зоны.</p>
+<p>Набор правил должен удовлетворять следующим требованиям:</p>
+<ul class="simple">
+<li><p>Ни одна зона не использует набор правил для трафика в локальную зону или из неё.</p></li>
+<li><p>Ни одна зона не использует набор правил в качестве своего <code class="docutils literal notranslate"><span class="pre">default-firewall</span></code>.</p></li>
+</ul>
+<p>В противном случае коммит завершится с ошибкой.</p>
+<p>Глобальная политика состояний выгружает соединения в зонной фильтрации так же, как без зон, до того как межсетевой экран применяет правила зон. Страница <a class="reference internal" href="global-options.html"><span class="doc">Global options</span></a> описывает глобальную политику состояний.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="offload-client-server-tcp-connections">
+<h3>Выгрузка TCP-соединений клиент-сервер<a class="headerlink" href="#offload-client-server-tcp-connections" title="Link to this heading"></a></h3>
+<p>Следующий пример выгружает TCP-соединения, которые клиенты за <code class="docutils literal notranslate"><span class="pre">eth0</span></code> открывают к порту 1122 сервера <code class="docutils literal notranslate"><span class="pre">192.0.2.100</span></code>. Маршрутизатор достигает сервера через <code class="docutils literal notranslate"><span class="pre">eth1</span></code> и продвигает пакеты этих соединений между <code class="docutils literal notranslate"><span class="pre">eth0</span></code> и <code class="docutils literal notranslate"><span class="pre">eth1</span></code> в обоих направлениях.</p>
+<p>Flowtable <code class="docutils literal notranslate"><span class="pre">FT01</span></code> использует <code class="docutils literal notranslate"><span class="pre">eth0</span></code> и <code class="docutils literal notranslate"><span class="pre">eth1</span></code>. Набор правил в точке обработки <code class="docutils literal notranslate"><span class="pre">forward</span></code> принимает новые TCP-соединения из <code class="docutils literal notranslate"><span class="pre">eth0</span></code> к порту 1122 сервера, принимает пакеты установленных и связанных соединений и выгружает установленные соединения в <code class="docutils literal notranslate"><span class="pre">FT01</span></code>. Весь остальной продвигаемый трафик межсетевой экран отбрасывает.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface eth0
+set firewall flowtable FT01 interface eth1
+set firewall ipv4 forward filter default-action drop
+set firewall ipv4 forward filter rule 10 action offload
+set firewall ipv4 forward filter rule 10 offload-target FT01
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 20 action accept
+set firewall ipv4 forward filter rule 20 state established
+set firewall ipv4 forward filter rule 20 state related
+set firewall ipv4 forward filter rule 110 action accept
+set firewall ipv4 forward filter rule 110 destination address 192.0.2.100
+set firewall ipv4 forward filter rule 110 destination port 1122
+set firewall ipv4 forward filter rule 110 inbound-interface name eth0
+set firewall ipv4 forward filter rule 110 protocol tcp
+</pre></div>
+</div>
+<p>Межсетевой экран обрабатывает пакеты такого соединения в следующем порядке:</p>
+<ol class="arabic simple">
+<li><p>Маршрутизатор получает запрос на соединение от клиента на <code class="docutils literal notranslate"><span class="pre">eth0</span></code>. Состояние соединения — <code class="docutils literal notranslate"><span class="pre">new</span></code>, поэтому пакет не соответствует критериям правил 10 и 20. Правило 110 принимает пакет.</p></li>
+<li><p>Маршрутизатор получает ответ от сервера на <code class="docutils literal notranslate"><span class="pre">eth1</span></code>. Теперь состояние соединения — <code class="docutils literal notranslate"><span class="pre">established</span></code>, поэтому пакет соответствует критериям правила 10, но TCP-рукопожатие ещё не завершено, и межсетевой экран не выгружает соединение. Правило 20 принимает пакет.</p></li>
+<li><p>Маршрутизатор получает от клиента пакет, завершающий рукопожатие. Правило 10 выгружает соединение в <code class="docutils literal notranslate"><span class="pre">FT01</span></code>, и межсетевой экран переходит к правилу 20, которое принимает пакет.</p></li>
+<li><p>С этого момента маршрутизатор продвигает последующие пакеты соединения по fast path в обоих направлениях.</p></li>
+</ol>
+</section>
+<section id="offload-vlan-to-vlan-connections">
+<h3>Выгрузка соединений между VLAN<a class="headerlink" href="#offload-vlan-to-vlan-connections" title="Link to this heading"></a></h3>
+<p>Следующий пример выгружает соединения, которые клиенты в VLAN 10 на <code class="docutils literal notranslate"><span class="pre">bond1</span></code> открывают к серверам в VLAN 20 на <code class="docutils literal notranslate"><span class="pre">bond2</span></code>. Flowtable <code class="docutils literal notranslate"><span class="pre">FT01</span></code> использует родительский интерфейс <code class="docutils literal notranslate"><span class="pre">bond1</span></code>, охватывающий все его подинтерфейсы VLAN, и подинтерфейс <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code>, охватывающий только VLAN 20. Правило 200 принимает пакеты, которые прибывают на <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>, уходят через <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code> и не соответствуют критериям правил 10 и 20. Весь остальной продвигаемый трафик межсетевой экран отбрасывает.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall flowtable FT01 interface bond1
+set firewall flowtable FT01 interface bond2.20
+set firewall ipv4 forward filter default-action drop
+set firewall ipv4 forward filter rule 10 action offload
+set firewall ipv4 forward filter rule 10 offload-target FT01
+set firewall ipv4 forward filter rule 10 state established
+set firewall ipv4 forward filter rule 20 action accept
+set firewall ipv4 forward filter rule 20 state established
+set firewall ipv4 forward filter rule 20 state related
+set firewall ipv4 forward filter rule 200 action accept
+set firewall ipv4 forward filter rule 200 inbound-interface name bond1.10
+set firewall ipv4 forward filter rule 200 outbound-interface name bond2.20
+</pre></div>
+</div>
+<p>Межсетевой экран обрабатывает пакеты такого соединения в следующем порядке:</p>
+<ol class="arabic simple">
+<li><p>Маршрутизатор получает запрос на соединение от клиента на <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code>. Состояние соединения — <code class="docutils literal notranslate"><span class="pre">new</span></code>, поэтому пакет не соответствует критериям правил 10 и 20. Правило 200 принимает пакет.</p></li>
+<li><p>Маршрутизатор получает ответ от сервера на <code class="docutils literal notranslate"><span class="pre">bond2.20</span></code>. Теперь состояние соединения — <code class="docutils literal notranslate"><span class="pre">established</span></code>, поэтому пакет соответствует критериям правила 10, но TCP-рукопожатие ещё не завершено, и межсетевой экран не выгружает соединение. Правило 20 принимает пакет.</p></li>
+<li><p>Маршрутизатор получает на <code class="docutils literal notranslate"><span class="pre">bond1.10</span></code> от клиента пакет, завершающий рукопожатие. Правило 10 выгружает соединение в <code class="docutils literal notranslate"><span class="pre">FT01</span></code>, и межсетевой экран переходит к правилу 20, которое принимает пакет.</p></li>
+<li><p>С этого момента маршрутизатор продвигает последующие пакеты соединения по fast path в обоих направлениях.</p></li>
+</ol>
+</section>
+</section>
+<section id="verification">
+<h2>Проверка<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<p>Чтобы убедиться, что межсетевой экран выгружает соединение, сгенерируйте трафик для этого соединения и проверьте счётчики правил и таблицу отслеживания соединений.</p>
+<p>Выполните следующую команду, чтобы показать счётчики правил:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@FlowTables:~$ show firewall ipv4 forward filter
+</pre></div>
+</div>
+<p>После того как межсетевой экран выгружает соединение, счётчики правил перестают расти для пакетов этого соединения, поскольку маршрутизатор продвигает их без применения правил.</p>
+<p>Выполните следующую команду, чтобы показать таблицу отслеживания соединений:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@FlowTables:~$ show conntrack table ipv4
+</pre></div>
+</div>
+<p>Запись выгруженного соединения содержит <code class="docutils literal notranslate"><span class="pre">n/a</span></code> в столбце <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> и пустой столбец <code class="docutils literal notranslate"><span class="pre">State</span></code>. Когда маршрутизатор перестаёт продвигать соединение по fast path, запись снова показывает тайм-аут и состояние отслеживания соединений.</p>
+<p>Для IPv6 выполните <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">firewall</span> <span class="pre">ipv6</span> <span class="pre">forward</span> <span class="pre">filter</span></code> и <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">conntrack</span> <span class="pre">table</span> <span class="pre">ipv6</span></code>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="ipv6.html" class="btn btn-neutral float-left" title="Уровень IPv6" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="zone.html" class="btn btn-neutral float-right" title="Зонная фильтрация" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Отладка &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/contributing/debugging.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="Тестирование" href="testing.html" />
+    <link rel="prev" title="Вышестоящие пакеты" href="upstream-packages.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Участие в проекте</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="build-vyos.html">Сборка VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="development.html">Разработка</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cla.html">Соглашение с контрибьютором (CLA)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="issues-features.html">Проблемы и запросы функций</a></li>
+<li class="toctree-l2"><a class="reference internal" href="upstream-packages.html">Вышестоящие пакеты</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Отладка</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#iso-image-build">Сборка ISO-образа</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#system-startup">Запуск системы</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#kernel">Ядро</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#live-system">Работающая система</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#frr">FRR</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#debug-python-code-with-pdb">Отладка кода Python с помощью PDB</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#config-migration-scripts">Скрипты миграции конфигурации</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-error-on-system-boot">Ошибка конфигурации при загрузке системы</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#boot-timing">Время загрузки</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#priorities">Приоритеты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html">Тестирование</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Участие в проекте</a></li>
+      <li class="breadcrumb-item active">Отладка</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/contributing/debugging.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="debugging">
+<span id="id1"></span><h1>Отладка<a class="headerlink" href="#debugging" title="Link to this heading"></a></h1>
+<p>Для отладки скриптов конфигурации доступны два флага. Проблемы загрузки конфигурации проявляются во время загрузки, поэтому эти флаги передаются как параметры загрузки ядра.</p>
+<section id="iso-image-build">
+<h2>Сборка ISO-образа<a class="headerlink" href="#iso-image-build" title="Link to this heading"></a></h2>
+<p>Если у вас возникли проблемы с компиляцией собственного ISO-образа или отладкой проблем Jenkins, выполните шаги из <a class="reference internal" href="build-vyos.html#iso-build-issues"><span class="std std-ref">Проблемы со сборкой ISO</span></a>.</p>
+</section>
+<section id="system-startup">
+<h2>Запуск системы<a class="headerlink" href="#system-startup" title="Link to this heading"></a></h2>
+<p>Отлаживайте запуск системы, изучая загрузку файла конфигурации из <code class="docutils literal notranslate"><span class="pre">/config/config.boot</span></code>. Чтобы включить это, дополните командную строку ядра в загрузчике.</p>
+<section id="kernel">
+<h3>Ядро<a class="headerlink" href="#kernel" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">vyos-debug</span></code> — добавьте этот параметр в строку загрузки Linux, чтобы получить результаты измерения времени выполнения скриптов во время коммита. При неожиданной задержке при ручном коммите или коммите при загрузке этот параметр помогает выявить узкие места. Внутренний флаг — <code class="docutils literal notranslate"><span class="pre">VYOS_DEBUG</span></code>, находится в [vyatta-cfg]. Вывод направляется в <code class="docutils literal notranslate"><span class="pre">/var/log/vyatta/cfg-stdout.log</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vyos-config-debug</span></code> — во время разработки ошибки в коде могут приводить к сбою коммита при загрузке, что может помешать инициализации CLI. Этот параметр загрузки ядра обеспечивает доступ к системе от имени пользователя <code class="docutils literal notranslate"><span class="pre">vyos</span></code> и записывает трассировку стека Python в <code class="docutils literal notranslate"><span class="pre">/tmp/boot-config-trace</span></code>. Файл создаётся только в случае неудачной загрузки конфигурации.</p></li>
+</ul>
+</section>
+</section>
+<section id="live-system">
+<h2>Работающая система<a class="headerlink" href="#live-system" title="Link to this heading"></a></h2>
+<p>Есть несколько флагов, изменяющих поведение VyOS во время работы. Переключайте эти флаги с помощью переменных окружения или создавая файлы.</p>
+<p>Для каждой функции создайте файл с именем <code class="docutils literal notranslate"><span class="pre">vyos.feature.debug</span></code>, чтобы включить её. Если требуется параметр, поместите его в первую строку файла.</p>
+<p>Разместите файл в <code class="docutils literal notranslate"><span class="pre">/tmp</span></code> для однократной отладки (файл удаляется при перезагрузке) или в <code class="docutils literal notranslate"><span class="pre">/config</span></code> для постоянного сохранения.</p>
+<p>Например, чтобы включить отладку интерфейсов, можно создать <code class="docutils literal notranslate"><span class="pre">/tmp/vyos.ifconfig.debug</span></code>.</p>
+<p>Отладку можно также включить с помощью переменных окружения. Имя переменной окружения следует соглашению <code class="docutils literal notranslate"><span class="pre">VYOS_FEATURE_DEBUG</span></code>.</p>
+<p>Например, <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">VYOS_IFCONFIG_DEBUG=&quot;&quot;</span></code> в вашем vbash даёт тот же эффект, что и <code class="docutils literal notranslate"><span class="pre">touch</span> <span class="pre">/tmp/vyos.ifconfig.debug</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ifconfig</span></code> — отображает на экране все команды и ответы ОС для изучения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">command</span></code> — отображает на экране все команды и ответы ОС для изучения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">developer</span></code> — при сбое команды запускает посмертную сессию PDB вместо показа стандартного сообщения об ошибке. Это позволяет разработчикам отлаживать проблемы в интерактивном режиме. Поскольку отладчик ожидает ввода, он может помешать загрузке маршрутизатора, поэтому включайте этот флаг постоянно на производственных системах, только если готовы к возможным сбоям загрузки.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">log</span></code> — записывает все команды, используемые VyOS, в файл журнала для изучения. Это полезно в редких случаях, когда нужно увидеть, что делает ОС, в том числе во время загрузки. Файл по умолчанию — <code class="docutils literal notranslate"><span class="pre">/tmp/full-log</span></code>, но его можно изменить.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Чтобы получить отладочный вывод в командной строке, дополнительно отключите <code class="docutils literal notranslate"><span class="pre">vyos-configd</span></code>. Это можно сделать однократно командой <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">systemctl</span> <span class="pre">stop</span> <span class="pre">vyos-configd</span></code> или постоянно командой <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">systemctl</span> <span class="pre">disable</span> <span class="pre">vyos-configd</span></code>.</p>
+</div>
+<section id="frr">
+<h3>FRR<a class="headerlink" href="#frr" title="Link to this heading"></a></h3>
+<p>В последних версиях используется фреймворк <code class="docutils literal notranslate"><span class="pre">vyos.frr</span></code>. Класс Python находится в <code class="docutils literal notranslate"><span class="pre">vyos-1x:python/vyos/frr.py</span></code>. Он содержит встроенный отладчик, аналогичный отладчику в <code class="docutils literal notranslate"><span class="pre">vyos.ifconfig</span></code>.</p>
+<p>Включите отладку командой: <code class="docutils literal notranslate"><span class="pre">touch</span> <span class="pre">/tmp/vyos.frr.debug</span></code></p>
+</section>
+<section id="debug-python-code-with-pdb">
+<h3>Отладка кода Python с помощью PDB<a class="headerlink" href="#debug-python-code-with-pdb" title="Link to this heading"></a></h3>
+<p>Иногда полезно отлаживать код Python в интерактивном режиме на работающей системе, а не в IDE. Это можно сделать с помощью pdb.</p>
+<p>Предположим, вы хотите отладить скрипт Python, вызываемый командой режима эксплуатации. Найдите скрипт, просмотрев определения режима эксплуатации, затем отредактируйте его на работающей системе с помощью vi: <code class="docutils literal notranslate"><span class="pre">vi</span> <span class="pre">/usr/libexec/vyos/op_mode/show_xyz.py</span></code></p>
+<p>Вставьте следующую инструкцию непосредственно перед участком, где хотите исследовать проблему (например, перед инструкцией, которую видите в трассировке стека): <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pdb;</span> <span class="pre">pdb.set_trace()</span></code></p>
+<p>При необходимости оберните эту инструкцию условием <code class="docutils literal notranslate"><span class="pre">if</span></code>, которое срабатывает только в интересующих вас условиях.</p>
+<p>Когда вы выполняете <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">xyz</span></code> и условие срабатывает, вы попадаете в отладчик Python:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt; /usr/libexec/vyos/op_mode/show_nat_translations.py(109)process()
+-&gt; rule_type = rule.get('type', '')
+(Pdb)
+</pre></div>
+</div>
+<p>Введите <code class="docutils literal notranslate"><span class="pre">help</span></code>, чтобы получить обзор доступных команд, и <code class="docutils literal notranslate"><span class="pre">help</span> <span class="pre">command</span></code>, чтобы получить дополнительную информацию о каждой команде.</p>
+<p>К числу часто используемых полезных команд относятся:</p>
+<ul class="simple">
+<li><p>просмотр переменных с помощью <code class="docutils literal notranslate"><span class="pre">pp(var)</span></code></p></li>
+<li><p>продолжение выполнения с помощью <code class="docutils literal notranslate"><span class="pre">cont</span></code></p></li>
+<li><p>получение трассировки стека с помощью <code class="docutils literal notranslate"><span class="pre">bt</span></code></p></li>
+</ul>
+</section>
+<section id="config-migration-scripts">
+<h3>Скрипты миграции конфигурации<a class="headerlink" href="#config-migration-scripts" title="Link to this heading"></a></h3>
+<p>Начиная с VyOS 1.5 используется новый механизм миграции конфигурации, повышающий производительность миграции. Новые миграторы используют только новый формат с функцией <code class="docutils literal notranslate"><span class="pre">migration()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">vyos.configtree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigTree</span>
+<span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'vpn'</span><span class="p">,</span> <span class="s1">'ipsec'</span><span class="p">]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">ConfigTree</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">config</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">base</span><span class="p">):</span>
+        <span class="c1"># Nothing to do</span>
+        <span class="k">return</span>
+    <span class="c1"># do your stuff here</span>
+</pre></div>
+</div>
+<p>Скрипты миграции нового стиля больше не могут запускаться самостоятельно. Однако обработчик новой подсистемы миграции включает тестовый набор:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ /usr/libexec/vyos/run-config-migration.py --help
+usage: run-config-migration.py [-h] [--test-script TEST_SCRIPT] [--output-file OUTPUT_FILE] [--force] config_file
+
+positional arguments:
+  config_file           configuration file to migrate
+
+options:
+  -h, --help            show this help message and exit
+  --test-script TEST_SCRIPT
+                        test named script
+  --output-file OUTPUT_FILE
+                        write to named output file instead of config file
+  --force               force run of all migration scripts
+</pre></div>
+</div>
+<p>Чтобы протестировать миграцию, выполните:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos:~$ /usr/libexec/vyos/run-config-migration.py --test-script /opt/vyatta/etc/config-migrate/migrate/quagga/11-to-12 --output-file /tmp/foo /tmp/static-route-basic
+vyos@vyos:~$ cat /tmp/foo
+</pre></div>
+</div>
+<p>Файл <code class="docutils literal notranslate"><span class="pre">/tmp/foo</span></code> содержит мигрированную конфигурацию.</p>
+</section>
+<section id="configuration-error-on-system-boot">
+<h3>Ошибка конфигурации при загрузке системы<a class="headerlink" href="#configuration-error-on-system-boot" title="Link to this heading"></a></h3>
+<p>Работа с последними rolling-выпусками иногда выявляет ошибки из-за граничных случаев, не учтённых при проектировании. Сообщайте о таких ошибках через <a class="reference external" href="https://vyos.dev/">Phabricator</a>, а локализовать проблему можно, выполнив следующие шаги:</p>
+<ol class="arabic simple">
+<li><p>Войдите в свою систему VyOS.</p></li>
+<li><p>Войдите в режим конфигурации: <code class="docutils literal notranslate"><span class="pre">configure</span></code></p></li>
+<li><p>Перезагрузите загрузочную конфигурацию: <code class="docutils literal notranslate"><span class="pre">load</span></code></p></li>
+</ol>
+<p>Вы должны увидеть трассировку стека Python, помогающую определить проблему. Приложите её к задаче в <a class="reference external" href="https://vyos.dev/">Phabricator</a>.</p>
+</section>
+<section id="boot-timing">
+<h3>Время загрузки<a class="headerlink" href="#boot-timing" title="Link to this heading"></a></h3>
+<p>Во время миграции и переписывания функциональности с Perl на Python время загрузки системы значительно увеличилось. Можно проанализировать и построить график времени загрузки, чтобы увидеть подробные последовательности вызовов при запуске.</p>
+<p>Для этого используется пакет <code class="docutils literal notranslate"><span class="pre">systemd-bootchart</span></code>, устанавливаемый по умолчанию в VyOS 1.3 (equuleus) и более поздних версиях. Конфигурация версионируется для получения сопоставимых результатов. Файл конфигурации см. в [bootchart.conf].</p>
+<p>Чтобы включить построение графика времени загрузки, добавьте в командную строку ядра следующее: <code class="docutils literal notranslate"><span class="pre">init=/usr/lib/systemd/systemd-bootchart</span></code></p>
+<p>Это также можно сделать постоянным, отредактировав <code class="docutils literal notranslate"><span class="pre">/boot/grub/grub.cfg</span></code>.</p>
+</section>
+</section>
+<section id="priorities">
+<h2>Приоритеты<a class="headerlink" href="#priorities" title="Link to this heading"></a></h2>
+<p>CLI VyOS в значительной степени зависит от приоритетов. Каждый узел CLI имеет соответствующий файл <code class="docutils literal notranslate"><span class="pre">node.def</span></code> и, возможно, прикреплённый скрипт. Узлы могут иметь приоритеты, и при загрузке системы или любом <code class="docutils literal notranslate"><span class="pre">commit</span></code> конфигурации скрипты выполняются от низшего приоритета к высшему. Это обеспечивает детерминированное поведение.</p>
+<p>Для отладки проблем с приоритетами или просмотра порядка выполнения скриптов используйте скрипт <code class="docutils literal notranslate"><span class="pre">/opt/vyatta/sbin/priority.pl</span></code>, который выводит порядок выполнения скриптов.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="upstream-packages.html" class="btn btn-neutral float-left" title="Вышестоящие пакеты" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="testing.html" class="btn btn-neutral float-right" title="Тестирование" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

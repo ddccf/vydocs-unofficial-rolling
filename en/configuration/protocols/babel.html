@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The Babel routing protocol provides robust and efficient routing for wired and wireless mesh networks." name="description" translated="False" />
+<meta content="babel, routing, protocol, wireless, mesh, network, metric, ipv4, ipv6" name="keywords" translated="False" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Babel &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/babel.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="BFD" href="bfd.html" />
+    <link rel="prev" title="ARP" href="arp.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Protocols</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Babel</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#general-configuration">General configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#optional-configuration">Optional configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#interfaces-configuration">Interfaces configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#redistribution-configuration">Redistribution configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-example">Configuration example</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Failover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">IGMP proxy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Multicast</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Segment Routing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ospf.html">OSPF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Static</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">System</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Protocols</a></li>
+      <li class="breadcrumb-item active">Babel</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/babel.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="babel">
+<span id="id1"></span><h1>Babel<a class="headerlink" href="#babel" title="Link to this heading"></a></h1>
+<p>The Babel protocol provides robust and efficient routing for both wired and
+wireless mesh networks. By default, Babel uses hop-count metrics on wired links
+and a variant of Expected Transmission Count (ETX) on wireless links.
+Administrators can configure Babel to account for radio diversity,
+automatically compute link latency, and include that latency in the routing
+metric. <span class="target" id="index-0"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc8966.html"><strong>RFC 8966</strong></a> defines the Babel protocol.</p>
+<p>Babel is a dual-stack protocol. A single Babel instance routes both IPv4 and
+IPv6 traffic simultaneously.</p>
+<section id="general-configuration">
+<h2>General configuration<a class="headerlink" href="#general-configuration" title="Link to this heading"></a></h2>
+<p>VyOS does not require a specific command to start the Babel process. The system
+automatically starts the routing process when you configure the first
+Babel-enabled interface.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface">
+set protocols babel interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Enable Babel routing on the specified interface.</strong></p>
+<p>The system immediately begins sending and receiving Babel packets on this
+interface.</p>
+</div>
+</div>
+</section>
+<section id="optional-configuration">
+<h2>Optional configuration<a class="headerlink" href="#optional-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-parameters-diversity">
+set protocols babel parameters diversity</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-parameters-diversity" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Enable radio-frequency diversity routing for the Babel process.</strong></p>
+<p>Enabling this feature is highly recommended for networks with many
+wireless nodes.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When you enable diversity routing, you should also configure the
+<code class="docutils literal notranslate"><span class="pre">diversity-factor</span></code> and <code class="docutils literal notranslate"><span class="pre">channel</span></code> parameters.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-parameters-diversity-factor-1-256">
+set protocols babel parameters diversity-factor &lt;1-256&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-parameters-diversity-factor-1-256" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the multiplicative factor for diversity routing, in units of
+1/256.</strong></p>
+<p>Lower multiplicative factors give greater weight to diversity in route
+selection. The default value is 256, which disables diversity routing.
+On nodes with multiple independent radios, configure a value of 128 or less.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-parameters-resend-delay-20-655340">
+set protocols babel parameters resend-delay &lt;20-655340&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-parameters-resend-delay-20-655340" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the delay in milliseconds before the system resends an
+important request or update.</strong></p>
+<p>The default value is 2000 ms.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-parameters-smoothing-half-life-0-65534">
+set protocols babel parameters smoothing-half-life &lt;0-65534&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-parameters-smoothing-half-life-0-65534" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the time constant, in seconds, for the smoothing algorithm used
+to implement hysteresis.</strong></p>
+<p>Higher values reduce route oscillation but slightly increase convergence
+time. A value of 0 disables hysteresis and is suitable for wired networks.
+The default is 4 seconds.</p>
+</div>
+</div>
+</section>
+<section id="interfaces-configuration">
+<h2>Interfaces configuration<a class="headerlink" href="#interfaces-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-type-auto-wired-wireless">
+set protocols babel interface &lt;interface&gt; type &lt;auto|wired|wireless&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-type-auto-wired-wireless" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the network type for the Babel-enabled interface.</strong></p>
+<p>Choose from the following:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">auto</span></code>: Babel automatically detects if an interface is wired or
+wireless.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wired</span></code>: Babel enables optimizations for wired interfaces.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wireless</span></code>: Babel disables optimizations suitable only for wired
+interfaces. Specifying wireless is always correct, but may cause slower
+convergence and increased routing traffic.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-split-horizon-default-disable-enable">
+set protocols babel interface &lt;interface&gt; split-horizon &lt;default|disable|enable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-split-horizon-default-disable-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the split-horizon routing behavior for the specified
+interface.</strong></p>
+<p>Use one of the following options:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">default</span></code>: Babel automatically enables split-horizon on wired
+interfaces and disables it on wireless interfaces.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Babel enables split-horizon on the interface. This
+optimization should be used only on symmetric, transitive (wired)
+networks.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Babel disables split-horizon on the interface. Disabling
+split-horizon is always safe and correct.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-hello-interval-20-655340">
+set protocols babel interface &lt;interface&gt; hello-interval &lt;20-655340&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-hello-interval-20-655340" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interval, in milliseconds, between scheduled hello messages
+on the specified interface.</strong></p>
+<p>On wired links, Babel detects link failures within two hello intervals.
+On wireless links, link quality is reestimated at each interval. The
+default is 4000 ms.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-update-interval-20-655340">
+set protocols babel interface &lt;interface&gt; update-interval &lt;20-655340&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-update-interval-20-655340" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the interval, in milliseconds, between scheduled routing
+updates on the specified interface.</strong></p>
+<p>Because Babel uses triggered updates extensively, you can increase this
+value on reliable links with minimal packet loss. The default is 20000 ms.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-rxcost-1-65534">
+set protocols babel interface &lt;interface&gt; rxcost &lt;1-65534&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-rxcost-1-65534" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the base receive cost for the specified interface.</strong></p>
+<p>Babel applies this value based on the configured network type:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">wired</span></code>: The value is the routing cost advertised to neighboring
+routers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wireless</span></code>: The value is a multiplier used to compute the ETX
+(Expected Transmission Count) reception cost.</p></li>
+</ul>
+<p>The default value is 256.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-rtt-decay-1-256">
+set protocols babel interface &lt;interface&gt; rtt-decay &lt;1-256&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-rtt-decay-1-256" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the decay factor for the exponential moving average of RTT
+samples, in units of 1/256.</strong></p>
+<p>Higher values discard older samples faster. The default value is 42.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-rtt-min-1-65535">
+set protocols babel interface &lt;interface&gt; rtt-min &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-rtt-min-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the minimum RTT, in milliseconds, at which the cost to a
+neighbor begins to increase.</strong></p>
+<p>The additional cost is linear in (rtt - rtt-min). The default value is 10 ms.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-rtt-max-1-65535">
+set protocols babel interface &lt;interface&gt; rtt-max &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-rtt-max-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum RTT, in milliseconds, above which the cost to a
+neighbor stops increasing.</strong></p>
+<p>The default value is 120 ms.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-max-rtt-penalty-0-65535">
+set protocols babel interface &lt;interface&gt; max-rtt-penalty &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-max-rtt-penalty-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum cost added to a neighbor when RTT meets or exceeds
+rtt-max.</strong></p>
+<p>Setting this value to 0 disables RTT-based costs. The default value is 150.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-enable-timestamps">
+set protocols babel interface &lt;interface&gt; enable-timestamps</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-enable-timestamps" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure adding timestamps to each Hello and IHU message to calculate
+RTT values.</strong></p>
+<p>Enabling timestamps is recommended for tunnel interfaces.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-interface-interface-channel-1-254-interfering-noninterfering">
+set protocols babel interface &lt;interface&gt; channel &lt;1-254|interfering|noninterfering&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-interface-interface-channel-1-254-interfering-noninterfering" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the channel identifier that diversity routing uses for the
+specified interface.</strong></p>
+<p>Interfaces interfere with each other based on the assigned channel
+identifier:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">1–254</span></code>: The interface interferes with interfaces sharing the same
+channel number and with interfaces configured as <code class="docutils literal notranslate"><span class="pre">interfering</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interfering</span></code>: The interface interferes with all others except those
+configured as <code class="docutils literal notranslate"><span class="pre">noninterfering</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">noninterfering</span></code>: The interface interferes only with itself.</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="redistribution-configuration">
+<h2>Redistribution configuration<a class="headerlink" href="#redistribution-configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-redistribute-ipv4-ipv6-route-source">
+set protocols babel redistribute &lt;ipv4|ipv6&gt; &lt;route source&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-redistribute-ipv4-ipv6-route-source" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the redistribution of routing information from the specified
+route source into the Babel process.</strong></p>
+<p>The following route sources are available:</p>
+<ul class="simple">
+<li><p><strong>ipv4:</strong> <code class="docutils literal notranslate"><span class="pre">bgp</span></code>, <code class="docutils literal notranslate"><span class="pre">connected</span></code>, <code class="docutils literal notranslate"><span class="pre">eigrp</span></code>, <code class="docutils literal notranslate"><span class="pre">isis</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nhrp</span></code>, <code class="docutils literal notranslate"><span class="pre">ospf</span></code>, <code class="docutils literal notranslate"><span class="pre">rip</span></code>, <code class="docutils literal notranslate"><span class="pre">static</span></code></p></li>
+<li><p><strong>ipv6:</strong> <code class="docutils literal notranslate"><span class="pre">bgp</span></code>, <code class="docutils literal notranslate"><span class="pre">connected</span></code>, <code class="docutils literal notranslate"><span class="pre">eigrp</span></code>, <code class="docutils literal notranslate"><span class="pre">isis</span></code>, <code class="docutils literal notranslate"><span class="pre">kernel</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nhrp</span></code>, <code class="docutils literal notranslate"><span class="pre">ospfv3</span></code>, <code class="docutils literal notranslate"><span class="pre">ripng</span></code>, <code class="docutils literal notranslate"><span class="pre">static</span></code></p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-access-list-in-out-number">
+set protocols babel distribute-list &lt;ipv4|ipv6&gt; access-list &lt;in|out&gt; &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-access-list-in-out-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure global Babel route filtering using an access list.</strong></p>
+<p>Specify the direction in which the access list is applied:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">in</span></code>: Filters incoming routes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">out</span></code>: Filters outgoing routes.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-interface-interface-access-list-in-out-number">
+set protocols babel distribute-list &lt;ipv4|ipv6&gt; interface &lt;interface&gt; access-list &lt;in|out&gt; &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-interface-interface-access-list-in-out-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure Babel route filtering on the specified interface using an
+access list.</strong></p>
+<p>Specify the direction in which the access list is applied:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">in</span></code>: Filters incoming routes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">out</span></code>: Filters outgoing routes.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-prefix-list-in-out-name">
+set protocols babel distribute-list &lt;ipv4|ipv6&gt; prefix-list &lt;in|out&gt; &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-prefix-list-in-out-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure global Babel route filtering using a prefix list.</strong></p>
+<p>Specify the direction in which the prefix list is applied:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">in</span></code>: Filters incoming routes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">out</span></code>: Filters outgoing routes.</p></li>
+</ul>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-interface-interface-prefix-list-in-out-name">
+set protocols babel distribute-list &lt;ipv4|ipv6&gt; interface &lt;interface&gt; prefix-list &lt;in|out&gt; &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-babel-distribute-list-ipv4-ipv6-interface-interface-prefix-list-in-out-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure Babel route filtering on the specified interface using a
+prefix list.</strong></p>
+<p>Specify the direction in which the prefix list is applied:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">in</span></code>: Filters incoming routes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">out</span></code>: Filters outgoing routes.</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="configuration-example">
+<h2>Configuration example<a class="headerlink" href="#configuration-example" title="Link to this heading"></a></h2>
+<section id="basic-two-node-babel-network">
+<h3>Basic two-node babel network<a class="headerlink" href="#basic-two-node-babel-network" title="Link to this heading"></a></h3>
+<p><strong>Goal:</strong> The following example connects two routers (Node 1 and Node 2) via
+their eth0 interfaces and uses the Babel routing protocol to advertise
+(redistribute) each router’s locally configured networks (represented by
+loopback addresses) to one another.</p>
+<p><strong>Node 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Configure the loopback (local networks) and physical (eth0) addresses
+set interfaces loopback lo address 10.1.1.1/32
+set interfaces loopback lo address fd12:3456:dead:beef::1/128
+set interfaces ethernet eth0 address 192.168.1.1/24
+
+# Enable Babel on the physical link
+set protocols babel interface eth0 type wired
+
+# Instruct Babel to advertise (redistribute) the locally configured networks
+set protocols babel redistribute ipv4 connected
+set protocols babel redistribute ipv6 connected
+</pre></div>
+</div>
+<p><strong>Node 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Configure the loopback (local networks) and physical (eth0) addresses
+set interfaces loopback lo address 10.2.2.2/32
+set interfaces loopback lo address fd12:3456:beef:dead::2/128
+set interfaces ethernet eth0 address 192.168.1.2/24
+
+# Enable Babel on the physical link
+set protocols babel interface eth0 type wired
+
+# Tell Babel to advertise (redistribute) the locally configured networks
+set protocols babel redistribute ipv4 connected
+set protocols babel redistribute ipv6 connected
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="arp.html" class="btn btn-neutral float-left" title="ARP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bfd.html" class="btn btn-neutral float-right" title="BFD" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

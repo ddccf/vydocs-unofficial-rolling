@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAT66 (NPTv6) &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/nat/nat66.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="CGNAT" href="cgnat.html" />
+    <link rel="prev" title="NAT64" href="nat64.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">NAT</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="nat44.html">NAT44</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nat64.html">NAT64</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">NAT66 (NPTv6)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-examples">Примеры конфигурации</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="cgnat.html">CGNAT</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">NAT</a></li>
+      <li class="breadcrumb-item active">NAT66 (NPTv6)</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/nat/nat66.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="nat66-nptv6">
+<span id="nat66"></span><h1>NAT66 (NPTv6)<a class="headerlink" href="#nat66-nptv6" title="Link to this heading"></a></h1>
+<div class="admonition-todo admonition" id="id1">
+<p class="admonition-title">План</p>
+<p>Преобразовать блоки необработанных команд в этом файле в директивы cfgcmd/opcmd для отслеживания покрытия команд.</p>
+</div>
+<p><abbr title="IPv6-to-IPv6 Network Prefix Translation">NPTv6</abbr> — технология трансляции адресов на основе сетей IPv6, используемая для преобразования префикса адреса IPv6 в сообщении IPv6 в другой префикс адреса IPv6. Этот метод трансляции адресов мы называем NAT66. Устройства, поддерживающие функцию NAT66, называются устройствами NAT66 и могут обеспечивать трансляцию адреса источника и адреса назначения NAT66.</p>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<section id="different-nat-types">
+<h3>Разные типы NAT<a class="headerlink" href="#different-nat-types" title="Link to this heading"></a></h3>
+<section id="snat66">
+<span id="source-nat66"></span><h4>SNAT66<a class="headerlink" href="#snat66" title="Link to this heading"></a></h4>
+<p><abbr title="Source IPv6-to-IPv6 Network Prefix Translation">SNPTv6</abbr> Функция преобразования в основном используется в следующих сценариях:</p>
+<ul class="simple">
+<li><p>Одна внутренняя сеть и внешняя сеть. Устройство NAT66 используется для соединения одной внутренней сети с публичной сетью, при этом хосты внутренней сети используют префиксы адресов IPv6, поддерживающие маршрутизацию только в локальном диапазоне. Когда хост внутренней сети обращается к внешней сети, устройство NAT66 преобразует префикс адреса источника IPv6 в сообщении в префикс глобального одноадресного адреса IPv6.</p></li>
+<li><p>Резервирование и распределение нагрузки. На границе сети IPv6 с другой сетью IPv6 расположено несколько устройств NAT66. Путь через устройство NAT66 в другую сеть IPv6 образует эквивалентный маршрут, и трафик можно распределять по этим устройствам NAT66. В этом случае на этих устройствах NAT66 можно настроить одинаковые правила трансляции адреса источника, чтобы любое устройство NAT66 могло обрабатывать трафик IPv6 между разными площадками.</p></li>
+<li><p>Многодомное подключение. В многодомной сетевой среде устройство NAT66 подключается к внутренней сети и одновременно к разным внешним сетям. На каждом интерфейсе устройства NAT66, обращённом к внешней сети, можно настроить трансляцию адресов, чтобы преобразовывать один и тот же адрес внутренней сети в разные адреса внешних сетей и обеспечивать сопоставление одного внутреннего адреса нескольким внешним адресам.</p></li>
+</ul>
+</section>
+<section id="dnat66">
+<span id="destination-nat66"></span><h4>DNAT66<a class="headerlink" href="#dnat66" title="Link to this heading"></a></h4>
+<p>Функция трансляции адреса назначения <abbr title="Destination IPv6-to-IPv6 Network Prefix Translation">DNPTv6</abbr> используется в сценариях, когда сервер во внутренней сети предоставляет услуги внешней сети, например веб-службы или службы FTP. Настроив на интерфейсе устройства NAT66, обращённом к внешней сети, соответствие между адресом внутреннего сервера и адресом внешней сети, пользователи внешней сети могут обращаться к серверу внутренней сети по назначенному адресу внешней сети.</p>
+</section>
+</section>
+<section id="prefix-conversion">
+<h3>Преобразование префиксов<a class="headerlink" href="#prefix-conversion" title="Link to this heading"></a></h3>
+<section id="source-prefix">
+<h4>Префикс источника<a class="headerlink" href="#source-prefix" title="Link to this heading"></a></h4>
+<p>В каждом правиле SNAT66 определена команда трансляции. Префикс, заданный для трансляции, используется при замене информации об адресе в пакете.</p>
+<p>Правило <a class="reference internal" href="#source-nat66"><span class="std std-ref">SNAT66</span></a> заменяет адрес источника пакета и вычисляет преобразованный адрес с использованием префикса, указанного в правиле.</p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Преобразует префикс адреса одной сети <code class="docutils literal notranslate"><span class="pre">fc01::/64</span></code> в <code class="docutils literal notranslate"><span class="pre">fc00::/64</span></code></p></li>
+<li><p>Вывод через сетевой интерфейс <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat66 source rule 1 outbound-interface name 'eth0'
+set nat66 source rule 1 source prefix 'fc01::/64'
+set nat66 source rule 1 translation address 'fc00::/64'
+</pre></div>
+</div>
+</section>
+<section id="destination-prefix">
+<h4>Префикс назначения<a class="headerlink" href="#destination-prefix" title="Link to this heading"></a></h4>
+<p>В правиле <a class="reference internal" href="#destination-nat66"><span class="std std-ref">DNAT66</span></a> адрес назначения пакета заменяется адресом, вычисленным из указанного адреса или префикса в команде <code class="docutils literal notranslate"><span class="pre">translation</span> <span class="pre">address</span></code></p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Преобразует префикс адреса одной сети <code class="docutils literal notranslate"><span class="pre">fc00::/64</span></code> в <code class="docutils literal notranslate"><span class="pre">fc01::/64</span></code></p></li>
+<li><p>Ввод через сетевой интерфейс <code class="docutils literal notranslate"><span class="pre">eth0</span></code></p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat66 destination rule 1 inbound-interface name 'eth0'
+set nat66 destination rule 1 destination address 'fc00::/64'
+set nat66 destination rule 1 translation address 'fc01::/64'
+</pre></div>
+</div>
+<p>Для назначения вместо адреса также можно использовать группы.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall group ipv6-address-group ADR-INSIDE-v6 address fc00::1
+
+set nat66 destination rule 1 inbound-interface name 'eth0'
+set nat66 destination rule 1 destination group address-group ADR-INSIDE-v6
+set nat66 destination rule 1 translation address 'fc01::/64'
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="configuration-examples">
+<h2>Примеры конфигурации<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h2>
+<p>Используйте следующую топологию для построения изолированной сети на основе nat66 между внутренней и внешней сетями (динамический префикс не поддерживается):</p>
+<figure class="align-default">
+<img alt="Простая конфигурация VyOS NAT66" src="../../images/vyos_1_4_nat66_simple.webp" />
+</figure>
+<p>R1:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 ipv6 address autoconf
+set interfaces ethernet eth1 address 'fc01::1/64'
+set nat66 destination rule 1 destination address 'fc00:470:f1cd:101::/64'
+set nat66 destination rule 1 inbound-interface name 'eth0'
+set nat66 destination rule 1 translation address 'fc01::/64'
+set nat66 source rule 1 outbound-interface name 'eth0'
+set nat66 source rule 1 source prefix 'fc01::/64'
+set nat66 source rule 1 translation address 'fc00:470:f1cd:101::/64'
+</pre></div>
+</div>
+<p>R2:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces bridge br1 address 'fc01::2/64'
+set interfaces bridge br1 member interface eth0
+set interfaces bridge br1 member interface eth1
+set protocols static route6 ::/0 next-hop fc01::1
+set service router-advert interface br1 prefix ::/0
+</pre></div>
+</div>
+<p>Используйте следующую топологию для трансляции локальных адресов внутренних пользователей (<code class="docutils literal notranslate"><span class="pre">fc::/7</span></code>) в префиксы, предоставленные по DHCPv6-PD провайдером, подключённым к паре VyOS HA.</p>
+<figure class="align-default">
+<img alt="VyOS NAT66 с DHCPv6 через фиктивный интерфейс" src="../../images/vyos_1_5_nat66_dhcpv6_wdummy.webp" />
+</figure>
+<p>Настройте оба маршрутизатора (a и b) для DHCPv6-PD через фиктивный интерфейс:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum1 description 'DHCPv6-PD NPT dummy'
+set interfaces bonding bond0 vif 20 dhcpv6-options pd 0 interface dum1 address '0'
+set interfaces bonding bond0 vif 20 dhcpv6-options pd 1 interface dum1 address '0'
+set interfaces bonding bond0 vif 20 dhcpv6-options pd 2 interface dum1 address '0'
+set interfaces bonding bond0 vif 20 dhcpv6-options pd 3 interface dum1 address '0'
+set interfaces bonding bond0 vif 20 dhcpv6-options rapid-commit
+commit
+</pre></div>
+</div>
+<p>Получите префиксы DHCPv6-PD с обоих маршрутизаторов:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>trae@cr01a-vyos# run show interfaces dummy dum1 br
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+dum1             2001:db8:123:b008::/64           u/u  DHCPv6-PD NPT dummy
+                 2001:db8:123:b00a::/64
+                 2001:db8:123:b00b::/64
+                 2001:db8:123:b009::/64
+
+trae@cr01b-vyos# run show int dummy dum1 brief
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+dum1             2001:db8:123:b00d::/64           u/u  DHCPv6-PD NPT dummy
+                 2001:db8:123:b00c::/64
+                 2001:db8:123:b00e::/64
+                 2001:db8:123:b00f::/64
+</pre></div>
+</div>
+<p>Настройте маршрутизатор стороны A для NPTv6, используя префиксы выше:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat66 source rule 10 description 'NPT to VLAN 10'
+set nat66 source rule 10 outbound-interface name 'bond0.20'
+set nat66 source rule 10 source prefix 'fd52:d62e:8011:a::/64'
+set nat66 source rule 10 translation address '2001:db8:123:b008::/64'
+set nat66 source rule 20 description 'NPT to VLAN 70'
+set nat66 source rule 20 outbound-interface name 'bond0.20'
+set nat66 source rule 20 source prefix 'fd52:d62e:8011:46::/64'
+set nat66 source rule 20 translation address '2001:db8:123:b009::/64'
+set nat66 source rule 30 description 'NPT to VLAN 200'
+set nat66 source rule 30 outbound-interface name 'bond0.20'
+set nat66 source rule 30 source prefix 'fd52:d62e:8011:c8::/64'
+set nat66 source rule 30 translation address '2001:db8:123:b00a::/64'
+set nat66 source rule 40 description 'NPT to VLAN 240'
+set nat66 source rule 40 outbound-interface name 'bond0.20'
+set nat66 source rule 40 source prefix 'fd52:d62e:8011:f0::/64'
+set nat66 source rule 40 translation address '2001:db8:123:b00b::/64'
+commit
+</pre></div>
+</div>
+<p>Настройте маршрутизатор стороны B для NPTv6, используя префиксы выше:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat66 source rule 10 description 'NPT to VLAN 10'
+set nat66 source rule 10 outbound-interface name 'bond0.20'
+set nat66 source rule 10 source prefix 'fd52:d62e:8011:a::/64'
+set nat66 source rule 10 translation address '2001:db8:123:b00c::/64'
+set nat66 source rule 20 description 'NPT to VLAN 70'
+set nat66 source rule 20 outbound-interface name 'bond0.20'
+set nat66 source rule 20 source prefix 'fd52:d62e:8011:46::/64'
+set nat66 source rule 20 translation address '2001:db8:123:b00d::/64'
+set nat66 source rule 30 description 'NPT to VLAN 200'
+set nat66 source rule 30 outbound-interface name 'bond0.20'
+set nat66 source rule 30 source prefix 'fd52:d62e:8011:c8::/64'
+set nat66 source rule 30 translation address '2001:db8:123:b00e::/64'
+set nat66 source rule 40 description 'NPT to VLAN 240'
+set nat66 source rule 40 outbound-interface name 'bond0.20'
+set nat66 source rule 40 source prefix 'fd52:d62e:8011:f0::/64'
+set nat66 source rule 40 translation address '2001:db8:123:b00f::/64'
+commit
+</pre></div>
+</div>
+<p>Убедитесь, что соединения попадают под правило с обеих сторон:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>trae@cr01a-vyos# run show nat66 source statistics
+Rule    Packets    Bytes    Interface
+------  ---------  -------  -----------
+10      1          104      bond0.20
+20      1          104      bond0.20
+30      8093       669445   bond0.20
+40      2446       216912   bond0.20
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="nat64.html" class="btn btn-neutral float-left" title="NAT64" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="cgnat.html" class="btn btn-neutral float-right" title="CGNAT" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

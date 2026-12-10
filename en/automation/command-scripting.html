@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command scripting &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/automation/command-scripting.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5696f948"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="copyright" title="Copyright" href="../copyright.html" />
+    <link rel="next" title="PyVyOS" href="vyos-pyvyos.html" />
+    <link rel="prev" title="Salt" href="vyos-salt.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Configuration Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">VyOS automation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="vyos-api.html">VyOS API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-ansible.html">Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="terraform/index.html">VyOS Terraform</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-napalm.html">NAPALM VyOS driver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-netmiko.html">Netmiko</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-salt.html">Salt</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Command scripting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#script-execute-permissions">Script execute permissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-configuration-commands">Run configuration commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-operational-commands">Run operational commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#run-commands-remotely">Run commands remotely</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#other-script-languages">Other script languages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#execute-configuration-scripts">Execute configuration scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#executing-pre-hooks-post-hooks-scripts">Executing pre-hooks/post-hooks scripts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#preconfig-script-on-boot">Preconfig script on boot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#postconfig-script-on-boot">Postconfig script on boot</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-pyvyos.html">PyVyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vyos-govyos.html">Go-VyOS</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">VyOS automation</a></li>
+      <li class="breadcrumb-item active">Command scripting</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/automation/command-scripting.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="command-scripting">
+<span id="id1"></span><h1>Command scripting<a class="headerlink" href="#command-scripting" title="Link to this heading"></a></h1>
+<p>VyOS supports executing configuration and operational commands non-interactively
+from shell scripts.</p>
+<p>To include VyOS-specific functions and aliases, source the
+<code class="docutils literal notranslate"><span class="pre">/opt/vyatta/etc/functions/script-template</span></code> file at the beginning of your
+script.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/vbash
+source /opt/vyatta/etc/functions/script-template
+exit
+</pre></div>
+</div>
+<section id="script-execute-permissions">
+<h2>Script execute permissions<a class="headerlink" href="#script-execute-permissions" title="Link to this heading"></a></h2>
+<p>Simply placing script files in <code class="docutils literal notranslate"><span class="pre">/config/scripts/</span></code> does not mean the system
+can execute them.</p>
+<p>To make your scripts executable, grant them <strong>execute permissions</strong>. Use the
+following command:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>chmod +x /config/scripts/script-name.sh
+</pre></div>
+</div>
+</section>
+<section id="run-configuration-commands">
+<h2>Run configuration commands<a class="headerlink" href="#run-configuration-commands" title="Link to this heading"></a></h2>
+<p>In scripts, present configuration commands as in a standard configuration
+session.</p>
+<p>For example, to disable a BGP peer during a VRRP transition to the backup
+state, use the following syntax:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/vbash
+source /opt/vyatta/etc/functions/script-template
+configure
+set protocols bgp system-as 65536
+set protocols bgp neighbor 192.168.2.1 shutdown
+commit
+exit
+</pre></div>
+</div>
+</section>
+<section id="run-operational-commands">
+<h2>Run operational commands<a class="headerlink" href="#run-operational-commands" title="Link to this heading"></a></h2>
+<p>In scripts, <strong>always</strong> prefix operational commands with <code class="docutils literal notranslate"><span class="pre">run</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/vbash
+source /opt/vyatta/etc/functions/script-template
+run show interfaces
+exit
+</pre></div>
+</div>
+</section>
+<section id="run-commands-remotely">
+<h2>Run commands remotely<a class="headerlink" href="#run-commands-remotely" title="Link to this heading"></a></h2>
+<p>You can execute multiple <strong>operational commands</strong> on a remote VyOS system by
+passing a script block over SSH.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ssh 192.0.2.1 'vbash -s' &lt;&lt;EOF
+source /opt/vyatta/etc/functions/script-template
+run show interfaces
+exit
+EOF
+</pre></div>
+</div>
+<p>Example output:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Welcome to VyOS
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+eth0             192.0.2.1/24                      u/u
+lo               127.0.0.1/8                       u/u
+                ::1/128
+</pre></div>
+</div>
+</section>
+<section id="other-script-languages">
+<h2>Other script languages<a class="headerlink" href="#other-script-languages" title="Link to this heading"></a></h2>
+<p>If you use a scripting language other than bash, configure your script to
+output the relevant commands, and then source that output into a bash script.</p>
+<p>The following example demonstrates this two-step process:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"delete firewall group address-group somehosts"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"set firewall group address-group somehosts address '192.0.2.3'"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"set firewall group address-group somehosts address '203.0.113.55'"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/vbash
+source /opt/vyatta/etc/functions/script-template
+configure
+source &lt;(/config/scripts/setfirewallgroup.py)
+commit
+</pre></div>
+</div>
+</section>
+<section id="execute-configuration-scripts">
+<h2>Execute configuration scripts<a class="headerlink" href="#execute-configuration-scripts" title="Link to this heading"></a></h2>
+<p>In Linux, it is common practice to prefix system commands with <code class="docutils literal notranslate"><span class="pre">sudo</span></code>.</p>
+<p>In VyOS, if you prefix a script that modifies the configuration with <code class="docutils literal notranslate"><span class="pre">sudo</span></code>
+(see the code snippet below), subsequent manual configuration changes fail with
+the <code class="docutils literal notranslate"><span class="pre">Set</span> <span class="pre">failed</span></code> error. Recovery requires a system reboot.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sudo ./myscript.sh # Modifies config
+configure
+set ... # Any configuration parameter
+</pre></div>
+</div>
+<p>To avoid this issue, run scripts under the <code class="docutils literal notranslate"><span class="pre">vyattacfg</span></code> group using the <code class="docutils literal notranslate"><span class="pre">sg</span></code>
+command:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>sg vyattacfg -c ./myscript.sh
+</pre></div>
+</div>
+<p>To ensure the script is executed under the <code class="docutils literal notranslate"><span class="pre">vyattacfg</span></code> group, safeguard it as
+follows:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>if [ "$(id -g -n)" != 'vyattacfg' ] ; then
+    exec sg vyattacfg -c "/bin/vbash $(readlink -f $0) $@"
+fi
+</pre></div>
+</div>
+</section>
+<section id="executing-pre-hooks-post-hooks-scripts">
+<h2>Executing pre-hooks/post-hooks scripts<a class="headerlink" href="#executing-pre-hooks-post-hooks-scripts" title="Link to this heading"></a></h2>
+<p>VyOS allows you to run custom scripts <strong>before</strong> and <strong>after</strong> each commit.</p>
+<p>Place your custom scripts in the following default directories:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>/config/scripts/commit/pre-hooks.d   - Directory with scripts that run before
+                                       each commit.
+
+/config/scripts/commit/post-hooks.d  - Directory with scripts that run after
+                                       each commit.
+</pre></div>
+</div>
+<p>Scripts run in alphabetical order. Filenames must consist only of ASCII letters
+(upper and lowercase), digits (0-9), underscores (_), and hyphens (-). No other
+characters are allowed.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Custom scripts are executed <strong>without</strong> root privileges. Prefix
+specific commands with <code class="docutils literal notranslate"><span class="pre">sudo</span></code> in your script when required.</p>
+</div>
+<p>The following example shows the output after executing a post-hook script
+that runs the <code class="docutils literal notranslate"><span class="pre">show</span> <span class="pre">interfaces</span></code> command:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# set interfaces ethernet eth1  address 192.0.2.3/24
+vyos@vyos# commit
+Codes: S - State, L - Link, u - Up, D - Down, A - Admin Down
+Interface        IP Address                        S/L  Description
+---------        ----------                        ---  -----------
+eth0             198.51.100.10/24                  u/u
+eth1             192.0.2.3/24                      u/u
+eth2             -                                 u/u
+eth3             -                                 u/u
+lo               203.0.113.5/24                    u/u
+</pre></div>
+</div>
+</section>
+<section id="preconfig-script-on-boot">
+<h2>Preconfig script on boot<a class="headerlink" href="#preconfig-script-on-boot" title="Link to this heading"></a></h2>
+<p>VyOS runs <code class="docutils literal notranslate"><span class="pre">/config/scripts/vyos-preconfig-bootup.script</span></code> at boot, <strong>before</strong>
+the system configuration is applied.</p>
+<p>Use this script to apply <strong>pre-configuration</strong> workarounds for unresolved bugs
+or enhancements not yet available in VyOS.</p>
+<p>The default script contains the following:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/sh
+# This script is executed at boot time before VyOS configuration is applied.
+# Any modifications required to work around unfixed bugs or use
+# services not available through the VyOS CLI system can be placed here.
+</pre></div>
+</div>
+</section>
+<section id="postconfig-script-on-boot">
+<h2>Postconfig script on boot<a class="headerlink" href="#postconfig-script-on-boot" title="Link to this heading"></a></h2>
+<p>VyOS runs <code class="docutils literal notranslate"><span class="pre">/config/scripts/vyos-postconfig-bootup.script</span></code> at boot, <strong>after</strong>
+the system configuration is applied.</p>
+<p>Use this script to apply <strong>post-configuration</strong> workarounds for unresolved bugs
+or enhancements not yet available in VyOS.</p>
+<p>The default script contains the following:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#!/bin/sh
+# This script is executed at boot time after VyOS configuration is fully
+# applied. Any modifications required to work around unfixed bugs or use
+# services not available through the VyOS CLI system can be placed here.
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>For configuration or upgrade management issues, modify this script
+only as a last resort. Always try CLI-based solutions first.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="vyos-salt.html" class="btn btn-neutral float-left" title="Salt" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vyos-pyvyos.html" class="btn btn-neutral float-right" title="PyVyOS" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

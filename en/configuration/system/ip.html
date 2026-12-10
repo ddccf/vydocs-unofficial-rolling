@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The `system ip` subtree configures IPv4 settings that apply to the whole router, such as packet forwarding, the ARP cache, ECMP multipath hashing, and TCP MSS probing. It also controls routing-table import, route installation filtering, and next hop tracking. " name="description" />
+<meta content="ipv4, arp, ecmp, multipath, tcp mss, next hop tracking" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/ip.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5696f948"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="copyright" title="Copyright" href="../../copyright.html" />
+    <link rel="next" title="IPv6" href="ipv6.html" />
+    <link rel="prev" title="Host information" href="host-name.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="ru">Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "en";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">About</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">History</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">First Steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Installation and Image Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Quick Start</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Command Line Interface</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Configuration Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Adminguide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Configuration Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Container</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Firewall</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">High availability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Interfaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Load-balancing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Protocols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Service</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">System</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="acceleration.html">Acceleration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack.html">Conntrack</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Serial console</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Flow accounting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Host information</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Operation</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ipv6.html">IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">System Display (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Login/user management</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">System DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Option</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">System Proxy</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">sFlow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Task Scheduler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Time Zone</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Updates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Watchdog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Default Gateway/Route</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Traffic Policy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">L3VPN VRFs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Operation Mode</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">VyOS automation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Configuration Blueprints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">VPP Dataplane</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Contributing</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Misc</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Write Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Configuration Guide</a></li>
+          <li class="breadcrumb-item"><a href="index.html">System</a></li>
+      <li class="breadcrumb-item active">IP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/ip.md" class="fa fa-github"> Edit on GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ip">
+<span id="id1"></span><h1>IP<a class="headerlink" href="#ip" title="Link to this heading"></a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">ip</span></code> subtree provides IPv4 settings that apply to the whole
+router.</p>
+<p>To configure IPv4 settings for an individual interface, use
+<code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span></code>.</p>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="forwarding">
+<h3>Forwarding<a class="headerlink" href="#forwarding" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-disable-forwarding">
+set system ip disable-forwarding</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-disable-forwarding" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Disable IPv4 forwarding between the router’s interfaces.</strong></p>
+<p>By default, the router forwards IPv4 packets between interfaces.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip disable-forwarding
+</pre></div>
+</div>
+</section>
+<section id="arp-cache">
+<h3>ARP cache<a class="headerlink" href="#arp-cache" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-arp-table-size-1024-2048-4096-8192-16384-32768">
+set system ip arp table-size &lt;1024 | 2048 | 4096 | 8192 | 16384 | 32768&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-arp-table-size-1024-2048-4096-8192-16384-32768" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the maximum number of entries in the ARP cache.</strong></p>
+<p>The default is 8192. Entries from <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">static</span> <span class="pre">arp</span></code> are not
+subject to this limit.</p>
+<p>The router derives two more thresholds from this number. When the ARP
+cache holds more than half of this number, the router removes entries
+older than 5 seconds. While the ARP cache holds fewer than one eighth of
+this number, the router does not remove any entries.</p>
+<p>The command also sets the following kernel parameters:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh3</span></code>: Takes the value of the configured
+maximum number.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh2</span></code>: Takes half of that number.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">net.ipv4.neigh.default.gc_thresh1</span></code>: Takes one eighth of that number.</p></li>
+</ul>
+<p>If <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span> <span class="pre">parameter</span></code> sets any of these parameters, the <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">sysctl</span></code> values take precedence.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip arp table-size 16384
+</pre></div>
+</div>
+</section>
+<section id="multipath-routing">
+<h3>Multipath routing<a class="headerlink" href="#multipath-routing" title="Link to this heading"></a></h3>
+<p>The following commands control how the router distributes IPv4 traffic
+across the next hops of an <abbr title="Equal-Cost Multi-Path">ECMP</abbr> route.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-multipath-layer4-hashing">
+set system ip multipath layer4-hashing</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-multipath-layer4-hashing" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Include Layer 4 information in the ECMP hash.</strong></p>
+<p>By default, the router hashes only the source and destination addresses,
+so all traffic between the same two hosts follows one path.</p>
+<p>This command adds the IP protocol number and the source and destination
+port numbers to the hash, so flows between the same two hosts can take
+different paths.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip multipath layer4-hashing
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-multipath-ignore-unreachable-nexthops">
+set system ip multipath ignore-unreachable-nexthops</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-multipath-ignore-unreachable-nexthops" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Skip next hops that the ARP cache marks as unreachable when the router
+selects a path for an ECMP route.</strong></p>
+<p>By default, the router selects among all next hops of an ECMP route
+without checking the ARP cache, so the router can send packets to a
+failed next hop. With this command, the router skips a next hop whose
+ARP cache entry is incomplete or failed. A next hop without an ARP cache
+entry stays eligible.</p>
+<p>This command affects only ECMP routes that are installed without a
+next-hop group. Routes from routing protocols and static routes use
+next-hop groups. For these routes, the router skips such next hops
+regardless of this command.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip multipath ignore-unreachable-nexthops
+</pre></div>
+</div>
+</section>
+<section id="tcp-segment-size-probing">
+<h3>TCP segment size probing<a class="headerlink" href="#tcp-segment-size-probing" title="Link to this heading"></a></h3>
+<p>TCP <abbr title="Maximum Segment Size">MSS</abbr> probing adjusts the segment size
+of TCP connections that the router itself opens or accepts. Instead of
+relying on ICMP messages, the router sends probe segments and uses the
+peer’s acknowledgments to find a segment size the path can carry. This
+helps on paths that drop packets that are too large without returning an
+ICMP message. Such a path is an ICMP black hole.</p>
+<p>The following commands do not affect TCP connections that the router
+forwards. To change the MSS of forwarded connections, use <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">interfaces</span> <span class="pre">&lt;type&gt;</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">adjust-mss</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-probing-on-icmp-black-hole-force">
+set system ip tcp mss probing &lt;on-icmp-black-hole | force&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-probing-on-icmp-black-hole-force" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Enable TCP MSS probing.</strong></p>
+<p>By default, TCP MSS probing is disabled.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">on-icmp-black-hole</span></code>: The router probes an established connection only
+after detecting an ICMP black hole, indicated by repeated
+retransmission timeouts.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">force</span></code>: The router probes every connection from the start.</p></li>
+</ul>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss probing on-icmp-black-hole
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-base-48-1460">
+set system ip tcp mss base &lt;48-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-base-48-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the MSS from which TCP MSS probing starts.</strong></p>
+<p>The default is 1024.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">force</span></code>, every connection starts with an MSS of at most this value.
+With <code class="docutils literal notranslate"><span class="pre">on-icmp-black-hole</span></code>, the router reduces the MSS of a connection to
+at most this value when it detects an ICMP black hole on that
+connection.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss base 1200
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-tcp-mss-floor-48-1460">
+set system ip tcp mss floor &lt;48-1460&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-tcp-mss-floor-48-1460" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the smallest MSS that TCP MSS probing reduces a connection
+to.</strong></p>
+<p>Once TCP MSS probing is active on a connection, each further ICMP black
+hole halves that connection’s MSS. TCP MSS probing does not reduce the
+MSS below this value.</p>
+<p>The default is 48.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip tcp mss floor 512
+</pre></div>
+</div>
+</section>
+<section id="routing-table-import">
+<h3>Routing table import<a class="headerlink" href="#routing-table-import" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252">
+set system ip import-table &lt;1-252&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Import the routes of the specified table into the router’s main
+<abbr title="Routing Information Base">RIB</abbr>.</strong></p>
+<p>The router keeps the imported routes in sync with the specified table.
+When a route is added to or deleted from that table, the router makes the
+same change in the RIB.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252-distance-1-255">
+set system ip import-table &lt;1-252&gt; distance &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252-distance-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Configure the administrative distance of the routes that the router
+imports from the specified routing table.</strong></p>
+<p>By default, imported routes have a distance of 15. The distance controls
+how the router weighs imported routes against routes for the same prefix
+from other sources (the lowest distance is preferred).</p>
+<p>A distance of 255 prevents the router from ever selecting an imported
+route.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100 distance 130
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-import-table-1-252-route-map-name">
+set system ip import-table &lt;1-252&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-import-table-1-252-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Filter the routes that the router imports from the specified routing
+table.</strong></p>
+<p>The router imports only the routes that the <code class="docutils literal notranslate"><span class="pre">route-map</span></code> permits.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">route-map</span></code> must exist under <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route-map</span></code>. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip import-table 100 route-map TABLE-100
+</pre></div>
+</div>
+</section>
+<section id="route-installation-filtering">
+<h3>Route installation filtering<a class="headerlink" href="#route-installation-filtering" title="Link to this heading"></a></h3>
+<p>The router can apply a <code class="docutils literal notranslate"><span class="pre">route-map</span></code> to filter a routing protocol’s routes before
+installing them in the router’s <abbr title="Forwarding Information Base">FIB</abbr>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-protocol-any-babel-bgp-eigrp-isis-ospf-rip-static-route-map-name">
+set system ip protocol &lt;any | babel | bgp | eigrp | isis | ospf | rip | static&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-protocol-any-babel-bgp-eigrp-isis-ospf-rip-static-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Filter the routes of the specified protocol before the router installs
+them in the FIB.</strong></p>
+<p>The router evaluates the <code class="docutils literal notranslate"><span class="pre">route-map</span></code> for each next hop of a route and
+does not install a next hop that the <code class="docutils literal notranslate"><span class="pre">route-map</span></code> denies.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">route-map</span></code> configured for a specific protocol applies to that
+protocol instead of the <code class="docutils literal notranslate"><span class="pre">route-map</span></code> configured under <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">any</span></code>. The
+router never applies both.</p>
+<p>This command applies to the default <abbr title="Virtual Routing and Forwarding">VRF</abbr>. Use <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">protocol</span> <span class="pre">&lt;protocol&gt;</span> <span class="pre">route-map</span> <span class="pre">&lt;name&gt;</span></code> for another VRF.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">route-map</span></code> must exist under <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">route-map</span></code>. Otherwise, the
+commit fails.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip protocol ospf route-map OSPF-SRC
+</pre></div>
+</div>
+</section>
+<section id="next-hop-tracking">
+<h3>Next hop tracking<a class="headerlink" href="#next-hop-tracking" title="Link to this heading"></a></h3>
+<p>Next hop tracking lets a routing protocol, such as BGP, learn whether a
+route’s next hop is reachable through the router’s RIB.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-ip-nht-no-resolve-via-default">
+set system ip nht no-resolve-via-default</span>
+<a class="cmdlink" href="#cfgcmd-set-system-ip-nht-no-resolve-via-default" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Prevent IPv4 next hop tracking from resolving next hops through the
+default route.</strong></p>
+<p>By default, next hop tracking considers a next hop reachable when only
+the default route covers it. This command makes next hop tracking
+require a more specific route.</p>
+<p>The default applies to the <code class="docutils literal notranslate"><span class="pre">traditional</span></code> profile of <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">frr</span> <span class="pre">profile</span></code>, which is the default profile. With the <code class="docutils literal notranslate"><span class="pre">datacenter</span></code> profile,
+next hop tracking does not resolve next hops through the default route,
+so this command has no effect under that profile.</p>
+<p>This command applies to the default VRF. Use <code class="docutils literal notranslate"><span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span> <span class="pre">ip</span> <span class="pre">nht</span> <span class="pre">no-resolve-via-default</span></code> for another VRF.</p>
+</div>
+</div>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system ip nht no-resolve-via-default
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Operation<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Show<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-forwarding">
+show ip forwarding</span>
+<a class="cmdlink" href="#opcmd-show-ip-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the router’s IPv4 forwarding status.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors">
+show ip neighbors</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the router’s ARP cache.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors-interface-interface">
+show ip neighbors interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the ARP cache entries on the specified interface.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-neighbors-state-state">
+show ip neighbors state &lt;state&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-neighbors-state-state" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the ARP cache entries in the specified state.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-nht">
+show ip nht</span>
+<a class="cmdlink" href="#opcmd-show-ip-nht" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 next hop tracking table.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-nht-vrf-name">
+show ip nht vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-nht-vrf-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 next hop tracking table for the specified VRF.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ports">
+show ip ports</span>
+<a class="cmdlink" href="#opcmd-show-ip-ports" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IP ports that the router’s services are listening on.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-protocol">
+show ip protocol</span>
+<a class="cmdlink" href="#opcmd-show-ip-protocol" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the <code class="docutils literal notranslate"><span class="pre">route-map</span></code> applied to each routing protocol before route
+installation.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route">
+show ip route</span>
+<a class="cmdlink" href="#opcmd-show-ip-route" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes in the router’s RIB.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-connected-static-kernel-bgp-ospf-rip-isis-openfabric">
+show ip route &lt;connected | static | kernel | bgp | ospf | rip | isis | openfabric&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-connected-static-kernel-bgp-ospf-rip-isis-openfabric" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show only the IPv4 routes from the given source.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-supernets-only">
+show ip route supernets-only</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-supernets-only" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show only the IPv4 supernet (aggregate) routes.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-subnet">
+show ip route &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes that match the specified address or prefix.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-subnet-longer-prefixes">
+show ip route &lt;subnet&gt; longer-prefixes</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-subnet-longer-prefixes" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes more specific than the specified prefix.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-forward">
+show ip route forward</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-forward" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the entire kernel forwarding table.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-forward-subnet">
+show ip route forward &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-forward-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the kernel forwarding entry for the specified route.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-summary">
+show ip route summary</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-summary" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the number of IPv4 routes in the RIB, grouped by source.</strong></p>
+<p>The source is the route type that provided each route.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-summary-table-tableid">
+show ip route summary table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-summary-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the number of IPv4 routes in the specified routing table, grouped by
+source.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-table-tableid">
+show ip route table &lt;tableid&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-table-tableid" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes in the specified routing table.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-tag-tag">
+show ip route tag &lt;tag&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-tag-tag" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes with the specified tag.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-route-vrf-name">
+show ip route vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-route-vrf-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Show the IPv4 routes in the RIB of the specified VRF.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset">
+<h3>Reset<a class="headerlink" href="#reset" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-address-address">
+reset ip arp address &lt;address&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-address-address" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Reset the ARP cache entry for the specified IPv4 address.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-interface-interface">
+reset ip arp interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Reset the ARP cache entries on the specified interface.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-arp-table">
+reset ip arp table</span>
+<a class="cmdlink" href="#opcmd-reset-ip-arp-table" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Reset the entire IPv4 ARP cache by removing all entries.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-route-cache">
+reset ip route cache</span>
+<a class="cmdlink" href="#opcmd-reset-ip-route-cache" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Reset the entire kernel route cache.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-ip-route-cache-subnet">
+reset ip route cache &lt;subnet&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-ip-route-cache-subnet" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Reset the kernel route cache for the specified route.</strong></p>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="host-name.html" class="btn btn-neutral float-left" title="Host information" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="ipv6.html" class="btn btn-neutral float-right" title="IPv6" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Copyright</a> 2026, VyOS maintainers and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

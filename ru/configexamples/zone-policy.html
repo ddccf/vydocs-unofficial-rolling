@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Пример zone-policy &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configexamples/zone-policy.html" />
+  <!--[if lt IE 9]>
+    <script src="../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../static/jquery.js?v=5d32c60e"></script>
+        <script src="../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../static/doctools.js?v=888ff710"></script>
+        <script src="../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../static/translations.js?v=29b1f277"></script>
+        <script src="../static/design-tabs.js?v=36754332"></script>
+        <script src="../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../genindex.html" />
+    <link rel="search" title="Поиск" href="../search.html" />
+    <link rel="copyright" title="Авторские права" href="../copyright.html" />
+    <link rel="next" title="BGP IPv6 без нумерации с расширенным nexthop" href="bgp-ipv6-unnumbered.html" />
+    <link rel="prev" title="Пример моста и фильтрации" href="fwall-and-bridge.html" />
+    
+
+    <link href="../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            VyOS
+              <img src="../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../configuration/index.html">Руководство по конфигурации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Шаблоны конфигураций</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="firewall.html">Примеры фильтрации</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="fwall-and-vrf.html">Пример VRF и фильтрации</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fwall-and-bridge.html">Пример моста и фильтрации</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Пример zone-policy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#native-ipv4-and-ipv6">Native IPv4 и IPv6</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#zones-basics">Основы зон</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipv6-tunnel">Туннель IPv6</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="bgp-ipv6-unnumbered.html">BGP IPv6 без нумерации с расширенным nexthop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ospf-unnumbered.html">OSPF без нумерации с ECMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="azure-vpn-dual-bgp.html">Резервированный маршрутизируемый VPN «площадка-площадка» до Azure (BGP поверх IKEv2/IPsec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gcp-ha-vpn-bgp.html">Маршрутизируемый VPN «площадка-площадка» до Google Cloud HA VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ha.html">Практическое руководство по высокой доступности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wan-load-balancing.html">Примеры балансировщика нагрузки WAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pppoe-ipv6-basic.html">Базовая настройка PPPoE IPv6 для домашней сети</a></li>
+<li class="toctree-l2"><a class="reference internal" href="l3vpn-hub-and-spoke.html">L3VPN для подключения hub-and-spoke в VyOS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="lac-lns.html">PPPoE через L2TP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inter-vrf-routing-vrf-lite.html">Маршрутизация между VRF через VRF Lite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dmvpn-dualhub-dualcloud.html">DMVPN с двумя HUB и двумя облаками</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qos.html">Пример QoS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="segment-routing-isis.html">Пример segment-routing IS-IS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="nmp.html">Пример NMP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ansible.html">Пример Ansible</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-policy-based.html">Политико-зависимый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-cisco-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Cisco</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ipsec-pa-route-based.html">Маршрутизируемый VPN IPsec «площадка-площадка» между VyOS и Palo Alto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="policy-based-ipsec-and-firewall.html">Настройка VPN «сеть-сеть» на основе политик и межсетевого экрана</a></li>
+<li class="toctree-l2"><a class="reference internal" href="site-2-site-cisco.html">VPN IPSec «сеть-сеть» с Cisco с использованием FlexVPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#configuration-blueprints-autotest">Шаблоны конфигураций (autotest)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Шаблоны конфигураций</a></li>
+          <li class="breadcrumb-item"><a href="firewall.html">Примеры фильтрации</a></li>
+      <li class="breadcrumb-item active">Пример zone-policy</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configexamples/zone-policy.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="zone-policy-example">
+<span id="examples-zone-policy"></span><h1>Пример zone-policy<a class="headerlink" href="#zone-policy-example" title="Link to this heading"></a></h1>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>В <a class="reference external" href="https://vyos.dev/T2199">T2199</a> был изменён синтаксис конфигурации зон. Конфигурация зон переместилась с <code class="docutils literal notranslate"><span class="pre">zone-policy</span> <span class="pre">zone</span> <span class="pre">&lt;name&gt;</span></code> на <code class="docutils literal notranslate"><span class="pre">firewall</span> <span class="pre">zone</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+<section id="native-ipv4-and-ipv6">
+<h2>Native IPv4 и IPv6<a class="headerlink" href="#native-ipv4-and-ipv6" title="Link to this heading"></a></h2>
+<p>У нас есть три сети.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>WAN - 172.16.10.0/24, 2001:0DB8:0:9999::0/64
+LAN - 192.168.100.0/24, 2001:0DB8:0:AAAA::0/64
+DMZ - 192.168.200.0/24, 2001:0DB8:0:BBBB::0/64
+</pre></div>
+</div>
+<p><strong>Этот конкретный пример предназначен для маршрутизатора «router on a stick», но очень легко адаптируется под любое количество сетевых карт (NIC)</strong>:</p>
+<ul class="simple">
+<li><p>Internet - 192.168.200.100 - TCP/80</p></li>
+<li><p>Internet - 192.168.200.100 - TCP/443</p></li>
+<li><p>Internet - 192.168.200.100 - TCP/25</p></li>
+<li><p>Internet - 192.168.200.100 - TCP/53</p></li>
+<li><p>VyOS выступает в роли DHCP, DNS-форвардера, NAT, маршрутизатора и межсетевого экрана.</p></li>
+<li><p>192.168.200.200/2001:0DB8:0:BBBB::200 — это внутренний/внешний DNS-, веб- и почтовый (SMTP/IMAP) сервер.</p></li>
+<li><p>192.168.100.10/2001:0DB8:0:AAAA::10 — консоль администратора. С неё можно подключиться к VyOS по SSH.</p></li>
+<li><p>Хосты LAN и DMZ имеют базовый исходящий доступ: Web, FTP, SSH.</p></li>
+<li><p>LAN может обращаться к ресурсам DMZ.</p></li>
+<li><p>DMZ не может обращаться к ресурсам LAN.</p></li>
+<li><p>Входящие подключения WAN подключаются к хосту DMZ.</p></li>
+</ul>
+<a class="reference internal image-reference" href="../images/zone-policy-diagram.webp"><img alt="Схема топологии сети" class="align-center" src="../images/zone-policy-diagram.webp" style="width: 80%;" /></a>
+<p>Интерфейсу VyOS назначается адрес .1/:1 соответствующих сетей. WAN находится в VLAN 10, LAN — в VLAN 20, а DMZ — в VLAN 30.</p>
+<p>Это будет выглядеть примерно так:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>interfaces {
+    ethernet eth0 {
+        duplex auto
+        smp_affinity auto
+        speed auto
+        vif 10 {
+            address 172.16.10.1/24
+            address 2001:db8:0:9999::1/64
+        }
+        vif 20 {
+            address 192.168.100.1/24
+            address 2001:db8:0:AAAA::1/64
+        }
+        vif 30 {
+            address 192.168.200.1/24
+            address 2001:db8:0:BBBB::1/64
+        }
+    }
+    loopback lo {
+    }
+}
+</pre></div>
+</div>
+</section>
+<section id="zones-basics">
+<h2>Основы зон<a class="headerlink" href="#zones-basics" title="Link to this heading"></a></h2>
+<p>Каждый интерфейс назначается зоне. Интерфейс может быть физическим или виртуальным, например туннели (VPN, PPTP, GRE и т. д.), и обрабатываются они одинаково.</p>
+<p>Трафик течёт из зоны A в зону B. Этот поток я называю zone-pair-direction. Например, A-&gt;B и B-&gt;A — это два разных zone-pair-destination.</p>
+<p>Наборы правил создаются для каждого zone-pair-direction.</p>
+<p>Я называю наборы правил так, чтобы они указывали, какое zone-pair-direction они представляют. Например, ZoneA-ZoneB или ZoneB-ZoneA. LAN-DMZ, DMZ-LAN.</p>
+<p>В VyOS имена наборов правил должны быть уникальными. В случае совпадения я добавляю «-6» в конец наборов правил v6. Например, LAN-DMZ, LAN-DMZ-6. Это обеспечивает и автодополнение, и уникальность.</p>
+<p>В этом примере у нас 4 зоны. LAN, WAN, DMZ, Local. Локальная зона — это сам межсетевой экран.</p>
+<p>Если ваш компьютер находится в LAN и вам нужно подключиться к вашему устройству VyOS по SSH, вам понадобится правило, разрешающее это в наборе правил LAN-Local. Если вы хотите открыть веб-страницу с вашего устройства VyOS, вам нужно правило, разрешающее это в наборе правил Local-LAN.</p>
+<p>В правилах полезно поддерживать согласованность именования. Чем больше правил у вас становится, тем выше согласованность и тем проще вам будет.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Rule 1 - State Established, Related
+Rule 2 - State Invalid
+Rule 100 - ICMP
+Rule 200 - Web
+Rule 300 - FTP
+Rule 400 - NTP
+Rule 500 - SMTP
+Rule 600 - DNS
+Rule 700 - DHCP
+Rule 800 - SSH
+Rule 900 - IMAPS
+</pre></div>
+</div>
+<p>Первые два правила предназначены для учёта особенностей VyOS и iptables.</p>
+<p>И у зон, и у наборов правил есть оператор действия по умолчанию. При использовании zone-policy действие по умолчанию задаётся оператором zone-policy и представляется правилом 10000.</p>
+<p>Хорошей практикой является журналирование как принятого, так и отклонённого трафика. Это может избавить вас от серьёзных проблем при диагностике проблемы со связностью.</p>
+<p>Чтобы добавить журналирование к правилу по умолчанию, выполните:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall name &lt;ruleSet&gt; default-log
+</pre></div>
+</div>
+<p>По умолчанию iptables не разрешает возврат трафика для установленных сессий, поэтому это нужно разрешать явно. Я делаю это, добавляя два правила в каждый набор правил. Правило 1 пропускает пакеты состояния established и related, а правило 2 отбрасывает и журналирует пакеты недопустимого состояния. Мы размещаем правило established/related вверху, потому что подавляющая часть трафика в сети является установленной, а правило для недопустимых состояний — чтобы пакеты недопустимого состояния не сопоставлялись ошибочно с другими правилами. Размещение наиболее часто сопоставляемого правила первым снижает нагрузку на CPU в средах с высоким объёмом трафика. Примечание: я зарегистрировал баг, чтобы это также было добавлено как действие по умолчанию.</p>
+<p>„“Важно отметить, что не следует добавлять журналирование к правилу состояния established, поскольку вы будете журналировать как входящие, так и исходящие пакеты каждой сессии вместо только инициирования сессии. Ваши журналы будут огромными за очень короткое время.““</p>
+<p>В VyOS интерфейсы должны быть созданы до того, как вы сможете применить их к зоне, а наборы правил должны быть созданы до применения их к zone-policy.</p>
+<p>Сначала я создаю/настраиваю интерфейсы. Затем строю наборы правил для каждого zone-pair-direction, которые включают как минимум три правила состояния. После этого я настраиваю zone-policies.</p>
+<p>Зоны не допускают действия по умолчанию accept; только drop или reject. Важно помнить об этом, потому что если вы примените интерфейс к зоне и выполните коммит, все активные соединения будут разорваны. В частности, если вы подключены к VyOS по SSH и добавите local или интерфейс, через который подключаетесь, в зону, и при этом нет наборов правил, разрешающих SSH и установленные сессии, вы не сможете подключиться.</p>
+<p>Ниже приведены правила, созданные для этого примера (возможно, неполные), как для IPv4, так и для IPv6. Если IP не указан, то адрес источника/назначения не задан явно.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>WAN - DMZ:192.168.200.200 - tcp/80
+WAN - DMZ:192.168.200.200 - tcp/443
+WAN - DMZ:192.168.200.200 - tcp/25
+WAN - DMZ:192.168.200.200 - tcp/53
+WAN - DMZ:2001:0DB8:0:BBBB::200 - tcp/80
+WAN - DMZ:2001:0DB8:0:BBBB::200 - tcp/443
+WAN - DMZ:2001:0DB8:0:BBBB::200 - tcp/25
+WAN - DMZ:2001:0DB8:0:BBBB::200 - tcp/53
+
+DMZ - Local - tcp/53
+DMZ - Local - tcp/123
+DMZ - Local - tcp/67,68
+
+LAN - Local - tcp/53
+LAN - Local - tcp/123
+LAN - Local - tcp/67,68
+LAN:192.168.100.10 - Local - tcp/22
+LAN:2001:0DB8:0:AAAA::10 - Local - tcp/22
+
+LAN - WAN - tcp/80
+LAN - WAN - tcp/443
+LAN - WAN - tcp/22
+LAN - WAN - tcp/20,21
+
+DMZ - WAN - tcp/80
+DMZ - WAN - tcp/443
+DMZ - WAN - tcp/22
+DMZ - WAN - tcp/20,21
+DMZ - WAN - tcp/53
+DMZ - WAN - udp/53
+
+Local - WAN - tcp/80
+Local - WAN - tcp/443
+Local - WAN - tcp/20,21
+
+Local - DMZ - tcp/25
+Local - DMZ - tcp/67,68
+Local - DMZ - tcp/53
+Local - DMZ - udp/53
+
+Local - LAN - tcp/67,68
+
+LAN - DMZ - tcp/80
+LAN - DMZ - tcp/443
+LAN - DMZ - tcp/993
+LAN:2001:0DB8:0:AAAA::10 - DMZ:2001:0DB8:0:BBBB::200 - tcp/22
+LAN:192.168.100.10 - DMZ:192.168.200.200 - tcp/22
+</pre></div>
+</div>
+<p>Поскольку у нас 4 зоны, нам нужно настроить следующие наборы правил.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Lan-wan
+Lan-local
+Lan-dmz
+Wan-lan
+Wan-local
+Wan-dmz
+Local-lan
+Local-wan
+Local-dmz
+Dmz-lan
+Dmz-wan
+Dmz-local
+</pre></div>
+</div>
+<p>Даже если две зоны никогда не будут взаимодействовать, полезно создать наборы правил zone-pair-direction и задать default-log. Это позволит вам журналировать попытки доступа к сетям. Без этого вы никогда не увидите попытки подключения.</p>
+<p>Это пример трёх базовых правил.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>name wan-lan {
+  default-action drop
+  default-log
+  rule 1 {
+    action accept
+    state {
+      established enable
+      related enable
+    }
+  }
+  rule 2 {
+    action drop
+    log enable
+    state {
+      invalid enable
+    }
+  }
+}
+</pre></div>
+</div>
+<p>Вот пример набора правил IPv6 DMZ-WAN.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ipv6-name dmz-wan-6 {
+  default-action drop
+  default-log
+  rule 1 {
+    action accept
+    state {
+      established enable
+      related enable
+    }
+  }
+  rule 2 {
+    action drop
+    log enable
+    state {
+      invalid enable
+    }
+  }
+  rule 100 {
+    action accept
+    log enable
+    protocol ipv6-icmp
+  }
+  rule 200 {
+    action accept
+    destination {
+      port 80,443
+    }
+    log enable
+    protocol tcp
+  }
+  rule 300 {
+    action accept
+    destination {
+      port 20,21
+    }
+    log enable
+    protocol tcp
+  }
+  rule 500 {
+    action accept
+    destination {
+      port 25
+    }
+    log enable
+    protocol tcp
+    source {
+      address 2001:db8:0:BBBB::200
+    }
+  }
+  rule 600 {
+    action accept
+    destination {
+      port 53
+    }
+    log enable
+    protocol tcp_udp
+    source {
+      address 2001:db8:0:BBBB::200
+    }
+  }
+  rule 800 {
+    action accept
+    destination {
+    port 22
+    }
+    log enable
+    protocol tcp
+  }
+}
+</pre></div>
+</div>
+<p>После того как все ваши наборы правил построены, вам нужно создать вашу zone-policy.</p>
+<p>Начните с назначения интерфейса и действия по умолчанию для каждой зоны.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall zone dmz default-action drop
+set firewall zone dmz interface eth0.30
+</pre></div>
+</div>
+<p>В этом случае мы задаём набор правил v6, который представляет трафик из LAN, предназначенный для DMZ. Поскольку синтаксис межсетевого экрана zone-policy немного неудобен, я держу его в голове, думая о нём в обратном порядке.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall zone dmz from lan firewall ipv6-name lan-dmz-6
+</pre></div>
+</div>
+<p>Политика DMZ-LAN — это LAN-DMZ. Вы почувствуете ритм, когда будете создавать их сразу много.</p>
+<p>В итоге у вас получится примерно такая конфигурация. Я убрал всё, кроме разделов Firewall, Interfaces и zone-policy. Она и так достаточно длинная.</p>
+</section>
+<section id="ipv6-tunnel">
+<h2>Туннель IPv6<a class="headerlink" href="#ipv6-tunnel" title="Link to this heading"></a></h2>
+<p>Если вы используете туннель IPv6 от HE.net или кого-то ещё, основа та же, за исключением того, что у вас два интерфейса WAN. Один для v4, а другой для v6.</p>
+<p>У вас было бы 5 зон вместо 4, и вы бы настраивали набор правил v6 между вашим туннельным интерфейсом и вашими зонами LAN/DMZ вместо направления в WAN.</p>
+<p>LAN, WAN, DMZ, local и TUN (туннель)</p>
+<p>Пары v6 будут такими:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>lan-tun
+lan-local
+lan-dmz
+tun-lan
+tun-local
+tun-dmz
+local-lan
+local-tun
+local-dmz
+dmz-lan
+dmz-tun
+dmz-local
+</pre></div>
+</div>
+<p>Обратите внимание, ни одна не идёт в WAN, поскольку у WAN не было бы адреса v6.</p>
+<p>Вам нужно будет добавить пару правил в набор правил wan-local, чтобы разрешить входящий протокол 41.</p>
+<p>Что-то вроде:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>rule 400 {
+  action accept
+  destination {
+    address 172.16.10.1
+  }
+  log enable
+  protocol 41
+  source {
+    address ip.of.tunnel.broker
+  }
+}
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="fwall-and-bridge.html" class="btn btn-neutral float-left" title="Пример моста и фильтрации" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="bgp-ipv6-unnumbered.html" class="btn btn-neutral float-right" title="BGP IPv6 без нумерации с расширенным nexthop" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

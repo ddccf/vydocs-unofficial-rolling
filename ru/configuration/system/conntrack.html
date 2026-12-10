@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Connection tracking (conntrack) is a VyOS subsystem that records the state of network connections passing through the router. It activates for IPv4 or IPv6 once a dependent feature such as NAT or a stateful firewall rule is configured. Table sizes, helper modules, custom timeouts, ignore rules, and logging can all be tuned. " name="description" />
+<meta content="conntrack, connection tracking, helper modules, timeout" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conntrack &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/system/conntrack.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Последовательная консоль" href="console.html" />
+    <link rel="prev" title="Ускорение" href="acceleration.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Система</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="acceleration.html">Ускорение</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Conntrack</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="console.html">Последовательная консоль</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flow-accounting.html">Учёт потоков</a></li>
+<li class="toctree-l3"><a class="reference internal" href="frr.html">FRR</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host-name.html">Информация об узле</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ip.html">IP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipv6.html">IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lcd.html">Системный дисплей (LCD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="login.html">Управление входом и пользователями</a></li>
+<li class="toctree-l3"><a class="reference internal" href="name-server.html">Системный DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="option.html">Параметр</a></li>
+<li class="toctree-l3"><a class="reference internal" href="proxy.html">Системный прокси</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sflow.html">sFlow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syslog.html">Syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sysctl.html">Sysctl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="task-scheduler.html">Планировщик задач</a></li>
+<li class="toctree-l3"><a class="reference internal" href="time-zone.html">Часовой пояс</a></li>
+<li class="toctree-l3"><a class="reference internal" href="updates.html">Обновления</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">Сторожевой таймер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="default-route.html">Шлюз/маршрут по умолчанию</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Система</a></li>
+      <li class="breadcrumb-item active">Conntrack</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/system/conntrack.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="conntrack">
+<span id="id1"></span><h1>Conntrack<a class="headerlink" href="#conntrack" title="Link to this heading"></a></h1>
+<p>Отслеживание соединений активируется для одного или обоих семейств адресов, когда настроена любая из следующих функций:</p>
+<ul class="simple">
+<li><p>IPv4: NAT, балансировка нагрузки WAN или правило межсетевого экрана IPv4, которое сопоставляет состояние или статус соединения либо включает разгрузку потоков (flow offload).</p></li>
+<li><p>IPv6: NAT66 или правило межсетевого экрана IPv6, которое сопоставляет состояние или статус соединения либо включает разгрузку потоков (flow offload).</p></li>
+<li><p>И IPv4, и IPv6: глобальный <code class="docutils literal notranslate"><span class="pre">state-policy</span></code> межсетевого экрана.</p></li>
+</ul>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-table-size-1-50000000">
+set system conntrack table-size &lt;1-50000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-table-size-1-50000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное число записей в таблице отслеживания соединений.</strong></p>
+<p>Маршрутизатор создаёт одну запись для каждого отслеживаемого соединения.</p>
+<p>По умолчанию — 262144.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack table-size 524288
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-expect-table-size-1-50000000">
+set system conntrack expect-table-size &lt;1-50000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-expect-table-size-1-50000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное число записей в таблице ожидаемых соединений отслеживания.</strong></p>
+<p>Таблица ожидаемых соединений хранит одну запись для каждого связанного соединения, которое маршрутизатор ожидает увидеть, но которое ещё не началось. Вспомогательный модуль отслеживания соединений добавляет эту запись, когда его протокол собирается открыть связанное соединение, например соединение данных FTP.</p>
+<p>По умолчанию — 2048.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack expect-table-size 4096
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-hash-size-1024-50000000">
+set system conntrack hash-size &lt;1024-50000000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-hash-size-1024-50000000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте число сегментов в хеш-таблице, индексирующей таблицу отслеживания соединений.</strong></p>
+<p>Это значение не является ограничением числа хеш-записей и не обязано совпадать с <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">conntrack</span> <span class="pre">table-size</span></code> или превышать его.</p>
+<p>Более крупная хеш-таблица ускоряет поиск записей в таблице отслеживания соединений.</p>
+<p>По умолчанию — 65536.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack hash-size 131072
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-modules-ftp-h323-nfs-pptp-rtsp-sip-sqlnet-tftp">
+set system conntrack modules &lt;ftp | h323 | nfs | pptp | rtsp | sip | sqlnet | tftp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-modules-ftp-h323-nfs-pptp-rtsp-sip-sqlnet-tftp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите вспомогательный модуль отслеживания соединений.</strong></p>
+<p>Некоторые протоколы открывают второе, связанное соединение для передачи данных. Соединение данных использует порт, который не фиксирован, а выбирается для каждого сеанса через управляющее соединение. Вспомогательный модуль читает управляющее соединение, чтобы узнать порт.</p>
+<p>Каждый вспомогательный модуль отслеживает управляющее соединение на следующих портах:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ftp</span></code>: FTP на TCP-порту 21.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">h323</span></code>: H.323 RAS на UDP-порту 1719 и Q.931 на TCP-порту 1720.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nfs</span></code>: RPC на TCP- и UDP-порту 111.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pptp</span></code>: PPTP на TCP-порту 1723. Только IPv4.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rtsp</span></code>: RTSP на TCP-порту 554. Только IPv4.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sip</span></code>: SIP на TCP- и UDP-портах 5060 и 5061.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sqlnet</span></code>: SQLnet (TNS) на TCP-портах 1521, 1525 и 1536.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tftp</span></code>: TFTP на UDP-порту 69.</p></li>
+</ul>
+<p>Вспомогательный модуль действует, только пока маршрутизатор уже отслеживает соединения в семействе адресов этого модуля. См. условия в начале этой страницы.</p>
+<p>По умолчанию все вспомогательные модули отключены.</p>
+<p>Повторите команду, чтобы включить несколько модулей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack modules ftp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-tcp-half-open-connections-1-2147483647">
+set system conntrack tcp half-open-connections &lt;1-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-tcp-half-open-connections-1-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальное число полуоткрытых TCP-соединений с маршрутизатором.</strong></p>
+<p>Полуоткрытое соединение достигло состояния SYN-RECEIVED и не получило окончательного подтверждения от клиента. Ограничение учитывает только соединения с самим маршрутизатором, например сеанс SSH или управления. Оно не учитывает соединения, которые маршрутизатор перенаправляет между другими хостами.</p>
+<p>По умолчанию ограничение составляет 512.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack tcp half-open-connections 1024
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-tcp-loose-enable-disable">
+set system conntrack tcp loose &lt;enable | disable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-tcp-loose-enable-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, отслеживает ли маршрутизатор соединения, установленные до запуска отслеживания:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">enable</span></code>: Отслеживает ранее установленные соединения.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable</span></code>: Не отслеживает ранее установленные соединения.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">enable</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack tcp loose disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-tcp-max-retrans-1-255">
+set system conntrack tcp max-retrans &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-tcp-max-retrans-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте число пакетов, которые отправляющая сторона TCP-соединения может повторно передать без подтверждения принимающей стороны.</strong></p>
+<p>Когда отслеживаемое TCP-соединение превышает это число, маршрутизатор применяет более короткий тайм-аут, чем обычно используется для состояния соединения.</p>
+<p>По умолчанию — 3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack tcp max-retrans 5
+</pre></div>
+</div>
+<section id="conntrack-timeouts">
+<h3>Тайм-ауты conntrack<a class="headerlink" href="#conntrack-timeouts" title="Link to this heading"></a></h3>
+<p>Пользовательские тайм-ауты можно применять к выбранному подмножеству соединений, создав нумерованное правило в <code class="docutils literal notranslate"><span class="pre">timeout</span> <span class="pre">custom</span></code>. Каждое правило определяет критерии сопоставления, такие как входящий интерфейс, протокол, адрес источника или назначения и порт, для выбора соединений, к которым оно применяется, вместе со значениями тайм-аутов. Подходящие соединения используют эти значения вместо значений по умолчанию.</p>
+<p>Каждый пакет проверяется по всем правилам. Правила не являются взаимоисключающими, поэтому избегайте пересекающихся критериев сопоставления, которые задавали бы конфликтующие тайм-ауты для одного и того же соединения.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-description-text">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для правила.</strong></p>
+<p>Текст может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv4 rule 100 description 'Long-lived SSH'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-destination-source-address-address">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; &lt;destination | source&gt; address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-destination-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес источника или назначения, префикс или диапазон адресов, по которым сопоставляется правило.</strong></p>
+<p>Допустимые значения для правила IPv4:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x&gt;</span></code>: Соответствует адресу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x/x&gt;</span></code>: Соответствует префиксу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;</span></code>: Соответствует диапазону адресов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x/x&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;</span></code>: Соответствует всему, кроме указанного адреса, префикса или диапазона.</p></li>
+</ul>
+<p>Допустимые значения для правила IPv6:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h&gt;</span></code>: Соответствует адресу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h/x&gt;</span></code>: Соответствует префиксу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h&gt;-&lt;h:h:h:h:h:h:h:h&gt;</span></code>: Соответствует диапазону адресов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;address&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;prefix&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;range&gt;</span></code>: Соответствует всему, кроме указанного адреса, префикса или диапазона.</p></li>
+</ul>
+<p>Правило может задавать как адрес источника, так и адрес назначения. Тогда оно сопоставляет соединение, только когда совпадают и источник, и назначение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv4 rule 100 source address 198.51.100.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-inbound-interface-interface">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; inbound-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-inbound-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, по которому сопоставляется правило.</strong></p>
+<p>Правило сопоставляет пакеты, которые поступают в маршрутизатор через этот интерфейс. Значение <code class="docutils literal notranslate"><span class="pre">any</span></code> сопоставляется с любым интерфейсом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv4 rule 100 inbound-interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-destination-source-port-port">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; &lt;destination | source&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-destination-source-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте порт назначения или источника, по которому сопоставляется правило.</strong></p>
+<p>Допустимые значения:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;port</span> <span class="pre">name&gt;</span></code>: Соответствует именованному порту из <code class="docutils literal notranslate"><span class="pre">/etc/services</span></code>, например <code class="docutils literal notranslate"><span class="pre">http</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;1-65535&gt;</span></code>: Соответствует номеру порта.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;start&gt;-&lt;end&gt;</span></code>: Соответствует диапазону портов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;a,b,c&gt;</span></code>: Соответствует списку портов и диапазонов, разделённых запятыми.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;list&gt;</span></code>: Соответствует всем портам, кроме указанных в заданном списке, например <code class="docutils literal notranslate"><span class="pre">!22,telnet,http,123,1001-1005</span></code>.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv4 rule 100 destination port 22
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-protocol-tcp-close-close-wait-established-fin-wait-last-ack-syn-recv-syn-sent-time-wait-1-21474836">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; protocol tcp &lt;close | close-wait | established | fin-wait | last-ack | syn-recv | syn-sent | time-wait&gt; &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-protocol-tcp-close-close-wait-established-fin-wait-last-ack-syn-recv-syn-sent-time-wait-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте тайм-аут в секундах, который маршрутизатор применяет к соответствующему TCP-соединению, пока оно находится в заданном состоянии.</strong></p>
+<p>Каждое правило должно задавать тайм-ауты ровно для одного протокола — <code class="docutils literal notranslate"><span class="pre">tcp</span></code> или <code class="docutils literal notranslate"><span class="pre">udp</span></code>. В противном случае фиксация завершается ошибкой.</p>
+<p>Повторите команду с другим состоянием, чтобы задать несколько тайм-аутов в одном правиле.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv4 rule 100 protocol tcp established 3600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-protocol-udp-replied-unreplied-1-21474836">
+set system conntrack timeout custom &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; protocol udp &lt;replied | unreplied&gt; &lt;1-21474836&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-timeout-custom-ipv4-ipv6-rule-1-999999-protocol-udp-replied-unreplied-1-21474836" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте тайм-аут в секундах, который маршрутизатор применяет к соответствующему UDP-соединению в заданном состоянии.</strong></p>
+<p>Каждое правило должно задавать тайм-ауты ровно для одного протокола — <code class="docutils literal notranslate"><span class="pre">tcp</span></code> или <code class="docutils literal notranslate"><span class="pre">udp</span></code>. В противном случае фиксация завершается ошибкой.</p>
+<p>Повторите команду с другим состоянием, чтобы задать несколько тайм-аутов в одном правиле.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack timeout custom ipv6 rule 200 protocol udp replied 30
+</pre></div>
+</div>
+</section>
+<section id="conntrack-ignore-rules">
+<h3>Правила игнорирования conntrack<a class="headerlink" href="#conntrack-ignore-rules" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Начиная с <code class="docutils literal notranslate"><span class="pre">vyos-1.5-rolling-202406120020</span></code>, правила игнорирования можно задавать в <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">firewall</span> <span class="pre">&lt;ipv4</span> <span class="pre">|</span> <span class="pre">ipv6&gt;</span> <span class="pre">prerouting</span> <span class="pre">raw</span></code>. Ожидается, что правила игнорирования conntrack будут удалены в будущем выпуске.</p>
+</div>
+<p>Выбранное подмножество пакетов можно исключить из отслеживания соединений, создав нумерованное правило в <code class="docutils literal notranslate"><span class="pre">ignore</span></code>. Каждое правило определяет критерии сопоставления, такие как входящий интерфейс, протокол, адрес источника или назначения, порт и флаги TCP, для выбора пакетов, к которым оно применяется. Маршрутизатор не создаёт запись отслеживания для пакета, соответствующего правилу.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-description-text">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; description &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-description-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настраивает описание для правила.</strong></p>
+<p>Текст может содержать до 255 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 description 'Do not track BGP'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-destination-source-address-address">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; &lt;destination | source&gt; address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-destination-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте адрес источника или назначения, префикс или диапазон адресов, по которым сопоставляется правило.</strong></p>
+<p>Допустимые значения для правила IPv4:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x&gt;</span></code>: Соответствует адресу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x/x&gt;</span></code>: Соответствует префиксу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;</span></code>: Соответствует диапазону адресов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x/x&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;x.x.x.x&gt;-&lt;x.x.x.x&gt;</span></code>: Соответствует всему, кроме указанного адреса, префикса или диапазона.</p></li>
+</ul>
+<p>Допустимые значения для правила IPv6:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h&gt;</span></code>: Соответствует адресу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h/x&gt;</span></code>: Соответствует префиксу.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;h:h:h:h:h:h:h:h&gt;-&lt;h:h:h:h:h:h:h:h&gt;</span></code>: Соответствует диапазону адресов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;address&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;prefix&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">!&lt;range&gt;</span></code>: Соответствует всему, кроме указанного адреса, префикса или диапазона.</p></li>
+</ul>
+<p>Правило может задавать как адрес источника, так и адрес назначения. Тогда оно сопоставляет пакет, только когда совпадают и источник, и назначение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 destination address 192.0.2.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-destination-source-port-port">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; &lt;destination | source&gt; port &lt;port&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-destination-source-port-port" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте порт назначения или источника, по которому сопоставляется правило.</strong> Правило, которое сопоставляет порт, также должно задавать <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">tcp</span></code> или <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">udp</span></code>. В противном случае фиксация завершается ошибкой.</p>
+<p>Допустимые значения:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;port</span> <span class="pre">name&gt;</span></code>: Соответствует именованному порту, например <code class="docutils literal notranslate"><span class="pre">http</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;1-65535&gt;</span></code>: Соответствует номеру порта.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;start&gt;-&lt;end&gt;</span></code>: Соответствует диапазону портов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;a,b,c&gt;</span></code>: Соответствует списку портов и диапазонов, разделённых запятыми.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;list&gt;</span></code>: Соответствует всем портам, кроме указанных в заданном списке, например <code class="docutils literal notranslate"><span class="pre">!22,telnet,http,123,1001-1005</span></code>.</p></li>
+</ul>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 destination port 179
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-inbound-interface-interface">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; inbound-interface &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-inbound-interface-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте интерфейс, по которому сопоставляется правило.</strong></p>
+<p>Правило применяется к пакетам, которые поступают в маршрутизатор через этот интерфейс. Значение <code class="docutils literal notranslate"><span class="pre">any</span></code> сопоставляется с любым интерфейсом.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 inbound-interface eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-protocol-protocol">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; protocol &lt;protocol&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-protocol-protocol" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте протокол, по которому сопоставляется правило.</strong></p>
+<p>Протокол можно указать как:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>: Имя протокола, например <code class="docutils literal notranslate"><span class="pre">tcp</span></code> или <code class="docutils literal notranslate"><span class="pre">udp</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;0-255&gt;</span></code>: Номер протокола.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: Все протоколы.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tcp_udp</span></code>: TCP и UDP.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">!&lt;name&gt;</span></code>: Все протоколы, кроме указанного.</p></li>
+</ul>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 protocol tcp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-tcp-flags-not-ack-cwr-ecn-fin-psh-rst-syn-urg">
+set system conntrack ignore &lt;ipv4 | ipv6&gt; rule &lt;1-999999&gt; tcp flags [not] &lt;ack | cwr | ecn | fin | psh | rst | syn | urg&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-ignore-ipv4-ipv6-rule-1-999999-tcp-flags-not-ack-cwr-ecn-fin-psh-rst-syn-urg" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте флаг TCP, по которому сопоставляется правило.</strong></p>
+<p>Необязательное ключевое слово <code class="docutils literal notranslate"><span class="pre">not</span></code> инвертирует сопоставление, поэтому правило сопоставляется, только когда указанный флаг отсутствует. Пакет соответствует правилу, только когда установлены все флаги, перечисленные без <code class="docutils literal notranslate"><span class="pre">not</span></code>, и отсутствуют все флаги, перечисленные с <code class="docutils literal notranslate"><span class="pre">not</span></code>.</p>
+<p>Правило также должно задавать <code class="docutils literal notranslate"><span class="pre">protocol</span> <span class="pre">tcp</span></code> и не может перечислять один и тот же флаг как с <code class="docutils literal notranslate"><span class="pre">not</span></code>, так и без него. В противном случае фиксация завершается ошибкой.</p>
+<p>Повторите команду, чтобы сопоставлять дополнительные флаги.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack ignore ipv4 rule 10 tcp flags syn
+</pre></div>
+</div>
+</section>
+<section id="conntrack-log">
+<h3>Журнал conntrack<a class="headerlink" href="#conntrack-log" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-log-event-destroy-new-update">
+set system conntrack log event &lt;destroy | new | update&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-log-event-destroy-new-update" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Журналируйте события отслеживания соединений заданного типа:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">new</span></code>: Журналирует создание записи.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">update</span></code>: Журналирует изменения записи.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">destroy</span></code>: Журналирует удаление записи.</p></li>
+</ul>
+<p>Повторите команду, чтобы журналировать несколько типов событий.</p>
+<p>По умолчанию маршрутизатор журналирует события настроенного типа для каждого протокола. Чтобы журналировать только некоторые протоколы, добавьте протокол к типу события.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack log event new
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-log-event-destroy-new-update-icmp-other-tcp-udp">
+set system conntrack log event &lt;destroy | new | update&gt; &lt;icmp | other | tcp | udp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-log-event-destroy-new-update-icmp-other-tcp-udp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте журналирование типа события указанным протоколом.</strong></p>
+<p>Значение <code class="docutils literal notranslate"><span class="pre">other</span></code> охватывает все протоколы, кроме TCP, UDP и ICMP. ICMPv6 включается в <code class="docutils literal notranslate"><span class="pre">other</span></code>.</p>
+<p>Повторите команду, чтобы журналировать дополнительные протоколы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack log event destroy tcp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-log-timestamp">
+set system conntrack log timestamp</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-log-timestamp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Записывайте время начала и окончания каждого отслеживаемого соединения.</strong></p>
+<p>Строка журнала для уничтоженного соединения тогда сообщает, когда соединение началось, когда оно прекратилось и сколько оно длилось.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack log timestamp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-log-queue-size-100-2147483647">
+set system conntrack log queue-size &lt;100-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-log-queue-size-100-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, сколько событий отслеживания соединений маршрутизатор хранит в памяти до записи в журнал.</strong></p>
+<p>Увеличьте значение, если события теряются при высокой нагрузке.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack log queue-size 65536
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-system-conntrack-log-log-level-info-debug">
+set system conntrack log log-level &lt;info | debug&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-system-conntrack-log-log-level-info-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, сколько подробностей маршрутизатор записывает для каждого события отслеживания соединений.</strong></p>
+<p>При <code class="docutils literal notranslate"><span class="pre">info</span></code> каждая строка журнала сообщает о самом событии. При <code class="docutils literal notranslate"><span class="pre">debug</span></code> строка также содержит необработанные данные события и имеет префикс с временем и уровнем.</p>
+<p>По умолчанию уровень — <code class="docutils literal notranslate"><span class="pre">info</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set system conntrack log log-level debug
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="acceleration.html" class="btn btn-neutral float-left" title="Ускорение" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="console.html" class="btn btn-neutral float-right" title="Последовательная консоль" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

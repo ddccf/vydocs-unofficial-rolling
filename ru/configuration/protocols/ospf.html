@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSPF &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/protocols/ospf.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="PIM" href="pim.html" />
+    <link rel="prev" title="OpenFabric" href="openfabric.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Протоколы</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arp.html">ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="babel.html">Babel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bfd.html">BFD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bgp.html">BGP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="failover.html">Отказоустойчивость</a></li>
+<li class="toctree-l3"><a class="reference internal" href="igmp-proxy.html">Прокси IGMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="isis.html">IS-IS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpls.html">MPLS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="multicast.html">Многоадресная передача</a></li>
+<li class="toctree-l3"><a class="reference internal" href="segment-routing.html">Сегментная маршрутизация</a></li>
+<li class="toctree-l3"><a class="reference internal" href="traffic-engineering.html">Traffic Engineering</a></li>
+<li class="toctree-l3"><a class="reference internal" href="openfabric.html">OpenFabric</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">OSPF</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ospfv2-ipv4">OSPFv2 (IPv4)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ospfv3-ipv6">OSPFv3 (IPv6)</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="pim.html">PIM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pim6.html">PIMv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rip.html">RIP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rpki.html">RPKI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="static.html">Статические маршруты</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Протоколы</a></li>
+      <li class="breadcrumb-item active">OSPF</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/protocols/ospf.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ospf">
+<span id="routing-ospf"></span><h1>OSPF<a class="headerlink" href="#ospf" title="Link to this heading"></a></h1>
+<p><abbr title="Open Shortest Path First">OSPF</abbr> — протокол маршрутизации для сетей Internet Protocol (IP). Он использует алгоритм маршрутизации с отслеживанием состояния каналов (LSR) и относится к группе протоколов внутреннего шлюза (IGP), работая в пределах одной автономной системы (AS). Он определён как OSPF версии 2 в <span class="target" id="index-26"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2328.html"><strong>RFC 2328</strong></a> (1998) для IPv4. Обновления для IPv6 определены как OSPF версии 3 в <span class="target" id="index-27"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc5340.html"><strong>RFC 5340</strong></a> (2008). OSPF поддерживает модель адресации <abbr title="Classless Inter-Domain Routing">CIDR</abbr>.</p>
+<p>OSPF — широко используемый IGP в крупных корпоративных сетях.</p>
+<section id="ospfv2-ipv4">
+<h2>OSPFv2 (IPv4)<a class="headerlink" href="#ospfv2-ipv4" title="Link to this heading"></a></h2>
+<section id="configuration">
+<h3>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h3>
+<section id="general">
+<h4>Общие<a class="headerlink" href="#general" title="Link to this heading"></a></h4>
+<p>В VyOS нет специальной команды для запуска процесса OSPF. Процесс OSPF запускается при настройке первого интерфейса с включённым OSPF.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-network-a-b-c-d-m">
+set protocols ospf area &lt;number&gt; network &lt;A.B.C.D/M&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-network-a-b-c-d-m" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт интерфейс(ы) с включённым OSPF. Если интерфейс имеет адрес из заданного диапазона, команда включает OSPF на этом интерфейсе, чтобы маршрутизатор мог предоставлять информацию о сети другим маршрутизаторам OSPF через этот интерфейс.</p>
+<p>Эта команда также используется для включения процесса OSPF. Номер области можно указать в десятичной нотации в диапазоне от 0 до 4294967295. Или его можно указать в точечной десятичной нотации, аналогично IP-адресу.</p>
+<p>Длина префикса в интерфейсе должна быть равна или больше (то есть сеть меньше), чем длина префикса в операторе network. Например, приведённый выше оператор не включает OSPF на интерфейсе с адресом 192.168.1.1/23, но включает на интерфейсе с адресом 192.168.1.129/25.</p>
+<p>В некоторых случаях удобнее включать OSPF для каждого интерфейса или подсети отдельно с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">protocols</span> <span class="pre">ospf</span> <span class="pre">interface</span> <span class="pre">&lt;interface&gt;</span> <span class="pre">area</span> <span class="pre">&lt;x.x.x.x</span> <span class="pre">|</span> <span class="pre">x&gt;</span></code></p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-auto-cost-reference-bandwidth-number">
+set protocols ospf auto-cost reference-bandwidth &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-auto-cost-reference-bandwidth-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт эталонную пропускную способность для расчёта стоимости, где пропускная способность может быть в диапазоне от 1 до 4294967, указанная в Мбит/с. По умолчанию — 100 Мбит/с (то есть канал с пропускной способностью 100 Мбит/с или выше будет иметь стоимость 1. Стоимость каналов с меньшей пропускной способностью масштабируется относительно этой стоимости).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-parameters-router-id-rid">
+set protocols ospf parameters router-id &lt;rid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-parameters-router-id-rid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт router-ID процесса OSPF. Router-ID может быть IP-адресом маршрутизатора, но не обязательно — это может быть любое произвольное 32-битное число. Однако он ДОЛЖЕН быть уникальным в пределах всего домена OSPF для участника OSPF — плохие вещи произойдут, если несколько участников OSPF настроены с одинаковым router-ID!</p>
+</div>
+</div>
+</section>
+<section id="optional">
+<h4>Необязательно<a class="headerlink" href="#optional" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-compatible-rfc1583">
+set protocols ospf compatible rfc1583</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-compatible-rfc1583" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><span class="target" id="index-28"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2328.html"><strong>RFC 2328</strong></a>, преемник <span class="target" id="index-29"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1583.html"><strong>RFC 1583</strong></a>, предлагает согласно разделу G.2 (изменения) в разделе 16.4.1 изменение алгоритма предпочтения путей, которое предотвращает возможные петли маршрутизации, возможные в старой версии OSPFv2. Более конкретно, он требует, чтобы межобластные пути и внутриобластной магистральный путь теперь имели равное предпочтение, но оба по-прежнему предпочитались внешним путям.</p>
+<p>Обычно эту команду устанавливать НЕ следует.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-compatible-rfc7474">
+set protocols ospf compatible rfc7474</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-compatible-rfc7474" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включает строгую проверку порядковых номеров <span class="target" id="index-30"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc7474.html"><strong>RFC 7474</strong></a> для криптографической аутентификации OSPFv2 (MD5 и HMAC-SHA). Тогда полученные пакеты должны иметь строго возрастающий порядковый номер.</p>
+<p>Если этот параметр не задан, пакеты с равными порядковыми номерами также принимаются. Это необходимо для взаимодействия с реализациями, которые могут повторно использовать порядковые номера, например Cisco NX-OS.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-default-information-originate-always-metric-number-metric-type-1-2-route-map-name">
+set protocols ospf default-information originate [always] [metric &lt;number&gt;] [metric-type &lt;1|2&gt;] [route-map &lt;name&gt;]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-default-information-originate-always-metric-number-metric-type-1-2-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Порождает LSA AS-External (тип 5), описывающую маршрут по умолчанию, во все области, способные к внешней маршрутизации, с указанной метрикой и типом метрики. Если указано ключевое слово <code class="docutils literal notranslate"><span class="pre">always</span></code>, маршрут по умолчанию анонсируется всегда, даже если в таблице маршрутизации нет маршрута по умолчанию. Аргумент <code class="docutils literal notranslate"><span class="pre">route-map</span></code> указывает анонсировать маршрут по умолчанию, если карта маршрутов выполнена.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-distance-global-distance">
+set protocols ospf distance global &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-distance-global-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда глобально изменяет значение дистанции OSPF. Диапазон дистанции — от 1 до 255.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-distance-ospf-external-inter-area-intra-area-distance">
+set protocols ospf distance ospf &lt;external|inter-area|intra-area&gt; &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-distance-ospf-external-inter-area-intra-area-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда изменяет значение дистанции OSPF. Аргументы — это значения дистанции для внешних маршрутов, межобластных маршрутов и внутриобластных маршрутов соответственно. Диапазон дистанции — от 1 до 255.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Маршруты с дистанцией 255 фактически отключены и не устанавливаются в ядро.</p>
+</div>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-log-adjacency-changes-detail">
+set protocols ospf log-adjacency-changes [detail]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-log-adjacency-changes-detail" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда позволяет журналировать изменения смежности. С необязательным аргументом <code class="docutils literal notranslate"><span class="pre">detail</span></code> показываются все изменения состояния смежности. Без <code class="docutils literal notranslate"><span class="pre">detail</span></code> показываются только изменения до состояния full или регрессии.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-max-metric-router-lsa-administrative-on-shutdown-seconds-on-startup-seconds">
+set protocols ospf max-metric router-lsa &lt;administrative|on-shutdown &lt;seconds&gt;|on-startup &lt;seconds&gt;&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-max-metric-router-lsa-administrative-on-shutdown-seconds-on-startup-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Это включает поддержку <span class="target" id="index-31"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3137.html"><strong>RFC 3137</strong></a>, при которой процесс OSPF описывает свои транзитные каналы в своей router-LSA как имеющие бесконечную дистанцию, чтобы другие маршрутизаторы избегали вычисления транзитных путей через этот маршрутизатор, но при этом могли достигать сетей через него.</p>
+<p>Эта поддержка может быть включена административно (и бессрочно) командой <code class="docutils literal notranslate"><span class="pre">administrative</span></code>. Она также может быть включена условно. Условное включение router-LSA с максимальной метрикой может выполняться на период в секундах после запуска командой <code class="docutils literal notranslate"><span class="pre">on-startup</span> <span class="pre">&lt;seconds&gt;</span></code> и/или на период в секундах перед завершением работы командой <code class="docutils literal notranslate"><span class="pre">on-shutdown</span> <span class="pre">&lt;seconds&gt;</span></code>. Диапазон времени — от 5 до 86400.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-parameters-abr-type-cisco-ibm-shortcut-standard">
+set protocols ospf parameters abr-type &lt;cisco|ibm|shortcut|standard&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-parameters-abr-type-cisco-ibm-shortcut-standard" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда выбирает модель ABR. Маршрутизатор OSPF поддерживает четыре модели ABR:</p>
+<p><strong>cisco</strong> — маршрутизатор считается ABR, если у него есть несколько настроенных каналов к сетям в разных областях, одна из которых является магистральной. Кроме того, канал к магистральной области должен быть активным (работающим). <strong>ibm</strong> — идентично модели «cisco», но в этом случае канал магистральной области может быть неактивным. <strong>standard</strong> — маршрутизатор имеет несколько активных каналов к разным областям. <strong>shortcut</strong> — идентично «standard», но в этой модели маршрутизатору разрешено использовать топологию подключённых областей без участия магистральной области для межобластных соединений.</p>
+<p>Подробную информацию о различиях моделей «cisco» и «ibm» можно найти в <span class="target" id="index-32"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3509.html"><strong>RFC 3509</strong></a>. Модель «shortcut» позволяет ABR создавать маршруты между областями на основе топологии областей, подключённых к этому маршрутизатору, но без использования магистральной области, если немагистральный маршрут окажется дешевле. Дополнительную информацию о модели «shortcut» см. в ospf-shortcut-abr-02.txt</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-passive-disable">
+set protocols ospf interface &lt;interface&gt; passive [disable]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-passive-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт интерфейс как пассивный. Пассивный интерфейс анонсирует свой адрес, но не запускает протокол OSPF (смежности не образуются и пакеты hello не генерируются).</p>
+<p>Необязательный параметр disable позволяет исключить интерфейс из пассивного состояния. Эта команда используется, если была настроена команда <code class="docutils literal notranslate"><span class="pre">passive-interface</span> <span class="pre">default</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-passive-interface-default">
+set protocols ospf passive-interface default</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-passive-interface-default" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда делает все интерфейсы пассивными по умолчанию. Поскольку эта команда меняет логику конфигурации на пассивность по умолчанию, интерфейсы, на которых ожидаются соседние смежности, необходимо настроить командой <code class="docutils literal notranslate"><span class="pre">passive-interface-exclude</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-maximum-paths-1-64">
+set protocols ospf maximum-paths &lt;1-64&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-maximum-paths-1-64" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Используйте эту команду для управления максимальным числом равных по стоимости путей к конкретному адресату. Верхний предел может отличаться, если вы измените значение MULTIPATH_NUM при компиляции. По умолчанию — MULTIPATH_NUM (64).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-refresh-timers-seconds">
+set protocols ospf refresh timers &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-refresh-timers-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Маршрутизатор автоматически обновляет информацию о состоянии каналов со своими соседями. Обновляется только устаревшая информация, возраст которой превысил определённый порог. Этот параметр изменяет пороговое значение, которое по умолчанию равно 1800 секундам (полчаса). Значение применяется ко всему маршрутизатору OSPF. Диапазон таймера — от 10 до 1800.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-timers-throttle-spf-delay-initial-holdtime-max-holdtime-seconds">
+set protocols ospf timers throttle spf &lt;delay|initial-holdtime|max-holdtime&gt; &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-timers-throttle-spf-delay-initial-holdtime-max-holdtime-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт начальную задержку, начальное время удержания и максимальное время удержания между моментом вычисления SPF и событием, вызвавшим вычисление. Времена указываются в миллисекундах и должны быть в диапазоне от 0 до 600000 миллисекунд. <code class="docutils literal notranslate"><span class="pre">delay</span></code> задаёт начальную задержку расписания SPF в миллисекундах. Значение по умолчанию — 200 мс. <code class="docutils literal notranslate"><span class="pre">initial-holdtime</span></code> задаёт минимальное время удержания между двумя последовательными вычислениями SPF. Значение по умолчанию — 1000 мс. <code class="docutils literal notranslate"><span class="pre">max-holdtime</span></code> задаёт максимальное время ожидания между двумя последовательными вычислениями SPF. Значение по умолчанию — 10000 мс.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-ldp-sync">
+set protocols ospf ldp-sync</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-ldp-sync" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда глобально включает синхронизацию IGP-LDP для OSPF. Для этого требуется, чтобы LDP работал. Это описано в <span class="target" id="index-33"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc5443.html"><strong>RFC 5443</strong></a>. По умолчанию все интерфейсы, работающие в OSPF, включаются для синхронизации. Интерфейсы loopback исключены.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-ldp-sync-holddown-seconds">
+set protocols ospf ldp-sync holddown &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-ldp-sync-holddown-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда глобально изменяет значение удержания для синхронизации IGP-LDP во время событий сходимости или флапа интерфейса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-capability-opaque">
+set protocols ospf capability opaque</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-capability-opaque" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>ospfd поддерживает Opaque LSA <span class="target" id="index-34"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2370.html"><strong>RFC 2370</strong></a> как частичную поддержку LSA для MPLS Traffic Engineering. Возможность opaque-lsa должна быть включена в конфигурации.</p>
+<p>Альтернативной командой может быть «mpls-te on» (Traffic Engineering)</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>FRR предлагает только частичную поддержку некоторых расширений протокола маршрутизации, используемых с MPLS-TE; он не поддерживает полное решение RSVP-TE.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="area-configuration">
+<h4>Конфигурация области<a class="headerlink" href="#area-configuration" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-stub">
+set protocols ospf area &lt;number&gt; area-type stub</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-stub" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт область как заглушённую область (Stub Area). То есть область, в которой ни один маршрутизатор не порождает маршруты, внешние по отношению к OSPF, и, следовательно, область, в которой все внешние маршруты проходят через ABR. Поэтому ABR для такой области не должны передавать в область LSA AS-External (тип 5) или LSA ASBR-Summary (тип 4). Им нужно передавать в такую область только LSA Network-Summary (тип 3) вместе с суммарным маршрутом по умолчанию.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-stub-no-summary">
+set protocols ospf area &lt;number&gt; area-type stub no-summary</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-stub-no-summary" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт область как полностью заглушённую область (Totally Stub Area). В дополнение к ограничениям заглушённой области этот тип области не позволяет ABR внедрять LSA Network-Summary (тип 3) в указанную заглушённую область. Разрешён только суммарный маршрут по умолчанию.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-stub-default-cost-number">
+set protocols ospf area &lt;number&gt; area-type stub default-cost &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-stub-default-cost-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт стоимость LSA суммарного маршрута по умолчанию, анонсируемых в заглушённые области. Диапазон стоимости — от 0 до 16777215.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-nssa">
+set protocols ospf area &lt;number&gt; area-type nssa</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-nssa" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт область как не совсем заглушённую область (Not So Stubby Area). Внешняя маршрутная информация импортируется в NSSA в виде LSA типа 7. LSA типа 7 аналогичны LSA AS-external типа 5, за исключением того, что они могут распространяться только в NSSA. Для дальнейшего распространения внешней информации NSSA LSA типа 7 должна быть транслирована в LSA AS-external типа 5 ABR NSSA.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-nssa-no-summary">
+set protocols ospf area &lt;number&gt; area-type nssa no-summary</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-nssa-no-summary" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт область как полностью заглушённую область NSSA. ABR для такой области не должны передавать в область LSA Network-Summary (тип 3) (кроме суммарного маршрута по умолчанию), LSA ASBR-Summary (тип 4) и LSA AS-External (тип 5). Но LSA типа 7, преобразуемые в тип 5 на ABR NSSA, разрешены.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-nssa-default-cost-number">
+set protocols ospf area &lt;number&gt; area-type nssa default-cost &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-nssa-default-cost-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт стоимость по умолчанию LSA, анонсируемых в области NSSA. Диапазон стоимости — от 0 до 16777215.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-area-type-nssa-translate-always-candidate-never">
+set protocols ospf area &lt;number&gt; area-type nssa translate &lt;always|candidate|never&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-area-type-nssa-translate-always-candidate-never" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Указывает, будет ли этот пограничный маршрутизатор NSSA безусловно транслировать LSA типа 7 в LSA типа 5. Когда роль — Always, LSA типа 7 транслируются в LSA типа 5 независимо от состояния транслятора других пограничных маршрутизаторов NSSA. Когда роль — Candidate, этот маршрутизатор участвует в выборах транслятора для определения, будет ли он выполнять обязанности трансляции. Когда роль — Never, этот маршрутизатор никогда не будет транслировать LSA типа 7 в LSA типа 5.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-authentication-plaintext-password">
+set protocols ospf area &lt;number&gt; authentication plaintext-password</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-authentication-plaintext-password" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда указывает, что для данной области должна использоваться простая парольная аутентификация. Пароль также должен быть настроен для каждого интерфейса отдельно.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-authentication-md5">
+set protocols ospf area &lt;number&gt; authentication md5</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-authentication-md5" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда указывает, что пакеты OSPF должны аутентифицироваться с помощью MD5 HMAC в данной области. Ключевой материал также должен быть настроен для каждого интерфейса отдельно.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-cost-number">
+set protocols ospf area &lt;number&gt; range &lt;A.B.C.D/M&gt; [cost &lt;number&gt;]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-cost-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда суммирует внутриобластные пути из указанной области в одну summary-LSA (тип 3), анонсируемую другим областям. Эту команду можно использовать только в ABR, и суммировать можно ТОЛЬКО router-LSA (тип 1) и network-LSA (тип 2) (то есть LSA с областью действия area). LSA AS-external (тип 5) суммировать нельзя — их область действия — AS. Необязательный аргумент <code class="docutils literal notranslate"><span class="pre">cost</span></code> задаёт агрегированную метрику канала. Диапазон метрики — от 0 до 16777215.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-not-advertise">
+set protocols ospf area &lt;number&gt; range &lt;A.B.C.D/M&gt; not-advertise</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-not-advertise" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда вместо суммирования внутриобластных путей фильтрует их — то есть внутриобластные пути из этого диапазона не анонсируются в другие области. Эта команда имеет смысл только в ABR.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-export-list-acl-number">
+set protocols ospf area &lt;number&gt; export-list &lt;acl_number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-export-list-acl-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Фильтрует summary-LSA типа 3, анонсируемые другим областям и порождённые внутриобластными путями из указанной области. Эта команда имеет смысл только в ABR.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-import-list-acl-number">
+set protocols ospf area &lt;number&gt; import-list &lt;acl_number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-import-list-acl-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>То же, что export-list, но применяется к путям, анонсируемым в указанную область как summary-LSA типа 3. Эта команда имеет смысл только в ABR.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-substitute-e-f-g-h-m">
+set protocols ospf area &lt;number&gt; range &lt;A.B.C.D/M&gt; substitute &lt;E.F.G.H/M&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-range-a-b-c-d-m-substitute-e-f-g-h-m" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Одна summary-LSA типа 3 с маршрутной информацией &lt;E.F.G.H/M&gt; анонсируется в магистральную область, если указанная область содержит хотя бы одну внутриобластную сеть (то есть описанную router-LSA или network-LSA) из диапазона &lt;A.B.C.D/M&gt;. Эта команда имеет смысл только в ABR.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-shortcut-default-disable-enable">
+set protocols ospf area &lt;number&gt; shortcut &lt;default|disable|enable&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-shortcut-default-disable-enable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Этот параметр позволяет «сокращать» маршруты (немагистральные) для межобластных маршрутов. Доступны три режима сокращения маршрутов:</p>
+<p><strong>default</strong> — эта область будет использоваться для сокращения только в том случае, если у ABR нет канала к магистральной области или этот канал был потерян. <strong>enable</strong> — область будет использоваться для сокращения каждый раз, когда маршрут, проходящий через неё, дешевле. <strong>disable</strong> — эта область никогда не используется ABR для сокращения маршрутов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-area-number-virtual-link-a-b-c-d">
+set protocols ospf area &lt;number&gt; virtual-link &lt;A.B.C.D&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-area-number-virtual-link-a-b-c-d" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Обеспечивает связность магистральной области путём установления виртуального канала.</p>
+<p>В целом протокол OSPF требует, чтобы магистральная область (область 0) была связной и полностью соединённой. То есть любой маршрутизатор магистральной области должен иметь маршрут к любому другому маршрутизатору магистральной области. Кроме того, каждый ABR должен иметь канал к магистральной области. Однако не всегда возможно иметь физический канал к магистральной области. В этом случае между двумя ABR (один из которых имеет канал к магистральной области) в области (не заглушённой области) организуется виртуальный канал.</p>
+<p>&lt;number&gt; — идентификатор области, через которую проходит виртуальный канал. &lt;A.B.C.D&gt; — router-id ABR, с которым устанавливается виртуальный канал. Виртуальный канал должен быть настроен на обоих маршрутизаторах.</p>
+<p>Формально виртуальный канал выглядит как сеть point-to-point, соединяющая два ABR из одной области, один из которых физически подключён к магистральной области. Эта псевдосеть считается принадлежащей магистральной области.</p>
+</div>
+</div>
+</section>
+<section id="interface-configuration">
+<h4>Конфигурация интерфейса<a class="headerlink" href="#interface-configuration" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-area-x-x-x-x-x">
+set protocols ospf interface &lt;interface&gt; area &lt;x.x.x.x | x&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-area-x-x-x-x-x" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включить OSPF на интерфейсе и задать связанную зону.</p>
+<p>Если у вас много интерфейсов и/или много подсетей, то включение    OSPF этой командой может дать небольшое повышение производительности.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-authentication-plaintext-password-text">
+set protocols ospf interface &lt;interface&gt; authentication plaintext-password &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-authentication-plaintext-password-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт ключ аутентификации OSPF как простой пароль. После установки все пакеты OSPF аутентифицируются. Длина ключа — до 8 символов.</p>
+<p>Аутентификация простым текстовым паролем небезопасна и устарела в пользу аутентификации MD5 HMAC.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-authentication-md5-key-id-id-md5-key-text">
+set protocols ospf interface &lt;interface&gt; authentication md5 key-id &lt;id&gt; md5-key &lt;text&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-authentication-md5-key-id-id-md5-key-text" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда указывает, что на этом интерфейсе должна использоваться аутентификация MD5 HMAC. Она задаёт ключ аутентификации OSPF как криптографический пароль. key-id идентифицирует секретный ключ, используемый для создания дайджеста сообщения. Этот ID является частью протокола и должен быть одинаковым на всех маршрутизаторах канала. Ключ может иметь длину до 16 символов (более длинные строки будут усечены) и связан с заданным key-id.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-bandwidth-number">
+set protocols ospf interface &lt;interface&gt; bandwidth &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-bandwidth-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт пропускную способность интерфейса для расчёта стоимости, где пропускная способность может находиться в диапазоне от 1 до 100000 и указывается в Мбит/с.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-cost-number">
+set protocols ospf interface &lt;interface&gt; cost &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-cost-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт стоимость канала для указанного интерфейса. Значение стоимости записывается в поле метрики router-LSA и используется для расчёта SPF. Диапазон стоимости — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-dead-interval-number">
+set protocols ospf interface &lt;interface&gt; dead-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-dead-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт число секунд для значения таймера Dead Interval маршрутизатора, используемого для Wait Timer и Inactivity Timer. Это значение должно быть одинаковым для всех маршрутизаторов, подключённых к общей сети. Значение по умолчанию — 40 секунд. Диапазон — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-hello-multiplier-number">
+set protocols ospf interface &lt;interface&gt; hello-multiplier &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-hello-multiplier-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>hello-multiplier задаёт, сколько Hello отправлять в секунду — от 1 (каждую секунду) до 10 (каждые 100 мс). Таким образом, можно добиться времени сходимости OSPF в 1 с. Если указана эта форма, то hello-interval, анонсируемый в пакетах Hello, устанавливается в 0, а hello-interval во входящих пакетах Hello не проверяется, поэтому hello-multiplier НЕ обязательно должен быть одинаковым на нескольких маршрутизаторах общего канала.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-hello-interval-number">
+set protocols ospf interface &lt;interface&gt; hello-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-hello-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт число секунд для значения таймера Hello Interval. При установке этого значения пакет Hello будет отправляться на указанном интерфейсе с интервалом, равным значению таймера, в секундах. Это значение должно быть одинаковым для всех маршрутизаторов, подключённых к общей сети. Значение по умолчанию — 10 секунд. Диапазон — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-bfd">
+set protocols ospf interface &lt;interface&gt; bfd</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-bfd" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда включает <abbr title="Bidirectional Forwarding Detection">BFD</abbr> на этом канальном интерфейсе OSPF.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-mtu-ignore">
+set protocols ospf interface &lt;interface&gt; mtu-ignore</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-mtu-ignore" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда отключает проверку значения MTU в пакетах DBD OSPF. Таким образом, использование этой команды позволяет смежности OSPF достичь состояния FULL, даже если между двумя маршрутизаторами OSPF есть несоответствие MTU интерфейсов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-network-type">
+set protocols ospf interface &lt;interface&gt; network &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-network-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда позволяет указать тип распределения для сети, подключённой к этому интерфейсу:</p>
+<p><strong>broadcast</strong> – распространение широковещательных IP-адресов. <strong>non-broadcast</strong> – распространение адресов в топологии сетей NBMA. <strong>point-to-multipoint</strong> – распространение адресов в сетях point-to-multipoint. <strong>point-to-point</strong> – распространение адресов в сетях point-to-point.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-priority-number">
+set protocols ospf interface &lt;interface&gt; priority &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-priority-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт целочисленное значение приоритета маршрутизатора. Маршрутизатор с наибольшим приоритетом будет иметь больше шансов стать Designated Router. Установка значения 0 делает маршрутизатор неспособным стать Designated Router. Значение по умолчанию — 1. Диапазон — от 0 до 255.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-retransmit-interval-number">
+set protocols ospf interface &lt;interface&gt; retransmit-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-retransmit-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт число секунд для значения таймера RxmtInterval. Это значение используется при повторной передаче пакетов Database Description и Link State Request, если подтверждение не было получено. Значение по умолчанию — 5 секунд. Диапазон — от 3 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-transmit-delay-number">
+set protocols ospf interface &lt;interface&gt; transmit-delay &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-transmit-delay-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт число секунд для значения InfTransDelay. Она позволяет установить и настроить для каждого интерфейса интервал задержки перед началом процесса синхронизации базы данных маршрутизатора со всеми соседями. Значение по умолчанию — 1 секунда. Диапазон — от 3 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-ldp-sync-disable">
+set protocols ospf interface &lt;interface&gt; ldp-sync disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-ldp-sync-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда отключает синхронизацию IGP-LDP для этого конкретного интерфейса.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-interface-interface-ldp-sync-holddown-seconds">
+set protocols ospf interface &lt;interface&gt; ldp-sync holddown &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-interface-interface-ldp-sync-holddown-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда изменяет значение удержания (hold down) для синхронизации IGP-LDP во время событий сходимости/колебания интерфейса, но только для этого интерфейса.</p>
+</div>
+</div>
+</section>
+<section id="external-route-summarisation">
+<h4>Суммирование внешних маршрутов<a class="headerlink" href="#external-route-summarisation" title="Link to this heading"></a></h4>
+<p>Эта функция суммирует порождённые внешние LSA (типа 5 и типа 7). Суммарный маршрут будет порождён от имени всех совпавших внешних LSA.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-aggregation-timer-seconds">
+set protocols ospf aggregation timer &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-aggregation-timer-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить интервал таймера задержки агрегации.</p>
+<p>Суммирование начинается только после истечения этого таймера задержки.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-summary-address-x-x-x-x-y-tag-1-4294967295">
+set protocols ospf summary-address x.x.x.x/y [tag (1-4294967295)]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-summary-address-x-x-x-x-y-tag-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда включает/отключает суммирование для настроенного диапазона адресов.</p>
+<p>Tag — необязательный параметр. Если tag настроен, суммарный маршрут будет порождён с настроенным tag.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-summary-address-x-x-x-x-y-no-advertise">
+set protocols ospf summary-address x.x.x.x/y no-advertise</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-summary-address-x-x-x-x-y-no-advertise" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда гарантирует, что суммарная LSA не будет анонсироваться для совпавших внешних LSA.</p>
+</div>
+</div>
+</section>
+<section id="graceful-restart">
+<h4>Graceful Restart<a class="headerlink" href="#graceful-restart" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-graceful-restart-grace-period-1-1800">
+set protocols ospf graceful-restart [grace-period (1-1800)]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-graceful-restart-grace-period-1-1800" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить поддержку перезапуска Graceful Restart <span class="target" id="index-35"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3623.html"><strong>RFC 3623</strong></a>. Если включено, период отсрочки по умолчанию составляет 120 секунд.</p>
+<p>Чтобы выполнить корректное завершение работы, перед перезапуском демона ospfd необходимо выполнить команду уровня EXEC FRR <code class="docutils literal notranslate"><span class="pre">graceful-restart</span> <span class="pre">prepare</span> <span class="pre">ip</span> <span class="pre">ospf</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-graceful-restart-helper-enable-router-id-a-b-c-d">
+set protocols ospf graceful-restart helper enable [router-id A.B.C.D]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-graceful-restart-helper-enable-router-id-a-b-c-d" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить поддержку helper Graceful Restart <span class="target" id="index-36"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3623.html"><strong>RFC 3623</strong></a>. По умолчанию поддержка helper отключена для всех соседей. Эта конфигурация включает/отключает поддержку helper на этом маршрутизаторе для всех соседей.</p>
+<p>Чтобы включить/отключить поддержку helper для конкретного соседа, нужно указать router-id (A.B.C.D).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-graceful-restart-helper-no-strict-lsa-checking">
+set protocols ospf graceful-restart helper no-strict-lsa-checking</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-graceful-restart-helper-no-strict-lsa-checking" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>По умолчанию настроен strict-lsa-checking, и тогда helper прервёт Graceful Restart, если произойдёт изменение LSA, затрагивающее перезапускающийся маршрутизатор.</p>
+<p>Эта команда отключает это.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-graceful-restart-helper-supported-grace-time">
+set protocols ospf graceful-restart helper supported-grace-time</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-graceful-restart-helper-supported-grace-time" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Поддерживает работу в качестве HELPER в течение настроенного периода отсрочки.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-graceful-restart-helper-planned-only">
+set protocols ospf graceful-restart helper planned-only</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-graceful-restart-helper-planned-only" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Позволяет поддерживать работу в качестве HELPER только при плановых перезапусках.</p>
+<p>По умолчанию поддерживаются как плановые, так и незапланированные перерывы.</p>
+</div>
+</div>
+</section>
+<section id="manual-neighbor-configuration">
+<h4>Ручная настройка соседей<a class="headerlink" href="#manual-neighbor-configuration" title="Link to this heading"></a></h4>
+<p>Маршрутизирующие устройства OSPF обычно обнаруживают соседей динамически, прослушивая широковещательные или многоадресные пакеты hello в сети. Поскольку сеть NBMA не поддерживает широковещательную (или многоадресную) передачу, устройство не может обнаруживать соседей динамически, поэтому необходимо настроить всех соседей статически.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-neighbor-a-b-c-d">
+set protocols ospf neighbor &lt;A.B.C.D&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-neighbor-a-b-c-d" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт IP-адрес соседнего устройства.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-neighbor-a-b-c-d-poll-interval-seconds">
+set protocols ospf neighbor &lt;A.B.C.D&gt; poll-interval &lt;seconds&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-neighbor-a-b-c-d-poll-interval-seconds" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт продолжительность времени в секундах, в течение которого маршрутизирующее устройство отправляет пакеты hello через интерфейс, прежде чем установит смежность с соседом. Диапазон — от 1 до 65535 секунд. Значение по умолчанию — 60 секунд.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-neighbor-a-b-c-d-priority-number">
+set protocols ospf neighbor &lt;A.B.C.D&gt; priority &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-neighbor-a-b-c-d-priority-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт значение приоритета маршрутизатора для нешироковещательного соседа, связанного с указанным IP-адресом. Значение по умолчанию — 0. Этот ключ не применяется к интерфейсам point-to-multipoint.</p>
+</div>
+</div>
+</section>
+<section id="redistribution-configuration">
+<h4>Настройка перераспределения<a class="headerlink" href="#redistribution-configuration" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-redistribute-route-source">
+set protocols ospf redistribute &lt;route source&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-redistribute-route-source" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда перераспределяет информацию о маршрутах из заданного    источника маршрутов в процесс OSPF. Для источника маршрутов доступны пять    режимов: bgp, connected, kernel, rip, static.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-default-metric-number">
+set protocols ospf default-metric &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-default-metric-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт значение метрики по умолчанию для перераспределённых маршрутов. Диапазон метрики — от 0 до 16777214.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-redistribute-route-source-metric-number">
+set protocols ospf redistribute &lt;route source&gt; metric &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-redistribute-route-source-metric-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт метрику для перераспределённых маршрутов из заданного источника маршрутов. Для источника маршрутов доступны пять режимов: bgp, connected, kernel, rip, static. Диапазон метрики — от 1 до 16777214.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-redistribute-route-source-metric-type-1-2">
+set protocols ospf redistribute &lt;route source&gt; metric-type &lt;1|2&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-redistribute-route-source-metric-type-1-2" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт тип метрики для перераспределённых маршрутов. Разница между двумя типами метрик состоит в том, что метрика типа 1 «соизмерима» с внутренними каналами OSPF. При расчёте метрики до внешнего назначения полная метрика пути вычисляется как сумма метрик пути маршрутизатора, который анонсировал этот канал, плюс метрика канала. Таким образом, будет выбран маршрут с наименьшей суммарной метрикой. Если внешний канал анонсирован с метрикой типа 2, выбирается путь, проходящий через маршрутизатор, который анонсировал этот канал с наименьшей метрикой, несмотря на то что внутренний путь до этого маршрутизатора длиннее (с большей стоимостью). Однако если два маршрутизатора анонсировали внешний канал с метрикой типа 2, предпочтение отдаётся пути, проходящему через маршрутизатор с более коротким внутренним путём. Если два разных маршрутизатора анонсировали два канала к одному и тому же внешнему назначению, но с разными типами метрик, предпочтителен тип метрики 1. Если тип метрики не определён, маршрутизатор будет считать эти внешние каналы имеющими тип метрики по умолчанию 2.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-redistribute-route-source-route-map-name">
+set protocols ospf redistribute &lt;route source&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-redistribute-route-source-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда позволяет использовать route map для фильтрации перераспределённых маршрутов из заданного источника маршрутов. Для источника маршрутов доступны пять режимов: bgp, connected, kernel, rip, static.</p>
+</div>
+</div>
+</section>
+<section id="operational-mode-commands">
+<h4>Команды операционного режима<a class="headerlink" href="#operational-mode-commands" title="Link to this heading"></a></h4>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-neighbor">
+show ip ospf neighbor</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-neighbor" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает состояние соседей.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Neighbor ID     Pri State           Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.0.13.1         1 Full/DR           38.365s 10.0.13.1       eth0:10.0.13.3                       0     0     0
+10.0.23.2         1 Full/Backup       39.175s 10.0.23.2       eth1:10.0.23.3                       0     0     0
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-neighbor-detail">
+show ip ospf neighbor detail</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-neighbor-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает информацию о соседях в подробном виде, а не только сводную таблицу.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span> Neighbor 10.0.13.1, interface address 10.0.13.1
+
+    In the area 0.0.0.0 via interface eth0
+
+    Neighbor priority is 1, State is Full, 5 state changes
+
+    Most recent state change statistics:
+
+      Progressive change 11m55s ago
+
+    DR is 10.0.13.1, BDR is 10.0.13.3
+
+    Options 2 *|-|-|-|-|-|E|-
+
+    Dead timer due in 34.854s
+
+    Database Summary List 0
+
+    Link State Request List 0
+
+    Link State Retransmission List 0
+
+    Thread Inactivity Timer on
+
+    Thread Database Description Retransmision off
+
+    Thread Link State Request Retransmission on
+
+    Thread Link State Update Retransmission on
+
+
+Neighbor 10.0.23.2, interface address 10.0.23.2
+
+   In the area 0.0.0.1 via interface eth1
+
+   Neighbor priority is 1, State is Full, 4 state changes
+
+   Most recent state change statistics:
+
+     Progressive change 41.193s ago
+
+   DR is 10.0.23.3, BDR is 10.0.23.2
+
+   Options 2 *|-|-|-|-|-|E|-
+
+   Dead timer due in 35.661s
+
+   Database Summary List 0
+
+   Link State Request List 0
+
+   Link State Retransmission List 0
+
+   Thread Inactivity Timer on
+
+   Thread Database Description Retransmision off
+
+   Thread Link State Request Retransmission on
+
+   Thread Link State Update Retransmission on
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-neighbor-a-b-c-d">
+show ip ospf neighbor &lt;A.B.C.D&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-neighbor-a-b-c-d" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает информацию о соседях в подробном виде для соседа, чей IP-адрес указан.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-neighbor-interface">
+show ip ospf neighbor &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-neighbor-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает состояние соседей для соседа на указанном интерфейсе.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-interface-interface">
+show ip ospf interface [&lt;interface&gt;]</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-interface-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает состояние и конфигурацию OSPF для указанного интерфейса или всех интерфейсов, если интерфейс не указан.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>eth0 is up
+  ifindex 2, MTU 1500 bytes, BW 4294967295 Mbit &lt;UP,BROADCAST,RUNNING,MULTICAST&gt;
+  Internet Address 10.0.13.3/24, Broadcast 10.0.13.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 10.0.23.3, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State Backup, Priority 1
+  Backup Designated Router (ID) 10.0.23.3, Interface Address 10.0.13.3
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+    Hello due in 4.470s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+eth1 is up
+  ifindex 3, MTU 1500 bytes, BW 4294967295 Mbit &lt;UP,BROADCAST,RUNNING,MULTICAST&gt;
+  Internet Address 10.0.23.3/24, Broadcast 10.0.23.255, Area 0.0.0.1
+  MTU mismatch detection: enabled
+  Router ID 10.0.23.3, Network Type BROADCAST, Cost: 1
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Backup Designated Router (ID) 10.0.23.2, Interface Address 10.0.23.2
+  Saved Network-LSA sequence number 0x80000002
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+    Hello due in 4.563s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-route-detail">
+show ip ospf route [detail]</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-route-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает таблицу маршрутизации OSPF, определённую по результатам последнего расчёта SPF. С необязательным аргументом <code class="docutils literal notranslate"><span class="pre">detail</span></code> будет показан анонсирующий маршрутизатор и сетевой атрибут для каждой записи маршрута.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>============ OSPF network routing table ============
+N IA 10.0.12.0/24          [3] area: 0.0.0.0
+                           via 10.0.13.3, eth0
+N    10.0.13.0/24          [1] area: 0.0.0.0
+                           directly attached to eth0
+N IA 10.0.23.0/24          [2] area: 0.0.0.0
+                           via 10.0.13.3, eth0
+N    10.0.34.0/24          [2] area: 0.0.0.0
+                           via 10.0.13.3, eth0
+
+============ OSPF router routing table =============
+R    10.0.23.3             [1] area: 0.0.0.0, ABR
+                           via 10.0.13.3, eth0
+R    10.0.34.4             [2] area: 0.0.0.0, ASBR
+                           via 10.0.13.3, eth0
+
+============ OSPF external routing table ===========
+N E2 172.16.0.0/24         [2/20] tag: 0
+                           via 10.0.13.3, eth0
+</pre></div>
+</div>
+<p>Таблица состоит из следующих данных:</p>
+<p><strong>Таблица маршрутизации сети OSPF</strong> – включает список полученных маршрутов для всех доступных сетей (или агрегированных диапазонов зон) системы OSPF. Флаг «IA» означает, что назначение маршрута находится в зоне, к которой маршрутизатор не подключён, т. е. это межзонный путь. В квадратных скобках указана суммарная метрика для всех каналов, через которые проходит путь к этой сети. Префикс «via» определяет шлюз-маршрутизатор, т. е. первый маршрутизатор на пути к назначению (next hop). <strong>Таблица маршрутизации маршрутизаторов OSPF</strong> – включает список полученных маршрутов ко всем доступным ABR и ASBR. <strong>Таблица внешней маршрутизации OSPF</strong> – включает список полученных маршрутов, внешних по отношению к процессу OSPF. Флаг «E» указывает на тип метрики внешнего канала (E1 – тип метрики 1, E2 – тип метрики 2). Метрика внешнего канала выводится в формате «&lt;metric of the router which advertised the link&gt;/&lt;link metric&gt;».</p>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-border-routers">
+show ip ospf border-routers</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-border-routers" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает таблицу путей к пограничным маршрутизаторам зон и пограничным маршрутизаторам автономных систем.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-database">
+show ip ospf database</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-database" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает сводную таблицу с содержимым базы данных (LSA).</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>       OSPF Router with ID (10.0.13.1)
+
+                Router Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Link count
+10.0.13.1       10.0.13.1        984 0x80000005 0xd915 1
+10.0.23.3       10.0.23.3       1186 0x80000008 0xfe62 2
+10.0.34.4       10.0.34.4       1063 0x80000004 0x4e3f 1
+
+                Net Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum
+10.0.13.1       10.0.13.1        994 0x80000003 0x30bb
+10.0.34.4       10.0.34.4       1188 0x80000001 0x9411
+
+                Summary Link States (Area 0.0.0.0)
+
+Link ID         ADV Router      Age  Seq#       CkSum  Route
+10.0.12.0       10.0.23.3       1608 0x80000001 0x6ab6 10.0.12.0/24
+10.0.23.0       10.0.23.3        981 0x80000003 0xe232 10.0.23.0/24
+
+                AS External Link States
+
+Link ID         ADV Router      Age  Seq#       CkSum  Route
+172.16.0.0      10.0.34.4       1063 0x80000001 0xc40d E2 172.16.0.0/24 [0x0]
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-database-type-a-b-c-d-adv-router-a-b-c-d-self-originate">
+show ip ospf database &lt;type&gt; [A.B.C.D] [adv-router &lt;A.B.C.D&gt;|self-originate]</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-database-type-a-b-c-d-adv-router-a-b-c-d-self-originate" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает содержимое базы данных для конкретного типа анонса канала.</p>
+<p>Тип может быть следующим:  asbr-summary, external, network, nssa-external, opaque-area, opaque-as, opaque-link, router, summary.</p>
+<p>[A.B.C.D] – link-state-id. При указании этого значения команда отображает часть  сетевого окружения, описываемого анонсом.  Вводимое значение зависит от типа LS анонса. Оно должно быть  введено в виде IP-адреса.</p>
+<p><code class="docutils literal notranslate"><span class="pre">adv-router</span> <span class="pre">&lt;A.B.C.D&gt;</span></code> – идентификатор маршрутизатора, анонсы каналов которого  нужно просмотреть.</p>
+<p><code class="docutils literal notranslate"><span class="pre">self-originate</span></code> отображает только LSA, порождённые локальным  маршрутизатором.</p>
+</div>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>        OSPF Router with ID (10.0.13.1)
+
+              Router Link States (Area 0.0.0.0)
+
+LS age: 1213
+Options: 0x2  : *|-|-|-|-|-|E|-
+LS Flags: 0x3
+Flags: 0x0
+LS Type: router-LSA
+Link State ID: 10.0.13.1
+Advertising Router: 10.0.13.1
+LS Seq Number: 80000009
+Checksum: 0xd119
+Length: 36
+
+ Number of Links: 1
+
+  Link connected to: a Transit Network
+   (Link ID) Designated Router address: 10.0.13.1
+   (Link Data) Router Interface address: 10.0.13.1
+   Number of TOS metrics: 0
+     TOS 0 Metric: 1
+</pre></div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ip-ospf-database-max-age">
+show ip ospf database max-age</span>
+<a class="cmdlink" href="#opcmd-show-ip-ospf-database-max-age" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает LSA в списке MaxAge.</p>
+</div>
+</div>
+</section>
+<section id="examples">
+<h4>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h4>
+</section>
+</section>
+<section id="enable-ospf">
+<h3>Включение OSPF<a class="headerlink" href="#enable-ospf" title="Link to this heading"></a></h3>
+<p><strong>Узел 1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.1/32
+set interfaces ethernet eth0 address 192.168.0.1/24
+set protocols ospf area 0 network 192.168.0.0/24
+set protocols ospf area 0 network 10.1.1.1/32
+set protocols ospf parameters router-id 10.1.1.1
+</pre></div>
+</div>
+<p><strong>Узел 2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.2/32
+set interfaces ethernet eth0 address 192.168.0.2/24
+set protocols ospf area 0 network 192.168.0.0/24
+set protocols ospf area 0 network 10.1.1.2/32
+set protocols ospf parameters router-id 10.1.1.2
+</pre></div>
+</div>
+<p>Соседи в состоянии up:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip ospf neighbor
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.1.1.2          1 Full/DR         3m43s             36.094s 192.168.0.2     eth0:192.168.0.1                     0     0     0
+
+
+Node-2@vyos:~$ show ip ospf neighbor
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+10.1.1.1          1 Full/Backup     3m47s             31.736s 192.168.0.1     eth0:192.168.0.2                     0     0     0
+</pre></div>
+</div>
+<p>Маршруты:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip route ospf
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O   10.1.1.1/32 [110/0] is directly connected, lo, weight 1, 00:00:14
+O&gt;* 10.1.1.2/32 [110/1] via 192.168.0.2, eth0, weight 1, 00:00:07
+O   192.168.0.0/24 [110/1] is directly connected, eth0, weight 1, 00:03:32
+
+Node-2@vyos:~$ show ip route ospf
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O&gt;* 10.1.1.1/32 [110/1] via 192.168.0.1, eth0, weight 1, 00:00:11
+O   10.1.1.2/32 [110/0] is directly connected, lo, weight 1, 00:00:04
+O   192.168.0.0/24 [110/1] is directly connected, eth0, weight 1, 00:03:18
+</pre></div>
+</div>
+</section>
+<section id="enable-ospf-with-route-redistribution-of-the-loopback-and-default-originate">
+<h3>Включение OSPF с перераспределением маршрутов loopback и анонсированием маршрута по умолчанию:<a class="headerlink" href="#enable-ospf-with-route-redistribution-of-the-loopback-and-default-originate" title="Link to this heading"></a></h3>
+<p><strong>Узел 1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.1/32
+set protocols ospf area 0 network 192.168.0.0/24
+set protocols ospf default-information originate always
+set protocols ospf default-information originate metric 10
+set protocols ospf default-information originate metric-type 2
+set protocols ospf log-adjacency-changes
+set protocols ospf parameters router-id 10.1.1.1
+set protocols ospf redistribute connected metric-type 2
+set protocols ospf redistribute connected route-map CONNECT
+
+set policy route-map CONNECT rule 10 action permit
+set policy route-map CONNECT rule 10 match interface lo
+</pre></div>
+</div>
+<p><strong>Узел 2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.2.2.2/32
+set protocols ospf area 0 network 192.168.0.0/24
+set protocols ospf log-adjacency-changes
+set protocols ospf parameters router-id 10.2.2.2
+set protocols ospf redistribute connected metric-type 2
+set protocols ospf redistribute connected route-map CONNECT
+
+set policy route-map CONNECT rule 10 action permit
+set policy route-map CONNECT rule 10 match interface lo
+</pre></div>
+</div>
+</section>
+<section id="enable-ospf-and-igp-ldp-synchronization">
+<h3>Включение OSPF и синхронизации IGP-LDP:<a class="headerlink" href="#enable-ospf-and-igp-ldp-synchronization" title="Link to this heading"></a></h3>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.1/32
+set interfaces ethernet eth0 address 192.168.0.1/24
+
+set protocols ospf area 0 network '192.168.0.0/24'
+set protocols ospf area 0 network '10.1.1.1/32'
+set protocols ospf parameters router-id '10.1.1.1'
+set protocols ospf ldp-sync
+
+set protocols mpls interface eth0
+set protocols mpls ldp discovery transport-ipv4-address 10.1.1.1
+set protocols mpls ldp interface lo
+set protocols mpls ldp interface eth0
+set protocols mpls ldp parameters transport-prefer-ipv4
+set protocols mpls ldp router-id 10.1.1.1
+</pre></div>
+</div>
+<p>Это даёт нам синхронизацию IGP-LDP для всех интерфейсов, кроме loopback, с таймером удержания ноль секунд:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip ospf mpls ldp-sync
+  eth0
+  LDP-IGP Synchronization enabled: yes
+  Holddown timer in seconds: 0
+  State: Sync achieved
+</pre></div>
+</div>
+</section>
+<section id="enable-ospf-with-segment-routing-experimental">
+<h3>Включение OSPF с Segment Routing (экспериментально):<a class="headerlink" href="#enable-ospf-with-segment-routing-experimental" title="Link to this heading"></a></h3>
+<p><strong>Узел 1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.1/32
+set interfaces ethernet eth0 address 192.168.0.1/24
+
+set protocols ospf area 0 network '192.168.0.0/24'
+set protocols ospf area 0 network '10.1.1.1/32'
+set protocols ospf parameters opaque-lsa
+set protocols ospf parameters router-id '10.1.1.1'
+set protocols ospf segment-routing global-block high-label-value '1100'
+set protocols ospf segment-routing global-block low-label-value '1000'
+set protocols ospf segment-routing prefix 10.1.1.1/32 index explicit-null
+set protocols ospf segment-routing prefix 10.1.1.1/32 index value '1'
+</pre></div>
+</div>
+<p><strong>Узел 2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces loopback lo address 10.1.1.2/32
+set interfaces ethernet eth0 address 192.168.0.2/24
+
+set protocols ospf area 0 network '192.168.0.0/24'
+set protocols ospf area 0 network '10.1.1.2/32'
+set protocols ospf parameters opaque-lsa
+set protocols ospf parameters router-id '10.1.1.2'
+set protocols ospf segment-routing global-block high-label-value '1100'
+set protocols ospf segment-routing global-block low-label-value '1000'
+set protocols ospf segment-routing prefix 10.1.1.2/32 index explicit-null
+set protocols ospf segment-routing prefix 10.1.1.2/32 index value '2'
+</pre></div>
+</div>
+<p>Это даёт нам включённый MPLS Segment Routing и метки для удалённых интерфейсов loopback:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show mpls table
+ Inbound Label  Type       Nexthop      Outbound Label
+ -----------------------------------------------------------
+ 1002           SR (OSPF)  192.168.0.2  IPv4 Explicit Null  &lt;-- Node-2 loopback learned on Node-1
+ 15000          SR (OSPF)  192.168.0.2  implicit-null
+ 15001          SR (OSPF)  192.168.0.2  implicit-null
+
+Node-2@vyos:~$ show mpls table
+ Inbound Label  Type       Nexthop      Outbound Label
+ -----------------------------------------------------------
+ 1001           SR (OSPF)  192.168.0.1  IPv4 Explicit Null  &lt;-- Node-1 loopback learned on Node-2
+ 15000          SR (OSPF)  192.168.0.1  implicit-null
+ 15001          SR (OSPF)  192.168.0.1  implicit-null
+</pre></div>
+</div>
+<p>Вот таблицы маршрутизации, показывающие операции с метками MPLS Segment Routing:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Node-1@vyos:~$ show ip route ospf
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O   10.1.1.1/32 [110/0] is directly connected, lo, weight 1, 00:03:43
+O&gt;* 10.1.1.2/32 [110/1] via 192.168.0.2, eth0, label IPv4 Explicit Null, weight 1, 00:03:32
+O   192.168.0.0/24 [110/1] is directly connected, eth0, weight 1, 00:03:43
+
+Node-2@vyos:~$ show ip route ospf
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       &gt; - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O&gt;* 10.1.1.1/32 [110/1] via 192.168.0.1, eth0, label IPv4 Explicit Null, weight 1, 00:03:36
+O   10.1.1.2/32 [110/0] is directly connected, lo, weight 1, 00:03:51
+O   192.168.0.0/24 [110/1] is directly connected, eth0, weight 1, 00:03:51
+</pre></div>
+</div>
+</section>
+</section>
+<section id="ospfv3-ipv6">
+<span id="routing-ospfv3"></span><h2>OSPFv3 (IPv6)<a class="headerlink" href="#ospfv3-ipv6" title="Link to this heading"></a></h2>
+<section id="ospf-v3-configuration">
+<span id="id1"></span><h3>Конфигурация<a class="headerlink" href="#ospf-v3-configuration" title="Link to this heading"></a></h3>
+<section id="ospf-v3-general">
+<span id="id2"></span><h4>Общие<a class="headerlink" href="#ospf-v3-general" title="Link to this heading"></a></h4>
+<p>В VyOS нет специальной команды для запуска процесса OSPFv3. Процесс OSPFv3 запускается при настройке первого интерфейса с включённым OSPF.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-area-number">
+set protocols ospfv3 interface &lt;interface&gt; area &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-area-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт интерфейс с включённым OSPFv3. Эта команда также    используется для включения процесса OSPF. Номер зоны можно указать в    десятичной записи в диапазоне от 0 до 4294967295. Или его можно указать    в записи с точками, аналогично IP-адресу.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-parameters-router-id-rid">
+set protocols ospfv3 parameters router-id &lt;rid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-parameters-router-id-rid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт router-ID процесса OSPFv3. Router-ID может быть IP-адресом маршрутизатора, но не обязательно — это может быть любое произвольное 32-битное число. Однако он ДОЛЖЕН быть уникальным в пределах всего домена OSPFv3 для узла OSPFv3 — если несколько узлов OSPFv3 настроены с одинаковым router-ID, это приведёт к проблемам!</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-optional">
+<span id="id3"></span><h4>Необязательно<a class="headerlink" href="#ospf-v3-optional" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-distance-global-distance">
+set protocols ospfv3 distance global &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-distance-global-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда изменяет значение административного расстояния OSPFv3 глобально. Диапазон расстояния — от 1 до 255.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-distance-ospfv3-external-inter-area-intra-area-distance">
+set protocols ospfv3 distance ospfv3 &lt;external|inter-area|intra-area&gt; &lt;distance&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-distance-ospfv3-external-inter-area-intra-area-distance" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда изменяет значение административного расстояния OSPFv3. Аргументы — это значения расстояния для внешних маршрутов, межзонных маршрутов и внутризонных маршрутов соответственно. Диапазон расстояния — от 1 до 255.</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-area-configuration">
+<span id="id4"></span><h4>Конфигурация области<a class="headerlink" href="#ospf-v3-area-configuration" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-area-number-range-prefix">
+set protocols ospfv3 area &lt;number&gt; range &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-area-number-range-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда суммирует внутризонные пути из указанной зоны в одну LSA типа 3 Inter-Area Prefix, анонсируемую в другие зоны. Эта команда может использоваться только на ABR.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-area-number-range-prefix-not-advertise">
+set protocols ospfv3 area &lt;number&gt; range &lt;prefix&gt; not-advertise</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-area-number-range-prefix-not-advertise" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда вместо суммирования внутриобластных путей фильтрует их — то есть внутриобластные пути из этого диапазона не анонсируются в другие области. Эта команда имеет смысл только в ABR.</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-interface-config">
+<span id="id5"></span><h4>Конфигурация интерфейса<a class="headerlink" href="#ospf-v3-interface-config" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-ipv6-cost-number">
+set protocols ospfv3 interface &lt;interface&gt; ipv6 cost &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-ipv6-cost-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт стоимость канала для указанного интерфейса. Значение стоимости записывается в поле метрики router-LSA и используется для расчёта SPF. Диапазон стоимости — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-dead-interval-number">
+set protocols ospfv3 interface &lt;interface&gt; dead-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-dead-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт число секунд для значения таймера Dead Interval маршрутизатора, используемого для Wait Timer и Inactivity Timer. Это значение должно быть одинаковым для всех маршрутизаторов, подключённых к общей сети. Значение по умолчанию — 40 секунд. Диапазон — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-hello-interval-number">
+set protocols ospfv3 interface &lt;interface&gt; hello-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-hello-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт число секунд для значения таймера Hello Interval. При установке этого значения пакет Hello будет отправляться на указанном интерфейсе с интервалом, равным значению таймера, в секундах. Это значение должно быть одинаковым для всех маршрутизаторов, подключённых к общей сети. Значение по умолчанию — 10 секунд. Диапазон — от 1 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-mtu-ignore">
+set protocols ospfv3 interface &lt;interface&gt; mtu-ignore</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-mtu-ignore" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда отключает проверку значения MTU в пакетах DBD OSPF. Таким образом, использование этой команды позволяет смежности OSPF достичь состояния FULL, даже если между двумя маршрутизаторами OSPF есть несоответствие MTU интерфейсов.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-network-type">
+set protocols ospfv3 interface &lt;interface&gt; network &lt;type&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-network-type" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда позволяет указать тип распределения для сети, подключённой к этому интерфейсу:</p>
+<p><strong>broadcast</strong> – распространение широковещательных IP-адресов. <strong>point-to-point</strong> – распространение адресов в сетях point-to-point.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-priority-number">
+set protocols ospfv3 interface &lt;interface&gt; priority &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-priority-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт целочисленное значение приоритета маршрутизатора. Маршрутизатор с наибольшим приоритетом будет иметь больше шансов стать Designated Router. Установка значения 0 делает маршрутизатор неспособным стать Designated Router. Значение по умолчанию — 1. Диапазон — от 0 до 255.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-passive">
+set protocols ospfv3 interface &lt;interface&gt; passive</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-passive" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт интерфейс как пассивный. Пассивный интерфейс анонсирует свой адрес, но не запускает протокол OSPF (смежности не образуются и пакеты hello не генерируются).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-retransmit-interval-number">
+set protocols ospfv3 interface &lt;interface&gt; retransmit-interval &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-retransmit-interval-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт число секунд для значения таймера RxmtInterval. Это значение используется при повторной передаче пакетов Database Description и Link State Request, если подтверждение не было получено. Значение по умолчанию — 5 секунд. Диапазон — от 3 до 65535.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-interface-interface-transmit-delay-number">
+set protocols ospfv3 interface &lt;interface&gt; transmit-delay &lt;number&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-interface-interface-transmit-delay-number" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда задаёт число секунд для значения InfTransDelay. Она позволяет установить и настроить для каждого интерфейса интервал задержки перед началом процесса синхронизации базы данных маршрутизатора со всеми соседями. Значение по умолчанию — 1 секунда. Диапазон — от 3 до 65535.</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-graceful-restart">
+<span id="id6"></span><h4>Graceful Restart<a class="headerlink" href="#ospf-v3-graceful-restart" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-graceful-restart-grace-period-1-1800">
+set protocols ospfv3 graceful-restart [grace-period (1-1800)]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-graceful-restart-grace-period-1-1800" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить поддержку перезапуска Graceful Restart <span class="target" id="index-37"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3623.html"><strong>RFC 3623</strong></a>. Если включено, период отсрочки по умолчанию составляет 120 секунд.</p>
+<p>Чтобы выполнить корректное завершение работы, перед перезапуском демона ospfd необходимо выполнить команду уровня EXEC FRR <code class="docutils literal notranslate"><span class="pre">graceful-restart</span> <span class="pre">prepare</span> <span class="pre">ip</span> <span class="pre">ospf</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-graceful-restart-helper-enable-router-id-a-b-c-d">
+set protocols ospfv3 graceful-restart helper enable [router-id A.B.C.D]</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-graceful-restart-helper-enable-router-id-a-b-c-d" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить поддержку helper Graceful Restart <span class="target" id="index-38"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc3623.html"><strong>RFC 3623</strong></a>. По умолчанию поддержка helper отключена для всех соседей. Эта конфигурация включает/отключает поддержку helper на этом маршрутизаторе для всех соседей.</p>
+<p>Чтобы включить/отключить поддержку helper для конкретного соседа, нужно указать router-id (A.B.C.D).</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-graceful-restart-helper-lsa-check-disable">
+set protocols ospfv3 graceful-restart helper lsa-check-disable</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-graceful-restart-helper-lsa-check-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>По умолчанию настроен strict-lsa-checking, и тогда helper прервёт Graceful Restart, если произойдёт изменение LSA, затрагивающее перезапускающийся маршрутизатор.</p>
+<p>Эта команда отключает это.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-graceful-restart-helper-supported-grace-time">
+set protocols ospfv3 graceful-restart helper supported-grace-time</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-graceful-restart-helper-supported-grace-time" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Поддерживает работу в качестве HELPER в течение настроенного периода отсрочки.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-graceful-restart-helper-planned-only">
+set protocols ospfv3 graceful-restart helper planned-only</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-graceful-restart-helper-planned-only" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Позволяет поддерживать работу в качестве HELPER только при плановых перезапусках. По умолчанию поддерживаются как плановые, так и незапланированные перерывы.</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-redistribution-config">
+<span id="id7"></span><h4>Настройка перераспределения<a class="headerlink" href="#ospf-v3-redistribution-config" title="Link to this heading"></a></h4>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospfv3-redistribute-route-source">
+set protocols ospfv3 redistribute &lt;route source&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospfv3-redistribute-route-source" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда перераспределяет информацию о маршрутах из заданного источника маршрутов в процесс OSPFv3. Для источника маршрутов доступны пять режимов: bgp, connected, kernel, ripng, static.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-protocols-ospf-redistribute-route-source-route-map-name">
+set protocols ospf redistribute &lt;route source&gt; route-map &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-protocols-ospf-redistribute-route-source-route-map-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта команда позволяет использовать route map для фильтрации перераспределённых маршрутов из заданного источника маршрутов. Для источника маршрутов доступны пять режимов: bgp, connected, kernel, ripng, static.</p>
+</div>
+</div>
+</section>
+<section id="ospf-v3-op-cmd">
+<span id="id8"></span><h4>Команды операционного режима<a class="headerlink" href="#ospf-v3-op-cmd" title="Link to this heading"></a></h4>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-neighbor">
+show ipv6 ospfv3 neighbor</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-neighbor" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает состояние соседей.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-neighbor-detail">
+show ipv6 ospfv3 neighbor detail</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-neighbor-detail" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает информацию о соседях в подробном виде, а не только сводную таблицу.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-neighbor-drchoice">
+show ipv6 ospfv3 neighbor drchoice</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-neighbor-drchoice" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает информацию о выборе DR для соседей.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-interface-prefix-interface-prefix">
+show ipv6 ospfv3 interface [prefix]|[&lt;interface&gt; [prefix]]</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-interface-prefix-interface-prefix" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает состояние и конфигурацию OSPF для указанного интерфейса или всех интерфейсов, если интерфейс не указан. С аргументом <code class="docutils literal notranslate"><span class="pre">prefix</span></code> эта команда показывает подключённые префиксы для анонсирования.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-route">
+show ipv6 ospfv3 route</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-route" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает таблицу маршрутизации OSPF, определённую по результатам последнего расчёта SPF.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-border-routers">
+show ipv6 ospfv3 border-routers</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-border-routers" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает таблицу путей к пограничным маршрутизаторам зон и пограничным маршрутизаторам автономных систем.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-database">
+show ipv6 ospfv3 database</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-database" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает сводную таблицу с содержимым базы данных (LSA).</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-database-type-a-b-c-d-adv-router-a-b-c-d-self-originate">
+show ipv6 ospfv3 database &lt;type&gt; [A.B.C.D] [adv-router &lt;A.B.C.D&gt;|self-originate]</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-database-type-a-b-c-d-adv-router-a-b-c-d-self-originate" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает содержимое базы данных для конкретного типа анонса канала.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-ipv6-ospfv3-redistribute">
+show ipv6 ospfv3 redistribute</span>
+<a class="cmdlink" href="#opcmd-show-ipv6-ospfv3-redistribute" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Эта команда отображает внешнюю информацию, перераспределённую в OSPFv3</p>
+</div>
+</div>
+</section>
+<section id="configuration-example">
+<span id="ospf-v3-config-example"></span><h4>Пример конфигурации<a class="headerlink" href="#configuration-example" title="Link to this heading"></a></h4>
+<p>Типичная конфигурация с использованием 2 узлов.</p>
+<p><strong>Узел 1:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospfv3 interface eth1 area 0.0.0.0
+set protocols ospfv3 area 0.0.0.0 range 2001:db8:1::/64
+set protocols ospfv3 parameters router-id 192.168.1.1
+set protocols ospfv3 redistribute connected
+</pre></div>
+</div>
+<p><strong>Узел 2:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set protocols ospfv3 interface eth1 area 0.0.0.0
+set protocols ospfv3 area 0.0.0.0 range 2001:db8:2::/64
+set protocols ospfv3 parameters router-id 192.168.2.1
+set protocols ospfv3 redistribute connected
+</pre></div>
+</div>
+<p><strong>Чтобы увидеть перераспределённые маршруты:</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>show ipv6 ospfv3 redistribute
+</pre></div>
+</div>
+<p>Расчёт стоимости для интерфейсов WireGuard ненадёжен, поскольку ospfv3 использует скорость канала для расчёта стоимости канала. Поэтому может потребоваться задать фиксированное значение стоимости канала на туннелях WireGuard.</p>
+<p>Пример конфигурации для интерфейсов WireGuard:</p>
+<p><strong>Узел 1</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 peer ospf02 allowed-ips '::/0'
+set interfaces wireguard wg01 peer ospf02 endpoint '10.1.1.101:12345'
+set interfaces wireguard wg01 peer ospf02 pubkey 'ie3...='
+set interfaces wireguard wg01 port '12345'
+set protocols ospfv3 parameters router-id 192.168.1.1
+set protocols ospfv3 interface 'wg01' area 0.0.0.0
+set protocols ospfv3 interface 'wg01' cost 10
+set protocols ospfv3 interface 'lo' area 0.0.0.0
+</pre></div>
+</div>
+<p><strong>Узел 2</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces wireguard wg01 peer ospf01 allowed-ips '::/0'
+set interfaces wireguard wg01 peer ospf01 endpoint '10.1.1.100:12345'
+set interfaces wireguard wg01 peer ospf01 pubkey 'NHI...='
+set interfaces wireguard wg01 port '12345'
+set protocols ospfv3 parameters router-id 192.168.1.2
+set protocols ospfv3 interface 'wg01' area 0.0.0.0
+set protocols ospfv3 interface 'wg01' cost 10
+set protocols ospfv3 interface 'lo' area 0.0.0.0
+</pre></div>
+</div>
+<p><strong>Состояние</strong></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@ospf01:~$ sh ipv6 ospfv3 neighbor
+Neighbor ID     Pri    DeadTime    State/IfState         Duration I/F[State]
+192.168.0.2       1    00:00:37     Full/PointToPoint    00:18:03 wg01[PointToPoint]
+
+vyos@ospf02# run sh ipv6 ospfv3 neighbor
+Neighbor ID     Pri    DeadTime    State/IfState         Duration I/F[State]
+192.168.0.1       1    00:00:39     Full/PointToPoint    00:19:44 wg01[PointToPoint]
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="openfabric.html" class="btn btn-neutral float-left" title="OpenFabric" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="pim.html" class="btn btn-neutral float-right" title="PIM" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

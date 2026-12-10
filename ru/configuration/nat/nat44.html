@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAT44 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/nat/nat44.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="NAT64" href="nat64.html" />
+    <link rel="prev" title="NAT" href="index.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">NAT</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">NAT44</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">Обзор</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-examples">Примеры конфигурации</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="nat64.html">NAT64</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nat66.html">NAT66 (NPTv6)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="cgnat.html">CGNAT</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">NAT</a></li>
+      <li class="breadcrumb-item active">NAT44</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/nat/nat44.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="nat44">
+<span id="id1"></span><h1>NAT44<a class="headerlink" href="#nat44" title="Link to this heading"></a></h1>
+<p><abbr title="Network Address Translation">NAT</abbr> — распространённый способ переназначения одного адресного пространства IP в другое путём изменения информации о сетевом адресе в заголовке IP пакетов, пока они проходят через устройство маршрутизации трафика. Изначально этот приём использовался как способ избежать необходимости переназначать адреса каждому хосту при перемещении сети. Он стал популярным и незаменимым средством экономии глобального адресного пространства в условиях исчерпания адресов IPv4. Один маршрутизируемый в Интернете IP-адрес NAT-шлюза может использоваться для целой частной сети.</p>
+<p>Маскирование IP — это приём, скрывающий целое адресное пространство IP, обычно состоящее из частных IP-адресов, за одним IP-адресом в другом, как правило публичном, адресном пространстве. Скрытые адреса заменяются одним (публичным) IP-адресом в качестве адреса источника исходящих IP-пакетов, чтобы они выглядели исходящими не от скрытого хоста, а от самого устройства маршрутизации. Благодаря популярности этого приёма для экономии адресного пространства IPv4 термин NAT стал практически синонимом маскирования IP.</p>
+<p>Поскольку трансляция сетевых адресов изменяет информацию об IP-адресах в пакетах, реализации NAT могут различаться конкретным поведением в разных случаях адресации и влиянием на сетевой трафик. Особенности поведения NAT обычно не документируются производителями оборудования, содержащего реализации NAT.</p>
+<p>Компьютеры во внутренней сети могут использовать любой из адресов, выделенных <abbr title="Internet Assigned Numbers Authority">IANA</abbr> для частной адресации (см. <span class="target" id="index-10"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1918.html"><strong>RFC 1918</strong></a>). Эти зарезервированные IP-адреса не используются в Интернете, поэтому внешняя машина не будет маршрутизировать трафик напрямую к ним. Для частного использования зарезервированы следующие адреса:</p>
+<ul class="simple">
+<li><p>10.0.0.0 — 10.255.255.255 (CIDR: 10.0.0.0/8)</p></li>
+<li><p>172.16.0.0 — 172.31.255.255 (CIDR: 172.16.0.0/12)</p></li>
+<li><p>192.168.0.0 — 192.168.255.255 (CIDR: 192.168.0.0/16)</p></li>
+</ul>
+<p>Если провайдер развёртывает <abbr title="Carrier-grade NAT">CGN</abbr> и использует адресное пространство <span class="target" id="index-11"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1918.html"><strong>RFC 1918</strong></a> для адресации клиентских шлюзов, возникает риск конфликта адресов, а значит, и сбоев маршрутизации, когда клиентская сеть уже использует адресное пространство <span class="target" id="index-12"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc1918.html"><strong>RFC 1918</strong></a>.</p>
+<p>Это побудило некоторых провайдеров разработать в рамках <abbr title="American Registry for Internet Numbers">ARIN</abbr> политику выделения нового частного адресного пространства для CGN, но ARIN передал вопрос IETF, прежде чем реализовать эту политику, указав, что речь идёт не о типичном выделении адресов, а о резервировании адресов для технических целей (согласно <span class="target" id="index-13"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc2860.html"><strong>RFC 2860</strong></a>).</p>
+<p>IETF опубликовал <span class="target" id="index-14"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc6598.html"><strong>RFC 6598</strong></a>, описав разделяемое адресное пространство для использования в развёртываниях CGN у провайдеров, которое позволяет работать с одинаковыми сетевыми префиксами как на входящих, так и на исходящих интерфейсах. Для этого выделения ARIN вернул адресное пространство в <abbr title="Internet Assigned Numbers Authority">IANA</abbr>.</p>
+<p>Выделенный блок адресов — 100.64.0.0/10.</p>
+<p>Устройства, определяющие, является ли адрес IPv4 публичным, должны быть обновлены для распознавания нового адресного пространства. Выделение дополнительного частного адресного пространства IPv4 для устройств NAT может затянуть переход на IPv6.</p>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<section id="different-nat-types">
+<h3>Разные типы NAT<a class="headerlink" href="#different-nat-types" title="Link to this heading"></a></h3>
+<section id="snat">
+<span id="source-nat"></span><h4>SNAT<a class="headerlink" href="#snat" title="Link to this heading"></a></h4>
+<p><abbr title="Source Network Address Translation">SNAT</abbr> — самая распространённая форма <abbr title="Network Address Translation">NAT</abbr>, обычно называемая просто NAT. Если быть точнее, то, что большинство людей называет <abbr title="Network Address Translation">NAT</abbr>, на самом деле является процессом <abbr title="Port Address Translation">PAT</abbr>, или перегрузкой NAT. SNAT обычно используется внутренними пользователями и частными хостами для доступа в Интернет — адрес источника транслируется и тем самым остаётся частным.</p>
+</section>
+<section id="dnat">
+<span id="destination-nat"></span><h4>DNAT<a class="headerlink" href="#dnat" title="Link to this heading"></a></h4>
+<p><abbr title="Destination Network Address Translation">DNAT</abbr> изменяет адрес назначения пакетов, проходящих через маршрутизатор, а <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a> изменяет адрес источника пакетов. DNAT обычно используется, когда внешнему (публичному) хосту нужно инициировать сеанс с внутренним (частным) хостом. Клиенту требуется доступ к частной службе за публичным IP-адресом маршрутизатора. Соединение устанавливается с публичным IP-адресом маршрутизатора на общеизвестном порту, и весь трафик этого порта перенаправляется на внутренний (частный) хост.</p>
+</section>
+<section id="bidirectional-nat">
+<span id="id2"></span><h4>Двунаправленный NAT<a class="headerlink" href="#bidirectional-nat" title="Link to this heading"></a></h4>
+<p>Это распространённый сценарий, когда одновременно настраиваются и <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a>, и <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a>. Обычно он используется, когда внутренним (частным) хостам нужно установить соединение с внешними ресурсами, а внешним системам нужен доступ к внутренним (частным) ресурсам.</p>
+</section>
+</section>
+<section id="nat-routing-firewall-interaction">
+<h3>Взаимодействие NAT, маршрутизации и фильтрации<a class="headerlink" href="#nat-routing-firewall-interaction" title="Link to this heading"></a></h3>
+<p>В документации Vyatta есть очень наглядная иллюстрация и пояснение, которые следует перенести сюда.</p>
+</section>
+<section id="nat-ruleset">
+<h3>Набор правил NAT<a class="headerlink" href="#nat-ruleset" title="Link to this heading"></a></h3>
+<p><abbr title="Network Address Translation">NAT</abbr> настраивается полностью на основе набора так называемых <em>правил</em>. Правила пронумерованы и вычисляются нижележащей ОС в порядке номеров! Номера правил можно изменять с помощью команд <code class="docutils literal notranslate"><span class="pre">rename</span></code> и <code class="docutils literal notranslate"><span class="pre">copy</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Изменения в системе NAT влияют только на вновь устанавливаемые соединения. Уже установленные соединения не затрагиваются.</p>
+</div>
+<div class="admonition hint">
+<p class="admonition-title">Подсказка</p>
+<p>При проектировании набора правил NAT оставляйте промежутки между последовательными правилами для последующего расширения. Начинайте с номеров 10, 20, 30. Так вы сможете позже расширить набор и вставить новые правила между существующими.</p>
+</div>
+<p>Правила создаются как для <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a>, так и для <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a>.</p>
+<p>Для <a class="reference internal" href="#bidirectional-nat"><span class="std std-ref">Двунаправленный NAT</span></a> необходимо создать правила как для <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a>, так и для <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a>.</p>
+</section>
+<section id="traffic-filters">
+<span id="id3"></span><h3>Фильтры трафика<a class="headerlink" href="#traffic-filters" title="Link to this heading"></a></h3>
+<p>Фильтры трафика определяют, к каким пакетам применяются заданные правила NAT. В одном правиле NAT можно применить пять различных фильтров.</p>
+<ul>
+<li><p><strong>outbound-interface</strong> — применимо только к <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a>. Задаёт интерфейс, используемый для внешнего трафика, к которому применяется это правило трансляции. Также поддерживаются группы интерфейсов, обратный выбор и шаблоны.</p>
+<p>Примеры:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 20 outbound-interface name eth0
+set nat source rule 30 outbound-interface name bond1*
+set nat source rule 20 outbound-interface name !vtun2
+set nat source rule 20 outbound-interface group GROUP1
+set nat source rule 20 outbound-interface group !GROUP2
+</pre></div>
+</div>
+</li>
+<li><p><strong>inbound-interface</strong> — применимо только к <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a>. Задаёт интерфейс, используемый для внутреннего трафика, к которому применяется правило трансляции. Также поддерживаются группы интерфейсов, обратный выбор и шаблоны.</p>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 20 inbound-interface name eth0
+set nat destination rule 30 inbound-interface name bond1*
+set nat destination rule 20 inbound-interface name !vtun2
+set nat destination rule 20 inbound-interface group GROUP1
+set nat destination rule 20 inbound-interface group !GROUP2
+</pre></div>
+</div>
+</li>
+<li><p><strong>protocol</strong> — указывает, к каким типам протоколов применяется это правило трансляции. Транслируются только пакеты, соответствующие указанному протоколу. По умолчанию применяется ко <em>всем</em> протоколам.</p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Настраивает правило SNAT 20 на трансляцию только пакетов TCP и UDP</p></li>
+<li><p>Настраивает правило DNAT 20 на трансляцию только пакетов UDP</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 20 protocol tcp_udp
+set nat destination rule 20 protocol udp
+</pre></div>
+</div>
+</li>
+<li><p><strong>source</strong> — определяет, к каким пакетам применяется правило трансляции NAT, на основе IP-адреса источника и/или порта источника пакетов. Для NAT рассматриваются только соответствующие пакеты.</p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Настраивает правило SNAT 20 на трансляцию только пакетов, приходящих из сети 192.0.2.0/24</p></li>
+<li><p>Настраивает правило SNAT 30 на трансляцию только пакетов, приходящих из сети 203.0.113.0/24 с портом источника 80 и 443</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 20 source address 192.0.2.0/24
+set nat source rule 30 source address 203.0.113.0/24
+set nat source rule 30 source port 80,443
+</pre></div>
+</div>
+</li>
+<li><p><strong>destination</strong> — указывает, к каким пакетам применяется трансляция, только на основе заданного адреса назначения и/или номера порта.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если адрес назначения не указан, правило будет соответствовать любому адресу назначения и порту.</p>
+</div>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Настраивает правило SNAT (40) на трансляцию только пакетов с адресом назначения 192.0.2.1.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 40 destination address 192.0.2.1
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="address-conversion">
+<h3>Преобразование адресов<a class="headerlink" href="#address-conversion" title="Link to this heading"></a></h3>
+<p>В каждом правиле NAT определена команда трансляции. Адрес, заданный для трансляции, используется при замене информации об адресе в пакете.</p>
+<section id="source-address">
+<h4>Адрес источника<a class="headerlink" href="#source-address" title="Link to this heading"></a></h4>
+<p>В правилах <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a> адрес источника пакетов заменяется адресом, указанным в команде трансляции. Также можно указать трансляцию порта, которая является частью адреса трансляции.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Адрес трансляции должен быть установлен в один из доступных адресов на настроенном <em>outbound-interface</em> либо в <em>masquerade</em>, при котором в качестве адреса трансляции используется основной IP-адрес <em>outbound-interface</em>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>При использовании NAT для большого числа хост-систем рекомендуется применять не менее 1 IP-адреса для трансляции каждых 256 частных хост-систем. Это связано с ограничением в 65 000 номеров портов, доступных для уникальных трансляций, и резервированием в среднем 200–300 сеансов на хост-систему.</p>
+</div>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Задаёт отдельный IP-адрес источника 100.64.0.1 для правила SNAT 20</p></li>
+<li><p>Использует адрес <em>masquerade</em> (основной адрес интерфейса) в правиле 30</p></li>
+<li><p>При большом числе частных машин за NAT ваш пул адресов может оказаться больше. Используйте любой адрес из диапазона 100.64.0.10 — 100.64.0.20 в правиле SNAT 40 при трансляции</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 20 translation address 100.64.0.1
+set nat source rule 30 translation address 'masquerade'
+set nat source rule 40 translation address 100.64.0.10-100.64.0.20
+</pre></div>
+</div>
+</section>
+<section id="destination-address">
+<h4>Адрес назначения<a class="headerlink" href="#destination-address" title="Link to this heading"></a></h4>
+<p>В правилах <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a> адрес назначения пакетов заменяется указанным адресом в команде <em>translation address</em>.</p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Правило DNAT 10 заменяет адрес назначения входящего пакета на 192.0.2.10</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 10 translation address 192.0.2.10
+</pre></div>
+</div>
+<p>Кроме того, в <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a> поддерживается перенаправление на localhost. Оператор redirect — особая форма DNAT, которая всегда транслирует адрес назначения в адрес локального хоста.</p>
+<p>Пример перенаправления:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 10 translation redirect port 22
+</pre></div>
+</div>
+</section>
+</section>
+<section id="nat-load-balance">
+<h3>Балансировка нагрузки NAT<a class="headerlink" href="#nat-load-balance" title="Link to this heading"></a></h3>
+<p>Для применения NAT источника или назначения можно использовать расширенную конфигурацию, которая позволяет в рамках одного правила задать несколько адресов трансляции, чтобы NAT балансировал трансляции между ними.</p>
+<p>Балансировка нагрузки NAT использует алгоритм, который вычисляет хеш и на его основе применяет соответствующую трансляцию. Этот хеш может вычисляться случайным образом или использовать данные из заголовка IP: адрес источника, адрес назначения, порт источника и/или порт назначения. По умолчанию он вычисляется случайным образом.</p>
+<p>При задании адреса трансляции, называемого <code class="docutils literal notranslate"><span class="pre">backends</span></code>, необходимо настроить <code class="docutils literal notranslate"><span class="pre">weight</span></code>. Это позволяет пользователю определять распределение балансировки нагрузки по своим потребностям. Сумма всех весов, заданных для бэкендов, должна равняться 100. Иными словами, заданный для бэкенда вес — это процент соединений, которые получат этот бэкенд.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-nat-source-destination-rule-rule-load-balance-hash-source-address-destination-address-source-port-destination-port-random">
+set nat [source | destination] rule &lt;rule&gt; load-balance hash [source-address | destination-address | source-port | destination-port | random]</span>
+<a class="cmdlink" href="#cfgcmd-set-nat-source-destination-rule-rule-load-balance-hash-source-address-destination-address-source-port-destination-port-random" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-nat-source-destination-rule-rule-load-balance-backend-x-x-x-x-weight-1-100">
+set nat [source | destination] rule &lt;rule&gt; load-balance backend &lt;x.x.x.x&gt; weight &lt;1-100&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-nat-source-destination-rule-rule-load-balance-backend-x-x-x-x-weight-1-100" title="Permalink to this Command"></a></div></div>
+</section>
+</section>
+<section id="configuration-examples">
+<h2>Примеры конфигурации<a class="headerlink" href="#configuration-examples" title="Link to this heading"></a></h2>
+<p>Чтобы настроить SNAT, нужно знать:</p>
+<ul class="simple">
+<li><p>Внутренние IP-адреса, которые нужно транслировать</p></li>
+<li><p>Исходящий интерфейс, на котором выполняется трансляция</p></li>
+<li><p>Внешний IP-адрес, в который выполняется трансляция</p></li>
+</ul>
+<p>В примере, использованном для конфигурации быстрого старта выше, мы демонстрируем следующую конфигурацию:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 100 outbound-interface name 'eth0'
+set nat source rule 100 source address '192.168.0.0/24'
+set nat source rule 100 translation address 'masquerade'
+</pre></div>
+</div>
+<p>Что создаёт следующую конфигурацию:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>rule 100 {
+    outbound-interface {
+        name eth0
+    }
+    source {
+        address 192.168.0.0/24
+    }
+    translation {
+        address masquerade
+    }
+}
+</pre></div>
+</div>
+<p>В этом примере мы используем <strong>masquerade</strong> в качестве адреса трансляции вместо IP-адреса. Цель <strong>masquerade</strong> — по сути псевдоним, означающий «использовать тот IP-адрес, который есть на исходящем интерфейсе», а не статически настроенный IP-адрес. Это полезно, если для исходящего интерфейса используется DHCP и внешний адрес неизвестен.</p>
+<p>При использовании NAT для большого числа хост-систем рекомендуется применять не менее 1 IP-адреса для трансляции каждых 256 хост-систем. Это связано с ограничением в 65 000 номеров портов, доступных для уникальных трансляций, и резервированием в среднем 200–300 сеансов на хост-систему.</p>
+<p>Пример: для сети примерно из 8 000 хостов рекомендуется пул NAT источника из 32 IP-адресов.</p>
+<p>Пул адресов можно задать с помощью дефиса между двумя IP-адресами:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 100 translation address '203.0.113.32-203.0.113.63'
+</pre></div>
+</div>
+<section id="avoiding-leaky-nat">
+<span id="avoidng-leaky-nat"></span><h3>Как избежать «утечек» NAT<a class="headerlink" href="#avoiding-leaky-nat" title="Link to this heading"></a></h3>
+<p>Linux netfilter не транслирует трафик, помеченный как INVALID. Это часто вводит людей в заблуждение, заставляя думать, что в Linux (или конкретно в VyOS) неисправная реализация NAT, поскольку видно, как через внешний интерфейс уходит нетранслированный трафик. На самом деле это работает как задумано, и захват пакетов «утекающего» трафика должен показать, что это либо дополнительный TCP «RST», «FIN,ACK», либо «RST,ACK», отправленный клиентскими системами после того, как Linux netfilter считает соединение закрытым. Наиболее распространён дополнительный TCP RST, который некоторые реализации хостов отправляют после завершения соединения (это зависит от реализации).</p>
+<p>Иными словами, отслеживание соединений уже зафиксировало закрытие соединения и перевело поток в состояние INVALID, чтобы предотвратить попытки атак повторно использовать соединение.</p>
+<p>Избежать поведения «утечки» можно с помощью политики фильтрации, которая отбрасывает пакеты в состоянии «invalid».</p>
+<p>Контроль над сопоставлением трафика в состоянии INVALID, например возможность выборочного журналирования, — важный инструмент диагностики для наблюдения за некорректным поведением протоколов. По этой причине VyOS не отбрасывает глобально трафик в состоянии invalid, а позволяет оператору самому определять, как с ним обращаться.</p>
+</section>
+<section id="hairpin-nat-nat-reflection">
+<span id="hairpin-nat-reflection"></span><h3>Hairpin NAT / отражение NAT<a class="headerlink" href="#hairpin-nat-nat-reflection" title="Link to this heading"></a></h3>
+<p>Типичная проблема при использовании NAT и размещении публичных серверов — возможность внутренних систем обращаться к внутреннему серверу по его внешнему IP-адресу. Обычно решением является split-DNS, позволяющий правильно направлять хост-системы на внутренний адрес при внутренних запросах. Поскольку многим небольшим сетям не хватает инфраструктуры DNS, часто применяется обходное решение: запрос от внутренних хостов транслируется (NAT) в адрес источника внутреннего интерфейса межсетевого экрана, чтобы облегчить прохождение трафика.</p>
+<p>Этот приём обычно называют отражением NAT или Hairpin NAT.</p>
+<p>Пример:</p>
+<ul class="simple">
+<li><p>Перенаправляет трафик Microsoft RDP из внешнего (WAN, внешнего) мира через <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a> в правиле 100 на внутренний частный хост 192.0.2.40.</p></li>
+<li><p>Перенаправляет трафик Microsoft RDP из внутренней (LAN, частной) сети через <a class="reference internal" href="#destination-nat"><span class="std std-ref">DNAT</span></a> в правиле 110 на внутренний частный хост 192.0.2.40. Нам также нужно правило <a class="reference internal" href="#source-nat"><span class="std std-ref">SNAT</span></a> 110 для обратного пути трафика. Внутренняя сеть 192.0.2.0/24 доступна через интерфейс <em>eth0.10</em>.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 100 description 'Regular destination NAT from external'
+set nat destination rule 100 destination port '3389'
+set nat destination rule 100 inbound-interface name 'pppoe0'
+set nat destination rule 100 protocol 'tcp'
+set nat destination rule 100 translation address '192.0.2.40'
+
+set nat destination rule 110 description 'NAT Reflection: INSIDE'
+set nat destination rule 110 destination port '3389'
+set nat destination rule 110 inbound-interface name 'eth0.10'
+set nat destination rule 110 protocol 'tcp'
+set nat destination rule 110 translation address '192.0.2.40'
+
+set nat source rule 110 description 'NAT Reflection: INSIDE'
+set nat source rule 110 destination address '192.0.2.0/24'
+set nat source rule 110 outbound-interface name 'eth0.10'
+set nat source rule 110 protocol 'tcp'
+set nat source rule 110 source address '192.0.2.0/24'
+set nat source rule 110 translation address 'masquerade'
+</pre></div>
+</div>
+<p>Что даёт в результате конфигурацию:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# show nat
+ destination {
+     rule 100 {
+         description "Regular destination NAT from external"
+         destination {
+             port 3389
+         }
+         inbound-interface {
+             name pppoe0
+         }
+         protocol tcp
+         translation {
+             address 192.0.2.40
+         }
+     }
+     rule 110 {
+         description "NAT Reflection: INSIDE"
+         destination {
+             port 3389
+         }
+         inbound-interface {
+             name eth0.10
+         }
+         protocol tcp
+         translation {
+             address 192.0.2.40
+         }
+     }
+ }
+ source {
+     rule 110 {
+         description "NAT Reflection: INSIDE"
+         destination {
+             address 192.0.2.0/24
+         }
+         outbound-interface {
+             name eth0.10
+         }
+         protocol tcp
+         source {
+             address 192.0.2.0/24
+         }
+         translation {
+             address masquerade
+         }
+     }
+ }
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>NAT назначения<a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<p>DNAT обычно называют <strong>пробросом портов</strong>. При использовании VyOS в качестве маршрутизатора NAT и межсетевого экрана типичная задача настройки — перенаправление входящего трафика на систему за межсетевым экраном.</p>
+<p>В этом примере мы будем использовать приведённую выше примерную конфигурацию быстрого старта в качестве отправной точки.</p>
+<p>Чтобы настроить правило NAT назначения, нужно собрать:</p>
+<ul class="simple">
+<li><p>Интерфейс, на который будет приходить трафик;</p></li>
+<li><p>Протокол и порт, которые нужно пробросить;</p></li>
+<li><p>IP-адрес внутренней системы, на которую нужно перенаправлять трафик.</p></li>
+</ul>
+<p>В нашем примере мы будем перенаправлять трафик веб-сервера на внутренний веб-сервер 192.168.0.100. Трафик HTTP использует протокол TCP на порту 80. Другие распространённые номера портов см. по адресу: <a class="reference external" href="https://en.wikipedia.org/wiki/List_of_TCP_and_UDP_port_numbers">https://en.wikipedia.org/wiki/List_of_TCP_and_UDP_port_numbers</a></p>
+<p>Наши команды конфигурации будут такими:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 10 description 'Port Forward: HTTP to 192.168.0.100'
+set nat destination rule 10 destination port '80'
+set nat destination rule 10 inbound-interface name 'eth0'
+set nat destination rule 10 protocol 'tcp'
+set nat destination rule 10 translation address '192.168.0.100'
+</pre></div>
+</div>
+<p>Что создаст следующую конфигурацию NAT назначения:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>nat {
+    destination {
+        rule 10 {
+            description "Port Forward: HTTP to 192.168.0.100"
+            destination {
+                port 80
+            }
+            inbound-interface {
+                name eth0
+            }
+            protocol tcp
+            translation {
+                address 192.168.0.100
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если трафик перенаправляется на порт, отличный от входящего, можно также настроить порт трансляции с помощью <em>set nat destination rule [n] translation port</em>.</p>
+</div>
+<p>Это устанавливает наше правило проброса портов, но если мы создали политику фильтрации, она, вероятно, заблокирует трафик.</p>
+<section id="firewall-rules-for-destination-nat">
+<h4>Правила фильтрации для NAT назначения<a class="headerlink" href="#firewall-rules-for-destination-nat" title="Link to this heading"></a></h4>
+<p>Важно отметить, что при создании правил фильтрации трансляция DNAT происходит <strong>до</strong> прохождения трафиком межсетевого экрана. Иными словами, адрес назначения уже транслирован в 192.168.0.100.</p>
+<p>Поэтому в нашем наборе правил фильтрации мы хотим разрешить трафик, который ранее соответствовал правилу NAT назначения. Чтобы не создавать множество правил по одному на каждое правило NAT назначения, мы можем принять все соединения <strong>„dnat“</strong> одним простым правилом с использованием сопоставителя <code class="docutils literal notranslate"><span class="pre">connection-status</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set firewall ipv4 forward filter rule 10 action accept
+set firewall ipv4 forward filter rule 10 connection-status nat destination
+set firewall ipv4 forward filter rule 10 state new
+</pre></div>
+</div>
+<p>Это создаст следующую конфигурацию:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ipv4 {
+    forward {
+        filter {
+            rule 10 {
+                action accept
+                connection-status {
+                    nat destination
+                }
+                state new
+            }
+        }
+    }
+}
+</pre></div>
+</div>
+</section>
+</section>
+<section id="to-1-nat">
+<h3>NAT «один к одному»<a class="headerlink" href="#to-1-nat" title="Link to this heading"></a></h3>
+<p>Другое часто используемое название для DNAT — <strong>NAT «один к одному»</strong>. В конфигурации NAT «один к одному» и DNAT, и SNAT используются для трансляции всего трафика с внешнего IP-адреса на внутренний IP-адрес и наоборот.</p>
+<p>Обычно правило NAT «один к одному» опускает порт назначения (все порты) и заменяет протокол на <strong>all</strong> или <strong>ip</strong>.</p>
+<p>Затем создаётся соответствующее правило SNAT для трансляции исходящего трафика внутреннего IP в зарезервированный внешний IP. Это закрепляет внешний IP-адрес за внутренним IP-адресом и полезно для протоколов, не имеющих понятия портов, например GRE.</p>
+<p>Вот фрагмент простой конфигурации NAT «один к одному» с одним внутренним и одним внешним интерфейсом:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '192.168.1.1/24'
+set interfaces ethernet eth0 description 'Inside interface'
+set interfaces ethernet eth1 address '192.0.2.30/24'
+set interfaces ethernet eth1 description 'Outside interface'
+set nat destination rule 2000 description '1-to-1 NAT example'
+set nat destination rule 2000 destination address '192.0.2.30'
+set nat destination rule 2000 inbound-interface name 'eth1'
+set nat destination rule 2000 translation address '192.168.1.10'
+set nat source rule 2000 description '1-to-1 NAT example'
+set nat source rule 2000 outbound-interface name 'eth1'
+set nat source rule 2000 source address '192.168.1.10'
+set nat source rule 2000 translation address '192.0.2.30'
+</pre></div>
+</div>
+<p>Правила фильтрации пишутся как обычно: внутренний IP-адрес используется как источник в исходящих правилах и как назначение во входящих правилах.</p>
+</section>
+<section id="nat-before-vpn">
+<h3>NAT перед VPN<a class="headerlink" href="#nat-before-vpn" title="Link to this heading"></a></h3>
+<p>Некоторые поставщики прикладных услуг (ASP) используют VPN-шлюз для предоставления доступа к своим внутренним ресурсам и требуют, чтобы подключающаяся организация транслировала весь трафик к сети поставщика услуг в адрес источника, предоставленный ASP.</p>
+</section>
+<section id="load-balance">
+<h3>Балансировка нагрузки<a class="headerlink" href="#load-balance" title="Link to this heading"></a></h3>
+<p>Здесь приведены два примера применения балансировки нагрузки NAT.</p>
+<p>Первый сценарий: применить NAT назначения ко всему трафику HTTP, приходящему через интерфейс eth0, и использовать 4 бэкенда. Первый бэкенд должен получать 30 % запросов, второй — 20 %, третий — 15 %, а четвёртый — 35 %. Для вычисления хеша будем использовать адрес источника и адрес назначения.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat destination rule 10 inbound-interface name eth0
+set nat destination rule 10 protocol tcp
+set nat destination rule 10 destination port 80
+set nat destination rule 10 load-balance hash source-address
+set nat destination rule 10 load-balance hash destination-address
+set nat destination rule 10 load-balance backend 198.51.100.101 weight 30
+set nat destination rule 10 load-balance backend 198.51.100.102 weight 20
+set nat destination rule 10 load-balance backend 198.51.100.103 weight 15
+set nat destination rule 10 load-balance backend 198.51.100.104 weight 35
+</pre></div>
+</div>
+<p>Второй сценарий: применить NAT источника ко всем исходящим соединениям из LAN 10.0.0.0/8, используя 3 публичных адреса и равномерное распределение. Хеш будем вычислять случайным образом.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 10 outbound-interface name eth0
+set nat source rule 10 source address 10.0.0.0/8
+set nat source rule 10 load-balance hash random
+set nat source rule 10 load-balance backend 192.0.2.251 weight 33
+set nat source rule 10 load-balance backend 192.0.2.252 weight 33
+set nat source rule 10 load-balance backend 192.0.2.253 weight 34
+</pre></div>
+</div>
+<section id="example-network">
+<h4>Пример сети<a class="headerlink" href="#example-network" title="Link to this heading"></a></h4>
+<p>Вот пример сетевого окружения для ASP. ASP требует, чтобы все соединения от этой компании приходили с 172.29.41.89 — адреса, который выделен ASP и не используется на площадке клиента.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../images/nat_before_vpn_topology.webp"><img alt="Топология NAT перед VPN" src="../../images/nat_before_vpn_topology.webp" style="width: 899.0px; height: 271.0px;" /></a>
+<figcaption>
+<p><span class="caption-text">Топология NAT перед VPN</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="configuration">
+<h4>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h4>
+<p>Требуемую конфигурацию можно разбить на 4 основные части:</p>
+<ul class="simple">
+<li><p>Фиктивный (dummy) интерфейс для IP-адреса, назначенного провайдером;</p></li>
+<li><p>NAT (конкретно NAT источника);</p></li>
+<li><p>Группы IPSec IKE и ESP;</p></li>
+<li><p>Туннели IPSec VPN.</p></li>
+</ul>
+<section id="dummy-interface">
+<h5>Фиктивный (dummy) интерфейс<a class="headerlink" href="#dummy-interface" title="Link to this heading"></a></h5>
+<p>Фиктивный интерфейс даёт аналог интерфейса Loopback Cisco IOS — внутренний интерфейс маршрутизатора, который можно использовать для IP-адресов, о которых маршрутизатор должен знать, но которые фактически не назначены реальной сети.</p>
+<p>Для этого интерфейса нужен всего один шаг:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces dummy dum0 address '172.29.41.89/32'
+</pre></div>
+</div>
+</section>
+<section id="nat-configuration">
+<h5>Конфигурация NAT<a class="headerlink" href="#nat-configuration" title="Link to this heading"></a></h5>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set nat source rule 110 description 'Internal to ASP'
+set nat source rule 110 destination address '172.27.1.0/24'
+set nat source rule 110 source address '192.168.43.0/24'
+set nat source rule 110 translation address '172.29.41.89'
+set nat source rule 120 description 'Internal to ASP'
+set nat source rule 120 destination address '10.125.0.0/16'
+set nat source rule 120 source address '192.168.43.0/24'
+set nat source rule 120 translation address '172.29.41.89'
+</pre></div>
+</div>
+</section>
+<section id="ipsec-ike-and-esp">
+<h5>IPSec IKE и ESP<a class="headerlink" href="#ipsec-ike-and-esp" title="Link to this heading"></a></h5>
+<p>ASP задокументировал свои требования к IPSec:</p>
+<ul class="simple">
+<li><p>Фаза IKE:</p>
+<ul>
+<li><p>Шифрование aes256</p></li>
+<li><p>Хеши sha256</p></li>
+</ul>
+</li>
+<li><p>Фаза ESP:</p>
+<ul>
+<li><p>Шифрование aes256</p></li>
+<li><p>Хеши sha256</p></li>
+<li><p>Группа DH 14</p></li>
+</ul>
+</li>
+</ul>
+<p>Кроме того, мы хотим использовать VPN только на интерфейсе eth1 (внешнем интерфейсе на рисунке выше)</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec ike-group my-ike key-exchange 'ikev1'
+set vpn ipsec ike-group my-ike lifetime '7800'
+set vpn ipsec ike-group my-ike proposal 1 dh-group '14'
+set vpn ipsec ike-group my-ike proposal 1 encryption 'aes256'
+set vpn ipsec ike-group my-ike proposal 1 hash 'sha256'
+
+set vpn ipsec esp-group my-esp lifetime '3600'
+set vpn ipsec esp-group my-esp mode 'tunnel'
+set vpn ipsec esp-group my-esp pfs 'disable'
+set vpn ipsec esp-group my-esp proposal 1 encryption 'aes256'
+set vpn ipsec esp-group my-esp proposal 1 hash 'sha256'
+
+set vpn ipsec interface 'eth1'
+</pre></div>
+</div>
+</section>
+<section id="ipsec-vpn-tunnels">
+<h5>Туннели IPSec VPN<a class="headerlink" href="#ipsec-vpn-tunnels" title="Link to this heading"></a></h5>
+<p>Для этого VPN мы будем использовать группы IKE и ESP, созданные выше. Поскольку нам нужен доступ к 2 разным подсетям на удалённой стороне, потребуются два разных туннеля. Если вы изменили имена групп ESP и IKE на предыдущем шаге, убедитесь, что здесь используются правильные имена.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec authentication psk vyos id '203.0.113.46'
+set vpn ipsec authentication psk vyos id '198.51.100.243'
+set vpn ipsec authentication psk vyos secret 'MYSECRETPASSWORD'
+set vpn ipsec site-to-site peer branch authentication local-id '203.0.113.46'
+set vpn ipsec site-to-site peer branch authentication mode 'pre-shared-secret'
+set vpn ipsec site-to-site peer branch authentication remote-id '198.51.100.243'
+set vpn ipsec site-to-site peer branch connection-type 'initiate'
+set vpn ipsec site-to-site peer branch default-esp-group 'my-esp'
+set vpn ipsec site-to-site peer branch ike-group 'my-ike'
+set vpn ipsec site-to-site peer branch ikev2-reauth 'inherit'
+set vpn ipsec site-to-site peer branch local-address '203.0.113.46'
+set vpn ipsec site-to-site peer branch remote-address '198.51.100.243'
+set vpn ipsec site-to-site peer branch tunnel 0 local prefix '172.29.41.89/32'
+set vpn ipsec site-to-site peer branch tunnel 0 remote prefix '172.27.1.0/24'
+set vpn ipsec site-to-site peer branch tunnel 1 local prefix '172.29.41.89/32'
+set vpn ipsec site-to-site peer branch tunnel 1 remote prefix '10.125.0.0/16'
+</pre></div>
+</div>
+</section>
+<section id="testing-and-validation">
+<h5>Тестирование и проверка<a class="headerlink" href="#testing-and-validation" title="Link to this heading"></a></h5>
+<p>Если вы выполнили все описанные выше шаги, то наверняка хотите убедиться, что всё работает.</p>
+<p>Начните с проверки IPSec SA (ассоциаций безопасности) с помощью:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$ show vpn ipsec sa
+
+Peer ID / IP                            Local ID / IP
+------------                            -------------
+198.51.100.243                          203.0.113.46
+
+    Tunnel  State  Bytes Out/In   Encrypt  Hash    NAT-T  A-Time  L-Time  Proto
+    ------  -----  -------------  -------  ----    -----  ------  ------  -----
+    0       up     0.0/0.0        aes256   sha256  no     1647    3600    all
+    1       up     0.0/0.0        aes256   sha256  no     865     3600    all
+</pre></div>
+</div>
+<p>Выглядит хорошо — мы определили 2 туннеля, и оба работают.</p>
+</section>
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="NAT" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="nat64.html" class="btn btn-neutral float-right" title="NAT64" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

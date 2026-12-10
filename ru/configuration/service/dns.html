@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="DNS forwarding is a VyOS service that resolves DNS queries for connected clients by forwarding to configurable upstream servers or by operating as a full recursive resolver. " name="description" />
+<meta content="dns, dns forwarding, recursive dns, authoritative dns, dnssec" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNS forwarding &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/dns.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Динамический DNS" href="dynamic-dns.html" />
+    <link rel="prev" title="Сервер DHCP" href="dhcp-server.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">DNS forwarding</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">DNS forwarding</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/dns.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="dns-forwarding">
+<span id="id1"></span><h1>DNS forwarding<a class="headerlink" href="#dns-forwarding" title="Link to this heading"></a></h1>
+<p>VyOS предоставляет инфраструктуру DNS для небольших сетей, разработанную так, чтобы быть лёгкой и подходящей для маршрутизаторов и межсетевых экранов с ограниченными ресурсами.</p>
+<p>Подключённые клиенты обслуживаются через службу DNS forwarding, настраиваемую в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">dns</span> <span class="pre">forwarding</span></code>. Она может либо пересылать запросы на настраиваемые вышестоящие серверы DNS, либо работать как полноценный рекурсивный сервер DNS без необходимости в вышестоящих серверах DNS. Работа без вышестоящих серверов позволяет избежать раскрытия клиентских запросов оператору вышестоящего DNS.</p>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Конфигурацию DNS forwarding можно зафиксировать, только если заданы и <code class="docutils literal notranslate"><span class="pre">listen-address</span></code>, и <code class="docutils literal notranslate"><span class="pre">allow-from</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+<section id="listener">
+<h3>Слушатель<a class="headerlink" href="#listener" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-listen-address-address">
+set service dns forwarding listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройка локального IPv4- или IPv6-адреса, на котором DNS forwarding прослушивает входящие запросы.</strong></p>
+<p>Адрес должен быть уже назначен локальному интерфейсу. Повторите команду, чтобы настроить несколько адресов прослушивания. Для успешного commit требуется как минимум один listen-address.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding listen-address 192.0.2.1
+set service dns forwarding listen-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-port-1-65535">
+set service dns forwarding port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройка порта, на котором DNS forwarding прослушивает входящие запросы.</strong></p>
+<p>По умолчанию — 53.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding port 5353
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-allow-from-prefix">
+set service dns forwarding allow-from &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-allow-from-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничение входящих запросов клиентами, исходный IP которых находится в пределах указанного префикса IPv4 или IPv6.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько префиксов. Для успешного commit требуется как минимум один префикс.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Ограничьте <code class="docutils literal notranslate"><span class="pre">allow-from</span></code> доверенными сетями. Не используйте <code class="docutils literal notranslate"><span class="pre">0.0.0.0/0</span></code> или <code class="docutils literal notranslate"><span class="pre">::/0</span></code>, если служба доступна из публичного Интернета.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding allow-from 192.0.2.0/24
+set service dns forwarding allow-from 2001:db8::/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-exclude-throttle-address-address">
+set service dns forwarding exclude-throttle-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-exclude-throttle-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Предотвращение троттлинга авторитетных серверов, соответствующих указанному адресу или префиксу IPv4 или IPv6.</strong></p>
+<p>DNS forwarding ограничивает (троттлит) авторитетные серверы, которые не отвечают на запрос или возвращают ответы, отклоняемые DNS forwarding. Эта команда освобождает указанные адреса от троттлинга. Повторите команду, чтобы добавить несколько адресов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding exclude-throttle-address 192.0.2.53
+set service dns forwarding exclude-throttle-address 2001:db8::53
+</pre></div>
+</div>
+</section>
+<section id="upstream-forwarding">
+<h3>Вышестоящая пересылка<a class="headerlink" href="#upstream-forwarding" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-name-server-address">
+set service dns forwarding name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Перенаправлять запросы на указанный вышестоящий DNS-сервер IPv4 или IPv6.</strong></p>
+<p>Вышестоящие серверы настраиваются непосредственно в разделе DNS forwarding. Повторите команду, чтобы настроить несколько вышестоящих серверов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding name-server 192.0.2.53
+set service dns forwarding name-server 2001:db8::53
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-name-server-address-port-1-65535">
+set service dns forwarding name-server &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-name-server-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить порт назначения, используемый при перенаправлении запросов на указанный вышестоящий DNS-сервер.</strong></p>
+<p>По умолчанию — 53.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding name-server 192.0.2.53 port 853
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-system">
+set service dns forwarding system</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-system" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Перенаправлять запросы на вышестоящие DNS-серверы, настроенные в <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">name-server</span></code>.</strong></p>
+<p>Вышестоящие серверы наследуются из <code class="docutils literal notranslate"><span class="pre">system</span> <span class="pre">name-server</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding system
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-dhcp-interface">
+set service dns forwarding dhcp &lt;interface&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-dhcp-interface" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Перенаправлять запросы на DNS-серверы, полученные через клиент DHCPv4 или DHCPv6 на указанном интерфейсе.</strong></p>
+<p>Повторите команду, чтобы перенаправлять запросы на серверы, полученные по DHCP, с нескольких интерфейсов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding dhcp eth0
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-source-address-address">
+set service dns forwarding source-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-source-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить локальный адрес IPv4 или IPv6, используемый как источник, когда DNS forwarding инициирует исходящие запросы.</strong></p>
+<p>По умолчанию используются <code class="docutils literal notranslate"><span class="pre">0.0.0.0</span></code> и <code class="docutils literal notranslate"><span class="pre">::</span></code>, что означает, что исходный адрес выбирается для каждого исходящего запроса отдельно. Повторите команду, чтобы настроить несколько исходных адресов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding source-address 192.0.2.1
+set service dns forwarding source-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-dont-query-address-prefix">
+set service dns forwarding dont-query &lt;address | prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-dont-query-address-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Добавить адрес или префикс IPv4 или IPv6 в список исключений рекурсора — серверов, к которым не нужно обращаться.</strong></p>
+<p>Поставьте перед значением <code class="docutils literal notranslate"><span class="pre">!</span></code>, чтобы сделать его исключением из этого списка.</p>
+<p>Рекурсор выбирает наиболее конкретный совпадающий префикс. Если положительная и отрицательная записи используют один и тот же префикс, приоритет имеет запись, настроенная последней.</p>
+<p>Список применяется к адресам, обнаруженным при рекурсивном разрешении (например, записям NS). Рекурсор по-прежнему отправляет запросы на явно настроенные вышестоящие DNS-серверы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding dont-query !127.0.0.0/8
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-no-serve-rfc1918">
+set service dns forwarding no-serve-rfc1918</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-no-serve-rfc1918" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отключить авторитетные ответы на запросы для зон <code class="docutils literal notranslate"><span class="pre">10.in-addr.arpa</span></code>, <code class="docutils literal notranslate"><span class="pre">168.192.in-addr.arpa</span></code> и <code class="docutils literal notranslate"><span class="pre">16-31.172.in-addr.arpa</span></code>.</strong></p>
+<p>Это зоны обратного просмотра для диапазонов частных адресов RFC 1918. Запросы для этих зон затем перенаправляются на настроенные вышестоящие серверы.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding no-serve-rfc1918
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-ignore-hosts-file">
+set service dns forwarding ignore-hosts-file</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-ignore-hosts-file" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Не использовать локальный файл <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> при разрешении имён.</strong></p>
+<p>По умолчанию DNS forwarding отвечает на запросы с использованием <code class="docutils literal notranslate"><span class="pre">/etc/hosts</span></code> перед выполнением рекурсии или переадресации.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding ignore-hosts-file
+</pre></div>
+</div>
+</section>
+<section id="cache-and-timers">
+<h3>Кэш и таймеры<a class="headerlink" href="#cache-and-timers" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-cache-size-0-2147483647">
+set service dns forwarding cache-size &lt;0-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-cache-size-0-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить максимальное количество записей в кэше DNS.</strong></p>
+<p>По умолчанию — 10000. Значение 0 отключает кэш.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding cache-size 1000000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-negative-ttl-0-7200">
+set service dns forwarding negative-ttl &lt;0-7200&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-negative-ttl-0-7200" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить максимальное время в секундах, в течение которого кэшируются отрицательные ответы (NXDOMAIN и NODATA).</strong></p>
+<p>По умолчанию — 3600.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding negative-ttl 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-minimum-ttl-override-0-2147483647">
+set service dns forwarding minimum-ttl-override &lt;0-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-minimum-ttl-override-0-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить минимальный <abbr title="Time-to-Live">TTL</abbr> в секундах, применяемый к кэшируемым записям независимо от TTL, полученного от авторитетного сервера.</strong></p>
+<p>Записи с TTL ниже этого значения кэшируются с этим минимальным TTL. По умолчанию — <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Изменяйте это только при наличии конкретной причины повышать короткие TTL, поскольку более высокие значения продлевают кэширование за пределы авторитетного TTL. Если запись изменится на вышестоящем сервере, клиенты будут получать устаревшее кэшированное значение, пока не истечёт срок действия переопределения.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding minimum-ttl-override 30
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-timeout-10-60000">
+set service dns forwarding timeout &lt;10-60000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-timeout-10-60000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить время ожидания в миллисекундах ответа удалённого авторитетного сервера на исходящий запрос.</strong></p>
+<p>По умолчанию — 1500.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding timeout 2000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-ttl-percent-0-100">
+set service dns forwarding ttl-percent &lt;0-100&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-ttl-percent-0-100" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Обновлять кэшированные записи в фоновом режиме, когда оставшийся TTL опускается ниже этого процента от исходного TTL.</strong></p>
+<p>Во время обновления клиенты продолжают получать существующий кэшированный ответ. По умолчанию — 0, что отключает фоновое обновление.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding ttl-percent 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-serve-stale-extension-0-65535">
+set service dns forwarding serve-stale-extension &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-serve-stale-extension-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, сколько раз TTL просроченной записи может быть продлён на 30 секунд, когда запись не удаётся обновить.</strong></p>
+<p>По умолчанию — 0, что отключает выдачу устаревших записей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding serve-stale-extension 30
+</pre></div>
+</div>
+</section>
+<section id="dnssec-and-nxdomain-behavior">
+<h3>Поведение DNSSEC и NXDOMAIN<a class="headerlink" href="#dnssec-and-nxdomain-behavior" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-dnssec-off-process-no-validate-process-log-fail-validate">
+set service dns forwarding dnssec &lt;off | process-no-validate | process | log-fail | validate&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-dnssec-off-process-no-validate-process-log-fail-validate" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить режим обработки DNSSEC для исходящих запросов и ответов:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">off</span></code>: обработка DNSSEC не выполняется. Биты DO в клиентских запросах игнорируются, а записи DNSSEC не запрашиваются у авторитетных серверов.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">process-no-validate</span></code>: возвращает записи DNSSEC (RRSIG, NSEC) клиентам, которые их запрашивают, но не выполняет проверку.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">process</span></code>: проверяет ответы только тогда, когда клиент об этом запрашивает (установлен бит DO или AD). Возвращает <code class="docutils literal notranslate"><span class="pre">SERVFAIL</span></code> при недостоверных данных.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">log-fail</span></code>: проверяет все ответы независимо от запроса клиента, регистрирует недостоверные ответы в журнале, но возвращает те же ответы, что и режим <code class="docutils literal notranslate"><span class="pre">process</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">validate</span></code>: проверяет все ответы и возвращает <code class="docutils literal notranslate"><span class="pre">SERVFAIL</span></code> при недостоверных данных независимо от запроса клиента.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">process-no-validate</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding dnssec validate
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-nothing-below-nxdomain-no-dnssec-yes">
+set service dns forwarding nothing-below-nxdomain &lt;no | dnssec | yes&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-nothing-below-nxdomain-no-dnssec-yes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как DNS forwarding обрабатывает срез NXDOMAIN.</strong></p>
+<p>Если у DNS forwarding есть кэшированный NXDOMAIN, он также может возвращать NXDOMAIN для любого имени ниже запрещённого имени, не обращаясь к вышестоящему серверу. Этот параметр определяет, когда применяется такое поведение:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">no</span></code>: никогда не применять срез NXDOMAIN.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dnssec</span></code>: применять срез NXDOMAIN только для записей NXDOMAIN, проверенных DNSSEC.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">yes</span></code>: применять срез NXDOMAIN для любого кэшированного NXDOMAIN, не являющегося недостоверным.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">dnssec</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding nothing-below-nxdomain yes
+</pre></div>
+</div>
+</section>
+<section id="dns64">
+<h3>DNS64<a class="headerlink" href="#dns64" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-dns64-prefix-prefix">
+set service dns forwarding dns64-prefix &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-dns64-prefix-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Синтезировать записи AAAA из записей A для имён, у которых нет записей AAAA, используя указанный префикс IPv6 NAT64.</strong></p>
+<p>Длина префикса должна быть ровно <code class="docutils literal notranslate"><span class="pre">/96</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding dns64-prefix 2001:db8:64::/96
+</pre></div>
+</div>
+</section>
+<section id="edns-client-subnet">
+<h3>EDNS Client Subnet<a class="headerlink" href="#edns-client-subnet" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-options-ecs-add-for-prefix">
+set service dns forwarding options ecs-add-for &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-options-ecs-add-for-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, какой исходный адрес клиента отправляется как значение <abbr title="EDNS Client Subnet">ECS</abbr> в исходящих запросах.</strong></p>
+<p>Для клиентов, чей исходный адрес совпадает с указанным префиксом, отправляется реальный адрес клиента. Для несовпадающих клиентов вместо него отправляется адрес-заполнитель, чтобы не раскрывать подсеть конкретного клиента.</p>
+<p>ECS отправляется только для запросов, соответствующих <code class="docutils literal notranslate"><span class="pre">edns-subnet-allow-list</span></code>. Этот параметр управляет только значением, но не тем, отправляется ли ECS.</p>
+<p>Поставьте <code class="docutils literal notranslate"><span class="pre">!</span></code> в начале, чтобы исключить префикс. Повторите команду для нескольких записей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding options ecs-add-for 192.0.2.0/24
+set service dns forwarding options ecs-add-for !192.0.2.128/25
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-options-ecs-ipv4-bits-0-32">
+set service dns forwarding options ecs-ipv4-bits &lt;0-32&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-options-ecs-ipv4-bits-0-32" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить количество битов IPv4-адреса клиента, включаемых в опцию ECS, отправляемую авторитетным серверам.</strong></p>
+<p>Применяется только к запросам, для которых отправляется ECS (соответствующим <code class="docutils literal notranslate"><span class="pre">edns-subnet-allow-list</span></code>).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding options ecs-ipv4-bits 24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-options-edns-subnet-allow-list-value">
+set service dns forwarding options edns-subnet-allow-list &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-options-edns-subnet-allow-list-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включать ECS в исходящих запросах, когда адрес сервера назначения находится в пределах указанной маски сети или когда имя запроса находится в указанном домене.</strong></p>
+<p>Повторите команду, чтобы добавить несколько записей.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding options edns-subnet-allow-list example.com
+set service dns forwarding options edns-subnet-allow-list 192.0.2.0/24
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-options-security-status-poll-domain-domain-name">
+set service dns forwarding options security-status-poll-domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-options-security-status-poll-domain-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить домен, используемый рекурсором PowerDNS для периодического опроса на предмет известных уязвимостей в работающей версии.</strong></p>
+<p>По умолчанию отключено, поскольку VyOS поставляет собственный пропатченный/обратно портированный пакет, который не обновляется на месте, из-за чего результат опроса теряет смысл. Вступает в силу только после настройки домена; удалите параметр, чтобы снова отключить опрос.</p>
+<p><code class="docutils literal notranslate"><span class="pre">secpoll.powerdns.com</span></code> — это собственный домен опроса состояния безопасности PowerDNS, а не значение по умолчанию VyOS; укажите его явно, чтобы использовать, или направьте этот параметр на пользовательский домен, управляемый вашей организацией.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding options security-status-poll-domain secpoll.powerdns.com
+</pre></div>
+</div>
+<p>Чтобы снова отключить опрос:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>delete service dns forwarding options security-status-poll-domain
+</pre></div>
+</div>
+</section>
+<section id="per-domain-forwarding">
+<h3>Переадресация по доменам<a class="headerlink" href="#per-domain-forwarding" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-domain-domain-name-name-server-address">
+set service dns forwarding domain &lt;domain-name&gt; name-server &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-domain-domain-name-name-server-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Перенаправлять запросы для указанного домена на заданный вышестоящий DNS-сервер IPv4 или IPv6.</strong></p>
+<p>Повторите команду, чтобы настроить несколько серверов имён для одного домена. Используйте этот параметр для реализации DNS со split-horizon (раздельным разрешением). Домен также может быть зоной обратного просмотра, например <code class="docutils literal notranslate"><span class="pre">2.0.192.in-addr.arpa</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding domain example.com name-server 192.0.2.53
+set service dns forwarding domain example.com name-server 2001:db8::53
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-domain-domain-name-name-server-address-port-1-65535">
+set service dns forwarding domain &lt;domain-name&gt; name-server &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-domain-domain-name-name-server-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить порт на заданном вышестоящем DNS-сервере, на который перенаправляются запросы для указанного домена.</strong></p>
+<p>По умолчанию — 53.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding domain example.com name-server 192.0.2.53 port 853
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-domain-domain-name-addnta">
+set service dns forwarding domain &lt;domain-name&gt; addnta</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-domain-domain-name-addnta" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить указанный домен как <abbr title="Negative Trust Anchor">NTA</abbr>, отключив для него проверку DNSSEC.</strong></p>
+<p>Настройте это, когда запросы для домена с нарушенным DNSSEC возвращают <code class="docutils literal notranslate"><span class="pre">SERVFAIL</span></code>, чтобы домен снова стал доступен.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding domain example.com addnta
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-domain-domain-name-recursion-desired">
+set service dns forwarding domain &lt;domain-name&gt; recursion-desired</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-domain-domain-name-recursion-desired" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Устанавливать бит <abbr title="Recursion Desired">RD</abbr> в запросах, отправляемых вышестоящему DNS-серверу для этого домена.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding domain example.com recursion-desired
+</pre></div>
+</div>
+</section>
+<section id="authoritative-zones">
+<h3>Авторитетные зоны<a class="headerlink" href="#authoritative-zones" title="Link to this heading"></a></h3>
+<p>DNS forwarding может размещать авторитетные записи для домена, отвечая напрямую, а не переадресовывая или рекурсивно разрешая запросы.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-disable">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запретить DNS forwarding обслуживать указанную авторитетную зону, не удаляя её из конфигурации.</strong></p>
+<p>Запросы для имён в этой зоне вместо этого переадресуются или разрешаются рекурсивно.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-type-name-disable">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records &lt;type&gt; &lt;name&gt; disable</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-type-name-disable" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Запретить DNS forwarding обслуживать конкретную запись в авторитетной зоне, не удаляя её из конфигурации.</strong></p>
+<p>Совпадающие запросы вместо этого переадресуются или разрешаются рекурсивно.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records a www disable
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-type-name-ttl-0-2147483647">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records &lt;type&gt; &lt;name&gt; ttl &lt;0-2147483647&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-type-name-ttl-0-2147483647" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить TTL в секундах для указанной записи.</strong></p>
+<p>По умолчанию — 300.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records a www ttl 600
+</pre></div>
+</div>
+<section id="record-types">
+<h4>Типы записей<a class="headerlink" href="#record-types" title="Link to this heading"></a></h4>
+<p>Команды типов записей в этом разделе принимают следующие ключевые слова для имени записи:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&#64;</span></code>: Обозначает вершину зоны, например <code class="docutils literal notranslate"><span class="pre">example.com</span></code>. Принимается всеми типами записей.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">any</span></code>: обозначает запись-подстановку, например <code class="docutils literal notranslate"><span class="pre">*.example.com</span></code>, которая соответствует любому поддомену под вершиной. Принимается только записями <code class="docutils literal notranslate"><span class="pre">a</span></code> и <code class="docutils literal notranslate"><span class="pre">aaaa</span></code>.</p></li>
+</ul>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-a-name-address-ipv4-address">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records a &lt;name&gt; address &lt;ipv4-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-a-name-address-ipv4-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="IPv4 address">A</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> и <code class="docutils literal notranslate"><span class="pre">any</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Повторите команду, чтобы добавить несколько адресов IPv4 в одну и ту же запись.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records a www address 192.0.2.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-aaaa-name-address-ipv6-address">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records aaaa &lt;name&gt; address &lt;ipv6-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-aaaa-name-address-ipv6-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="IPv6 address">AAAA</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> и <code class="docutils literal notranslate"><span class="pre">any</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Повторите команду, чтобы добавить несколько адресов IPv6 в одну и ту же запись.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records aaaa www address 2001:db8::10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-cname-name-target-target-domain-name">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records cname &lt;name&gt; target &lt;target-domain-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-cname-name-target-target-domain-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Canonical Name">CNAME</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records cname www target host.example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-mx-name-server-server">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records mx &lt;name&gt; server &lt;server&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-mx-name-server-server" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Mail Exchanger">MX</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Повторите команду, чтобы добавить несколько почтовых серверов в одну и ту же запись.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records mx @ server mail.example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-mx-name-server-server-priority-1-999">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records mx &lt;name&gt; server &lt;server&gt; priority &lt;1-999&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-mx-name-server-server-priority-1-999" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить приоритет указанной записи MX.</strong></p>
+<p>Предпочтительны меньшие значения. По умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records mx @ server mail.example.com priority 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-ns-name-target-target-name">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records ns &lt;name&gt; target &lt;target-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-ns-name-target-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Name Server">NS</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Повторите команду, чтобы добавить несколько серверов имён в одну и ту же запись.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records ns @ target ns1.example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-ptr-name-target-target-name">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records ptr &lt;name&gt; target &lt;target-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-ptr-name-target-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Pointer">PTR</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain 2.0.192.in-addr.arpa records ptr 10 target host.example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-txt-name-value-value">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records txt &lt;name&gt; value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-txt-name-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Text">TXT</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Повторите команду, чтобы добавить несколько строк TXT в одну и ту же запись.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records txt @ value 'v=spf1 -all'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-spf-name-value-value">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records spf &lt;name&gt; value &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-spf-name-value-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить запись <abbr title="Sender Policy Framework">SPF</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Записи SPF устарели в пользу записей TXT. Для новых развёртываний предпочитайте записи TXT.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records spf @ value 'v=spf1 -all'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-hostname-name">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records srv &lt;name&gt; entry &lt;0-65535&gt; hostname &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-hostname-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить целевое имя узла для записи <abbr title="Service Locator">SRV</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records srv _sip._tcp entry 0 hostname sip.example.com
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-port-0-65535">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records srv &lt;name&gt; entry &lt;0-65535&gt; port &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-port-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить порт записи SRV в указанной авторитетной зоне.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records srv _sip._tcp entry 0 port 5060
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-priority-0-65535">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records srv &lt;name&gt; entry &lt;0-65535&gt; priority &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-priority-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить приоритет записи SRV в указанной авторитетной зоне.</strong></p>
+<p>Предпочтительны меньшие значения. По умолчанию — 10.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records srv _sip._tcp entry 0 priority 20
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-weight-0-65535">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records srv &lt;name&gt; entry &lt;0-65535&gt; weight &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-srv-name-entry-0-65535-weight-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить вес записи SRV в указанной авторитетной зоне.</strong></p>
+<p>Вес используется для распределения нагрузки между записями с равным приоритетом. По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records srv _sip._tcp entry 0 weight 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-order-0-65535">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; order &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-order-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поле order правила <abbr title="Naming Authority Pointer">NAPTR</abbr> в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. Сначала вычисляются правила с меньшим значением order.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 order 10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-preference-0-65535">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; preference &lt;0-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-preference-0-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поле preference правила NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Поддерживает <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> в качестве <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;</span></code>. По умолчанию — 0.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 preference 50
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-lookup-a">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; lookup-a</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-lookup-a" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установить флаг A в правиле NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Если установлен, DNS forwarding рассматривает результат правила как доменное имя и ищет его запись A или AAAA. Дальнейшие поиски NAPTR не выполняются.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Для одного правила NAPTR установите не более одного из <code class="docutils literal notranslate"><span class="pre">lookup-a</span></code>, <code class="docutils literal notranslate"><span class="pre">lookup-srv</span></code>, <code class="docutils literal notranslate"><span class="pre">resolve-uri</span></code> и <code class="docutils literal notranslate"><span class="pre">protocol-specific</span></code>. Эти флаги определяют взаимоисключающие следующие действия при разрешении DNS.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 lookup-a
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-lookup-srv">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; lookup-srv</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-lookup-srv" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установить флаг S в правиле NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Если установлен, DNS forwarding рассматривает результат правила как доменное имя и ищет его запись SRV. Дальнейшие поиски NAPTR не выполняются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 lookup-srv
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-resolve-uri">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; resolve-uri</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-resolve-uri" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установить флаг U в правиле NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Если установлен, DNS forwarding рассматривает результат правила как URI и использует его напрямую. Дальнейшие поиски DNS не выполняются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 resolve-uri
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-protocol-specific">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; protocol-specific</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-protocol-specific" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Установить флаг P в правиле NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Если установлен, DNS forwarding обрабатывает результат правила согласно связанному прикладному протоколу. Дальнейшие поиски DNS не выполняются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 protocol-specific
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-service-service">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; service &lt;service&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-service-service" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поле Service правила NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Определяет протокол и службу разрешения, предлагаемые этим правилом, в формате <code class="docutils literal notranslate"><span class="pre">Protocol+ResolutionService</span></code> (например, SIP поверх TCP → <code class="docutils literal notranslate"><span class="pre">SIP+D2T</span></code>).</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 service SIP+D2T
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-regexp-expression">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; regexp &lt;expression&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-regexp-expression" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поле Regexp правила NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Выражение подстановки в формате <code class="docutils literal notranslate"><span class="pre">!ere!replacement!</span></code>, применяемое к имени запроса для получения цели следующего поиска или URI.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Правило использует либо <code class="docutils literal notranslate"><span class="pre">regexp</span></code>, либо <code class="docutils literal notranslate"><span class="pre">replacement</span></code>, но не оба. Установка обоих приводит к некорректной записи NAPTR.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 regexp !^.*$!sip:helpdesk@example.com!
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-replacement-target-name">
+set service dns forwarding authoritative-domain &lt;domain-name&gt; records naptr &lt;name&gt; rule &lt;0-65535&gt; replacement &lt;target-name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-authoritative-domain-domain-name-records-naptr-name-rule-0-65535-replacement-target-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поле Replacement правила NAPTR в указанной авторитетной зоне.</strong></p>
+<p>Абсолютное DNS-имя, используемое как цель следующего поиска, тип которого зависит от флага правила.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding authoritative-domain example.com records naptr @ rule 100 replacement sip.example.com
+</pre></div>
+</div>
+</section>
+</section>
+<section id="zone-caching">
+<h3>Кэширование зон<a class="headerlink" href="#zone-caching" title="Link to this heading"></a></h3>
+<p>DNS forwarding может загружать зону непосредственно в свой кэш посредством AXFR или из файла зоны по URL. Кэширование зон настраивается в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">dns</span> <span class="pre">forwarding</span> <span class="pre">zone-cache</span> <span class="pre">&lt;domain-name&gt;</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-source-axfr-address">
+set service dns forwarding zone-cache &lt;domain-name&gt; source axfr &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-source-axfr-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить DNS forwarding на загрузку указанной зоны посредством AXFR с заданного DNS-сервера IPv4 или IPv6.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com source axfr 192.0.2.53
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-source-url-url">
+set service dns forwarding zone-cache &lt;domain-name&gt; source url &lt;url&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-source-url-url" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить DNS forwarding на загрузку указанной зоны по заданному URL HTTP(S), указывающему на файл зоны.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com source url https://zones.example.com/example.com.zone
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-timeout-1-3600">
+set service dns forwarding zone-cache &lt;domain-name&gt; options timeout &lt;1-3600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-timeout-1-3600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как долго (в секундах) DNS forwarding ожидает получения зоны перед прерыванием попытки.</strong></p>
+<p>По умолчанию — 20.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options timeout 60
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-refresh-interval-0-31536000">
+set service dns forwarding zone-cache &lt;domain-name&gt; options refresh interval &lt;0-31536000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-refresh-interval-0-31536000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить интервал в секундах между периодическими загрузками зоны в кэш.</strong></p>
+<p>По умолчанию — 86400. Значение 0 отключает периодическое обновление.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options refresh interval 3600
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-refresh-on-reload">
+set service dns forwarding zone-cache &lt;domain-name&gt; options refresh on-reload</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-refresh-on-reload" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Загружать зону в кэш только при запуске и при перезагрузке службы.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options refresh on-reload
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-retry-interval-1-86400">
+set service dns forwarding zone-cache &lt;domain-name&gt; options retry-interval &lt;1-86400&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-retry-interval-1-86400" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить интервал в секундах перед повторной попыткой загрузки зоны после ошибки.</strong></p>
+<p>По умолчанию — 60.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options retry-interval 300
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-max-zone-size-0-1024">
+set service dns forwarding zone-cache &lt;domain-name&gt; options max-zone-size &lt;0-1024&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-max-zone-size-0-1024" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить максимальный размер (в мегабайтах) зоны, загружаемой в кэш.</strong></p>
+<p>По умолчанию — 0, что означает отсутствие ограничения.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options max-zone-size 100
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-zonemd-ignore-validate-require">
+set service dns forwarding zone-cache &lt;domain-name&gt; options zonemd &lt;ignore | validate | require&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-zonemd-ignore-validate-require" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить, как DNS forwarding обрабатывает дайджест ZONEMD полученной зоны:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ignore</span></code>: не проверять дайджест ZONEMD.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">validate</span></code>: проверять дайджест ZONEMD, если он присутствует.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: отклонять зону, если отсутствует действительный дайджест ZONEMD.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">validate</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options zonemd require
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-dnssec-ignore-validate-require">
+set service dns forwarding zone-cache &lt;domain-name&gt; options dnssec &lt;ignore | validate | require&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-dns-forwarding-zone-cache-domain-name-options-dnssec-ignore-validate-require" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить политику проверки DNSSEC для полученной зоны:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ignore</span></code>: проверка DNSSEC не выполняется.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">validate</span></code>: отклонять зоны с неверными подписями, но принимать неподписанные зоны.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">require</span></code>: отклонять зону, если она не подписана DNSSEC и не проходит проверку подписи.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">validate</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding zone-cache example.com options dnssec require
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<section id="show">
+<h3>Показать<a class="headerlink" href="#show" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-dns-forwarding-statistics">
+show dns forwarding statistics</span>
+<a class="cmdlink" href="#opcmd-show-dns-forwarding-statistics" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать операционную статистику, собранную DNS forwarding.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-dns-forwarding">
+show log dns forwarding</span>
+<a class="cmdlink" href="#opcmd-show-log-dns-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Показать записи журнала DNS forwarding с момента последней загрузки.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-monitor-log-dns-forwarding">
+monitor log dns forwarding</span>
+<a class="cmdlink" href="#opcmd-monitor-log-dns-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Отслеживать журнал службы DNS forwarding в реальном времени.</strong></p>
+</div>
+</div>
+</section>
+<section id="reset-and-restart">
+<h3>Сброс и перезапуск<a class="headerlink" href="#reset-and-restart" title="Link to this heading"></a></h3>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-dns-forwarding-all">
+reset dns forwarding all</span>
+<a class="cmdlink" href="#opcmd-reset-dns-forwarding-all" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Очистить весь кэш DNS forwarding.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-reset-dns-forwarding-domain-domain-name">
+reset dns forwarding domain &lt;domain-name&gt;</span>
+<a class="cmdlink" href="#opcmd-reset-dns-forwarding-domain-domain-name" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Очистить записи кэша DNS forwarding только для указанного домена.</strong></p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-dns-forwarding">
+restart dns forwarding</span>
+<a class="cmdlink" href="#opcmd-restart-dns-forwarding" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p><strong>Перезапустить службу DNS forwarding.</strong></p>
+<p>Перезапуск службы также очищает её кэш.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Следующая конфигурация реализует DNS со split-horizon (раздельным разрешением) для <code class="docutils literal notranslate"><span class="pre">example.com</span></code> на маршрутизаторе VyOS с двумя интерфейсами (<code class="docutils literal notranslate"><span class="pre">eth0</span></code> — WAN, <code class="docutils literal notranslate"><span class="pre">eth1</span></code> — LAN):</p>
+<ul class="simple">
+<li><p>DNS-запросы для <code class="docutils literal notranslate"><span class="pre">example.com</span></code> перенаправляются на <code class="docutils literal notranslate"><span class="pre">192.0.2.254</span></code> и <code class="docutils literal notranslate"><span class="pre">2001:db8:cafe::1</span></code>.</p></li>
+<li><p>Все остальные DNS-запросы перенаправляются на набор вышестоящих серверов, два из которых используют нестандартные порты.</p></li>
+<li><p>DNS forwarding прослушивает только адреса интерфейсов LAN.</p></li>
+<li><p>DNS forwarding принимает DNS-запросы только от клиентов LAN.</p></li>
+<li><p>Обратные запросы для зон RFC 1918 перенаправляются на вышестоящий сервер, а не разрешаются локально.</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service dns forwarding domain example.com name-server 192.0.2.254
+set service dns forwarding domain example.com name-server 2001:db8:cafe::1
+set service dns forwarding name-server 192.0.2.1
+set service dns forwarding name-server 192.0.2.2
+set service dns forwarding name-server 192.0.2.3 port 853
+set service dns forwarding name-server 2001:db8::1:ffff
+set service dns forwarding name-server 2001:db8::2:ffff
+set service dns forwarding name-server 2001:db8::3:ffff port 8053
+set service dns forwarding listen-address 192.168.1.254
+set service dns forwarding listen-address 2001:db8::ffff
+set service dns forwarding allow-from 192.168.1.0/24
+set service dns forwarding allow-from 2001:db8::/64
+set service dns forwarding no-serve-rfc1918
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="dhcp-server.html" class="btn btn-neutral float-left" title="Сервер DHCP" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="dynamic-dns.html" class="btn btn-neutral float-right" title="Динамический DNS" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

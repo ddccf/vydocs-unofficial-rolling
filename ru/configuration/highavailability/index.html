@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Высокая доступность &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/highavailability/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Интерфейсы" href="../interfaces/index.html" />
+    <link rel="prev" title="Зонная фильтрация" href="../firewall/zone.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Высокая доступность</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#basic-setup">Базовая настройка</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ipv6-support">Поддержка IPv6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#address">Адрес</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#disabling-a-vrrp-group">Отключение группы VRRP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#exclude-address">Исключение адреса</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#setting-vrrp-group-priority">Настройка приоритета группы VRRP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#sync-groups">Группы синхронизации</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#preemption">Вытеснение</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#track">Отслеживание</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#unicast-vrrp">Одноадресный VRRP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#rfc3768-compatibility">rfc3768-compatibility</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#global-options">Глобальные параметры</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gratuitous-arp">Бесплатный ARP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#version">Версия</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#snmp-traps">Ловушки SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scripting">Сценарии</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#health-check-scripts">Сценарии проверки работоспособности</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#transition-scripts">Сценарии перехода</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#virtual-server">Виртуальный сервер</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#algorithm">Алгоритм</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#forward-method">Метод перенаправления</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#persistence-timeout">Тайм-аут сохранения сеанса</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#health-check">Проверка работоспособности</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#fwmark">Fwmark</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#real-server">Реальный сервер</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+      <li class="breadcrumb-item active">Высокая доступность</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/highavailability/index.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="high-availability">
+<span id="id1"></span><h1>Высокая доступность<a class="headerlink" href="#high-availability" title="Link to this heading"></a></h1>
+<p>VRRP (Virtual Router Redundancy Protocol) обеспечивает резервирование маршрутизаторов по схеме «активный/резервный». Каждый VRRP-маршрутизатор имеет физический IP/IPv6-адрес и виртуальный адрес. При запуске маршрутизаторы выбирают мастер, и маршрутизатор с наибольшим приоритетом становится мастером и назначает виртуальный адрес своему интерфейсу. Все маршрутизаторы с меньшим приоритетом становятся резервными. Затем мастер начинает отправлять пакеты keepalive, уведомляя другие маршрутизаторы о своей доступности. Если мастер выходит из строя и перестаёт отправлять пакеты keepalive, маршрутизатор со следующим по величине приоритетом становится новым мастером и принимает на себя виртуальный адрес.</p>
+<p>Пакеты keepalive VRRP используют многоадресную рассылку, и конфигурации VRRP ограничены одним сегментом канального уровня. Можно настроить несколько групп VRRP (также называемых виртуальными маршрутизаторами). Виртуальные маршрутизаторы идентифицируются по VRID (Virtual Router IDentifier). Если на одном интерфейсе настроено несколько групп, их VRID должны быть уникальными при использовании одного семейства адресов, но можно (хотя и не рекомендуется из соображений читаемости) использовать дублирующиеся VRID на разных интерфейсах.</p>
+<section id="basic-setup">
+<h2>Базовая настройка<a class="headerlink" href="#basic-setup" title="Link to this heading"></a></h2>
+<p>Группы VRRP создаются командами <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">high-availability</span> <span class="pre">vrrp</span> <span class="pre">group</span> <span class="pre">$GROUP_NAME</span></code>. Обязательные параметры — interface, vrid и address.</p>
+<p>минимальная конфигурация</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo vrid 10
+set high-availability vrrp group Foo interface eth0
+set high-availability vrrp group Foo address 192.0.2.1/24
+</pre></div>
+</div>
+<p>Проверить состояние группы VRRP можно командой режима эксплуатации <code class="docutils literal notranslate"><span class="pre">run</span> <span class="pre">show</span> <span class="pre">vrrp</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# run show vrrp
+Name        Interface      VRID  State    Last Transition
+----------  -----------  ------  -------  -----------------
+Foo         eth1             10  MASTER   2s
+</pre></div>
+</div>
+</section>
+<section id="ipv6-support">
+<h2>Поддержка IPv6<a class="headerlink" href="#ipv6-support" title="Link to this heading"></a></h2>
+<p>Параметр <code class="docutils literal notranslate"><span class="pre">address</span></code> может быть адресом IPv4 или IPv6, но нельзя смешивать IPv4 и IPv6 в одной группе — потребуется создать группы с разными VRID специально для IPv4 и IPv6. Если нужен адрес IPv4 + IPv6, можно использовать опцию <code class="docutils literal notranslate"><span class="pre">excluded-address</span></code></p>
+</section>
+<section id="address">
+<h2>Адрес<a class="headerlink" href="#address" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">address</span></code> можно настроить как на интерфейсе VRRP, так и вне интерфейса VRRP.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo address 192.0.2.1/24
+set high-availability vrrp group Foo address 203.0.113.22/24 interface eth2
+set high-availability vrrp group Foo address 198.51.100.33/24 interface eth3
+</pre></div>
+</div>
+</section>
+<section id="disabling-a-vrrp-group">
+<h2>Отключение группы VRRP<a class="headerlink" href="#disabling-a-vrrp-group" title="Link to this heading"></a></h2>
+<p>Группу VRRP можно отключить опцией <code class="docutils literal notranslate"><span class="pre">disable</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo disable
+</pre></div>
+</div>
+<p>Отключённая группа удаляется из процесса VRRP, и ваш маршрутизатор не участвует в VRRP для этого VRID. Она исчезнет из вывода команд режима эксплуатации, а не перейдёт в резервное состояние.</p>
+</section>
+<section id="exclude-address">
+<h2>Исключение адреса<a class="headerlink" href="#exclude-address" title="Link to this heading"></a></h2>
+<p>Исключить IP-адреса из <code class="docutils literal notranslate"><span class="pre">VRRP-пакетов</span></code>. Эта опция <code class="docutils literal notranslate"><span class="pre">excluded-address</span></code> используется, когда нужно задать адреса IPv4 + IPv6 на одном виртуальном интерфейсе или когда используется более 20 IP-адресов.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo excluded-address '203.0.113.254/24'
+set high-availability vrrp group Foo excluded-address '2001:db8:aa::1/64'
+set high-availability vrrp group Foo excluded-address '2001:db8:22::1/64'
+</pre></div>
+</div>
+</section>
+<section id="setting-vrrp-group-priority">
+<h2>Настройка приоритета группы VRRP<a class="headerlink" href="#setting-vrrp-group-priority" title="Link to this heading"></a></h2>
+<p>Приоритет VRRP задаётся опцией <code class="docutils literal notranslate"><span class="pre">priority</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo priority 200
+</pre></div>
+</div>
+<p>Приоритет должен быть целым числом от 1 до 255. Большее значение приоритета повышает преимущество маршрутизатора при выборе мастера.</p>
+</section>
+<section id="sync-groups">
+<h2>Группы синхронизации<a class="headerlink" href="#sync-groups" title="Link to this heading"></a></h2>
+<p>Группа синхронизации позволяет группам VRRP переключаться вместе.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>edit high-availability vrrp
+set sync-group MAIN member VLAN9
+set sync-group MAIN member VLAN20
+</pre></div>
+</div>
+<p>В следующем примере при переключении VLAN9 также переключается VLAN20:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vrrp {
+    group VLAN9 {
+        interface eth0.9
+        address 10.9.1.1/24
+        priority 200
+        vrid 9
+    }
+    group VLAN20 {
+        interface eth0.20
+        priority 200
+        address 10.20.20.1/24
+        vrid 20
+    }
+    sync-group MAIN {
+        member VLAN20
+        member VLAN9
+    }
+}
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Все элементы группы синхронизации должны быть настроены одинаково. Если одна группа VRRP имеет другую задержку вытеснения или приоритет, это приведёт к бесконечному циклу переключений.</p>
+</div>
+</section>
+<section id="preemption">
+<h2>Вытеснение<a class="headerlink" href="#preemption" title="Link to this heading"></a></h2>
+<p>VRRP может использовать два режима: с вытеснением и без него. В режиме с вытеснением, если маршрутизатор с более высоким приоритетом выходит из строя, а затем возвращается, маршрутизаторы с меньшим приоритетом уступают свой статус мастера. В режиме без вытеснения вновь избранный мастер сохраняет статус мастера и виртуальный адрес бессрочно.</p>
+<p>По умолчанию VRRP использует вытеснение. Его можно отключить опцией «no-preempt»:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo no-preempt
+</pre></div>
+</div>
+<p>Также можно настроить интервал времени для вытеснения опцией «preempt-delay». Например, чтобы маршрутизатор с более высоким приоритетом перехватил управление через 180 секунд, используйте:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo preempt-delay 180
+</pre></div>
+</div>
+</section>
+<section id="track">
+<h2>Отслеживание<a class="headerlink" href="#track" title="Link to this heading"></a></h2>
+<p>Опция track для отслеживания состояний интерфейсов, не входящих в VRRP. VRRP переходит в состояние <code class="docutils literal notranslate"><span class="pre">FAULT</span></code>, если один из отслеживаемых интерфейсов находится в состоянии <code class="docutils literal notranslate"><span class="pre">down</span></code>.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo track interface eth0
+set high-availability vrrp group Foo track interface eth1
+</pre></div>
+</div>
+<p>Игнорирование сбоев основного интерфейса VRRP</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo track exclude-vrrp-interface
+</pre></div>
+</div>
+</section>
+<section id="unicast-vrrp">
+<h2>Одноадресный VRRP<a class="headerlink" href="#unicast-vrrp" title="Link to this heading"></a></h2>
+<p>По умолчанию VRRP использует многоадресные пакеты. Если ваша сеть по какой-либо причине не поддерживает многоадресную рассылку, можно заставить VRRP использовать одноадресную связь.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo peer-address 192.0.2.10
+set high-availability vrrp group Foo hello-source-address 192.0.2.15
+</pre></div>
+</div>
+</section>
+<section id="rfc3768-compatibility">
+<h2>rfc3768-compatibility<a class="headerlink" href="#rfc3768-compatibility" title="Link to this heading"></a></h2>
+<p>RFC 3768 определяет виртуальный MAC-адрес для каждого виртуального маршрутизатора VRRP. Этот MAC-адрес виртуального маршрутизатора будет использоваться как источник во всех периодических сообщениях VRRP, отправляемых активным узлом. При установке опции rfc3768-compatibility создаётся новый VRRP-интерфейс, которому автоматически назначаются MAC-адрес и виртуальный IP-адрес.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo rfc3768-compatibility
+</pre></div>
+</div>
+<p>Проверка</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>$show interfaces ethernet eth0v10
+eth0v10@eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue
+state UP group default qlen 1000
+link/ether 00:00:5e:00:01:0a brd ff:ff:ff:ff:ff:ff
+inet 172.25.0.247/16 scope global eth0v10
+valid_lft forever preferred_lft forever
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>RFC 3768 создаёт виртуальный интерфейс. Если нужно применить правило NAT назначения к трафику, отправляемому на виртуальный MAC, задайте созданный виртуальный интерфейс как <code class="docutils literal notranslate"><span class="pre">inbound-interface</span></code>.</p>
+</div>
+</section>
+<section id="global-options">
+<h2>Глобальные параметры<a class="headerlink" href="#global-options" title="Link to this heading"></a></h2>
+<p>В большинстве сценариев нет необходимости изменять конкретные параметры, и достаточно конфигурации по умолчанию. Но есть случаи, когда требуется дополнительная конфигурация.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-startup-delay-1-600">
+set high-availability vrrp global-parameters startup_delay &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-startup-delay-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Эта опция задаёт задержку в секундах до запуска экземпляров VRRP после старта keepalived.</p>
+</div>
+</div>
+</section>
+<section id="gratuitous-arp">
+<h2>Бесплатный ARP<a class="headerlink" href="#gratuitous-arp" title="Link to this heading"></a></h2>
+<p>Эта конфигурация не обязательна, и в большинстве случаев её не нужно настраивать. Но при необходимости бесплатный ARP можно настроить в разделе <code class="docutils literal notranslate"><span class="pre">global-parameters</span></code> и/или в разделе <code class="docutils literal notranslate"><span class="pre">group</span></code>.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-garp-interval-0-000-1000">
+set high-availability vrrp global-parameters garp interval &lt;0.000-1000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-garp-interval-0-000-1000" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-group-name-garp-interval-0-000-1000">
+set high-availability vrrp group &lt;name&gt; garp interval &lt;0.000-1000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-group-name-garp-interval-0-000-1000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт задержку между сообщениями бесплатного ARP, отправляемыми на интерфейсе.</p>
+<p>0, если не задано.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-delay-1-255">
+set high-availability vrrp global-parameters garp master-delay &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-delay-1-255" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-group-name-garp-master-delay-1-255">
+set high-availability vrrp group &lt;name&gt; garp master-delay &lt;1-255&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-group-name-garp-master-delay-1-255" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт задержку для второго набора бесплатных ARP после перехода в MASTER.</p>
+<p>5, если не задано.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-refresh-1-600">
+set high-availability vrrp global-parameters garp master-refresh &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-refresh-1-600" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-group-name-garp-master-refresh-1-600">
+set high-availability vrrp group &lt;name&gt; garp master-refresh &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-group-name-garp-master-refresh-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт минимальный интервал обновления бесплатных ARP в состоянии MASTER.</p>
+<p>0, если не задано, что означает отсутствие обновления.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-refresh-repeat-1-600">
+set high-availability vrrp global-parameters garp master-refresh-repeat &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-refresh-repeat-1-600" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-group-name-garp-master-refresh-repeat-1-600">
+set high-availability vrrp group &lt;name&gt; garp master-refresh-repeat &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-group-name-garp-master-refresh-repeat-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт количество сообщений бесплатного ARP, отправляемых за один раз в состоянии MASTER.</p>
+<p>1, если не задано.</p>
+</div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-repeat-1-600">
+set high-availability vrrp global-parameters garp master-repeat &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-garp-master-repeat-1-600" title="Permalink to this Command"></a></div></div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-group-name-garp-master-repeat-1-600">
+set high-availability vrrp group &lt;name&gt; garp master-repeat &lt;1-600&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-group-name-garp-master-repeat-1-600" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт количество сообщений бесплатного ARP, отправляемых за один раз после перехода в MASTER.</p>
+<p>5, если не задано.</p>
+</div>
+</div>
+</section>
+<section id="version">
+<h2>Версия<a class="headerlink" href="#version" title="Link to this heading"></a></h2>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-high-availability-vrrp-global-parameters-version-2-3">
+set high-availability vrrp global-parameters version 2|3</span>
+<a class="cmdlink" href="#cfgcmd-set-high-availability-vrrp-global-parameters-version-2-3" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Задаёт используемую по умолчанию версию VRRP. По умолчанию — 2, но экземпляры IPv6 всегда используют версию 3.</p>
+</div>
+</div>
+</section>
+<section id="snmp-traps">
+<h2>Ловушки SNMP<a class="headerlink" href="#snmp-traps" title="Link to this heading"></a></h2>
+</section>
+<section id="scripting">
+<h2>Сценарии<a class="headerlink" href="#scripting" title="Link to this heading"></a></h2>
+<p>Функциональность VRRP можно расширить сценариями. VyOS поддерживает два вида сценариев: сценарии проверки работоспособности и сценарии перехода. Сценарии проверки работоспособности выполняют пользовательские проверки в дополнение к проверке доступности мастера. Сценарии перехода выполняются при смене состояния VRRP с master на backup или fault и наоборот и могут использоваться, например, для включения или отключения определённых служб.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Простое размещение файлов сценариев в <code class="docutils literal notranslate"><span class="pre">/config/scripts/</span></code> не означает, что система сможет их выполнять. Чтобы пользовательские сценарии стали исполняемыми, предоставьте им <strong>права на выполнение</strong>. Используйте следующую команду:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>chmod +x /config/scripts/script-name.sh
+</pre></div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Предупреждение</p>
+<p>Не рекомендуется изменять конфигурацию VRRP внутри сценариев проверки работоспособности и перехода.</p>
+</div>
+<section id="health-check-scripts">
+<h3>Сценарии проверки работоспособности<a class="headerlink" href="#health-check-scripts" title="Link to this heading"></a></h3>
+<p>Есть возможность запускать произвольный сценарий через регулярные интервалы в соответствии с параметрами проверки работоспособности. Если сценарий возвращает 0, это означает успех. Если сценарий возвращает что-либо иное, это означает, что экземпляр VRRP должен перейти в состояние FAULT.</p>
+<p>Эта настройка заставит процесс VRRP выполнять сценарий <code class="docutils literal notranslate"><span class="pre">/config/scripts/vrrp-check.sh</span></code> каждые 60 секунд и переводить группу в состояние fault, если он завершается неудачно (т. е. с ненулевым статусом) три раза:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo health-check script /config/scripts/vrrp-check.sh
+set high-availability vrrp group Foo health-check interval 60
+set high-availability vrrp group Foo health-check failure-count 3
+</pre></div>
+</div>
+<p>Можно задать необязательный <code class="docutils literal notranslate"><span class="pre">timeout</span></code>, определяющий максимальное количество секунд, в течение которых сценарию разрешено выполняться. Это полезно для сценариев, которые могут зависнуть или выполняться дольше ожидаемого: установка тайм-аута больше интервала позволяет долго выполняющимся сценариям завершиться, прежде чем они будут считаться неудачными.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo health-check script /config/scripts/vrrp-check.sh
+set high-availability vrrp group Foo health-check interval 20
+set high-availability vrrp group Foo health-check failure-count 3
+set high-availability vrrp group Foo health-check timeout 40
+</pre></div>
+</div>
+<p>Когда группа VRRP входит в группу синхронизации, будет использоваться только сценарий проверки работоспособности группы синхронизации. В этом примере показано, как настроить его для группы синхронизации:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp sync-group Bar health-check script /config/scripts/vrrp-check.sh
+set high-availability vrrp sync-group Bar health-check interval 60
+set high-availability vrrp sync-group Bar health-check failure-count 3
+</pre></div>
+</div>
+</section>
+<section id="transition-scripts">
+<h3>Сценарии перехода<a class="headerlink" href="#transition-scripts" title="Link to this heading"></a></h3>
+<p>Сценарии перехода помогают реализовать различные исправления, например запуск и остановку служб или даже изменение конфигурации VyOS при переходе VRRP. Эта настройка заставит процесс VRRP выполнять <code class="docutils literal notranslate"><span class="pre">/config/scripts/vrrp-fail.sh</span></code> с аргументом <code class="docutils literal notranslate"><span class="pre">Foo</span></code> при сбое VRRP и <code class="docutils literal notranslate"><span class="pre">/config/scripts/vrrp-master.sh</span></code>, когда маршрутизатор становится мастером:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability vrrp group Foo transition-script backup "/config/scripts/vrrp-fail.sh Foo"
+set high-availability vrrp group Foo transition-script fault "/config/scripts/vrrp-fail.sh Foo"
+set high-availability vrrp group Foo transition-script master "/config/scripts/vrrp-master.sh Foo"
+</pre></div>
+</div>
+<p>Чтобы узнать больше о сценариях, см. раздел <a class="reference internal" href="../../automation/command-scripting.html#command-scripting"><span class="std std-ref">Командные сценарии</span></a>.</p>
+</section>
+</section>
+<section id="virtual-server">
+<h2>Виртуальный сервер<a class="headerlink" href="#virtual-server" title="Link to this heading"></a></h2>
+<div class="error admonition">
+<p class="admonition-title">Призыв к участию</p>
+<p>Помогите улучшить этот раздел дополнительным содержанием, примерами и пояснениями.</p>
+<p>Рекомендации по участию см. в <a class="reference internal" href="../../documentation.html#documentation"><span class="std std-ref">Написание документации</span></a>.</p>
+</div>
+<p>Виртуальный сервер позволяет балансировать нагрузку трафика, направленного на виртуальный адрес:порт назначения, между несколькими реальными серверами.</p>
+<section id="algorithm">
+<h3>Алгоритм<a class="headerlink" href="#algorithm" title="Link to this heading"></a></h3>
+<p>Алгоритм планирования балансировки нагрузки:</p>
+<ul class="simple">
+<li><p>round-robin</p></li>
+<li><p>weighted-round-robin</p></li>
+<li><p>least-connection</p></li>
+<li><p>weighted-least-connection</p></li>
+<li><p>source-hashing</p></li>
+<li><p>destination-hashing</p></li>
+<li><p>locality-based-least-connection</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 algorithm 'least-connection'
+</pre></div>
+</div>
+</section>
+<section id="forward-method">
+<h3>Метод перенаправления<a class="headerlink" href="#forward-method" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>NAT</p></li>
+<li><p>direct</p></li>
+<li><p>tunnel</p></li>
+</ul>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 forward-method 'nat'
+</pre></div>
+</div>
+</section>
+<section id="persistence-timeout">
+<h3>Тайм-аут сохранения сеанса<a class="headerlink" href="#persistence-timeout" title="Link to this heading"></a></h3>
+<p>Тайм-аут в секундах для постоянных соединений. IPVS будет перенаправлять все соединения с одного исходного IP на один и тот же реальный сервер в течение тайм-аута. Значение по умолчанию — 300 секунд.</p>
+<p>Установите <code class="docutils literal notranslate"><span class="pre">0</span></code>, чтобы отключить сохранение сеанса и позволить алгоритму балансировки нагрузки распределять каждое соединение независимо.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 persistence-timeout '180'
+</pre></div>
+</div>
+</section>
+<section id="health-check">
+<h3>Проверка работоспособности<a class="headerlink" href="#health-check" title="Link to this heading"></a></h3>
+<p>Пользовательский сценарий проверки работоспособности позволяет проверять доступность реального сервера</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 real-server 192.0.2.11 health-check script &lt;path-to-script&gt;
+</pre></div>
+</div>
+</section>
+<section id="fwmark">
+<h3>Fwmark<a class="headerlink" href="#fwmark" title="Link to this heading"></a></h3>
+<p>Метка межсетевого экрана. Можно балансировать нагрузку трафика на основе значения <code class="docutils literal notranslate"><span class="pre">fwmark</span></code></p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 fwmark '111'
+</pre></div>
+</div>
+</section>
+<section id="real-server">
+<h3>Реальный сервер<a class="headerlink" href="#real-server" title="Link to this heading"></a></h3>
+<p>IP-адрес и порт реального сервера</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set high-availability virtual-server 203.0.113.1 real-server 192.0.2.11 port '80'
+</pre></div>
+</div>
+</section>
+<section id="example">
+<h3>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>Виртуальный сервер можно настроить с виртуальным адресом VRRP или без VRRP.</p>
+<p>В следующем примере весь трафик, направленный на <code class="docutils literal notranslate"><span class="pre">203.0.113.1</span></code> и порт <code class="docutils literal notranslate"><span class="pre">8280</span></code> по протоколу TCP, балансируется между 2 реальными серверами <code class="docutils literal notranslate"><span class="pre">192.0.2.11</span></code> и <code class="docutils literal notranslate"><span class="pre">192.0.2.12</span></code> на порт <code class="docutils literal notranslate"><span class="pre">80</span></code></p>
+<p>Реальный сервер автоматически исключается при неудачной проверке порта на этом сервере.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address '203.0.113.11/24'
+set interfaces ethernet eth1 address '192.0.2.1/24'
+set high-availability vrrp group FOO interface 'eth0'
+set high-availability vrrp group FOO no-preempt
+set high-availability vrrp group FOO priority '150'
+set high-availability vrrp group FOO address '203.0.113.1/24'
+set high-availability vrrp group FOO vrid '10'
+
+set high-availability virtual-server 203.0.113.1 algorithm 'source-hashing'
+set high-availability virtual-server 203.0.113.1 delay-loop '10'
+set high-availability virtual-server 203.0.113.1 forward-method 'nat'
+set high-availability virtual-server 203.0.113.1 persistence-timeout '180'
+set high-availability virtual-server 203.0.113.1 port '8280'
+set high-availability virtual-server 203.0.113.1 protocol 'tcp'
+set high-availability virtual-server 203.0.113.1 real-server 192.0.2.11 port '80'
+set high-availability virtual-server 203.0.113.1 real-server 192.0.2.12 port '80'
+</pre></div>
+</div>
+<p>Метка межсетевого экрана <code class="docutils literal notranslate"><span class="pre">fwmark</span></code> позволяет использовать несколько портов для виртуального сервера высокой доступности. Используется значение fwmark.</p>
+<p>В этом примере весь трафик, направленный на порты «80, 2222, 8888» по протоколу TCP, помечается fwmark «111» и балансируется между 2 реальными серверами. Порт «0» требуется при использовании нескольких портов.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set interfaces ethernet eth0 address 'dhcp'
+set interfaces ethernet eth0 description 'WAN'
+set interfaces ethernet eth1 address '192.0.2.1/24'
+set interfaces ethernet eth1 description 'LAN'
+
+set policy route PR interface 'eth0'
+set policy route PR rule 10 destination port '80,2222,8888'
+set policy route PR rule 10 protocol 'tcp'
+set policy route PR rule 10 set mark '111'
+
+set high-availability virtual-server vyos fwmark '111'
+set high-availability virtual-server vyos protocol 'tcp'
+set high-availability virtual-server vyos real-server 192.0.2.11 health-check script '/config/scripts/check-real-server-first.sh'
+set high-availability virtual-server vyos real-server 192.0.2.11 port '0'
+set high-availability virtual-server vyos real-server 192.0.2.12 health-check script '/config/scripts/check-real-server-second.sh'
+set high-availability virtual-server vyos real-server 192.0.2.12 port '0'
+
+set nat source rule 100 outbound-interface name 'eth0'
+set nat source rule 100 source address '192.0.2.0/24'
+set nat source rule 100 translation address 'masquerade'
+</pre></div>
+</div>
+<p>Проверка состояния виртуального сервера в режиме эксплуатации</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@r14:~$ run show virtual-server
+IP Virtual Server version 1.2.1 (size=4096)
+Prot LocalAddress:Port Scheduler Flags
+  -&gt; RemoteAddress:Port           Forward Weight ActiveConn InActConn
+FWM  111 lc persistent 300
+  -&gt; 192.0.2.11:0                 Masq    1      0          0
+  -&gt; 192.0.2.12:0                 Masq    1      1          0
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="../firewall/zone.html" class="btn btn-neutral float-left" title="Зонная фильтрация" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="../interfaces/index.html" class="btn btn-neutral float-right" title="Интерфейсы" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPN удалённого доступа IPSec IKEv2 &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/vpn/ipsec/remoteaccess_ipsec.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../../static/doctools.js?v=888ff710"></script>
+        <script src="../../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../static/translations.js?v=29b1f277"></script>
+        <script src="../../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../../copyright.html" />
+    <link rel="next" title="Устранение неполадок IPsec VPN типа «сеть — сеть»" href="troubleshooting_ipsec.html" />
+    <link rel="prev" title="VPN IPsec «сеть — сеть»" href="site2site_ipsec.html" />
+    
+
+    <link href="../../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../service/index.html">Служба</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">VPN</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">IPsec</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="ipsec_general.html">Общие сведения об IPsec</a></li>
+<li class="toctree-l4"><a class="reference internal" href="site2site_ipsec.html">VPN IPsec «сеть — сеть»</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">VPN удалённого доступа IPSec IKEv2</a></li>
+<li class="toctree-l4"><a class="reference internal" href="troubleshooting_ipsec.html">Устранение неполадок IPsec VPN типа «сеть — сеть»</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../l2tp.html">L2TP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../openconnect.html">OpenConnect</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../pptp.html">Сервер PPTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../rsa-keys.html">RSA-ключи</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sstp.html">Сервер SSTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dmvpn.html">DMVPN</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">VPN</a></li>
+          <li class="breadcrumb-item"><a href="index.html">IPsec</a></li>
+      <li class="breadcrumb-item active">VPN удалённого доступа IPSec IKEv2</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/vpn/ipsec/remoteaccess_ipsec.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ipsec-ikev2-remote-access-vpn">
+<span id="remoteaccess-ipsec"></span><h1>VPN удалённого доступа IPSec IKEv2<a class="headerlink" href="#ipsec-ikev2-remote-access-vpn" title="Link to this heading"></a></h1>
+<div class="admonition-todo admonition" id="id1">
+<p class="admonition-title">План</p>
+<p>Преобразовать блоки необработанных команд в этом файле в директивы cfgcmd/opcmd для отслеживания покрытия команд.</p>
+</div>
+<p>Internet Key Exchange версии 2 (IKEv2) — это протокол туннелирования на основе IPsec, который устанавливает защищённую VPN-связь между VPN-устройствами и определяет процессы согласования и аутентификации для ассоциаций безопасности (SA) IPsec. Его часто называют IKEv2/IPSec или IPSec IKEv2 удалённого доступа — либо road-warriors, как его называют другие.</p>
+<p>Обмен ключами и шифрование полезной нагрузки выполняются с использованием предложений IKE и ESP, известных по IKEv1, но соединения устанавливаются быстрее, надёжнее и также поддерживают роуминг с IP на IP (называемый MOBIKE, который гарантирует, что ваше соединение не оборвётся при переключении сетей, например, с WIFI на LTE и обратно). Аутентификацию можно выполнить с помощью сертификатов X.509.</p>
+<section id="setting-up-certificates">
+<h2>Настройка сертификатов:<a class="headerlink" href="#setting-up-certificates" title="Link to this heading"></a></h2>
+<p>Прежде всего, нам нужно создать корневой сертификат CA и сертификат сервера на стороне сервера.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vpn.vyos.net# run generate pki ca install ca_root
+Enter private key type: [rsa, dsa, ec] (Default: rsa)
+Enter private key bits: (Default: 2048)
+Enter country code: (Default: GB)
+Enter state: (Default: Some-State)
+Enter locality: (Default: Some-City)
+Enter organization name: (Default: VyOS)
+Enter common name: (Default: vyos.io)
+Enter how many days certificate will be valid: (Default: 1825)
+Note: If you plan to use the generated key on this router, do not encrypt the private key.
+Do you want to encrypt the private key with a passphrase? [y/N] N
+2 value(s) installed. Use "compare" to see the pending changes, and "commit" to apply.
+[edit]
+
+
+vyos@vpn.vyos.net# comp
+[pki ca]
++ ca_root {
++     certificate "MIIDnTCCAoWgAwI…."
++     private {
++         key "MIIEvAIBADANBgkqhkiG9….”
+
+vyos@vpn.vyos.net# run generate pki certificate sign ca_root install server_cert
+Do you already have a certificate request? [y/N] N
+Enter private key type: [rsa, dsa, ec] (Default: rsa)
+Enter private key bits: (Default: 2048)
+Enter country code: (Default: GB)
+Enter state: (Default: Some-State)
+Enter locality: (Default: Some-City)
+Enter organization name: (Default: VyOS)
+Enter common name: (Default: vyos.io) vpn.vyos.net
+Do you want to configure Subject Alternative Names? [y/N] N
+Enter how many days certificate will be valid: (Default: 365)
+Enter certificate type: (client, server) (Default: server)
+Note: If you plan to use the generated key on this router, do not encrypt the private key.
+Do you want to encrypt the private key with a passphrase? [y/N] N
+2 value(s) installed. Use "compare" to see the pending changes, and "commit" to apply.
+
+vyos@vpn.vyos.net# comp
+[pki certificate]
++ server_cert {
++     certificate "MIIDuzCCAqOgAwIBAgIUaSrCPWx………"
++     private {
++         key "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBK….."
++     }
++ }
+</pre></div>
+</div>
+<p>После выполнения команды сертификат будет добавлен в сеанс конфигурации, в поддерево pki. Затем вы можете просмотреть предложенные изменения и зафиксировать их.</p>
+</section>
+<section id="setting-up-ipsec">
+<h2>Настройка IPSec:<a class="headerlink" href="#setting-up-ipsec" title="Link to this heading"></a></h2>
+<p>После того как все сертификаты PKI настроены, мы можем начать настройку наших предложений IPSec/IKE, используемых для обмена ключами и шифрования данных. Используемые шифры шифрования и алгоритмы целостности различаются в зависимости от операционной системы. Используемые в этом примере варианты проверены на работоспособность в Windows 10.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec esp-group ESP-RW lifetime '3600'
+set vpn ipsec esp-group ESP-RW pfs 'disable'
+set vpn ipsec esp-group ESP-RW proposal 10 encryption 'aes128gcm128'
+set vpn ipsec esp-group ESP-RW proposal 10 hash 'sha256'
+
+set vpn ipsec ike-group IKE-RW key-exchange 'ikev2'
+set vpn ipsec ike-group IKE-RW lifetime '7200'
+set vpn ipsec ike-group IKE-RW proposal 10 dh-group '14'
+set vpn ipsec ike-group IKE-RW proposal 10 encryption 'aes128gcm128'
+set vpn ipsec ike-group IKE-RW proposal 10 hash 'sha256'
+</pre></div>
+</div>
+<p>Каждому настраиваемому соединению/пулу удалённого доступа также нужен пул, из которого мы можем брать IP-адреса клиентов. Мы предоставляем один пул IPv4 и один пул IPv6. Авторизованные клиенты получат адрес IPv4 из настроенного префикса IPv4 и адрес IPv6 из префикса IPv6. Мы также можем передать нашим клиентам несколько DNS-серверов имён, используемых в их соединении.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec remote-access pool ra-rw-ipv4 name-server '192.0.2.1'
+set vpn ipsec remote-access pool ra-rw-ipv4 prefix '192.0.2.128/25'
+
+set vpn ipsec remote-access pool ra-rw-ipv6 name-server '2001:db8:1000::1'
+set vpn ipsec remote-access pool ra-rw-ipv6 prefix '2001:db8:2000::/64'
+</pre></div>
+</div>
+</section>
+<section id="setting-up-tunnel">
+<h2>Настройка туннеля:<a class="headerlink" href="#setting-up-tunnel" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec remote-access connection rw authentication local-id '192.0.2.1'
+set vpn ipsec remote-access connection rw authentication server-mode 'x509'
+set vpn ipsec remote-access connection rw authentication x509 ca-certificate 'ca_root'
+set vpn ipsec remote-access connection rw authentication x509 certificate 'server_cert'
+set vpn ipsec remote-access connection rw esp-group 'ESP-RW'
+set vpn ipsec remote-access connection rw ike-group 'IKE-RW'
+set vpn ipsec remote-access connection rw local-address '192.0.2.1'
+set vpn ipsec remote-access connection rw pool 'ra-rw-ipv4'
+set vpn ipsec remote-access connection rw pool 'ra-rw-ipv6'
+</pre></div>
+</div>
+<p>VyOS также поддерживает два различных режима аутентификации: локальный и RADIUS. Чтобы создать нового локального пользователя с именем «vyos» и паролем «vyos», используйте следующие команды.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec remote-access connection rw authentication client-mode 'eap-mschapv2'
+set vpn ipsec remote-access connection rw authentication local-users username vyos password 'vyos'
+</pre></div>
+</div>
+<p>Некоторые клиентские операционные системы хотят видеть сертификат сервера. Следующая опция заставляет сервер добровольно отправлять свой сертификат, даже если он не был запрошен.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set vpn ipsec remote-access connection rw authentication always-send-cert
+</pre></div>
+</div>
+<p>В клиентских режимах <code class="docutils literal notranslate"><span class="pre">eap-tls</span></code>, <code class="docutils literal notranslate"><span class="pre">eap-mschapv2</span></code> и <code class="docutils literal notranslate"><span class="pre">eap-radius</span></code> сервер запрашивает у клиента его идентификатор EAP. По умолчанию принимается любой идентификатор. Чтобы принимать только определённый идентификатор, задайте его явно:</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-vpn-ipsec-remote-access-connection-name-authentication-eap-id-id-any">
+set vpn ipsec remote-access connection &lt;name&gt; authentication eap-id &lt;id | any&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-vpn-ipsec-remote-access-connection-name-authentication-eap-id-id-any" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Идентификатор EAP, который должен представить клиент. Идентификатор — это строка до 64 символов ASCII; значение по умолчанию <code class="docutils literal notranslate"><span class="pre">any</span></code> принимает любой идентификатор. Опция не действует в клиентском режиме <code class="docutils literal notranslate"><span class="pre">x509</span></code>.</p>
+</div>
+</div>
+</section>
+<section id="client-configuration">
+<h2>Настройка клиента<a class="headerlink" href="#client-configuration" title="Link to this heading"></a></h2>
+<p>Большинство операционных систем включают встроенную поддержку клиента для VPN-соединений IPsec IKEv2, а другие обычно имеют приложение или дополнительный пакет, добавляющий эту возможность. В этом разделе рассматривается настройка клиента IPsec IKEv2 для Windows 10.</p>
+<p>VyOS предоставляет команду для генерации профиля подключения, используемого клиентами Windows, которые будут подключаться к соединению «rw» на нашем сервере VyOS.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Windows ожидает, что имя сервера также используется в общем имени (common name) сертификата сервера, поэтому для вашего VPN-соединения лучше использовать это DNS-имя.</p>
+</div>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vpn.vyos.net:~$ generate ipsec profile windows-remote-access rw remote vpn.vyos.net
+
+
+==== &lt;snip&gt; ====
+Add-VpnConnection -Name "VyOS IKEv2 VPN" -ServerAddress "vpn.vyos.net" -TunnelType "Ikev2"
+
+Set-VpnConnectionIPsecConfiguration -ConnectionName "VyOS IKEv2 VPN" -AuthenticationTransformConstants GCMAES128 -CipherTransformConstants
+GCMAES128 -EncryptionMethod GCMAES128 -IntegrityCheckMethod SHA256128 -PfsGroup None -DHGroup "Group14" -PassThru -Force
+==== &lt;/snip&gt; ====
+</pre></div>
+</div>
+<p>Добавьте команды из фрагмента (Snippet) на стороне Windows через PowerShell. Также импортируйте корневой сертификат CA в «Доверенные корневые центры сертификации» Windows и установите соединение.</p>
+</section>
+<section id="verification">
+<h2>Проверка:<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vpn.vyos.net:~$ show vpn ipsec remote-access summary
+  Connection ID  Username    Protocol    State    Uptime    Tunnel IP    Remote Host    Remote ID    IKE Proposal                                IPSec Proposal
+---------------  ----------  ----------  -------  --------  -----------  -------------  -----------  ------------------------------------------  ------------------
+              5  vyos        IKEv2       UP       37s       192.0.2.129  10.0.0.2       10.0.0.2     AES_GCM_16-128/PRF_HMAC_SHA2_256/MODP_2048  ESP:AES_GCM_16-128
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="site2site_ipsec.html" class="btn btn-neutral float-left" title="VPN IPsec «сеть — сеть»" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="troubleshooting_ipsec.html" class="btn btn-neutral float-right" title="Устранение неполадок IPsec VPN типа «сеть — сеть»" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

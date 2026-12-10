@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="VyOS provides an HTTP API for running operational-mode commands and managing configuration. The API is available as both REST and GraphQL, served by an HTTPS listener with configurable TLS. " name="description" />
+<meta content="http-api, https, rest, graphql, api-key, jwt, tls, cors" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTTP API &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/https.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="Сервер IPoE" href="ipoe-server.html" />
+    <link rel="prev" title="Обработчик событий" href="eventhandler.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">HTTP API</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">Пример</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3"><a class="reference internal" href="snmp.html">SNMP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">HTTP API</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/https.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="http-api">
+<span id="id1"></span><h1>HTTP API<a class="headerlink" href="#http-api" title="Link to this heading"></a></h1>
+<p>VyOS предоставляет HTTP API. С его помощью можно выполнять команды операционного режима, а также изменять или удалять конфигурацию. API доступен как в виде REST API, так и в виде GraphQL API.</p>
+<p>Примеры запросов к REST API, конечные точки и сведения об аутентификации см. в <a class="reference internal" href="../../automation/vyos-api.html#vyosapi"><span class="std std-ref">API VyOS</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если для службы не настроен сертификат PKI, VyOS автоматически создаёт самоподписанный сертификат. Это не рекомендуется для промышленной эксплуатации.</p>
+</div>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="https-listener">
+<h3>Прослушиватель HTTPS<a class="headerlink" href="#https-listener" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-listen-address-address">
+set service https listen-address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-listen-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте локальный адрес IPv4 или IPv6, на котором прослушиватель HTTPS принимает входящие подключения.</strong></p>
+<p>IP-адрес должен быть уже назначен локальному интерфейсу. Повторите команду, чтобы настроить несколько IP-адресов.</p>
+<p>Если параметр не задан, прослушиватель принимает входящие подключения на всех локальных IP-адресах.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https listen-address 192.0.2.1
+set service https listen-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-port-1-65535">
+set service https port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте TCP-порт, на котором прослушиватель HTTPS принимает входящие подключения.</strong></p>
+<p>По умолчанию — 443.</p>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Примечание</p>
+<p>Если выбранный порт уже используется другой службой, commit завершается ошибкой.</p>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https port 8443
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-vrf-name">
+set service https vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привяжите прослушиватель HTTPS к указанному экземпляру <abbr title="Virtual Routing and Forwarding">VRF</abbr>.</strong></p>
+<p>VRF должен быть уже настроен с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https vrf mgmt
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-allow-client-address-address">
+set service https allow-client address &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-allow-client-address-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничьте доступ к конечным точкам HTTPS API указанным адресом или префиксом IPv4 или IPv6.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько IP-адресов или префиксов.</p>
+<p>Если параметр не задан, API принимает подключения с любого IP-адреса.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https allow-client address 192.0.2.0/24
+set service https allow-client address 2001:db8::/32
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-enable-http-redirect">
+set service https enable-http-redirect</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-enable-http-redirect" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите перенаправление входящих HTTP-запросов (порт 80) на HTTPS.</strong></p>
+<p>Перенаправление отправляет трафик на порт HTTPS по умолчанию (443). Если вы изменили порт HTTPS, перенаправление работать не будет.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https enable-http-redirect
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-request-body-size-limit-1-256">
+set service https request-body-size-limit &lt;1-256&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-request-body-size-limit-1-256" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте максимальный размер тела HTTP-запроса, принимаемого прослушивателем, в мегабайтах.</strong></p>
+<p>Запросы, превышающие этот предел, отклоняются.</p>
+<p>По умолчанию — 1.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https request-body-size-limit 10
+</pre></div>
+</div>
+</section>
+<section id="tls">
+<h3>TLS<a class="headerlink" href="#tls" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-tls-version-1-2-1-3">
+set service https tls-version &lt;1.2 | 1.3&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-tls-version-1-2-1-3" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите определённую версию протокола TLS для прослушивателя HTTPS.</strong></p>
+<p>Повторите команду, чтобы включить несколько версий протокола.</p>
+<p>По умолчанию включены TLS 1.2 и TLS 1.3.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https tls-version 1.3
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-certificates-certificate-name">
+set service https certificates certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-certificates-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привяжите сертификат TLS из подсистемы PKI к прослушивателю HTTPS.</strong></p>
+<p>Сертификат должен быть уже определён с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">certificate</span> <span class="pre">&lt;name&gt;</span></code> и содержать как сертификат, так и закрытый ключ.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https certificates certificate my-server-cert
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-certificates-ca-certificate-name">
+set service https certificates ca-certificate &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-certificates-ca-certificate-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Привяжите сертификат <abbr title="Certificate Authority">CA</abbr> из подсистемы PKI к прослушивателю HTTPS.</strong></p>
+<p>CA должен быть уже определён с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">ca</span> <span class="pre">&lt;name&gt;</span></code>. Сертификат CA добавляется к сертификату TLS, образуя полную цепочку, предъявляемую клиентам во время TLS-рукопожатия.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https certificates ca-certificate my-internal-ca
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-certificates-dh-params-name">
+set service https certificates dh-params &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-certificates-dh-params-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Выберите параметры Диффи — Хеллмана из подсистемы PKI для прослушивателя HTTPS.</strong></p>
+<p>Параметры должны быть уже определены с помощью <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">pki</span> <span class="pre">dh</span> <span class="pre">&lt;name&gt;</span></code> с размером ключа не менее 2048 бит. Эти параметры используются наборами шифров DHE в TLS 1.2. В TLS 1.3 они не используются.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https certificates dh-params my-dh-2048
+</pre></div>
+</div>
+</section>
+<section id="api-authentication">
+<h3>Аутентификация API<a class="headerlink" href="#api-authentication" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-keys-id-name-key-apikey">
+set service https api keys id &lt;name&gt; key &lt;apikey&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-keys-id-name-key-apikey" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте ключ HTTP API для аутентификации запросов REST и запросов GraphQL, если для GraphQL не включена аутентификация по токенам JWT.</strong></p>
+<p>Ключ задаётся в открытом виде и предоставляет полный доступ к API.</p>
+<p>Для использования REST API необходимо настроить хотя бы один ключ. GraphQL может работать без ключей, если включена аутентификация по токенам JWT.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api keys id MY-HTTPS-API-ID key 'MY-HTTPS-API-PLAINTEXT-KEY'
+</pre></div>
+</div>
+</section>
+<section id="rest">
+<h3>REST<a class="headerlink" href="#rest" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-rest">
+set service https api rest</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-rest" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите REST API для управления VyOS через HTTPS.</strong></p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api rest
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-rest-strict">
+set service https api rest strict</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-rest-strict" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Отклонять запросы на удаление к конечной точке <code class="docutils literal notranslate"><span class="pre">/configure</span></code>, если целевой путь конфигурации не существует.</strong></p>
+<p>Без этого флага такие запросы успешно выполняются без каких-либо сообщений.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api rest strict
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-rest-debug">
+set service https api rest debug</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-rest-debug" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Записывать подробные сообщения об ошибках в журнал systemd, когда запросы на изменение конфигурации через API завершаются ошибкой.</strong></p>
+<p>Без этого флага в журнал записываются только краткие сообщения об ошибках.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api rest debug
+</pre></div>
+</div>
+</section>
+<section id="graphql">
+<h3>GraphQL<a class="headerlink" href="#graphql" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-graphql-introspection">
+set service https api graphql introspection</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-graphql-introspection" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Включите интроспекцию схемы GraphQL.</strong></p>
+<p>После этого аутентифицированные клиенты могут запрашивать у конечной точки полную схему. По умолчанию отключено; из соображений безопасности в промышленной эксплуатации обычно оставляют отключённым.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api graphql introspection
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-graphql-authentication-type-key-token">
+set service https api graphql authentication type &lt;key | token&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-graphql-authentication-type-key-token" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте тип аутентификации для запросов GraphQL:</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">key</span></code>: используются ключи API, настроенные в <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">https</span> <span class="pre">api</span> <span class="pre">keys</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">token</span></code>: используются токены <abbr title="JSON Web Token">JWT</abbr>.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">key</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api graphql authentication type token
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-graphql-authentication-expiration-60-31536000">
+set service https api graphql authentication expiration &lt;60-31536000&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-graphql-authentication-expiration-60-31536000" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте время жизни токенов JWT в секундах.</strong></p>
+<p>По умолчанию — 3600.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api graphql authentication expiration 86400
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-graphql-authentication-secret-length-16-65535">
+set service https api graphql authentication secret-length &lt;16-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-graphql-authentication-secret-length-16-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте длину общего секрета, используемого для подписи токенов JWT, в байтах.</strong></p>
+<p>По умолчанию — 32.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api graphql authentication secret-length 64
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-https-api-graphql-cors-allow-origin-origin">
+set service https api graphql cors allow-origin &lt;origin&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-https-api-graphql-cors-allow-origin-origin" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настройте, какие веб-сайты (источники) могут читать ответы GraphQL API в браузере, с помощью <abbr title="Cross-Origin Resource Sharing">CORS</abbr>.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько источников.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api graphql cors allow-origin https://app.example.com
+</pre></div>
+</div>
+</section>
+</section>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>Минимальная конфигурация работающего REST API требует включения REST и настройки хотя бы одного ключа API:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service https api keys id MY-HTTPS-API-ID key MY-HTTPS-API-PLAINTEXT-KEY
+set service https api rest
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="eventhandler.html" class="btn btn-neutral float-left" title="Обработчик событий" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ipoe-server.html" class="btn btn-neutral float-right" title="Сервер IPoE" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

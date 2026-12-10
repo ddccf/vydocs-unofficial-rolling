@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="SNMP is an Internet standard protocol for collecting and organizing information about managed devices on IP networks and for modifying that information to change device behavior. " name="description" />
+<meta content="snmp, snmpv2c, snmpv3, mib, community, trap, usm, vacm, engineid" name="keywords" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNMP &mdash; VyOS rolling release (current)</title>
+      <link rel="stylesheet" type="text/css" href="../../static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../static/design-style.1e8bd061cd6da7fc9cf755528e8ffc24.min.css?v=0a3b3ea7" />
+      <link rel="stylesheet" type="text/css" href="../../static/css/version-picker.css?v=e03284c5" />
+
+  
+    <link rel="shortcut icon" href="../../static/vyos-logo-icon.png"/>
+    <link rel="canonical" href="https://docs.vyos.io/en/rolling/configuration/service/snmp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../static/jquery.js?v=5d32c60e"></script>
+        <script src="../../static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../static/documentation_options.js?v=5d23204b"></script>
+        <script src="../../static/doctools.js?v=888ff710"></script>
+        <script src="../../static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../static/translations.js?v=29b1f277"></script>
+        <script src="../../static/design-tabs.js?v=36754332"></script>
+        <script src="../../static/js/version-picker.js?v=592f8c19"></script>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="../../genindex.html" />
+    <link rel="search" title="Поиск" href="../../search.html" />
+    <link rel="copyright" title="Авторские права" href="../../copyright.html" />
+    <link rel="next" title="SSH" href="ssh.html" />
+    <link rel="prev" title="Объявления маршрутизатора" href="router-advert.html" />
+    
+
+    <link href="../../static/css/custom.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/lists.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/hints.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/headers.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/breadcrumbs.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/linkButtons.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/text.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/leftSidebar.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/scrolls.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/tables.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/installation/running-on-bare-metal.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/code-snippets.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/separate-commands.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/configuration/index.css" rel="stylesheet" type="text/css">
+    <link href="../../static/css/datatables.css" rel="stylesheet" type="text/css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="text/javascript" charset="utf8" src="../../static/js/datatables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/tables.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/codecopier.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/sidebar.js"></script>
+    <script type="text/javascript" charset="utf8" src="../../static/js/footer.js"></script>
+
+    <style>
+        #lang-select-container {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            z-index: 999999;
+        }
+    </style>
+
+</head>
+
+<body class="wy-body-for-nav">
+    
+    <div id="lang-select-container">
+        <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru" selected>Русский</option>
+        </select>
+    </div>
+    <script>
+        (function () {
+            var currentLang = "ru";
+            var select = document.getElementById('lang-select');
+            if (!select) return;
+
+            select.addEventListener('change', function () {
+                var newLang = select.value;
+                if (!newLang || newLang === currentLang) return;
+
+                // Swap the language segment, keeping the rest of the path,
+                // query string and fragment so deep links survive the switch.
+                var parts = window.location.pathname.split('/');
+                var replaced = false;
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i] === currentLang) { parts[i] = newLang; replaced = true; break; }
+                }
+                if (!replaced) {
+                    // Served from a language root without an /<lang>/ prefix.
+                    parts.splice(1, 0, newLang);
+                }
+                window.location.href = parts.join('/') + window.location.search + window.location.hash;
+            });
+        })();
+    </script>
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            VyOS
+              <img src="../../static/vyos-logo.webp" class="logo" alt="Логотип"/>
+          </a>
+              <div class="version">
+                rolling
+              </div>
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/about.html">О проекте</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introducing/history.html">История</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Первые шаги</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation/index.html">Установка и управление образами</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quick-start.html">Быстрый старт</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">Интерфейс командной строки</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html#configuration-overview">Обзор конфигурации</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Руководство администратора</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Руководство по конфигурации</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../container/index.html">Контейнер</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firewall/index.html">Межсетевой экран</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../highavailability/index.html">Высокая доступность</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interfaces/index.html">Интерфейсы</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../loadbalancing/index.html">Балансировка нагрузки</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nat/index.html">NAT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../policy/index.html">Политика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pki/index.html">PKI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../protocols/index.html">Протоколы</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Служба</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="broadcast-relay.html">UDP broadcast relay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config-sync.html">Config sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="conntrack-sync.html">Conntrack sync</a></li>
+<li class="toctree-l3"><a class="reference internal" href="console-server.html">Консольный сервер</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-relay.html">Ретрансляция DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dhcp-server.html">Сервер DHCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dns.html">DNS forwarding</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dynamic-dns.html">Динамический DNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eventhandler.html">Обработчик событий</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https.html">HTTP API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipoe-server.html">Сервер IPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="lldp.html">LLDP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdns.html">Повторитель mDNS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="monitoring.html">Мониторинг</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ntp.html">NTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pppoe-server.html">Сервер PPPoE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="router-advert.html">Объявления маршрутизатора</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SNMP</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#snmp-protocol-versions">Версии протокола SNMP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">Конфигурация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#operation">Эксплуатация</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vyos-mibs">MIB-файлы VyOS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#solarwinds-orion">SolarWinds Orion</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">Примеры</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ssh.html">SSH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stunnel.html">Stunnel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="suricata.html">Suricata</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tftp-server.html">Сервер TFTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="webproxy.html">Веб-прокси</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../system/index.html">Система</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../trafficpolicy/index.html">Политика трафика</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vpn/index.html">VPN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html">VRF</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../vrf/index.html#l3vpn-vrfs">VRF L3VPN</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../operation/index.html">Режим эксплуатации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../automation/index.html">Автоматизация VyOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting/index.html">Диагностика</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../configexamples/index.html">Шаблоны конфигураций</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../vpp/index.html">Плоскость данных VPP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разработка</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing/index.html">Участие в проекте</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Разное</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../documentation.html">Написание документации</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../coverage.html">Покрытие</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../copyright.html">Copyright notice</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">VyOS</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Руководство по конфигурации</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Служба</a></li>
+      <li class="breadcrumb-item active">SNMP</li>
+<li class="vyos-version-picker-item"><div id="vyos-version-picker" aria-label="Documentation version"></div></li>
+
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/vyos/vyos-documentation/blob/rolling/docs/configuration/service/snmp.md" class="fa fa-github"> Редактировать на GitHub</a>
+      </li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="snmp">
+<span id="id1"></span><h1>SNMP<a class="headerlink" href="#snmp" title="Link to this heading"></a></h1>
+<p><abbr title="Simple Network Management Protocol">SNMP</abbr> — это стандартный интернет-протокол для сбора и упорядочивания информации об управляемых устройствах в IP-сетях, а также для изменения этой информации с целью изменения поведения устройств. Устройства, поддерживающие SNMP, обычно включают маршрутизаторы, коммутаторы, серверы, рабочие станции и принтеры.</p>
+<p>SNMP предоставляет данные управления в виде переменных, организованных в базу управляющей информации (<abbr title="Management Information Base">MIB</abbr>), которая описывает состояние и конфигурацию управляемой системы. Управляемые устройства запускают программный компонент, называемый агентом, который обладает локальным знанием управляющей информации и преобразует её в специфичную для SNMP форму и обратно. Один или несколько административных компьютеров, на которых работает программное обеспечение <abbr title="Network Management System">NMS</abbr>, удалённо запрашивают (а в некоторых обстоятельствах — изменяют) эти переменные.</p>
+<p>Были разработаны и развёрнуты три значимые версии SNMP. SNMPv1 — это исходная версия протокола. Более поздние версии, SNMPv2c и SNMPv3, отличаются улучшениями производительности, гибкости и безопасности.</p>
+<p>Маршрутизатор VyOS является именно таким управляемым устройством: VyOS предоставляет собственный SNMP-агент, настраиваемый в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span></code>. При commit конфигурации VyOS генерирует конфигурацию агента на основе этих параметров и запускает агент, который затем отвечает на запросы SNMP и отправляет уведомления во все настроенные системы мониторинга (trap target).</p>
+<section id="snmp-protocol-versions">
+<h2>Версии протокола SNMP<a class="headerlink" href="#snmp-protocol-versions" title="Link to this heading"></a></h2>
+<p>VyOS поддерживает SNMPv2c на основе сообществ (community) и SNMPv3. SNMPv3 рекомендуется из-за улучшенной безопасности (аутентификация и шифрование).</p>
+<section id="snmpv2c">
+<h3>SNMPv2c<a class="headerlink" href="#snmpv2c" title="Link to this heading"></a></h3>
+<p>SNMPv2c авторизует клиентов с использованием концепции сообществ (community). Сообщество может быть авторизовано для доступа только на чтение (<code class="docutils literal notranslate"><span class="pre">ro</span></code>, наиболее распространённый случай) или на чтение и запись (<code class="docutils literal notranslate"><span class="pre">rw</span></code>). Настроенное сообщество также авторизует запросы SNMPv1.</p>
+<p>SNMP может работать синхронно или асинхронно. При синхронном взаимодействии система мониторинга периодически опрашивает маршрутизатор. При асинхронном взаимодействии маршрутизатор отправляет уведомления в trap target.</p>
+<p>SNMPv2c аутентифицирует запросы только по строке сообщества (community string), которая передаётся в открытом виде, и не поддерживает шифрование. Ограничьте доступ адресами или сетями доверенных клиентов и по возможности предпочитайте SNMPv3.</p>
+</section>
+<section id="snmpv3">
+<h3>SNMPv3<a class="headerlink" href="#snmpv3" title="Link to this heading"></a></h3>
+<p>SNMPv3 добавил функции безопасности, которых не было в предыдущих версиях протокола. Каждое сообщение SNMPv3 несёт параметры безопасности, значение которых зависит от используемой модели безопасности. VyOS использует <abbr title="User-based Security Model">USM</abbr> (RFC 3414) вместе с <abbr title="View-based Access Control Model">VACM</abbr> (RFC 3415).</p>
+<p>Подход к безопасности в SNMPv3 нацелен на:</p>
+<ul class="simple">
+<li><p>Конфиденциальность: шифрование пакетов для предотвращения перехвата неавторизованным источником.</p></li>
+<li><p>Целостность: целостность сообщений для гарантии того, что пакет не был изменён при передаче, включая необязательный механизм защиты от повторного воспроизведения пакетов.</p></li>
+<li><p>Аутентификация: проверка того, что сообщение пришло из действительного источника.</p></li>
+</ul>
+</section>
+</section>
+<section id="configuration">
+<h2>Конфигурация<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<section id="listener">
+<h3>Слушатель<a class="headerlink" href="#listener" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-listen-address-address-port-1-65535">
+set service snmp listen-address &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-listen-address-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить локальный адрес IPv4 или IPv6 и, необязательно, порт, на котором SNMP-агент принимает входящие запросы SNMP.</p>
+<p>Адрес должен быть уже назначен локальному интерфейсу в том же <abbr title="Virtual Routing and Forwarding">VRF</abbr>, что и агент. В противном случае commit завершается ошибкой.</p>
+<p>Повторите команду, чтобы настроить несколько адресов.</p>
+<p>Если не задан, агент прослушивает все локальные адреса IPv4 и IPv6.</p>
+<p>Порт по умолчанию — 161.</p>
+<p>Когда настроен хотя бы один адрес прослушивания, VyOS автоматически добавляет 127.0.0.1 и ::1 (порт 161) к настроенным адресам прослушивания.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp listen-address 192.0.2.1
+set service snmp listen-address 2001:db8::1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-protocol-udp-tcp">
+set service snmp protocol &lt;udp | tcp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-protocol-udp-tcp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить транспортный протокол, на котором SNMP-агент принимает запросы.</strong></p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">udp</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp protocol tcp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-vrf-name">
+set service snmp vrf &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-vrf-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Привязать SNMP-агент к указанному экземпляру VRF.</p>
+<p>VRF должна быть уже настроена в разделе <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">vrf</span> <span class="pre">name</span> <span class="pre">&lt;name&gt;</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp vrf mgmt
+</pre></div>
+</div>
+</section>
+<section id="system-information">
+<h3>Системная информация<a class="headerlink" href="#system-information" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-contact-contact">
+set service snmp contact &lt;contact&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-contact-contact" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить контактную информацию системы, которую SNMP-агент публикует в объекте <code class="docutils literal notranslate"><span class="pre">sysContact</span></code> из SNMPv2-MIB (RFC 3418).</p>
+<p>Значение ограничено 255 символами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp contact 'admin@example.com'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-location-location">
+set service snmp location &lt;location&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-location-location" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить информацию о местоположении системы, которую SNMP-агент публикует в объекте <code class="docutils literal notranslate"><span class="pre">sysLocation</span></code> из SNMPv2-MIB (RFC 3418).</p>
+<p>Значение ограничено 255 символами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp location 'UK, London'
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-description-description">
+set service snmp description &lt;description&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-description-description" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить описание системы, которое SNMP-агент публикует в объекте <code class="docutils literal notranslate"><span class="pre">sysDescr</span></code> из SNMPv2-MIB (RFC 3418).</p>
+<p>По умолчанию SNMP-агент публикует <code class="docutils literal notranslate"><span class="pre">VyOS</span> <span class="pre">&lt;version&gt;</span></code> в качестве описания системы. Значение ограничено 255 символами.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp description 'Edge router'
+</pre></div>
+</div>
+</section>
+<section id="snmpv2c-communities">
+<h3>Сообщества SNMPv2c<a class="headerlink" href="#snmpv2c-communities" title="Link to this heading"></a></h3>
+<p>По умолчанию сообщество предоставляет доступ ко всей MIB, кроме таблиц маршрутизации и разрешения адресов. <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">oid-enable</span></code> добавляет их.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-community-name">
+set service snmp community &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-community-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить строку сообщества (community string), которая авторизует клиентские запросы.</p>
+<p>Имя сообщества может содержать буквы и цифры, а также символы <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">_</span></code>, <code class="docutils literal notranslate"><span class="pre">!</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;</span></code>, <code class="docutils literal notranslate"><span class="pre">*</span></code>, <code class="docutils literal notranslate"><span class="pre">#</span></code>; максимальная длина — 100 символов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp community routers
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-community-name-authorization-ro-rw">
+set service snmp community &lt;name&gt; authorization &lt;ro | rw&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-community-name-authorization-ro-rw" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить уровень авторизации, предоставляемый клиентам, использующим указанное сообщество: только чтение (<code class="docutils literal notranslate"><span class="pre">ro</span></code>) или чтение и запись (<code class="docutils literal notranslate"><span class="pre">rw</span></code>).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">ro</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp community routers authorization ro
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-community-name-client-address">
+set service snmp community &lt;name&gt; client &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-community-name-client-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить адрес IPv4 или IPv6 клиента, которому разрешено обращаться к маршрутизатору с использованием указанного сообщества.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько клиентов.</p>
+<p>Само по себе это не ограничивает доступ, поскольку значение <code class="docutils literal notranslate"><span class="pre">network</span></code> по умолчанию разрешает запросы с любого адреса источника. Настройте также <code class="docutils literal notranslate"><span class="pre">network</span></code>, чтобы агент принимал запросы для этого сообщества только с перечисленных вами адресов и префиксов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp community routers client 203.0.113.10
+set service snmp community routers client 2001:db8::10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-community-name-network-prefix">
+set service snmp community &lt;name&gt; network &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-community-name-network-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить префикс IPv4 или IPv6, с которого клиентам разрешено обращаться к маршрутизатору с использованием указанного сообщества.</strong></p>
+<p>Повторите команду, чтобы разрешить несколько префиксов.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">0.0.0.0/0</span></code> и <code class="docutils literal notranslate"><span class="pre">::/0</span></code>, что разрешает запросы с любого адреса источника.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp community routers network 192.0.2.0/24
+set service snmp community routers network 2001:db8:ffff:eeee::/64
+</pre></div>
+</div>
+</section>
+<section id="trap-notifications">
+<h3>Уведомления trap<a class="headerlink" href="#trap-notifications" title="Link to this heading"></a></h3>
+<p>VyOS предварительно настраивает события уведомлений <code class="docutils literal notranslate"><span class="pre">linkUp</span></code> и <code class="docutils literal notranslate"><span class="pre">linkDown</span></code>. Каждые 10 секунд SNMP-агент проверяет рабочее состояние интерфейсов, с которых собирает данные, и уведомляет настроенные trap target об изменениях состояния интерфейсов.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-trap-target-address-community-community">
+set service snmp trap-target &lt;address&gt; community &lt;community&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-trap-target-address-community-community" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить хост назначения для уведомлений trap SNMPv2c и строку сообщества, которую SNMP-агент отправляет вместе с ними.</p>
+<p>Повторите команду, чтобы настроить несколько trap target.</p>
+<p>Каждому trap target требуется сообщество. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp trap-target 203.0.113.10 community routers
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-trap-target-address-port-1-65535">
+set service snmp trap-target &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-trap-target-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить порт назначения для trap, которые SNMP-агент отправляет указанному trap target.</p>
+<p>По умолчанию — 162.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp trap-target 203.0.113.10 port 10162
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-trap-source-address">
+set service snmp trap-source &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-trap-source-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить адрес источника IPv4 или IPv6, который маршрутизатор использует для уведомлений SNMP.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp trap-source 192.0.2.1
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h3>SNMPv3<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<p>Доступ к MIB через SNMPv3 настраивается из трёх частей: представлений (view), групп (group) и пользователей (user). Представление — это именованный список поддеревьев MIB. Поддерево записывается как <abbr title="object identifier">OID</abbr> и включает все объекты, OID которых начинается с него. Группа объединяет представление, разрешение доступа и уровень безопасности. Каждый пользователь принадлежит группе, и представление группы определяет, к чему этот пользователь может получить доступ.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-engineid-id">
+set service snmp v3 engineid &lt;id&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-engineid-id" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить уникальный идентификатор SNMP-агента (snmpEngineID, RFC 3411).</p>
+<p>Значение должно содержать чётное число шестнадцатеричных символов в нижнем регистре и иметь длину от 2 до 36 символов.</p>
+<p>Идентификатор должен быть настроен, если определены пользователи в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">user</span></code>. В противном случае commit завершается ошибкой.</p>
+<p>Изменение идентификатора после настройки пользователей оставляет их сохранённые ключи привязанными к предыдущему значению. Задайте их пароли заново в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">user</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 engineid 000000000000000000000002
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-group-name-view-view">
+set service snmp v3 group &lt;name&gt; view &lt;view&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-group-name-view-view" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить представление MIB, определяющее, к каким объектам могут обращаться члены указанной группы.</strong></p>
+<p>Каждой группе требуется представление, и оно должно быть уже определено в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">view</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 group default view default
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-group-name-mode-ro-rw">
+set service snmp v3 group &lt;name&gt; mode &lt;ro | rw&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-group-name-mode-ro-rw" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить разрешение доступа, предоставляемое указанной группе: только чтение (<code class="docutils literal notranslate"><span class="pre">ro</span></code>) или чтение и запись (<code class="docutils literal notranslate"><span class="pre">rw</span></code>).</p>
+<p>При <code class="docutils literal notranslate"><span class="pre">rw</span></code> SNMP-агент использует представление группы как для чтения, так и для записи. По умолчанию — <code class="docutils literal notranslate"><span class="pre">ro</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 group default mode ro
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-group-name-seclevel-noauth-auth-priv">
+set service snmp v3 group &lt;name&gt; seclevel &lt;noauth | auth | priv&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-group-name-seclevel-noauth-auth-priv" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить уровень безопасности, требуемый для указанной группы.</p>
+<ul class="simple">
+<li><p>noauth: сообщения не аутентифицируются и не шифруются.</p></li>
+<li><p>auth: сообщения аутентифицируются, но не шифруются.</p></li>
+<li><p>priv: сообщения аутентифицируются и шифруются.</p></li>
+</ul>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">auth</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 group default seclevel priv
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-auth-plaintext-password-encrypted-password-value">
+set service snmp v3 user &lt;name&gt; auth &lt;plaintext-password | encrypted-password&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-auth-plaintext-password-encrypted-password-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить ключ аутентификации для указанного пользователя SNMPv3: либо как пароль в открытом виде, либо как сам производный ключ.</strong></p>
+<p>Пароль в открытом виде должен иметь длину не менее 8 символов. Ключ должен состоять из шестнадцатеричных символов в нижнем регистре (<code class="docutils literal notranslate"><span class="pre">0</span></code> до <code class="docutils literal notranslate"><span class="pre">9</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code> до <code class="docutils literal notranslate"><span class="pre">f</span></code>).</p>
+<p>При commit VyOS выводит ключ из пароля в открытом виде и идентификатора, используя выбранный протокол аутентификации, и заменяет <code class="docutils literal notranslate"><span class="pre">plaintext-password</span></code> на полученный <code class="docutils literal notranslate"><span class="pre">encrypted-password</span></code> в конфигурации.</p>
+<p>Каждому пользователю требуется ключ аутентификации. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos auth plaintext-password vyos12345678
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-auth-type-md5-sha">
+set service snmp v3 user &lt;name&gt; auth type &lt;md5 | sha&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-auth-type-md5-sha" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить протокол аутентификации, используемый указанным пользователем: HMAC-MD5-96 (md5) или HMAC-SHA-96 (sha).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">md5</span></code>.</p>
+<p>VyOS выводит как ключ аутентификации, так и ключ конфиденциальности пользователя с использованием этого протокола. Изменение его после вывода ключей оставляет их привязанными к предыдущему протоколу. Задайте пароли аутентификации и конфиденциальности заново в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">user</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos auth type sha
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-privacy-plaintext-password-encrypted-password-value">
+set service snmp v3 user &lt;name&gt; privacy &lt;plaintext-password | encrypted-password&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-privacy-plaintext-password-encrypted-password-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить ключ конфиденциальности для указанного пользователя SNMPv3: либо как пароль в открытом виде, либо как сам производный ключ.</p>
+<p>Пароль в открытом виде должен иметь длину не менее 8 символов. Ключ должен состоять из шестнадцатеричных символов в нижнем регистре (<code class="docutils literal notranslate"><span class="pre">0</span></code> до <code class="docutils literal notranslate"><span class="pre">9</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code> до <code class="docutils literal notranslate"><span class="pre">f</span></code>).</p>
+<p>При commit VyOS выводит ключ из пароля в открытом виде и идентификатора, используя выбранный протокол аутентификации, и заменяет <code class="docutils literal notranslate"><span class="pre">plaintext-password</span></code> на полученный <code class="docutils literal notranslate"><span class="pre">encrypted-password</span></code> в конфигурации.</p>
+<p>Каждому пользователю требуется ключ конфиденциальности. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos privacy plaintext-password vyos12345678
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-privacy-type-des-aes">
+set service snmp v3 user &lt;name&gt; privacy type &lt;des | aes&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-privacy-type-des-aes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить протокол конфиденциальности, используемый указанным пользователем: CBC-DES (des) или CFB128-AES-128 (aes).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">des</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos privacy type aes
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-group-group">
+set service snmp v3 user &lt;name&gt; group &lt;group&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-group-group" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Назначить указанного пользователя SNMPv3 группе.</strong></p>
+<p>Группы определяются в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">group</span></code>.</p>
+<p>Каждому пользователю должна быть назначена группа. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos group default
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-user-name-mode-ro-rw">
+set service snmp v3 user &lt;name&gt; mode &lt;ro | rw&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-user-name-mode-ro-rw" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить разрешение доступа указанного пользователя: только чтение (<code class="docutils literal notranslate"><span class="pre">ro</span></code>) или чтение и запись (<code class="docutils literal notranslate"><span class="pre">rw</span></code>).</strong></p>
+<p>Значение не влияет на то, к чему пользователь может получить доступ. Доступ определяется группой, к которой принадлежит пользователь, настроенной в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">group</span></code>.</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">ro</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 user vyos mode ro
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-view-name-oid-oid">
+set service snmp v3 view &lt;name&gt; oid &lt;oid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-view-name-oid-oid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить поддерево OID, включаемое в указанное представление MIB.</strong></p>
+<p>Повторите команду, чтобы включить несколько поддеревьев.</p>
+<p>Каждому представлению требуется как минимум один OID. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 view default oid 1
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-view-name-oid-oid-exclude-oid">
+set service snmp v3 view &lt;name&gt; oid &lt;oid&gt; exclude &lt;oid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-view-name-oid-oid-exclude-oid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Исключить поддерево OID из указанного представления MIB.</strong></p>
+<p>Повторите команду, чтобы исключить несколько поддеревьев.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 view default oid 1 exclude 1.3.6.1.2.1.4
+</pre></div>
+</div>
+<!-- The command below is intentionally left undocumented. The CLI accepts
+and stores the value, but the generated agent configuration omits it,
+so the mask never reaches the running service. Verified on VyOS 1.5.0.
+
+```{cfgcmd} set service snmp v3 view \<name\> oid \<oid\> mask \<hex-octets\>
+
+**Define a bitmask indicating which numbers of the OID an object's OID
+must match, instead of all of them, for the object to be in the view.**
+```
+-->
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address">
+set service snmp v3 trap-target &lt;address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить хост назначения (trap target) для уведомлений SNMPv3.</strong></p>
+<p>SNMP-агент аутентифицирует и шифрует каждое уведомление, которое отправляет на trap target SNMPv3.</p>
+<p>Каждому trap target SNMPv3 требуются ключ аутентификации и ключ конфиденциальности. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-port-1-65535">
+set service snmp v3 trap-target &lt;address&gt; port &lt;1-65535&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-port-1-65535" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить порт назначения для уведомлений, которые SNMP-агент отправляет указанному trap target.</strong></p>
+<p>По умолчанию — 162.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 port 10162
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-protocol-udp-tcp">
+set service snmp v3 trap-target &lt;address&gt; protocol &lt;udp | tcp&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-protocol-udp-tcp" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить транспортный протокол для уведомлений, которые SNMP-агент отправляет указанному trap target.</p>
+<p>По умолчанию — udp.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 protocol udp
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-type-inform-trap">
+set service snmp v3 trap-target &lt;address&gt; type &lt;inform | trap&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-type-inform-trap" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить, отправляет ли SNMP-агент уведомления указанному trap target как подтверждаемые InformRequest (inform) или как неподтверждаемые trap (trap).</p>
+<p>По умолчанию — inform.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 type trap
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-user-name">
+set service snmp v3 trap-target &lt;address&gt; user &lt;name&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-user-name" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить имя безопасности (security name), которое SNMP-агент отправляет в уведомлениях указанному trap target.</strong></p>
+<p>Имя не обязано совпадать с каким-либо пользователем, настроенным в разделе <code class="docutils literal notranslate"><span class="pre">service</span> <span class="pre">snmp</span> <span class="pre">v3</span> <span class="pre">user</span></code>. Эти пользователи авторизуют входящие запросы, а не исходящие уведомления.</p>
+<p>Агент отправляет имя в открытом виде. Получатель использует его для выбора ключей для проверки и расшифровки уведомления. Настройте получателя с этим именем и ключами из <code class="docutils literal notranslate"><span class="pre">auth</span></code> и <code class="docutils literal notranslate"><span class="pre">privacy</span></code> этого trap target.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 user vyos
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-auth-plaintext-password-encrypted-password-value">
+set service snmp v3 trap-target &lt;address&gt; auth &lt;plaintext-password | encrypted-password&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-auth-plaintext-password-encrypted-password-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить ключ аутентификации для уведомлений, которые SNMP-агент отправляет указанному trap target: либо как пароль в открытом виде, либо как сам ключ.</strong></p>
+<p>Пароль в открытом виде должен иметь длину не менее 8 символов. Ключ должен состоять из шестнадцатеричных символов в нижнем регистре (<code class="docutils literal notranslate"><span class="pre">0</span></code> до <code class="docutils literal notranslate"><span class="pre">9</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code> до <code class="docutils literal notranslate"><span class="pre">f</span></code>).</p>
+<p>VyOS сохраняет значение как введено и передаёт его SNMP-агенту без изменений. Поэтому пароль в открытом виде остаётся читаемым в конфигурации и в резервных копиях конфигурации. Зашифрованный пароль не сохраняет сам пароль в конфигурации, но он является рабочим ключом. Любой, кто его получит, сможет отправлять уведомления от имени маршрутизатора.</p>
+<p>Должен быть настроен ровно один из параметров: <code class="docutils literal notranslate"><span class="pre">plaintext-password</span></code> или <code class="docutils literal notranslate"><span class="pre">encrypted-password</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 auth plaintext-password vyos12345678
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-auth-type-md5-sha">
+set service snmp v3 trap-target &lt;address&gt; auth type &lt;md5 | sha&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-auth-type-md5-sha" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить протокол аутентификации для уведомлений, которые SNMP-агент отправляет указанному trap target: HMAC-MD5-96 (md5) или HMAC-SHA-96 (sha).</p>
+<p>По умолчанию — <code class="docutils literal notranslate"><span class="pre">md5</span></code>.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 auth type sha
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-privacy-plaintext-password-encrypted-password-value">
+set service snmp v3 trap-target &lt;address&gt; privacy &lt;plaintext-password | encrypted-password&gt; &lt;value&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-privacy-plaintext-password-encrypted-password-value" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить ключ конфиденциальности для уведомлений, которые SNMP-агент отправляет указанному trap target: либо как пароль в открытом виде, либо как сам ключ.</strong></p>
+<p>Пароль в открытом виде должен иметь длину не менее 8 символов. Ключ должен состоять из шестнадцатеричных символов в нижнем регистре (<code class="docutils literal notranslate"><span class="pre">0</span></code> до <code class="docutils literal notranslate"><span class="pre">9</span></code>, <code class="docutils literal notranslate"><span class="pre">a</span></code> до <code class="docutils literal notranslate"><span class="pre">f</span></code>).</p>
+<p>VyOS сохраняет значение как введено и передаёт его SNMP-агенту без изменений. Поэтому пароль в открытом виде остаётся читаемым в конфигурации и в резервных копиях конфигурации. Зашифрованный пароль не сохраняет сам пароль в конфигурации, но он является рабочим ключом. Любой, кто его получит, сможет расшифровать перехваченные уведомления.</p>
+<p>Должен быть настроен ровно один из параметров: <code class="docutils literal notranslate"><span class="pre">plaintext-password</span></code> или <code class="docutils literal notranslate"><span class="pre">encrypted-password</span></code>. В противном случае commit завершается ошибкой.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 privacy plaintext-password vyos12345678
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-v3-trap-target-address-privacy-type-des-aes">
+set service snmp v3 trap-target &lt;address&gt; privacy type &lt;des | aes&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-v3-trap-target-address-privacy-type-des-aes" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Настроить протокол конфиденциальности для уведомлений, которые SNMP-агент отправляет указанному trap target: CBC-DES (des) или CFB128-AES-128 (aes).</p>
+<p>По умолчанию — des.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp v3 trap-target 203.0.113.10 privacy type aes
+</pre></div>
+</div>
+</section>
+<section id="mib-options">
+<h3>Параметры MIB<a class="headerlink" href="#mib-options" title="Link to this heading"></a></h3>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-mib-interface-max-1-4294967295">
+set service snmp mib interface-max &lt;1-4294967295&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-mib-interface-max-1-4294967295" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничить число интерфейсов, с которых SNMP-агент собирает данные.</strong></p>
+<p>По умолчанию агент собирает данные со всех локальных интерфейсов.</p>
+<p>После установки ограничения агент сортирует интерфейсы по их номеру и собирает данные с указанного количества, начиная с наименьшего.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp mib interface-max 1000
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-mib-interface-prefix">
+set service snmp mib interface &lt;prefix&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-mib-interface-prefix" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Ограничить интерфейсы, с которых SNMP-агент собирает данные, теми, чьи имена начинаются с указанного префикса.</strong></p>
+<p>По умолчанию агент собирает данные со всех локальных интерфейсов.</p>
+<p>Допустимые префиксы: <code class="docutils literal notranslate"><span class="pre">br</span></code>, <code class="docutils literal notranslate"><span class="pre">bond</span></code>, <code class="docutils literal notranslate"><span class="pre">dum</span></code>, <code class="docutils literal notranslate"><span class="pre">eth</span></code>, <code class="docutils literal notranslate"><span class="pre">gnv</span></code>, <code class="docutils literal notranslate"><span class="pre">macsec</span></code>, <code class="docutils literal notranslate"><span class="pre">peth</span></code>, <code class="docutils literal notranslate"><span class="pre">sstpc</span></code>, <code class="docutils literal notranslate"><span class="pre">tun</span></code>, <code class="docutils literal notranslate"><span class="pre">veth</span></code>, <code class="docutils literal notranslate"><span class="pre">vti</span></code>, <code class="docutils literal notranslate"><span class="pre">vtun</span></code>, <code class="docutils literal notranslate"><span class="pre">vxlan</span></code>, <code class="docutils literal notranslate"><span class="pre">wg</span></code>, <code class="docutils literal notranslate"><span class="pre">wlan</span></code>, <code class="docutils literal notranslate"><span class="pre">wwan</span></code>.</p>
+<p>Повторите команду, чтобы включить несколько префиксов.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp mib interface eth
+set service snmp mib interface bond
+</pre></div>
+</div>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-oid-enable-ip-forward-ip-route-table-ip-net-to-media-table-ip-net-to-physical-phys-address">
+set service snmp oid-enable &lt;ip-forward | ip-route-table | ip-net-to-media-table | ip-net-to-physical-phys-address&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-oid-enable-ip-forward-ip-route-table-ip-net-to-media-table-ip-net-to-physical-phys-address" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p>Включить поддеревья OID, которые доступ на основе сообществ исключает по умолчанию.</p>
+<ul class="simple">
+<li><p>ip-forward: ipForward (.1.3.6.1.2.1.4.24)</p></li>
+<li><p>ip-route-table: ipRouteTable (.1.3.6.1.2.1.4.21)</p></li>
+<li><p>ip-net-to-media-table: ipNetToMediaTable (.1.3.6.1.2.1.4.22)</p></li>
+<li><p>ip-net-to-physical-phys-address: ipNetToPhysicalPhysAddress (.1.3.6.1.2.1.4.35)</p></li>
+</ul>
+<p>Повторите команду, чтобы включить несколько поддеревьев.</p>
+<p>Включение этих поддеревьев может привести к нестабильности системы и высокому потреблению ресурсов, например, в системах с большими таблицами маршрутизации. В момент commit VyOS выводит соответствующее предупреждение.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp oid-enable ip-forward
+</pre></div>
+</div>
+</section>
+<section id="smux-peer">
+<h3>Одноранговый узел SMUX<a class="headerlink" href="#smux-peer" title="Link to this heading"></a></h3>
+<p><abbr title="SNMP Multiplexing">SMUX</abbr>, определённый в <a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc1227">RFC 1227</a>, — это устаревший протокол, который позволяет отдельному процессу, называемому одноранговым узлом SMUX (SMUX peer), отвечать на запросы к части MIB от имени SNMP-агента.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-smux-peer-oid">
+set service snmp smux-peer &lt;oid&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-smux-peer-oid" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Зарегистрировать поддерево OID, чтобы одноранговый узел SMUX мог отвечать на запросы к нему.</strong></p>
+<p>Повторите команду, чтобы зарегистрировать несколько поддеревьев.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp smux-peer 1.3.6.1.4.1.3317.1.2.2
+</pre></div>
+</div>
+</section>
+<section id="script-extensions">
+<h3>Расширения скриптов<a class="headerlink" href="#script-extensions" title="Link to this heading"></a></h3>
+<p>SNMP-агент может запускать пользовательский скрипт и сообщать его вывод и код завершения через MIB расширений (NET-SNMP-EXTEND-MIB), показанную в запросе ниже. Создайте скрипт, загрузите его на маршрутизатор с помощью <code class="docutils literal notranslate"><span class="pre">scp</span> <span class="pre">your_script.sh</span> <span class="pre">vyos&#64;your_router:/config/user-data</span></code>, а затем зарегистрируйте его командой ниже.</p>
+<div class="cmd cmd-cfg">
+<div class="cfgcmd-heading">
+<span class="cfgcmd" id="cfgcmd-set-service-snmp-script-extensions-extension-name-name-script-script">
+set service snmp script-extensions extension-name &lt;name&gt; script &lt;script&gt;</span>
+<a class="cmdlink" href="#cfgcmd-set-service-snmp-script-extensions-extension-name-name-script-script" title="Permalink to this Command"></a></div><div class="cfgcmd-body">
+<p><strong>Настроить скрипт, который SNMP-агент запускает под указанным именем.</strong></p>
+<p>Агент сообщает клиентам вывод скрипта и код завершения. Он запускает скрипт, когда клиент запрашивает любой из них.</p>
+<p>Укажите либо имя файла, которое VyOS ищет в <code class="docutils literal notranslate"><span class="pre">/config/user-data/</span></code>, либо абсолютный путь к скрипту, хранящемуся в другом месте. Имена и пути могут содержать строчные буквы, цифры и символы <code class="docutils literal notranslate"><span class="pre">.</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">_</span></code>, а пути также могут содержать <code class="docutils literal notranslate"><span class="pre">/</span></code>.</p>
+<p>Каждое настроенное имя должно указывать на путь к скрипту. В противном случае commit завершается ошибкой.</p>
+<p>VyOS не требует, чтобы файл уже существовал. Если он отсутствует в момент commit, VyOS выводит предупреждение и всё равно применяет конфигурацию. Если он присутствует, VyOS делает его исполняемым.</p>
+</div>
+</div>
+<p>Пример:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp script-extensions extension-name my-extension script your_script.sh
+</pre></div>
+</div>
+<p>После этого можно запросить вывод скрипта и код завершения:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# snmpwalk -v2c -c routers 127.0.0.1 nsExtendOutput1Table
+NET-SNMP-EXTEND-MIB::nsExtendOutput1Line."my-extension" = STRING: hello
+NET-SNMP-EXTEND-MIB::nsExtendOutputFull."my-extension" = STRING: hello
+NET-SNMP-EXTEND-MIB::nsExtendOutNumLines."my-extension" = INTEGER: 1
+NET-SNMP-EXTEND-MIB::nsExtendResult."my-extension" = INTEGER: 0
+</pre></div>
+</div>
+</section>
+</section>
+<section id="operation">
+<h2>Эксплуатация<a class="headerlink" href="#operation" title="Link to this heading"></a></h2>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-community-community">
+show snmp community &lt;community&gt;</span>
+<a class="cmdlink" href="#opcmd-show-snmp-community-community" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать состояние SNMP-агента в локальной системе, запрошенное по SNMPv1 с указанной строкой сообщества.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-community-community-host-host">
+show snmp community &lt;community&gt; host &lt;host&gt;</span>
+<a class="cmdlink" href="#opcmd-show-snmp-community-community-host-host" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать состояние SNMP-агента на указанном удалённом хосте, запрошенное по SNMPv1 с указанной строкой сообщества.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-mib-ifmib">
+show snmp mib ifmib</span>
+<a class="cmdlink" href="#opcmd-show-snmp-mib-ifmib" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать значения <code class="docutils literal notranslate"><span class="pre">ifAlias</span></code>, <code class="docutils literal notranslate"><span class="pre">ifDescr</span></code> и <code class="docutils literal notranslate"><span class="pre">ifIndex</span></code> из IF-MIB для всех интерфейсов.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-mib-ifmib-if-alias-if-descr-if-index-interface">
+show snmp mib ifmib &lt;if-alias | if-descr | if-index&gt; &lt;interface&gt;</span>
+<a class="cmdlink" href="#opcmd-show-snmp-mib-ifmib-if-alias-if-descr-if-index-interface" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать значение <code class="docutils literal notranslate"><span class="pre">ifAlias</span></code>, <code class="docutils literal notranslate"><span class="pre">ifDescr</span></code> или <code class="docutils literal notranslate"><span class="pre">ifIndex</span></code> из IF-MIB для указанного интерфейса.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3">
+show snmp v3</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать настроенные группы, trap target, пользователей и представления SNMPv3.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3-group">
+show snmp v3 group</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3-group" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать настроенные группы SNMPv3.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3-trap-target">
+show snmp v3 trap-target</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3-trap-target" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать настроенные trap target SNMPv3.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3-user">
+show snmp v3 user</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3-user" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать настроенных пользователей SNMPv3.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3-view">
+show snmp v3 view</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3-view" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать настроенные представления SNMPv3.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-snmp-v3-certificates">
+show snmp v3 certificates</span>
+<a class="cmdlink" href="#opcmd-show-snmp-v3-certificates" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать сертификаты SNMP <abbr title="Transport Security Model">TSM</abbr> из <code class="docutils literal notranslate"><span class="pre">/etc/snmp/tls/certs/</span></code>.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-show-log-snmp">
+show log snmp</span>
+<a class="cmdlink" href="#opcmd-show-log-snmp" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журнал агента SNMP для текущей загрузки.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-monitor-log-snmp">
+monitor log snmp</span>
+<a class="cmdlink" href="#opcmd-monitor-log-snmp" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Показать журнал агента SNMP для текущей загрузки и отслеживать новые записи в реальном времени.</p>
+</div>
+</div>
+<div class="cmd cmd-op">
+<div class="opcmd-heading">
+<span class="opcmd" id="opcmd-restart-snmp">
+restart snmp</span>
+<a class="cmdlink" href="#opcmd-restart-snmp" title="Permalink to this Command"></a></div><div class="opcmd-body">
+<p>Перезапустить агент SNMP. Команда завершается ошибкой, если SNMP не настроен или пока выполняется commit.</p>
+</div>
+</div>
+</section>
+<section id="vyos-mibs">
+<h2>MIB-файлы VyOS<a class="headerlink" href="#vyos-mibs" title="Link to this heading"></a></h2>
+<p>Все MIB-файлы SNMP, поставляемые с образом VyOS, находятся в <code class="docutils literal notranslate"><span class="pre">/usr/share/snmp/mibs/</span></code>. SNMP-клиент использует эти файлы для отображения символьных имён объектов, таких как <code class="docutils literal notranslate"><span class="pre">SNMPv2-MIB::sysDescr.0</span></code>, вместо числовых OID. Скопируйте их на клиент, чтобы получить там такие же имена, с помощью SCP после настройки службы SSH:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>scp -r vyos@your_router:/usr/share/snmp/mibs /your_folder/mibs
+</pre></div>
+</div>
+</section>
+<section id="solarwinds-orion">
+<span id="solarwinds"></span><h2>SolarWinds Orion<a class="headerlink" href="#solarwinds-orion" title="Link to this heading"></a></h2>
+<p>SolarWinds Orion — это платформа мониторинга и управления сетью. Для управления конфигурацией устройства она открывает сеанс командной строки и выполняет в нём команды. Поскольку у каждой системы свои команды, Orion нужен шаблон устройства, который сопоставляет его действия, например получение конфигурации или перезагрузку, с командами этой системы.</p>
+<p>Orion выбирает шаблон по идентификатору системного объекта, который устройство сообщает в объекте <code class="docutils literal notranslate"><span class="pre">sysObjectID</span></code> из SNMPv2-MIB. Маршрутизатор VyOS всегда сообщает <code class="docutils literal notranslate"><span class="pre">1.3.6.1.4.1.44641</span></code>, поэтому шаблон с этим значением применяется к любому устройству VyOS.</p>
+<p>Чтобы добавить шаблон, создайте файл с именем <code class="docutils literal notranslate"><span class="pre">VyOS-1.3.6.1.4.1.44641.ConfigMgmt-Commands</span></code> со следующим содержимым, а затем импортируйте его в Orion с помощью Device Templates Management:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;Configuration-Management Device="VyOS" SystemOID="1.3.6.1.4.1.44641"&gt;
+    &lt;Commands&gt;
+        &lt;Command Name="Reset" Value="set terminal width 0${CRLF}set terminal length 0"/&gt;
+        &lt;Command Name="Reboot" Value="reboot${CRLF}Yes"/&gt;
+        &lt;Command Name="EnterConfigMode" Value="configure"/&gt;
+        &lt;Command Name="ExitConfigMode" Value="commit${CRLF}exit"/&gt;
+        &lt;Command Name="DownloadConfig" Value="show configuration commands"/&gt;
+        &lt;Command Name="SaveConfig" Value="commit${CRLF}save"/&gt;
+        &lt;Command Name="Version" Value="show version"/&gt;
+        &lt;Command Name="MenuBased" Value="False"/&gt;
+        &lt;Command Name="VirtualPrompt" Value=":~"/&gt;
+    &lt;/Commands&gt;
+&lt;/Configuration-Management&gt;
+</pre></div>
+</div>
+</section>
+<section id="examples">
+<h2>Примеры<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="id3">
+<h3>SNMPv2c<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Define a community
+set service snmp community routers authorization 'ro'
+
+# Allow monitoring access only from these networks. For specific
+# addresses, use /32 and /128 prefixes.
+set service snmp community routers network '192.0.2.0/24'
+set service snmp community routers network '2001:db8:ffff:eeee::/64'
+
+# Define optional router information
+set service snmp location 'UK, London'
+set service snmp contact 'admin@example.com'
+
+# Send trap notifications to this host
+set service snmp trap-target 203.0.113.10 community 'routers'
+
+# Listen only on specific IP addresses (port defaults to 161)
+set service snmp listen-address 192.0.2.1 port 161
+set service snmp listen-address 2001:db8::1
+</pre></div>
+</div>
+</section>
+<section id="snmp-v3-example">
+<span id="id4"></span><h3>SNMPv3<a class="headerlink" href="#snmp-v3-example" title="Link to this heading"></a></h3>
+<p>Следующий пример позволяет агенту SNMP прослушивать только IP-адрес 192.0.2.1 и настраивает нового пользователя с именем «vyos» и паролем «vyos12345678», используя <code class="docutils literal notranslate"><span class="pre">sha</span></code> для аутентификации и <code class="docutils literal notranslate"><span class="pre">aes</span></code> для конфиденциальности.</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>set service snmp listen-address 192.0.2.1
+set service snmp location 'VyOS Datacenter'
+set service snmp v3 engineid '000000000000000000000002'
+set service snmp v3 group default mode 'ro'
+set service snmp v3 group default view 'default'
+set service snmp v3 user vyos auth plaintext-password 'vyos12345678'
+set service snmp v3 user vyos auth type 'sha'
+set service snmp v3 user vyos group 'default'
+set service snmp v3 user vyos privacy plaintext-password 'vyos12345678'
+set service snmp v3 user vyos privacy type 'aes'
+set service snmp v3 view default oid 1
+</pre></div>
+</div>
+<p>После commit VyOS заменяет пароли в открытом виде на производные ключи. Полученная конфигурация выглядит так:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>vyos@vyos# show service snmp
+ listen-address 192.0.2.1 {
+ }
+ location "VyOS Datacenter"
+ v3 {
+     engineid 000000000000000000000002
+     group default {
+         mode ro
+         view default
+     }
+     user vyos {
+         auth {
+             encrypted-password 4e52fe55fd011c9c51ae2c65f4b78ca93dcafdfe
+             type sha
+         }
+         group default
+         privacy {
+             encrypted-password 4e52fe55fd011c9c51ae2c65f4b78ca93dcafdfe
+             type aes
+         }
+     }
+     view default {
+         oid 1 {
+         }
+     }
+ }
+</pre></div>
+</div>
+<p>Проверьте конфигурацию на самом маршрутизаторе или с другого узла, выполнив следующую команду:</p>
+<p><code class="docutils literal notranslate"><span class="pre">snmpwalk</span> <span class="pre">-v</span> <span class="pre">3</span> <span class="pre">-u</span> <span class="pre">vyos</span> <span class="pre">-a</span> <span class="pre">SHA</span> <span class="pre">-A</span> <span class="pre">vyos12345678</span> <span class="pre">-x</span> <span class="pre">AES</span> <span class="pre">-X</span> <span class="pre">vyos12345678</span> <span class="pre">-l</span> <span class="pre">authPriv</span> <span class="pre">192.0.2.1</span> <span class="pre">.1</span></code></p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="router-advert.html" class="btn btn-neutral float-left" title="Объявления маршрутизатора" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="ssh.html" class="btn btn-neutral float-right" title="SSH" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; <a href="../../copyright.html">Авторские права</a> 2026, VyOS maintainers and contributors. </p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
